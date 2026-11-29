@@ -52,6 +52,18 @@ let sub = cx.observe_window_appearance(window, |_, window, cx| {
 
 `Theme` comes from `gpui_kit::component::Theme`.
 
+## Layout and scrolling
+
+- A `flex_1()` child grows to fit its content unless you also give it
+  `min_h_0()` (in a column) or `min_w_0()` (in a row). Without that, an inner
+  `overflow_y_scroll()` never scrolls, and wide tables push the pane past the
+  window edge. Add `overflow_hidden()` too if scrolled content should be
+  clipped at the container's edge.
+- Scroll containers need an id: `.id("…").overflow_y_scroll()`.
+- `overflow_y_scrollbar()` keys its scroll position on the call site, so
+  every view drawn by the same helper shares one position. Give each one its
+  own `.id(..)`.
+
 ## Verifying a window without screen access
 
 `screencapture` and System Events clicks fail unless the terminal has Screen
@@ -67,6 +79,16 @@ Recording and Accessibility permission. Verify inside the process instead:
 - To simulate a click, use `window.dispatch_event(PlatformInput::MouseMove|MouseDown|MouseUp(..), cx)`
   with `MouseButton::Left`, `click_count: 1`, `..Default::default()`. Positions
   are in logical pixels, which is half the image's pixel coordinates.
+  Send the `MouseMove` first, call `window.draw(cx).clear(cx)`, and wait a
+  moment before `MouseDown`/`MouseUp`. Otherwise buttons may miss the click,
+  because they haven't registered the hover yet.
+- To press keys, use `window.dispatch_keystroke(Keystroke::parse("cmd-e")?, cx)`.
+  To type text into an `Input`, send one keystroke per character with
+  `key_char = Some(ch.to_string())` set.
+- To scroll, use `PlatformInput::Scroll(ScrollEvent { position, delta: ScrollDelta::Pixels(point(px(0.), px(-600.))), .. })`.
+- In oh-my-deutsch, a harness that includes the app's modules with `#[path]`
+  also needs a `content/` symlink next to its `Cargo.toml`, because
+  `include_dir!` resolves paths from `$CARGO_MANIFEST_DIR`.
 - Drive the sequence from `cx.spawn(async move |cx| ...)`, waiting with
   `cx.background_executor().timer(..)` between steps.
 - To check the window exists without screen permission, call
