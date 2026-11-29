@@ -33,7 +33,9 @@ Any markdown works. These conventions keep lessons consistent:
   with the columns `Wort | Artikel | Plural | English` for nouns, or
   `Verb | English` for verbs, or `Wort | English` for anything else (add columns
   such as `Gegenteil` where useful). Write the article in its own column so the
-  vocabulary can feed the article drill later. For plural-only nouns, write `die`
+  vocabulary can feed the article drill later. Write the plural bare, without
+  its article (`Äpfel`). Countries without an article stay out of noun tables.
+  For plural-only nouns, write `die`
   and `(nur Plural)` in the plural column; for nouns without a plural, write `–`.
 - `> **Tipp:**` blockquotes for rules of thumb and common traps.
 
@@ -61,7 +63,8 @@ question, written as `prompt → answer`.
 - `Lesen`: the group starts with the text (a short paragraph or dialogue) as a `>`
   blockquote, followed by numbered questions or sentence starts about it. Each `>`
   line is shown as its own line, so write one dialogue turn per line, as
-  `> **Tom:** …`. An answer of `richtig` or
+  `> **Tom:** …`. The text is rendered as markdown, so blank `>` lines and
+  `> - item` lists work too. An answer of `richtig` or
   `falsch` is shown as a true/false choice, an answer with a **bold** option as a
   multiple choice (`→ **Berlin** / Rom / Wien`), and anything else is a short typed
   answer checked like `Lücke`.
@@ -72,7 +75,13 @@ question, written as `prompt → answer`.
 - The answer starts after the **last** `→`, so a prompt may contain arrows, but
   answers must not.
 - A `(hint)` in parentheses at the end of the prompt is shown to the learner:
-  `1. Du ___ Deutsch. (sprechen) → sprichst`.
+  `1. Du ___ Deutsch. (sprechen) → sprichst`. Hints may use inline markdown
+  (`(start with *Den Kaffee*)`).
+- `Auswahl` needs at least two options.
+- Prompts may be in English where the learner doesn't know enough German yet.
+- Reserved characters: `→` may appear only before the answer, ` | ` separates
+  alternatives, ` / ` separates choice options, and `,` separates gaps in a
+  multi-gap answer.
 - Each lesson has 3–5 groups and 15–25 items, from easy to hard.
 
 ### Example
