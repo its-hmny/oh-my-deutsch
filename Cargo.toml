@@ -11,3 +11,11 @@ rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0.229", features = ["derive"] }
 strsim = "0.11.1"
 toml = "1.2.3"
+
+# Used by `cargo bundle --release` (https://github.com/burtonageo/cargo-bundle) to build a macOS .app.
+[package.metadata.bundle]
+name = "Oh My Deutsch"
+identifier = "dev.hmny.oh-my-deutsch"
+icon = ["assets/icon.icns", "assets/icon.png"]
+category = "Education"
+short_description = "Personal German practice: lessons and vocabulary drills."
