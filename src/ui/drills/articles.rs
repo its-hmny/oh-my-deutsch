@@ -1,13 +1,10 @@
 //! Articles drill: show a noun, pick der / die / das, see why, move on.
 //!
 //! Keyboard: `1` / `2` / `3` answer, ⌘E reveals the hint (the English meaning)
-//! before answering, `Enter` / `Space` continue. Correct answers move on by
-//! themselves after a short pause; wrong ones wait so the details can be read.
+//! before answering, `Enter` / `Space` continue once the details have been read.
 //!
 //! The drill's buttons are not Tab stops: each has its own shortcut, and a
 //! focused button would also activate on `Enter` / `Space`, answering twice.
-
-use std::time::Duration;
 
 use gpui_kit::component::{
     Disableable as _, Selectable as _, Sizable as _,
@@ -28,9 +25,6 @@ use crate::store::Store;
 actions!(articles_drill, [ChooseDer, ChooseDie, ChooseDas, Continue]);
 
 const CONTEXT: &str = "ArticlesDrill";
-
-/// How long a correct answer stays on screen before the next noun.
-const AUTO_ADVANCE: Duration = Duration::from_millis(1000);
 
 const ARTICLES: [Article; 3] = [Article::Der, Article::Die, Article::Das];
 
@@ -71,8 +65,6 @@ pub struct ArticlesDrill {
     focus_handle: FocusHandle,
     session: Option<Session>,
     phase: Phase,
-    /// The pending auto-advance after a correct answer; dropping it cancels it.
-    auto_advance: Option<Task<()>>,
     error: Option<SharedString>,
 }
 
@@ -80,13 +72,7 @@ impl ArticlesDrill {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window, cx);
-        let mut this = Self {
-            focus_handle,
-            session: None,
-            phase: Phase::Answering { hint_shown: false },
-            auto_advance: None,
-            error: None,
-        };
+        let mut this = Self { focus_handle, session: None, phase: Phase::Answering { hint_shown: false }, error: None };
         this.start_session(cx);
         this
     }
@@ -104,7 +90,6 @@ impl ArticlesDrill {
             }
         }
         self.phase = Phase::Answering { hint_shown: false };
-        self.auto_advance = None;
         cx.notify();
     }
 
@@ -113,14 +98,8 @@ impl ArticlesDrill {
     }
 
     fn choose(&mut self, chosen: Article, cx: &mut Context<Self>) {
-        let (Phase::Answering { .. }, Some(noun)) = (&self.phase, self.current_noun()) else { return };
+        let (Phase::Answering { .. }, Some(_)) = (&self.phase, self.current_noun()) else { return };
         self.phase = Phase::Feedback { chosen };
-        if chosen == noun.article {
-            self.auto_advance = Some(cx.spawn(async move |this, cx| {
-                cx.background_executor().timer(AUTO_ADVANCE).await;
-                this.update(cx, |this, cx| this.advance(cx)).ok();
-            }));
-        }
         cx.notify();
     }
 
@@ -128,7 +107,6 @@ impl ArticlesDrill {
     fn advance(&mut self, cx: &mut Context<Self>) {
         let Phase::Feedback { chosen } = self.phase else { return };
         let (Some(noun), Some(session)) = (self.current_noun(), self.session.as_mut()) else { return };
-        self.auto_advance = None;
 
         let correct = chosen == noun.article;
         if let Err(err) = session.finish_current(cx.global_mut::<Store>(), correct, chosen.as_str()) {
