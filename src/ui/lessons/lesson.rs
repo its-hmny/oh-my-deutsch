@@ -317,7 +317,8 @@ impl LessonView {
                         )
                     })
                     .children(self.typed_feedback(g, i, &run_item.answer, cx));
-                let revealed = matches!(run_item.answer, Answer::Typed { revealed: true, overridden: false, .. })
+                // Like the drills, a wrong answer shows the right one straight away.
+                let revealed = matches!(run_item.answer, Answer::Typed { verdict: Verdict::Wrong, overridden: false })
                     .then(|| div().text_sm().child(format!("Answer: {}", accepted.join(" / "))));
 
                 if conjugation {
@@ -358,51 +359,40 @@ impl LessonView {
 
     /// The inline status after a typed answer was checked, with its follow-up actions.
     fn typed_feedback(&self, g: usize, i: usize, answer: &Answer, cx: &mut Context<Self>) -> Option<Div> {
-        let Answer::Typed { verdict, revealed, overridden } = answer else { return None };
+        let Answer::Typed { verdict, overridden } = answer else { return None };
         let theme = cx.theme();
         Some(match verdict {
-            Verdict::Correct => status(IconName::CircleCheck, theme.success, "Correct", cx),
-            Verdict::Close { expected } => {
-                status(IconName::CircleCheck, theme.success, format!("Almost: {expected}"), cx)
-            }
-            Verdict::Wrong if *overridden => status(IconName::CircleCheck, theme.success, "Counted as correct", cx),
-            Verdict::Wrong => status(IconName::CircleX, theme.danger, "Not quite", cx)
-                .when(!*revealed, |this| this.child(self.reveal_button(g, i, cx)))
-                .child(
-                    Button::new(SharedString::from(format!("override-{g}-{i}")))
-                        .ghost()
-                        .xsmall()
-                        .label("I was right")
-                        .on_click(cx.listener(move |this, _, window, cx| {
-                            this.update_run(window, cx, |run, _| run.override_correct(g, i));
-                        })),
-                ),
+            Verdict::Correct => status(IconName::CircleCheck, theme.success, "Correct"),
+            Verdict::Close { expected } => status(
+                IconName::CircleCheck,
+                theme.warning,
+                format!("Almost: accepted with a typo, expected “{expected}”"),
+            ),
+            Verdict::Wrong if *overridden => status(IconName::CircleCheck, theme.success, "Counted as correct"),
+            Verdict::Wrong => status(IconName::CircleX, theme.danger, "Wrong").child(
+                Button::new(SharedString::from(format!("override-{g}-{i}")))
+                    .outline()
+                    .xsmall()
+                    .label("I was right")
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.update_run(window, cx, |run, _| run.override_correct(g, i));
+                    })),
+            ),
         })
     }
 
-    fn reveal_button(&self, g: usize, i: usize, cx: &mut Context<Self>) -> Button {
-        Button::new(SharedString::from(format!("reveal-{g}-{i}")))
-            .ghost()
-            .xsmall()
-            .label("Show answer")
-            .on_click(cx.listener(move |this, _, window, cx| this.update_run(window, cx, |run, _| run.reveal(g, i))))
-    }
-
-    /// A multiple-choice or richtig/falsch item. A wrong richtig/falsch pick gives the answer away,
-    /// so only multiple choice offers "Show answer".
+    /// A multiple-choice or richtig/falsch item. After a pick the right option is always highlighted.
     fn render_choice(&self, g: usize, i: usize, number: Div, run_item: &RunItem, cx: &mut Context<Self>) -> Div {
-        let (prompt, options, correct, hide_answer): (_, Vec<&str>, _, _) = match run_item.item {
+        let (prompt, options, correct): (_, Vec<&str>, _) = match run_item.item {
             Item::Choice { prompt, options, correct } => {
-                (prompt, options.iter().map(String::as_str).collect(), *correct, true)
+                (prompt, options.iter().map(String::as_str).collect(), *correct)
             }
-            Item::TrueFalse { prompt, answer } => {
-                (prompt, vec!["richtig", "falsch"], if *answer { 0 } else { 1 }, false)
-            }
+            Item::TrueFalse { prompt, answer } => (prompt, vec!["richtig", "falsch"], if *answer { 0 } else { 1 }),
             _ => unreachable!("only choice items are rendered as choices"),
         };
-        let (picked, revealed) = match run_item.answer {
-            Answer::Picked { option, revealed } => (Some(option), revealed || !hide_answer),
-            _ => (None, false),
+        let picked = match run_item.answer {
+            Answer::Picked { option } => Some(option),
+            _ => None,
         };
         let buttons: Vec<_> = options
             .into_iter()
@@ -418,18 +408,15 @@ impl LessonView {
                     }
                     Some(p) if p == o && o == correct => button.success(),
                     Some(p) if p == o => button.danger(),
-                    Some(_) if o == correct && revealed => button.success().outline(),
+                    Some(_) if o == correct => button.success().outline(),
                     Some(_) => button.outline().disabled(true),
                 }
             })
             .collect();
 
         let feedback = match picked {
-            Some(p) if p == correct => Some(status(IconName::CircleCheck, cx.theme().success, "Correct", cx)),
-            Some(_) => Some(
-                status(IconName::CircleX, cx.theme().danger, "Not quite", cx)
-                    .when(!revealed, |this| this.child(self.reveal_button(g, i, cx))),
-            ),
+            Some(p) if p == correct => Some(status(IconName::CircleCheck, cx.theme().success, "Correct")),
+            Some(_) => Some(status(IconName::CircleX, cx.theme().danger, "Wrong")),
             None => None,
         };
 
@@ -613,12 +600,14 @@ fn footer_bar(cx: &App) -> Div {
     h_flex().justify_between().gap_4().px_8().py_3().border_t_1().border_color(cx.theme().border)
 }
 
-fn status(icon: IconName, color: Hsla, text: impl Into<SharedString>, cx: &App) -> Div {
+/// The inline verdict, coloured like the drills' (`ui::drills::kit::verdict`).
+fn status(icon: IconName, color: Hsla, text: impl Into<SharedString>) -> Div {
     h_flex()
         .gap_2()
         .text_sm()
-        .child(Icon::new(icon).small().text_color(color))
-        .child(div().text_color(cx.theme().muted_foreground).child(text.into()))
+        .text_color(color)
+        .child(Icon::new(icon).small())
+        .child(div().font_weight(FontWeight::MEDIUM).child(text.into()))
 }
 
 /// Keeps the line breaks of a `Lesen` text (one dialogue turn per line) as markdown hard breaks.

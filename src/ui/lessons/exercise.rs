@@ -1,8 +1,9 @@
 //! State of one run through a lesson's exercises: which items are in it, what
 //! was answered, and the score. Rendering lives in [`super::lesson`].
 //!
-//! Every item gets one checked attempt, and only that attempt counts. Typed
-//! answers judged wrong can be overridden with "I was right". A pair in a
+//! Every item gets one checked attempt, and only that attempt counts. A wrong
+//! answer shows the right one straight away, as in the drills; typed answers
+//! judged wrong can be overridden with "I was right". A pair in a
 //! `Zuordnen` group counts as correct when it was matched without a wrong guess.
 
 use gpui_kit::component::input::InputState;
@@ -16,13 +17,11 @@ pub enum Answer {
     Open,
     Typed {
         verdict: Verdict,
-        revealed: bool,
         overridden: bool,
     },
     /// An option of a [`Item::Choice`], or `0` = richtig / `1` = falsch for an [`Item::TrueFalse`].
     Picked {
         option: usize,
-        revealed: bool,
     },
     /// A [`Item::Pair`] was matched; `missed` if a wrong guess came first.
     Matched {
@@ -191,21 +190,14 @@ impl Run {
             return false;
         }
         let verdict = check_typed(kind, &text, accepted);
-        item.answer = Answer::Typed { verdict, revealed: false, overridden: false };
+        item.answer = Answer::Typed { verdict, overridden: false };
         true
     }
 
     pub fn pick(&mut self, g: usize, i: usize, option: usize) {
         let item = &mut self.groups[g].items[i];
         if !item.is_answered() {
-            item.answer = Answer::Picked { option, revealed: false };
-        }
-    }
-
-    pub fn reveal(&mut self, g: usize, i: usize) {
-        match &mut self.groups[g].items[i].answer {
-            Answer::Typed { revealed, .. } | Answer::Picked { revealed, .. } => *revealed = true,
-            _ => {}
+            item.answer = Answer::Picked { option };
         }
     }
 
