@@ -27,12 +27,14 @@ summary = "Everyday food and drinks, with their articles."
 
 Any markdown works. These conventions keep lessons consistent:
 
-- `## Explanation`: short, with one idea per heading. Prefer tables to prose.
+- `## Explanation`: short, with one `###` subheading per idea. Prefer tables to prose.
 - `## Beispiele`: 5–10 example sentences in a German | English table.
 - `## Wortschatz` (vocabulary lessons and wherever new words appear): a table
   with the columns `Wort | Artikel | Plural | English` for nouns, or
-  `Verb | English` for verbs. Write the article in its own column so the
-  vocabulary can feed the article drill later.
+  `Verb | English` for verbs, or `Wort | English` for anything else (add columns
+  such as `Gegenteil` where useful). Write the article in its own column so the
+  vocabulary can feed the article drill later. For plural-only nouns, write `die`
+  and `(nur Plural)` in the plural column; for nouns without a plural, write `–`.
 - `> **Tipp:**` blockquotes for rules of thumb and common traps.
 
 ## Exercises
@@ -54,15 +56,21 @@ question, written as `prompt → answer`.
 
 - `Konjugiere`: the heading names the verb and tense, e.g. `### Konjugiere: sein (Präsens)`.
   Use the persons `ich`, `du`, `er/sie/es`, `wir`, `ihr`, `sie/Sie`, in that order.
-- `Zuordnen`: 5–8 pairs per group, with every right-hand side different.
+- `Zuordnen`: 5–8 pairs per group, with every right-hand side different. Pairs
+  can be German–English or German–German (e.g. opposites `groß = klein`).
 - `Lesen`: the group starts with the text (a short paragraph or dialogue) as a `>`
-  blockquote, followed by numbered questions about it. An answer of `richtig` or
+  blockquote, followed by numbered questions or sentence starts about it. Each `>`
+  line is shown as its own line, so write one dialogue turn per line, as
+  `> **Tom:** …`. An answer of `richtig` or
   `falsch` is shown as a true/false choice, an answer with a **bold** option as a
   multiple choice (`→ **Berlin** / Rom / Wien`), and anything else is a short typed
   answer checked like `Lücke`.
 - Separate alternative correct answers with ` | ` (in `Lücke`, `Übersetze`, `Ordne`,
   `Umformen`, `Konjugiere` and typed `Lesen` answers).
 - `Lücke` may contain several gaps: `1. Ich ___ aus Rom und ___ Italiener. → komme, bin`.
+  Each alternative is a complete answer for all gaps: `→ komme, bin | wohne, bin`.
+- The answer starts after the **last** `→`, so a prompt may contain arrows, but
+  answers must not.
 - A `(hint)` in parentheses at the end of the prompt is shown to the learner:
   `1. Du ___ Deutsch. (sprechen) → sprichst`.
 - Each lesson has 3–5 groups and 15–25 items, from easy to hard.

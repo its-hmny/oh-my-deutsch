@@ -251,8 +251,8 @@ fn parse_item(kind: ExerciseKind, item: &str) -> Result<Item, String> {
     }
 
     let (prompt, answer) = item
-        .split_once('→')
-        .or_else(|| item.split_once("->"))
+        .rsplit_once('→')
+        .or_else(|| item.rsplit_once("->"))
         .ok_or("expected `prompt → answer`")?;
     let (prompt, answer) = (prompt.trim().to_string(), answer.trim());
 
