@@ -1,10 +1,8 @@
 # Architecture
 
 This document is the source of truth for the scope, structure and conventions of
-oh-my-deutsch. Read it before you change anything outside a single UI pane.
-
-Parts of it describe the **intended** layout. The status column below and the
-[Status](../README.md#status) list in the README say what exists today.
+oh-my-deutsch. Read it before you change anything outside a single drill view.
+The [Status](../README.md#status) list in the README says what is built so far.
 
 ## Scope
 
@@ -37,108 +35,115 @@ Principles:
 ```
 content/
   drills/
-    nouns.toml            # Articles drill
-    prefix_verbs.toml     # Prefix verbs → meaning drill
-    irregular_verbs.toml  # Irregular verbs drill
-  lessons/                # later: syllabus split into per-lesson notes + exercises
+    nouns.toml             # Articles drill (280 nouns)
+    prefix_verbs.toml      # Prefix verbs drill (175 verbs, 24 base verbs)
+    irregular_verbs.toml   # Irregular verbs drill (244 verbs)
+  lessons/                 # later: syllabus split into per-lesson notes + exercises
 src/
-  main.rs                 # bootstrap: init GPUI Kit, open the main window
-  app.rs                  # root view: sidebar navigation + active pane
-  content/                # serde models + loaders for content/*.toml
-  practice/               # answer checking, session queue
-  store/                  # SQLite progress DB + Leitner SRS
+  main.rs                  # bootstrap: open the Store, parse content, open the window
+  app.rs                   # root view: sidebar navigation + active pane
+  content/mod.rs           # serde models + embedded TOML, `content::get()`
+  practice/
+    mod.rs                 # `Drill` enum (persisted ids)
+    check.rs               # answer checking: `check_form`, `check_meaning`
+    session.rs             # `Session`: the queue of items for one practice run
+  store/mod.rs             # SQLite progress DB + Leitner SRS, a gpui `Global`
   ui/
-    mod.rs                # shared page frame and small UI helpers
-    lessons.rs            # Lessons pane
-    drills.rs             # Drills pane: list of drills, opens one
-    drills/<drill>.rs     # one file per drill
+    mod.rs                 # shared `page` frame (title + description)
+    lessons.rs             # Lessons pane (placeholder)
+    drills/
+      mod.rs               # `DrillsPane`: drill list with stats, opens a drill
+      articles.rs          # Articles drill view
+      prefix_verbs.rs      # Prefix verbs drill view
+      irregular_verbs.rs   # Irregular verbs drill view
 ```
 
-| Module | Responsibility | Status |
-| --- | --- | --- |
-| `main.rs` | Starts the app, registers assets, opens the window. | Done |
-| `app.rs` | Root view. Owns the sidebar and the active `Section`, follows the OS light/dark appearance. | Done |
-| `content` | One serde struct per TOML schema below, plus a loader per file. Files are embedded with `include_str!` and parsed once at startup. Knows nothing about UI or progress. | Planned |
-| `practice` | Pure logic, no GPUI and no SQL: answer normalisation, exact and fuzzy matching, and the session queue that picks the next item. | Planned |
-| `store` | Opens the progress database, creates the schema, records answers, and answers "which items are due?" using the Leitner rules. | Planned |
-| `ui` | GPUI views only. A pane reads from `content`, asks `practice` to check an answer, and tells `store` the result. No answer-checking or SQL in UI code. | Shell done, drills planned |
+| Module | Responsibility |
+| --- | --- |
+| `main.rs` | Starts GPUI Kit, sets the `Store` global, calls `content::get()` once so a malformed content file fails at launch, opens the window. |
+| `app.rs` | Root view. Owns the sidebar, the active `Section` and the `DrillsPane` entity, and follows the OS light/dark appearance. |
+| `content` | One serde struct per TOML schema below. The files are embedded with `include_str!` and parsed once into a `OnceLock`; `content::get()` returns `&'static Content` with `nouns`, `prefix_verbs` and `irregular_verbs`. No UI and no progress. |
+| `practice` | Logic shared by every drill, with no GPUI and no SQL: the `Drill` ids, answer checking and the session queue. |
+| `store` | The progress database: records attempts, updates Leitner boxes, and reports item states and per-drill stats. |
+| `ui` | GPUI views only. A drill view reads `content::get()`, checks answers with `practice::check`, and drives a `practice::session::Session` against the `Store` global. No answer checking or SQL in UI code. |
 
-Dependency direction: `ui → practice → content`, and `ui → store`. `content`,
-`practice` and `store` never import from `ui`.
+Dependency direction: `ui → practice → store`, `ui → content`. `content`,
+`practice` and `store` never import from `ui` (apart from `store` using
+`gpui_kit::Global`).
 
 ### Dependencies
 
-- `gpui-kit = "=0.11.0"`, pinned exactly. It re-exports GPUI, so there is no
-  separate `gpui` dependency.
-- Planned: `serde` (derive) and `toml` for content, and `rusqlite` with the
-  `bundled` feature for progress.
+| Crate | Used for |
+| --- | --- |
+| `gpui-kit = "=0.11.0"` | UI. Pinned exactly; re-exports GPUI, so there is no separate `gpui` dependency. |
+| `serde`, `toml` | Parsing content. |
+| `rusqlite` (`bundled`) | Progress database, with SQLite compiled in. |
+| `dirs` | Finding the platform data directory. |
+| `strsim` | Levenshtein distance for meaning typos. |
+| `fastrand` | Shuffling unseen items in a session. |
 
-Ask before adding anything else. Small helpers such as an edit-distance
-function are written by hand rather than pulled in as a crate.
+Ask the owner before adding a crate.
 
 ## Content
 
-All content files live under `content/` and are embedded in the binary with
-`include_str!`, so the app needs no files at runtime. Editing a TOML file needs
-a rebuild.
+The TOML files are embedded in the binary, so the app reads no files at runtime
+and editing a TOML file needs a rebuild. `content::tests::content_parses` checks
+that every file parses (`cargo test`).
 
 Shared rules for every drill file:
 
 - One entry per line, as an inline table inside a single top-level array.
-- Entries are sorted alphabetically by their headword.
+- Entries are grouped under `#` comment headings: nouns by level and article
+  (`# ── A1 · der ──`), prefix verbs by base verb (`# --- bringen ---`).
+  Irregular verbs are a single alphabetical list. Add new entries to the
+  matching group.
 - `level` is one of `A1`, `A2`, `B1`, `B2`.
-- The headword (`word`, `verb` or `infinitive`; for nouns, `word` plus `article`) is the item's **key** in the
-  progress database. Keep keys unique within a file, and don't rename one
-  casually: renaming a key resets that item's progress.
 - A comment block at the top of each file documents its fields.
+- Each entry's key field identifies it in the progress database: `word` for
+  nouns, `verb` for prefix verbs, `infinitive` for irregular verbs. Keys must
+  be unique within a file. Renaming one resets that item's progress.
 
 ### `content/drills/nouns.toml` (Articles)
 
+Top-level array `nouns`, model `content::Noun`.
+
 ```toml
-nouns = [
-  { word = "Tisch", article = "der", plural = "Tische", en = "table", level = "A1" },
-  { word = "See", article = "die", plural = "Seen", en = "sea", level = "A2", hint = "the sea, not a lake" },
-]
+{ word = "Junge", article = "der", plural = "Jungen", en = "boy", level = "A1", hint = "ends in -e but masculine" },
 ```
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `word` | string | Singular, capitalised, no article. |
-| `article` | `der` \| `die` \| `das` | Article of the singular. |
-| `plural` | string, optional | Plural without article. The drill may show it; its article is always `die`. Omit for nouns with no plural. |
-| `en` | string | English gloss, shown to tell homographs apart. |
+| `word` | string | Singular, capitalised, no article. The key. |
+| `article` | `der` \| `die` \| `das` | Article of the singular (`content::Article`). |
+| `plural` | string, optional | Plural without article; its article is always `die`. Omit if there's no plural in common use. |
+| `en` | string | English gloss. |
 | `level` | `A1`–`B2` | |
-| `hint` | string, optional | Extra note shown after answering. |
-
-Homographs with different genders (der See / die See) are separate entries.
-Their key is `word` plus `article`, so both can coexist.
+| `hint` | string, optional | Only where a gender rule applies, e.g. "ends in -e but masculine". |
 
 ### `content/drills/prefix_verbs.toml` (Prefix verbs → meaning)
 
+Top-level array `verbs`, model `content::PrefixVerb`.
+
 ```toml
-verbs = [
-  { verb = "umbringen", base = "bringen", prefix = "um", separable = true, meanings = ["to kill"], example_de = "Er hat ihn umgebracht.", example_en = "He killed him.", level = "B1" },
-  { verb = "umfahren (trennbar)", base = "fahren", prefix = "um", separable = true, meanings = ["to knock down", "to run over"], example_de = "Er hat das Schild umgefahren.", example_en = "He knocked the sign over.", level = "B1" },
-  { verb = "umfahren (untrennbar)", base = "fahren", prefix = "um", separable = false, meanings = ["to drive around", "to bypass"], example_de = "Wir umfahren den Stau.", example_en = "We're driving around the traffic jam.", level = "B1" },
-]
+{ verb = "umbringen", base = "bringen", prefix = "um", separable = true, meanings = ["to kill", "to murder"], example_de = "Er hat ihn umgebracht.", example_en = "He killed him.", level = "B1" },
 ```
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `verb` | string | The prompt. If the same spelling is both separable and inseparable, there are two entries named `"<verb> (trennbar)"` and `"<verb> (untrennbar)"`. |
+| `verb` | string | The prompt and the key. If the same spelling exists as both separable and inseparable, there are two entries named `"<verb> (trennbar)"` and `"<verb> (untrennbar)"`, e.g. `umfahren`, `übersetzen`, `wiederholen`. |
 | `base` | string | Base verb without the prefix. |
-| `prefix` | string | The prefix, e.g. `um`, `ver`, `auf`. |
-| `separable` | bool | |
-| `meanings` | array of strings | Accepted English meanings, each starting with `to `. Put the most common first; it is the one shown as the answer. |
-| `example_de`, `example_en` | string | One example sentence and its translation, shown after answering. |
+| `prefix` | string | e.g. `um`, `ver`, `zurück`. |
+| `separable` | bool | `true` = trennbar (bringt … um), `false` = untrennbar. |
+| `meanings` | array of strings | Accepted English answers, each `"to ..."`, most common first. |
+| `example_de`, `example_en` | string | One example sentence and its translation. |
 | `level` | `A1`–`B2` | |
 
 ### `content/drills/irregular_verbs.toml` (Irregular verbs)
 
+Top-level array `verbs`, model `content::IrregularVerb`.
+
 ```toml
-verbs = [
-  { infinitive = "anfangen", en = "to begin, to start", kind = "strong", praeteritum = "fing an", partizip2 = "angefangen", auxiliary = "haben", present_3sg = "fängt an", level = "A1" },
-]
+{ infinitive = "anfangen", en = "to begin, to start", kind = "strong", praeteritum = "fing an", partizip2 = "angefangen", auxiliary = "haben", present_3sg = "fängt an", level = "A1" },
 ```
 
 | Field | Type | Notes |
@@ -153,94 +158,139 @@ verbs = [
 | `level` | `A1`–`B2` | |
 | `alt_praeteritum` | array of strings, optional | Other accepted Präteritum forms. |
 | `alt_partizip2` | array of strings, optional | Other accepted Partizip II forms. |
-| `note` | string, optional | Usage note shown after answering. |
+| `note` | string, optional | Usage note, e.g. when the auxiliary changes with meaning. |
+
+`IrregularVerb::praeteritum_forms()` and `partizip2_forms()` return the main
+form followed by the alternatives, ready to pass to `check_form`.
 
 ### `content/lessons/`
 
 Not designed yet. The plan is to split `Syllabus/` into one note per lesson with
-its exercises next to it. The coordinator thread will define the format.
+its exercises next to it. The format will be defined in the shared modules
+before any lesson UI is built.
 
 ## Practice
 
-`practice` holds the logic shared by every drill.
+### Drill ids
 
-**Normalisation**, applied to both the answer and each accepted form before
-comparing:
+`practice::Drill` is `Articles`, `PrefixVerbs` or `IrregularVerbs`.
+`Drill::as_str()` returns `articles`, `prefix_verbs` or `irregular_verbs`.
+These strings are stored in the database, so **never rename them**. Display
+titles and icons live in `ui/drills/mod.rs`.
 
-- trim, collapse inner whitespace, compare case-insensitively;
-- for English meanings, also drop a leading `to ` and any text in parentheses,
-  so `"turn (off)"` and `"to turn"` both match `"to turn (off)"`.
+### Answer checking (`practice/check.rs`)
 
-German answers must have the right umlauts and ß. `ae`/`oe`/`ue`/`ss` are not
-accepted as substitutes.
+Both functions return a `Verdict`: `Correct`, `Close { expected }` or `Wrong`.
+`Verdict::is_correct()` is true for `Correct` and `Close`.
 
-**Matching per drill:**
+- **`check_form(answer, accepted)`** checks German forms: articles, Präteritum,
+  Partizip II. It ignores case and surrounding or repeated whitespace, and lets
+  `ä`/`ö`/`ü`/`ß` be typed as `ae`/`oe`/`ue`/`ss`. Spelling must otherwise be
+  exact. It never returns `Close`.
+- **`check_meaning(answer, accepted)`** checks English meanings. On both sides
+  it lowercases, turns punctuation and parentheses into spaces, drops filler
+  words (`something`, `someone`, `somebody`, `sth`, `sb`, `oneself`, `one's`,
+  `a`, `an`, `the`) and a leading `to`. An exact match is `Correct`. Otherwise
+  the closest meaning within a Levenshtein typo budget is `Close { expected }`:
+  0 edits for up to 3 characters, 1 for 4–7, and 2 for longer meanings.
+  Anything else is `Wrong`.
 
-- Articles: exact match after normalisation.
-- Irregular verbs: Präteritum and Partizip II are checked separately, each
-  against the main form plus its `alt_*` forms. The item counts as correct only
-  if both are right.
-- Prefix verbs: the answer is correct if it matches any entry in `meanings`
-  exactly or within a small edit distance (a typo or two, scaled to length).
-  If it's rejected, the learner can press **I was right**, which records the
-  answer as correct.
+How each drill uses them:
 
-**Session queue:** a session draws due items first (oldest due first), then
-tops up with new items, lowest level first. An item answered wrong is shown
-again a few items later in the same session.
+- Articles: `check_form` against the noun's `article`.
+- Irregular verbs: `check_form` on the Präteritum and on the Partizip II
+  separately, each against its main and `alt_*` forms. The item is correct only
+  if both are.
+- Prefix verbs: `check_meaning` against `meanings`. On `Wrong`, the view offers
+  **I was right**, which records the item as correct.
 
-## Progress and spaced repetition
+### Sessions (`practice/session.rs`)
 
-Progress lives in a SQLite database opened with `rusqlite`, at
-`~/Library/Application Support/oh-my-deutsch/progress.sqlite3`. `store` creates
-the file and schema on first run. The database is never committed.
+`Session::new(drill, keys, &store, size)` builds the queue for one run from the
+drill's item keys. `DEFAULT_SIZE` is 20. Items are ordered:
 
-Items are identified by `(drill, key)`, where `drill` is `articles`,
-`prefix_verbs` or `irregular_verbs` and `key` is the headword described under
-[Content](#content).
+1. due items, most overdue first;
+2. never-seen items, in random order;
+3. the rest, weakest first (lowest box, then earliest due).
 
-Planned tables:
+The queue is then cut to `size`. `current()` returns the key to show (`None`
+when the session is over), and `remaining()` the number left.
 
-- `items(drill, key, box, due_at, last_seen_at, correct_count, wrong_count)`,
-  one row per item the learner has seen;
-- `answers(drill, key, answered_at, correct, overridden)`, an append-only log
-  for stats. `overridden` marks "I was right".
+`finish_current(&mut store, correct, answer)` records the result and moves on.
+Call it **after** the learner has seen the feedback, so that "I was right" can
+still flip `correct`. A wrong item is re-queued 3 positions later, or at the end
+if fewer remain. `answered` and `correct` count the session's results.
 
-**Leitner boxes.** There are five boxes. A new item enters box 1.
+## Progress and spaced repetition (`store`)
+
+`Store::open_default()` opens or creates
+`~/Library/Application Support/oh-my-deutsch/progress.db` (via `dirs::data_dir()`).
+`main.rs` registers the store as a gpui `Global`, so views use
+`cx.global::<Store>()` and `cx.global_mut::<Store>()`. Tests use
+`Store::open_in_memory()`. The database is never committed.
+
+Tables:
+
+- `attempts(id, drill, item, correct, answer, at)`: one row per answer, kept
+  forever, for stats.
+- `srs(drill, item, box, due_at)`: the current Leitner state per item, primary
+  key `(drill, item)`.
+
+`item` is the entry's key field and times are Unix seconds.
+
+**Leitner boxes.** `Store::record(drill, item, correct, answer)` logs the
+attempt and updates the box in one transaction. A correct answer moves the item
+up one box (box 5, `MAX_BOX`, is the top); a wrong one sends it to box 1. A
+first correct answer goes straight to box 2. The item is then due after its
+box's interval:
 
 | Box | Due again after |
 | --- | --- |
-| 1 | 1 day (wrong answers also come back later in the same session) |
-| 2 | 2 days |
-| 3 | 4 days |
-| 4 | 1 week |
-| 5 | 2 weeks |
+| 1 | immediately |
+| 2 | 1 day |
+| 3 | 3 days |
+| 4 | 7 days |
+| 5 | 21 days |
 
-A correct answer moves the item up one box (box 5 stays in box 5). A wrong
-answer sends it back to box 1. An item is due when `due_at` is in the past.
-Entries removed from a content file are ignored; their rows stay in the database.
+Queries:
+
+- `item_state(drill, item)` returns the `ItemState { leitner_box, due_at }`, or
+  `None` if the item has never been answered.
+- `item_states(drill)` returns all of them.
+- `stats(drill)` returns `DrillStats { attempts, correct, seen, mastered, due }`.
+  `mastered` counts items in box 5; `due` counts seen items whose review is due
+  now.
+
+Entries removed from a content file are simply never queued again; their rows
+stay in the database.
 
 ## Conventions
 
 ### Code
 
 - Keep it clear and simple. Prefer plain functions and structs over traits and
-  generics until there is a second user of an abstraction.
-- Follow the GPUI Kit Coding and Design Guides (the `gpui-kit` and
-  `gpui-kit-design-guides` skills) for UI work.
-- `cargo fmt` and `cargo clippy` clean before committing. `cargo build` must pass.
-- Tests are welcome where they're cheap and useful, such as checking that every
-  content file parses or testing answer matching. Don't write UI tests or
-  benchmarks.
+  generics until an abstraction has a second user.
+- For UI work, follow the GPUI Kit Coding and Design Guides (the `gpui-kit`,
+  `gpui-kit-design-guides` and `gpui-kit-field-notes` skills).
+- Run `cargo fmt`, `cargo clippy` and `cargo build` before committing; all three
+  must be clean.
+- Small, cheap unit tests are welcome where logic lives (`content`, `practice`,
+  `store`). Don't write UI tests or benchmarks.
 
-### Workflow
+### Ownership and workflow
 
-- Each drill's UI is built in its own T3 Code thread, on its own branch, in
-  `src/ui/drills/<drill>.rs`.
-- A **coordinator** thread owns the shared modules (`content`, `practice`,
-  `store`) and this structure. UI threads use those modules as they are. If one
-  needs a change, ask the coordinator rather than redesigning it.
+- The **coordinator** owns the shared modules and the structure: `content/`,
+  `practice/`, `store/`, `ui/drills/mod.rs`, `main.rs`, `app.rs`, the content
+  schemas and this document.
+- Each drill's UI is built in its own T3 Code thread on its own branch
+  (`ui/articles`, `ui/prefix-verbs`, `ui/irregular-verbs`). A drill thread edits
+  only its own file, `src/ui/drills/<drill>.rs`, or a submodule
+  `src/ui/drills/<drill>/` if it outgrows one file.
+- A drill view exposes `new(window, cx)` and a `Render` impl, which is what
+  `DrillsPane` expects. Until a drill is built, its view renders `coming_soon`.
+- If a drill thread needs a change to a shared module, it asks the owner rather
+  than making or redesigning it itself.
 - Agents commit to their own branch with clear messages and **never push**. The
   owner pushes and merges.
-- Update this document in the same change when you change a schema, a module's
-  responsibility or a convention.
+- If you change a schema, a module's responsibility or a convention, update this
+  document in the same change.
