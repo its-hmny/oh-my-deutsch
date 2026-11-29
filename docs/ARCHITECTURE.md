@@ -33,6 +33,10 @@ Principles:
 ## Module layout
 
 ```
+assets/
+  icon.png                 # 1024px app icon, the source for the others
+  icon.icns                # generated from icon.png, used by `cargo bundle`
+  logo-128.png             # sidebar header logo, embedded in app.rs
 content/
   drills/
     nouns.toml             # Articles drill (280 nouns)
@@ -61,7 +65,7 @@ src/
 | Module | Responsibility |
 | --- | --- |
 | `main.rs` | Starts GPUI Kit, sets the `Store` global, calls `content::get()` once so a malformed content file fails at launch, opens the window. |
-| `app.rs` | Root view. Owns the sidebar, the active `Section` and the `DrillsPane` entity, and follows the OS light/dark appearance. |
+| `app.rs` | Root view. Owns the sidebar (with the embedded `assets/logo-128.png` in its header), the active `Section` and the `DrillsPane` entity, and follows the OS light/dark appearance. |
 | `content` | One serde struct per TOML schema below. The files are embedded with `include_str!` and parsed once into a `OnceLock`; `content::get()` returns `&'static Content` with `nouns`, `prefix_verbs` and `irregular_verbs`. No UI and no progress. |
 | `practice` | Logic shared by every drill, with no GPUI and no SQL: the `Drill` ids, answer checking and the session queue. |
 | `store` | The progress database: records attempts, updates Leitner boxes, and reports item states and per-drill stats. |
@@ -83,6 +87,12 @@ Dependency direction: `ui → practice → store`, `ui → content`. `content`,
 | `fastrand` | Shuffling unseen items in a session. |
 
 Ask the owner before adding a crate.
+
+Packaging: `[package.metadata.bundle]` in `Cargo.toml` configures
+[cargo-bundle](https://github.com/burtonageo/cargo-bundle), an optional tool
+installed separately, not a dependency. `cargo bundle --release` builds
+`Oh My Deutsch.app` with `assets/icon.icns`. GPUI can't set the Dock icon at
+runtime, so `cargo run` shows a generic one.
 
 ## Content
 

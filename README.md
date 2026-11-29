@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon.png" width="160" alt="Oh My Deutsch"></p>
+
 # oh-my-deutsch
 
 Simple GUI tool to practice German with highly customized exercises. A personal
@@ -61,9 +63,23 @@ cargo run             # opens the main window
 cargo run --release   # faster, smoother UI
 ```
 
+### Build a macOS app (optional)
+
+`cargo run` shows a generic icon in the Dock, because GPUI has no API for
+setting the app icon at runtime. To get a real `Oh My Deutsch.app` with the
+project icon, build a bundle with
+[cargo-bundle](https://github.com/burtonageo/cargo-bundle), configured under
+`[package.metadata.bundle]` in `Cargo.toml`:
+
+```sh
+cargo install cargo-bundle   # once
+cargo bundle --release       # → target/release/bundle/osx/Oh My Deutsch.app
+```
+
 ## Layout
 
 ```
+assets/                    # icon.png (1024px source), icon.icns (app bundle), logo-128.png (sidebar)
 content/
   drills/                  # one TOML file per drill
   lessons/                 # later: per-lesson notes and exercises
