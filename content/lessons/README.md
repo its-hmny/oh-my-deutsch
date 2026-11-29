@@ -34,7 +34,7 @@ Any markdown works. These conventions keep lessons consistent:
   `Verb | English` for verbs, or `Wort | English` for anything else (add columns
   such as `Gegenteil` where useful). Write the article in its own column so the
   vocabulary can feed the article drill later. Write the plural bare, without
-  its article (`Äpfel`). Countries without an article stay out of noun tables.
+  its article (`Äpfel`); if it equals the singular, repeat it (`Sommer`). Countries without an article stay out of noun tables.
   For plural-only nouns, write `die`
   and `(nur Plural)` in the plural column; for nouns without a plural, write `–`.
 - `> **Tipp:**` blockquotes for rules of thumb and common traps.
