@@ -13,8 +13,12 @@ const RETRY_GAP: usize = 3;
 pub struct Session {
     drill: Drill,
     queue: VecDeque<String>,
+    /// Keys answered wrong at least once, in the order they were first missed.
+    missed: Vec<String>,
     pub answered: u32,
     pub correct: u32,
+    /// Distinct items answered correctly on their first attempt.
+    pub first_try: u32,
 }
 
 impl Session {
@@ -43,7 +47,7 @@ impl Session {
             .chain(rest.into_iter().map(|(_, _, key)| key))
             .take(size)
             .collect();
-        Ok(Self { drill, queue, answered: 0, correct: 0 })
+        Ok(Self { drill, queue, missed: Vec::new(), answered: 0, correct: 0, first_try: 0 })
     }
 
     pub fn drill(&self) -> Drill {
@@ -59,17 +63,30 @@ impl Session {
         self.queue.len()
     }
 
+    /// Keys answered wrong at least once in this session.
+    pub fn missed(&self) -> &[String] {
+        &self.missed
+    }
+
     /// Records the final outcome of the current item and moves on.
     ///
     /// Call this once the learner has seen the feedback, so an "I was right"
     /// override can flip `correct` first. Wrong items are re-queued in this session.
     pub fn finish_current(&mut self, store: &mut Store, correct: bool, answer: &str) -> store::Result<()> {
-        let Some(key) = self.queue.pop_front() else { return Ok(()) };
-        store.record(self.drill, &key, correct, answer)?;
+        let Some(key) = self.queue.front() else { return Ok(()) };
+        // Save first, so a failed write leaves the item queued and the score untouched.
+        store.record(self.drill, key, correct, answer)?;
+        let key = self.queue.pop_front().expect("checked above");
+
         self.answered += 1;
+        let first_attempt = !self.missed.contains(&key);
         if correct {
             self.correct += 1;
+            self.first_try += u32::from(first_attempt);
         } else {
+            if first_attempt {
+                self.missed.push(key.clone());
+            }
             self.queue.insert(RETRY_GAP.min(self.queue.len()), key);
         }
         Ok(())
@@ -97,6 +114,7 @@ mod tests {
         session.finish_current(&mut store, true, "x").unwrap(); // a
         session.finish_current(&mut store, true, "x").unwrap(); // c
         assert_eq!(session.current(), Some("b"));
-        assert_eq!((session.answered, session.correct), (3, 2));
+        assert_eq!((session.answered, session.correct, session.first_try), (3, 2, 2));
+        assert_eq!(session.missed(), ["b"]);
     }
 }

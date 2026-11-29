@@ -7,7 +7,6 @@
 //! The drill's buttons are not Tab stops: each has its own shortcut, and a
 //! focused button would also activate on `Enter` / `Space`, answering twice.
 
-use std::sync::Once;
 use std::time::Duration;
 
 use gpui_kit::component::{
@@ -38,19 +37,17 @@ const AUTO_ADVANCE: Duration = Duration::from_millis(1000);
 
 const ARTICLES: [Article; 3] = [Article::Der, Article::Die, Article::Das];
 
-fn bind_keys(cx: &mut App) {
-    static BOUND: Once = Once::new();
-    BOUND.call_once(|| {
-        cx.bind_keys([
-            KeyBinding::new("1", ChooseDer, Some(CONTEXT)),
-            KeyBinding::new("2", ChooseDie, Some(CONTEXT)),
-            KeyBinding::new("3", ChooseDas, Some(CONTEXT)),
-            KeyBinding::new("e", ToggleEnglish, Some(CONTEXT)),
-            // The binding listed last is the one shown in the key hints.
-            KeyBinding::new("space", Continue, Some(CONTEXT)),
-            KeyBinding::new("enter", Continue, Some(CONTEXT)),
-        ]);
-    });
+/// Registers the drill's key bindings; called once at startup via [`super::init`].
+pub(super) fn init(cx: &mut App) {
+    cx.bind_keys([
+        KeyBinding::new("1", ChooseDer, Some(CONTEXT)),
+        KeyBinding::new("2", ChooseDie, Some(CONTEXT)),
+        KeyBinding::new("3", ChooseDas, Some(CONTEXT)),
+        KeyBinding::new("e", ToggleEnglish, Some(CONTEXT)),
+        // The binding listed last is the one shown in the key hints.
+        KeyBinding::new("space", Continue, Some(CONTEXT)),
+        KeyBinding::new("enter", Continue, Some(CONTEXT)),
+    ]);
 }
 
 fn choose_action(article: Article) -> Box<dyn Action> {
@@ -62,7 +59,7 @@ fn choose_action(article: Article) -> Box<dyn Action> {
 }
 
 fn noun(word: &str) -> &'static Noun {
-    content::get().nouns.iter().find(|noun| noun.word == word).expect("session keys come from the noun list")
+    content::get().noun(word).expect("session keys come from the noun list")
 }
 
 enum Phase {
@@ -87,7 +84,6 @@ pub struct ArticlesDrill {
 
 impl ArticlesDrill {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        bind_keys(cx);
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window, cx);
         let mut this = Self {

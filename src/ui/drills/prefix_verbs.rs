@@ -4,7 +4,6 @@
 //! answer, Cmd+Enter (or "I was right") counts it as correct and moves on.
 //! Cmd+E reveals the example sentence before answering.
 
-use std::sync::Once;
 
 use gpui_kit::component::{
     ActiveTheme as _, Icon, IconName, Sizable as _,
@@ -28,19 +27,17 @@ const CONTEXT: &str = "PrefixVerbsDrill";
 
 actions!(prefix_verbs_drill, [ShowExample, NewSession]);
 
-fn bind_keys(cx: &mut App) {
-    static BIND: Once = Once::new();
-    BIND.call_once(|| {
-        cx.bind_keys([
-            KeyBinding::new("cmd-e", ShowExample, Some(CONTEXT)),
-            // Only reached on the summary screen: while the input is focused, its own Enter binding wins.
-            KeyBinding::new("enter", NewSession, Some(CONTEXT)),
-        ])
-    });
+/// Registers the drill's key bindings; called once at startup via [`super::init`].
+pub(super) fn init(cx: &mut App) {
+    cx.bind_keys([
+        KeyBinding::new("cmd-e", ShowExample, Some(CONTEXT)),
+        // Only reached on the summary screen: while the input is focused, its own Enter binding wins.
+        KeyBinding::new("enter", NewSession, Some(CONTEXT)),
+    ])
 }
 
 fn find_verb(key: &str) -> Option<&'static PrefixVerb> {
-    content::get().prefix_verbs.iter().find(|verb| verb.verb == key)
+    content::get().prefix_verb(key)
 }
 
 fn new_session(cx: &App) -> Result<Session, SharedString> {
@@ -67,7 +64,6 @@ pub struct PrefixVerbsDrill {
 
 impl PrefixVerbsDrill {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        bind_keys(cx);
         let input = cx.new(|cx| InputState::new(window, cx).placeholder("Type the English meaning…"));
         let input_subscription = cx.subscribe_in(&input, window, |this, _, event, window, cx| {
             if let InputEvent::PressEnter { secondary, .. } = event {
@@ -185,7 +181,7 @@ impl PrefixVerbsDrill {
             .gap_3()
             .items_center()
             .child(div().text_3xl().font_weight(FontWeight::SEMIBOLD).child(verb.verb.clone()))
-            .child(Tag::secondary().small().child(format!("{:?}", verb.level)));
+            .child(Tag::secondary().small().child(verb.level.as_str()));
 
         let hint = match &self.phase {
             Phase::Answering if self.example_revealed => {

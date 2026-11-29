@@ -17,6 +17,17 @@ pub enum Level {
     B2,
 }
 
+impl Level {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Level::A1 => "A1",
+            Level::A2 => "A2",
+            Level::B1 => "B1",
+            Level::B2 => "B2",
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Article {
@@ -117,6 +128,23 @@ pub struct Content {
     pub irregular_verbs: Vec<IrregularVerb>,
     /// Syllabus lessons, grouped into units.
     pub units: Vec<lessons::Unit>,
+}
+
+impl Content {
+    /// The noun whose `word` is `word` (the articles drill's item key).
+    pub fn noun(&self, word: &str) -> Option<&Noun> {
+        self.nouns.iter().find(|noun| noun.word == word)
+    }
+
+    /// The prefix verb whose `verb` is `verb` (the prefix verbs drill's item key).
+    pub fn prefix_verb(&self, verb: &str) -> Option<&PrefixVerb> {
+        self.prefix_verbs.iter().find(|entry| entry.verb == verb)
+    }
+
+    /// The irregular verb whose `infinitive` is `infinitive` (the irregular verbs drill's item key).
+    pub fn irregular_verb(&self, infinitive: &str) -> Option<&IrregularVerb> {
+        self.irregular_verbs.iter().find(|verb| verb.infinitive == infinitive)
+    }
 }
 
 pub fn get() -> &'static Content {

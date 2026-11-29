@@ -82,6 +82,13 @@ impl OpenDrill {
     }
 }
 
+/// Registers the drills' key bindings. Call once at startup.
+pub fn init(cx: &mut App) {
+    articles::init(cx);
+    prefix_verbs::init(cx);
+    irregular_verbs::init(cx);
+}
+
 pub struct DrillsPane {
     open: Option<OpenDrill>,
 }
@@ -159,13 +166,4 @@ impl Render for DrillsPane {
             )
             .child(div().flex_1().child(open.view()))
     }
-}
-
-/// Placeholder body for a drill whose UI hasn't been built yet.
-fn coming_soon(drill: Drill, cx: &App) -> Div {
-    page(
-        drill.title(),
-        format!("{} items loaded. The exercise UI is coming soon.", drill.item_count()),
-        cx,
-    )
 }

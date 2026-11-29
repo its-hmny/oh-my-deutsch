@@ -5,7 +5,6 @@
 //! goes to the next verb. After a wrong answer, ⌘Enter counts it as correct
 //! ("I was right") and goes on. ⌘E reveals the English meaning before answering.
 
-use std::sync::Once;
 
 use gpui_kit::component::{
     ActiveTheme as _, Icon, IconName, Sizable as _,
@@ -30,9 +29,9 @@ actions!(irregular_verbs, [ShowMeaning]);
 
 const CONTEXT: &str = "IrregularVerbsDrill";
 
-fn bind_keys(cx: &mut App) {
-    static BOUND: Once = Once::new();
-    BOUND.call_once(|| cx.bind_keys([KeyBinding::new("cmd-e", ShowMeaning, Some(CONTEXT))]));
+/// Registers the drill's key bindings; called once at startup via [`super::init`].
+pub(super) fn init(cx: &mut App) {
+    cx.bind_keys([KeyBinding::new("cmd-e", ShowMeaning, Some(CONTEXT))]);
 }
 
 enum Phase {
@@ -71,7 +70,6 @@ pub struct IrregularVerbsDrill {
 
 impl IrregularVerbsDrill {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        bind_keys(cx);
         let praeteritum = cx.new(|cx| InputState::new(window, cx));
         let partizip2 = cx.new(|cx| InputState::new(window, cx));
         let _subscriptions = [
@@ -136,7 +134,7 @@ impl IrregularVerbsDrill {
 
     fn current_verb(&self) -> Option<&'static IrregularVerb> {
         let key = self.session.as_ref()?.current()?;
-        content::get().irregular_verbs.iter().find(|verb| verb.infinitive == key)
+        content::get().irregular_verb(key)
     }
 
     fn press_enter(&mut self, from_praeteritum: bool, secondary: bool, window: &mut Window, cx: &mut Context<Self>) {
@@ -316,7 +314,7 @@ impl IrregularVerbsDrill {
     fn render_summary(&self, session: &Session, cx: &mut Context<Self>) -> Div {
         let verbs = content::get();
         let missed = self.missed.iter().filter_map(|key| {
-            let verb = verbs.irregular_verbs.iter().find(|verb| verb.infinitive == *key)?;
+            let verb = verbs.irregular_verb(key)?;
             Some(
                 h_flex()
                     .gap_4()
