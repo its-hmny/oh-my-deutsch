@@ -115,10 +115,24 @@ pub struct ExerciseGroup {
 #[derive(Clone, Debug)]
 pub enum Item {
     /// A typed answer. `prompt` has any trailing `(hint)` removed.
-    Typed { prompt: String, hint: Option<String>, accepted: Vec<String> },
-    Choice { prompt: String, options: Vec<String>, correct: usize },
-    TrueFalse { prompt: String, answer: bool },
-    Pair { left: String, right: String },
+    Typed {
+        prompt: String,
+        hint: Option<String>,
+        accepted: Vec<String>,
+    },
+    Choice {
+        prompt: String,
+        options: Vec<String>,
+        correct: usize,
+    },
+    TrueFalse {
+        prompt: String,
+        answer: bool,
+    },
+    Pair {
+        left: String,
+        right: String,
+    },
 }
 
 /// Loads every lesson, grouped into units in directory order.
@@ -133,10 +147,8 @@ pub fn load() -> Result<Vec<Unit>, String> {
     for dir in LESSONS_DIR.dirs() {
         let id = dir.path().to_string_lossy().into_owned();
         let number = id.split('-').next().unwrap_or_default().to_string();
-        let title = unit_titles
-            .iter()
-            .find(|(n, _)| *n == number)
-            .map_or_else(|| id.clone(), |(_, title)| title.clone());
+        let title =
+            unit_titles.iter().find(|(n, _)| *n == number).map_or_else(|| id.clone(), |(_, title)| title.clone());
 
         let mut lessons = Vec::new();
         for file in dir.files().filter(|f| f.path().extension().is_some_and(|ext| ext == "md")) {
@@ -250,10 +262,8 @@ fn parse_item(kind: ExerciseKind, item: &str) -> Result<Item, String> {
         return Ok(Item::Pair { left: left.trim().to_string(), right: right.trim().to_string() });
     }
 
-    let (prompt, answer) = item
-        .rsplit_once('→')
-        .or_else(|| item.rsplit_once("->"))
-        .ok_or("expected `prompt → answer`")?;
+    let (prompt, answer) =
+        item.rsplit_once('→').or_else(|| item.rsplit_once("->")).ok_or("expected `prompt → answer`")?;
     let (prompt, answer) = (prompt.trim().to_string(), answer.trim());
 
     if answer.contains("**") {
@@ -339,7 +349,10 @@ Some **markdown**.
         assert_eq!(lesson.item_count(), 7);
 
         let Item::Typed { prompt, hint, accepted } = &lesson.exercises[0].items[0] else { panic!() };
-        assert_eq!((prompt.as_str(), hint.as_deref(), accepted.as_slice()), ("Du ___ Deutsch.", Some("sprechen"), &["sprichst".to_string()][..]));
+        assert_eq!(
+            (prompt.as_str(), hint.as_deref(), accepted.as_slice()),
+            ("Du ___ Deutsch.", Some("sprechen"), &["sprichst".to_string()][..])
+        );
 
         let Item::Choice { options, correct, .. } = &lesson.exercises[1].items[0] else { panic!() };
         assert_eq!((options[*correct].as_str(), options.len()), ("das", 3));

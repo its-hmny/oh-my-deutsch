@@ -5,7 +5,6 @@
 //! goes to the next verb. After a wrong answer, ⌘Enter counts it as correct
 //! ("I was right") and goes on. ⌘E reveals the English meaning before answering.
 
-
 use gpui_kit::component::{
     ActiveTheme as _, Icon, IconName, Sizable as _,
     alert::Alert,

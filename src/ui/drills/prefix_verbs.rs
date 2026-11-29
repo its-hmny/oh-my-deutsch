@@ -4,7 +4,6 @@
 //! answer, Cmd+Enter (or "I was right") counts it as correct and moves on.
 //! Cmd+E reveals the example sentence before answering.
 
-
 use gpui_kit::component::{
     ActiveTheme as _, Icon, IconName, Sizable as _,
     button::{Button, ButtonVariants as _},

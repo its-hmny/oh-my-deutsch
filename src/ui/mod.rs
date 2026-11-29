@@ -10,16 +10,6 @@ pub fn page(title: impl Into<SharedString>, description: impl Into<SharedString>
         .size_full()
         .p_8()
         .gap_4()
-        .child(
-            div()
-                .text_2xl()
-                .font_weight(FontWeight::SEMIBOLD)
-                .child(title.into()),
-        )
-        .child(
-            div()
-                .text_sm()
-                .text_color(cx.theme().muted_foreground)
-                .child(description.into()),
-        )
+        .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child(title.into()))
+        .child(div().text_sm().text_color(cx.theme().muted_foreground).child(description.into()))
 }

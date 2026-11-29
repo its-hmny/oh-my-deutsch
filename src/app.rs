@@ -8,9 +8,8 @@ use std::sync::{Arc, LazyLock};
 use crate::ui::{drills::DrillsPane, lessons::LessonsPane};
 
 /// App logo shown in the sidebar header (the full-size icon lives in `assets/icon.png`).
-static LOGO: LazyLock<Arc<Image>> = LazyLock::new(|| {
-    Arc::new(Image::from_bytes(ImageFormat::Png, include_bytes!("../assets/logo-128.png").to_vec()))
-});
+static LOGO: LazyLock<Arc<Image>> =
+    LazyLock::new(|| Arc::new(Image::from_bytes(ImageFormat::Png, include_bytes!("../assets/logo-128.png").to_vec())));
 
 /// Top-level navigation sections shown in the sidebar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -64,23 +63,18 @@ impl OhMyDeutsch {
 
     fn render_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let items = Section::ALL.map(|section| {
-            SidebarMenuItem::new(section.label())
-                .icon(section.icon())
-                .active(self.section == section)
-                .on_click(cx.listener(move |this, _, _, cx| {
+            SidebarMenuItem::new(section.label()).icon(section.icon()).active(self.section == section).on_click(
+                cx.listener(move |this, _, _, cx| {
                     this.section = section;
                     cx.notify();
-                }))
+                }),
+            )
         });
 
         Sidebar::new("main-sidebar")
             .header(
-                SidebarHeader::new().child(
-                    h_flex()
-                        .gap_2()
-                        .child(img(LOGO.clone()).size_8().rounded_md())
-                        .child("Oh My Deutsch"),
-                ),
+                SidebarHeader::new()
+                    .child(h_flex().gap_2().child(img(LOGO.clone()).size_8().rounded_md()).child("Oh My Deutsch")),
             )
             .child(SidebarMenu::new().children(items))
     }

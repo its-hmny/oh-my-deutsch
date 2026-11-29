@@ -5,7 +5,9 @@
 pub enum Verdict {
     Correct,
     /// Counts as correct, but contains a typo; `expected` is the answer it matched.
-    Close { expected: String },
+    Close {
+        expected: String,
+    },
     Wrong,
 }
 
@@ -116,10 +118,7 @@ const FILLER_WORDS: &[&str] = &["something", "someone", "somebody", "sth", "sb",
 
 fn normalize_meaning(s: &str) -> String {
     let lowered = s.to_lowercase();
-    let cleaned: String = lowered
-        .chars()
-        .map(|c| if c.is_alphanumeric() || c == '\'' { c } else { ' ' })
-        .collect();
+    let cleaned: String = lowered.chars().map(|c| if c.is_alphanumeric() || c == '\'' { c } else { ' ' }).collect();
     let mut words: Vec<&str> = cleaned.split_whitespace().filter(|w| !FILLER_WORDS.contains(w)).collect();
     if words.first() == Some(&"to") {
         words.remove(0);

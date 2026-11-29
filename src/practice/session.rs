@@ -24,7 +24,12 @@ pub struct Session {
 impl Session {
     /// Picks up to `size` items from `keys`: due items first (most overdue
     /// first), then never-seen items in random order, then the weakest of the rest.
-    pub fn new(drill: Drill, keys: impl IntoIterator<Item = String>, store: &Store, size: usize) -> store::Result<Self> {
+    pub fn new(
+        drill: Drill,
+        keys: impl IntoIterator<Item = String>,
+        store: &Store,
+        size: usize,
+    ) -> store::Result<Self> {
         let states: HashMap<String, store::ItemState> = store.item_states(drill)?.into_iter().collect();
         let now = store::now();
 

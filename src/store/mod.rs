@@ -169,7 +169,10 @@ impl Store {
              FROM lesson_runs a GROUP BY lesson",
         )?;
         stmt.query_map([], |row| {
-            Ok((row.get(0)?, LessonProgress { runs: row.get(1)?, last_at: row.get(2)?, best: (row.get(3)?, row.get(4)?) }))
+            Ok((
+                row.get(0)?,
+                LessonProgress { runs: row.get(1)?, last_at: row.get(2)?, best: (row.get(3)?, row.get(4)?) },
+            ))
         })?
         .collect()
     }

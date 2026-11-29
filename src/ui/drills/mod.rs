@@ -120,16 +120,12 @@ impl DrillsPane {
                             .child(div().font_weight(FontWeight::MEDIUM).child(drill.title()))
                             .child(div().text_sm().text_color(cx.theme().muted_foreground).child(summary)),
                     )
-                    .child(
-                        Button::new(drill.as_str())
-                            .primary()
-                            .small()
-                            .label("Start")
-                            .on_click(cx.listener(move |this, _, window, cx| {
-                                this.open = Some(OpenDrill::new(drill, window, cx));
-                                cx.notify();
-                            })),
-                    )
+                    .child(Button::new(drill.as_str()).primary().small().label("Start").on_click(cx.listener(
+                        move |this, _, window, cx| {
+                            this.open = Some(OpenDrill::new(drill, window, cx));
+                            cx.notify();
+                        },
+                    )))
             })
             .collect();
 
