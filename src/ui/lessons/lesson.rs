@@ -83,6 +83,12 @@ impl LessonView {
         cx.notify();
     }
 
+    /// Starts the exercises, for `examples/screenshots.rs`.
+    #[cfg(feature = "screenshots")]
+    pub fn start_exercises(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.start_full(window, cx);
+    }
+
     fn start_full(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let run = Run::full(self.lesson, window, cx);
         self.start(run, window, cx);

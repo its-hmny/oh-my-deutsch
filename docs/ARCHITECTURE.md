@@ -284,6 +284,10 @@ stay in the database.
   `gpui-kit-design-guides` and `gpui-kit-field-notes` skills).
 - Run `cargo fmt`, `cargo clippy` and `cargo build` before committing; all three
   must be clean.
+- After any visible UI change, run `cargo screenshots` and commit the updated
+  `docs/screenshots/` in the same change, so they never go stale. A new screen
+  gets a scene in `examples/screenshots.rs`; drive it through the views'
+  `#[cfg(feature = "screenshots")]` navigation hooks, not by clicking coordinates.
 - Small, cheap unit tests are welcome where logic lives (`content`, `practice`,
   `store`). Don't write UI tests or benchmarks.
 
@@ -297,7 +301,8 @@ stay in the database.
   only its own file, `src/ui/drills/<drill>.rs`, or a submodule
   `src/ui/drills/<drill>/` if it outgrows one file.
 - A drill view exposes `new(window, cx)` and a `Render` impl, which is what
-  `DrillsPane` expects. Until a drill is built, its view renders `coming_soon`.
+  `DrillsPane` expects, and builds its screens from `ui/drills/kit.rs` so all
+  drills share one layout and key map.
 - If a drill thread needs a change to a shared module, it asks the owner rather
   than making or redesigning it itself.
 - Agents commit to their own branch with clear messages and **never push**. The

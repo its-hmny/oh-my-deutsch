@@ -26,7 +26,8 @@ use crate::content::{
     lessons::{Lesson, LessonKind, Unit},
 };
 use crate::store::{LessonProgress, Store};
-use lesson::{LessonEvent, LessonView};
+use lesson::LessonEvent;
+pub use lesson::LessonView;
 
 fn kind_label(kind: LessonKind) -> &'static str {
     match kind {
@@ -103,6 +104,20 @@ impl LessonsPane {
             },
         });
         self.show(Screen::Lesson { unit, index, view, _subscription: subscription }, cx);
+    }
+
+    /// Opens a lesson's reader, for `examples/screenshots.rs`.
+    #[cfg(feature = "screenshots")]
+    pub fn open(
+        &mut self,
+        unit: usize,
+        index: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Entity<LessonView> {
+        self.open_lesson(unit, index, window, cx);
+        let Screen::Lesson { view, .. } = &self.screen else { unreachable!("just opened a lesson") };
+        view.clone()
     }
 
     fn render_units(&self, cx: &mut Context<Self>) -> AnyElement {

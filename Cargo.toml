@@ -20,3 +20,11 @@ identifier = "dev.hmny.oh-my-deutsch"
 icon = ["assets/icon.icns", "assets/icon.png"]
 category = "Education"
 short_description = "Personal German practice: lessons and vocabulary drills."
+
+[features]
+# Builds `examples/screenshots.rs`, which renders the app's main screens to docs/screenshots/.
+screenshots = ["gpui-kit/test-support"]
+
+[[example]]
+name = "screenshots"
+required-features = ["screenshots"]

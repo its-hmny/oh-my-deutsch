@@ -109,6 +109,13 @@ impl DrillsPane {
         Self { open: None }
     }
 
+    /// Opens a drill, for `examples/screenshots.rs`.
+    #[cfg(feature = "screenshots")]
+    pub fn open(&mut self, drill: Drill, window: &mut Window, cx: &mut Context<Self>) {
+        self.open = Some(OpenDrill::new(drill, window, cx));
+        cx.notify();
+    }
+
     fn render_list(&self, cx: &mut Context<Self>) -> Div {
         let store = cx.global::<Store>();
         let entries: Vec<_> = Drill::ALL

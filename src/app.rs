@@ -61,6 +61,18 @@ impl OhMyDeutsch {
         }
     }
 
+    /// Navigation hooks for `examples/screenshots.rs`.
+    #[cfg(feature = "screenshots")]
+    pub fn show(&mut self, section: Section, cx: &mut Context<Self>) {
+        self.section = section;
+        cx.notify();
+    }
+
+    #[cfg(feature = "screenshots")]
+    pub fn panes(&self) -> (Entity<LessonsPane>, Entity<DrillsPane>) {
+        (self.lessons.clone(), self.drills.clone())
+    }
+
     fn render_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let items = Section::ALL.map(|section| {
             SidebarMenuItem::new(section.label()).icon(section.icon()).active(self.section == section).on_click(
