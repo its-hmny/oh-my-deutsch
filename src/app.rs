@@ -1,5 +1,5 @@
 use gpui_kit::component::{
-    ActiveTheme as _, IconName, h_flex,
+    ActiveTheme as _, IconName, Theme, h_flex,
     sidebar::{Sidebar, SidebarHeader, SidebarMenu, SidebarMenuItem},
 };
 use gpui_kit::*;
@@ -34,12 +34,21 @@ impl Section {
 /// Root view: a sidebar on the left, the active section's pane on the right.
 pub struct OhMyDeutsch {
     section: Section,
+    _appearance_subscription: Subscription,
 }
 
 impl OhMyDeutsch {
-    pub fn new() -> Self {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        // Follow the OS light/dark setting, now and whenever it changes.
+        Theme::sync_system_appearance(Some(window), cx);
+        let appearance_subscription = cx.observe_window_appearance(window, |_, window, cx| {
+            Theme::sync_system_appearance(Some(window), cx);
+            window.refresh();
+        });
+
         Self {
             section: Section::Lessons,
+            _appearance_subscription: appearance_subscription,
         }
     }
 

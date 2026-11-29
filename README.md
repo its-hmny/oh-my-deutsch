@@ -4,7 +4,10 @@ Simple GUI tool to practice German with highly customized exercises. A personal
 desktop app built with [GPUI](https://www.gpui.rs/)
 via [GPUI Kit](https://gpui-kit.com/).
 
-![Drills pane](docs/screenshots/drills.png)
+![Drills pane, light](docs/screenshots/drills.png)
+![Drills pane, dark](docs/screenshots/drills-dark.png)
+
+The app follows the macOS light/dark appearance and switches live when it changes.
 
 ## Prerequisites
 

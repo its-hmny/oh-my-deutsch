@@ -16,8 +16,10 @@ fn main() {
             ..Default::default()
         };
 
-        open_window(options, cx, |_, cx| cx.new(|_| app::OhMyDeutsch::new()))
-            .expect("failed to open the main window");
+        open_window(options, cx, |window, cx| {
+            cx.new(|cx| app::OhMyDeutsch::new(window, cx))
+        })
+        .expect("failed to open the main window");
         cx.activate(true);
     });
 }
