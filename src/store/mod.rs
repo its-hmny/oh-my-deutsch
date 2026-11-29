@@ -7,6 +7,7 @@
 //! a wrong answer sends it back to box 1. Each box has a review interval, and an
 //! item is *due* once that interval has passed since its last attempt.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -35,6 +36,15 @@ pub struct DrillStats {
     pub mastered: u32,
     /// Seen items whose review is due now.
     pub due: u32,
+}
+
+/// Results of a lesson's exercises across all runs.
+#[derive(Clone, Copy, Debug)]
+pub struct LessonProgress {
+    pub runs: u32,
+    /// Best score so far, as `(correct, total)`.
+    pub best: (u32, u32),
+    pub last_at: i64,
 }
 
 /// SRS state of one item.
@@ -85,6 +95,13 @@ impl Store {
                  box     INTEGER NOT NULL,
                  due_at  INTEGER NOT NULL,
                  PRIMARY KEY (drill, item)
+             );
+             CREATE TABLE IF NOT EXISTS lesson_runs (
+                 id      INTEGER PRIMARY KEY,
+                 lesson  TEXT    NOT NULL,
+                 correct INTEGER NOT NULL,
+                 total   INTEGER NOT NULL,
+                 at      INTEGER NOT NULL
              );",
         )?;
         Ok(Self { conn })
@@ -127,6 +144,32 @@ impl Store {
         let mut stmt = self.conn.prepare("SELECT item, box, due_at FROM srs WHERE drill = ?1")?;
         stmt.query_map(params![drill.as_str()], |row| {
             Ok((row.get(0)?, ItemState { leitner_box: row.get(1)?, due_at: row.get(2)? }))
+        })?
+        .collect()
+    }
+
+    /// Records a completed run through a lesson's exercises.
+    /// `lesson` is [`crate::content::lessons::Lesson::id`].
+    pub fn record_lesson_run(&mut self, lesson: &str, correct: u32, total: u32) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO lesson_runs (lesson, correct, total, at) VALUES (?1, ?2, ?3, ?4)",
+            params![lesson, correct, total, now()],
+        )?;
+        Ok(())
+    }
+
+    /// Progress of every lesson that has been run at least once, keyed by lesson id.
+    pub fn lesson_progress(&self) -> Result<HashMap<String, LessonProgress>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT lesson, COUNT(*), MAX(at),
+                    (SELECT correct FROM lesson_runs b WHERE b.lesson = a.lesson
+                     ORDER BY CAST(correct AS REAL) / MAX(total, 1) DESC, at DESC LIMIT 1),
+                    (SELECT total FROM lesson_runs b WHERE b.lesson = a.lesson
+                     ORDER BY CAST(correct AS REAL) / MAX(total, 1) DESC, at DESC LIMIT 1)
+             FROM lesson_runs a GROUP BY lesson",
+        )?;
+        stmt.query_map([], |row| {
+            Ok((row.get(0)?, LessonProgress { runs: row.get(1)?, last_at: row.get(2)?, best: (row.get(3)?, row.get(4)?) }))
         })?
         .collect()
     }
@@ -174,5 +217,17 @@ mod tests {
         let stats = store.stats(d).unwrap();
         assert_eq!((stats.attempts, stats.correct, stats.seen, stats.mastered), (13, 12, 1, 1));
         assert_eq!(store.stats(Drill::PrefixVerbs).unwrap().attempts, 0);
+    }
+
+    #[test]
+    fn lesson_runs() {
+        let mut store = Store::open_in_memory().unwrap();
+        store.record_lesson_run("01/a", 10, 20).unwrap();
+        store.record_lesson_run("01/a", 18, 20).unwrap();
+        store.record_lesson_run("01/a", 12, 20).unwrap();
+        let progress = store.lesson_progress().unwrap();
+        let a = progress["01/a"];
+        assert_eq!((a.runs, a.best), (3, (18, 20)));
+        assert!(!progress.contains_key("01/b"));
     }
 }

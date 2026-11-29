@@ -1,6 +1,8 @@
 //! Static learning content, embedded at compile time from `content/`.
 //!
-//! The TOML files are parsed once on first access; call [`get`] anywhere.
+//! The files are parsed once on first access; call [`get`] anywhere.
+
+pub mod lessons;
 
 use std::sync::OnceLock;
 
@@ -113,6 +115,8 @@ pub struct Content {
     pub nouns: Vec<Noun>,
     pub prefix_verbs: Vec<PrefixVerb>,
     pub irregular_verbs: Vec<IrregularVerb>,
+    /// Syllabus lessons, grouped into units.
+    pub units: Vec<lessons::Unit>,
 }
 
 pub fn get() -> &'static Content {
@@ -137,6 +141,7 @@ pub fn get() -> &'static Content {
             nouns: nouns.nouns,
             prefix_verbs: prefix.verbs,
             irregular_verbs: irregular.verbs,
+            units: lessons::load().unwrap_or_else(|err| panic!("invalid lesson: {err}")),
         }
     })
 }

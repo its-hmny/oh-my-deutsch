@@ -7,6 +7,7 @@ edition = "2024"
 dirs = "7.0.0"
 fastrand = "2.5.0"
 gpui-kit = "=0.11.0"
+include_dir = "0.7.4"
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0.229", features = ["derive"] }
 strsim = "0.11.1"

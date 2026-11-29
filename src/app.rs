@@ -40,6 +40,7 @@ impl Section {
 /// Root view: a sidebar on the left, the active section's pane on the right.
 pub struct OhMyDeutsch {
     section: Section,
+    lessons: Entity<LessonsPane>,
     drills: Entity<DrillsPane>,
     _appearance_subscription: Subscription,
 }
@@ -55,6 +56,7 @@ impl OhMyDeutsch {
 
         Self {
             section: Section::Lessons,
+            lessons: cx.new(|cx| LessonsPane::new(window, cx)),
             drills: cx.new(|cx| DrillsPane::new(window, cx)),
             _appearance_subscription: appearance_subscription,
         }
@@ -87,7 +89,7 @@ impl OhMyDeutsch {
 impl Render for OhMyDeutsch {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pane = match self.section {
-            Section::Lessons => LessonsPane.into_any_element(),
+            Section::Lessons => self.lessons.clone().into_any_element(),
             Section::Drills => self.drills.clone().into_any_element(),
         };
 

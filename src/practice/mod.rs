@@ -1,6 +1,7 @@
 //! Drill-agnostic practice logic: answer checking and session queues.
 
 pub mod check;
+pub mod lesson;
 pub mod session;
 
 /// Identifies a drill in the progress store. The string form is persisted, so don't rename it.

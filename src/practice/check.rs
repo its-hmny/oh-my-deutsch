@@ -56,6 +56,42 @@ pub fn check_meaning<'a>(answer: &str, accepted: impl IntoIterator<Item = &'a st
     }
 }
 
+/// Checks a German sentence (or a list of gap answers) against the accepted ones.
+///
+/// Like [`check_form`], plus punctuation is ignored. With `tolerate_typos`, a
+/// small edit distance (about one per ten letters) still counts, as [`Verdict::Close`].
+pub fn check_sentence<'a>(answer: &str, accepted: impl IntoIterator<Item = &'a str>, tolerate_typos: bool) -> Verdict {
+    let answer = normalize_sentence(answer);
+    if answer.is_empty() {
+        return Verdict::Wrong;
+    }
+
+    let mut best: Option<(usize, &str)> = None;
+    for sentence in accepted {
+        let candidate = normalize_sentence(sentence);
+        if candidate == answer {
+            return Verdict::Correct;
+        }
+        if tolerate_typos {
+            let distance = strsim::levenshtein(&candidate, &answer);
+            let budget = (candidate.chars().count() / 10).clamp(1, 4);
+            if distance <= budget && best.is_none_or(|(d, _)| distance < d) {
+                best = Some((distance, sentence));
+            }
+        }
+    }
+
+    match best {
+        Some((_, expected)) => Verdict::Close { expected: expected.to_string() },
+        None => Verdict::Wrong,
+    }
+}
+
+fn normalize_sentence(s: &str) -> String {
+    let cleaned: String = s.chars().map(|c| if c.is_alphanumeric() { c } else { ' ' }).collect();
+    fold_german(&cleaned)
+}
+
 fn typo_budget(word: &str) -> usize {
     match word.chars().count() {
         0..=3 => 0,
@@ -103,6 +139,19 @@ mod tests {
         assert_eq!(check_form("sendete", ["sandte", "sendete"]), Verdict::Correct);
         assert_eq!(check_form("gang", ["ging"]), Verdict::Wrong);
         assert_eq!(check_form("", ["ging"]), Verdict::Wrong);
+    }
+
+    #[test]
+    fn sentences() {
+        let accepted = ["Morgens trinkt sie Tee.", "Sie trinkt morgens Tee."];
+        assert_eq!(check_sentence("sie trinkt morgens tee", accepted, false), Verdict::Correct);
+        assert_eq!(check_sentence("Trinkt sie morgens Tee?", accepted, false), Verdict::Wrong);
+        assert_eq!(check_sentence("komme bin", ["komme, bin"], false), Verdict::Correct);
+        assert_eq!(
+            check_sentence("Ich möchte einen Kafee, bitte", ["Ich möchte einen Kaffee, bitte."], true),
+            Verdict::Close { expected: "Ich möchte einen Kaffee, bitte.".into() }
+        );
+        assert_eq!(check_sentence("Ich möchte einen Kafee", ["Ich möchte einen Kaffee."], false), Verdict::Wrong);
     }
 
     #[test]
