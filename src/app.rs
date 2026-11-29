@@ -92,6 +92,6 @@ impl Render for OhMyDeutsch {
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
             .child(self.render_sidebar(cx))
-            .child(div().flex_1().h_full().child(pane))
+            .child(div().flex_1().min_w_0().h_full().child(pane))
     }
 }
