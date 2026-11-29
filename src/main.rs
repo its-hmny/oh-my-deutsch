@@ -1,4 +1,11 @@
 mod app;
+// The shared modules are consumed piece by piece as the drill UIs land.
+#[allow(dead_code)]
+mod content;
+#[allow(dead_code)]
+mod practice;
+#[allow(dead_code)]
+mod store;
 mod ui;
 
 use gpui_kit::*;
@@ -6,6 +13,9 @@ use gpui_kit::*;
 fn main() {
     application().with_assets(assets::Assets).run(|cx| {
         init(cx);
+        cx.set_global(store::Store::open_default().expect("failed to open the progress database"));
+        // Parse the embedded content up front so a malformed file fails at launch.
+        content::get();
 
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::centered(None, size(px(1000.), px(680.)), cx)),
