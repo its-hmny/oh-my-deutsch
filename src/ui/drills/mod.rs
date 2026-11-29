@@ -2,10 +2,12 @@
 //!
 //! Each drill lives in its own submodule and exposes a view entity with
 //! `new(window, cx)`. Drills read content via `crate::content::get()` and
-//! progress via the `Store` global.
+//! progress via the `Store` global, and build their screens from [`kit`] so
+//! they all share one layout and key map.
 
 mod articles;
 mod irregular_verbs;
+mod kit;
 mod prefix_verbs;
 
 use gpui_kit::component::{
@@ -19,6 +21,13 @@ use gpui_kit::*;
 use super::page;
 use crate::practice::Drill;
 use crate::store::Store;
+
+// Shared by every drill; each handles them on its root element. Bindings in a
+// drill's own context, or a focused input's Enter, take precedence.
+actions!(drills, [RevealHint, NewSession]);
+
+/// Key context wrapping the open drill.
+const CONTEXT: &str = "Drill";
 
 impl Drill {
     pub fn title(self) -> &'static str {
@@ -84,9 +93,11 @@ impl OpenDrill {
 
 /// Registers the drills' key bindings. Call once at startup.
 pub fn init(cx: &mut App) {
+    cx.bind_keys([
+        KeyBinding::new("cmd-e", RevealHint, Some(CONTEXT)),
+        KeyBinding::new("enter", NewSession, Some(CONTEXT)),
+    ]);
     articles::init(cx);
-    prefix_verbs::init(cx);
-    irregular_verbs::init(cx);
 }
 
 pub struct DrillsPane {
@@ -145,8 +156,10 @@ impl Render for DrillsPane {
             .child(
                 h_flex()
                     .px_4()
-                    .pt_4()
+                    .py_2()
                     .gap_2()
+                    .border_b_1()
+                    .border_color(cx.theme().border)
                     .child(
                         Button::new("back-to-drills")
                             .ghost()
@@ -160,6 +173,6 @@ impl Render for DrillsPane {
                     )
                     .child(div().text_sm().text_color(cx.theme().muted_foreground).child(open.drill().title())),
             )
-            .child(div().flex_1().child(open.view()))
+            .child(div().flex_1().min_h_0().overflow_hidden().key_context(CONTEXT).child(open.view()))
     }
 }

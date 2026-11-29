@@ -3,67 +3,45 @@
 //!
 //! Keyboard flow: Tab moves between the two fields, Enter checks, then Enter
 //! goes to the next verb. After a wrong answer, ⌘Enter counts it as correct
-//! ("I was right") and goes on. ⌘E reveals the English meaning before answering.
+//! ("I was right") and goes on. ⌘E reveals the hint (the English meaning)
+//! before answering.
 
 use gpui_kit::component::{
-    ActiveTheme as _, Icon, IconName, Sizable as _,
-    alert::Alert,
-    button::{Button, ButtonVariants as _},
-    h_flex,
+    ActiveTheme as _, Icon, IconName, Sizable as _, h_flex,
     input::{Input, InputEvent, InputState},
-    kbd::Kbd,
-    progress::Progress,
     v_flex,
 };
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
+use super::kit::{self, Outcome};
+use super::{NewSession, RevealHint};
 use crate::content::{self, Auxiliary, IrregularVerb};
 use crate::practice::Drill;
 use crate::practice::check::check_form;
 use crate::practice::session::{DEFAULT_SIZE, Session};
 use crate::store::Store;
 
-actions!(irregular_verbs, [ShowMeaning]);
-
 const CONTEXT: &str = "IrregularVerbsDrill";
 
-/// Registers the drill's key bindings; called once at startup via [`super::init`].
-pub(super) fn init(cx: &mut App) {
-    cx.bind_keys([KeyBinding::new("cmd-e", ShowMeaning, Some(CONTEXT))]);
-}
-
 enum Phase {
-    Answering { meaning_shown: bool },
-    Feedback(Feedback),
-}
-
-/// The checked answer for the current verb.
-struct Feedback {
-    praeteritum: bool,
-    partizip2: bool,
-    /// The learner pressed "I was right".
-    overridden: bool,
-    /// This was the verb's first wrong answer this session.
-    first_miss: bool,
-}
-
-impl Feedback {
-    fn correct(&self) -> bool {
-        self.overridden || (self.praeteritum && self.partizip2)
-    }
+    Answering {
+        hint_shown: bool,
+    },
+    /// Whether each field was right.
+    Feedback {
+        praeteritum: bool,
+        partizip2: bool,
+    },
 }
 
 pub struct IrregularVerbsDrill {
-    /// `None` when the session couldn't be built from the store.
+    focus_handle: FocusHandle,
     session: Option<Session>,
     phase: Phase,
     praeteritum: Entity<InputState>,
     partizip2: Entity<InputState>,
-    /// Infinitives answered wrong at least once this session, in order.
-    missed: Vec<String>,
     error: Option<SharedString>,
-    new_session: FocusHandle,
     _subscriptions: [Subscription; 2],
 }
 
@@ -85,13 +63,12 @@ impl IrregularVerbsDrill {
         ];
 
         let mut this = Self {
+            focus_handle: cx.focus_handle(),
             session: None,
-            phase: Phase::Answering { meaning_shown: false },
+            phase: Phase::Answering { hint_shown: false },
             praeteritum,
             partizip2,
-            missed: Vec::new(),
             error: None,
-            new_session: cx.focus_handle(),
             _subscriptions,
         };
         this.start_session(window, cx);
@@ -107,16 +84,15 @@ impl IrregularVerbsDrill {
             }
             Err(err) => {
                 self.session = None;
-                self.error = Some(format!("Couldn’t load your progress: {err}.").into());
+                self.error = Some(format!("Couldn't load your progress: {err}").into());
             }
         }
-        self.missed.clear();
         self.show_current(window, cx);
     }
 
-    /// Resets the fields for the current verb, or focuses "New session" at the end.
+    /// Resets the fields for the current verb, or focuses the view once the session is over.
     fn show_current(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.phase = Phase::Answering { meaning_shown: false };
+        self.phase = Phase::Answering { hint_shown: false };
         for input in [&self.praeteritum, &self.partizip2] {
             input.update(cx, |input, cx| {
                 input.set_readonly(false, cx);
@@ -126,264 +102,145 @@ impl IrregularVerbsDrill {
         if self.current_verb().is_some() {
             self.praeteritum.update(cx, |input, cx| input.focus(window, cx));
         } else {
-            window.focus(&self.new_session, cx);
+            window.focus(&self.focus_handle, cx);
         }
         cx.notify();
     }
 
     fn current_verb(&self) -> Option<&'static IrregularVerb> {
-        let key = self.session.as_ref()?.current()?;
-        content::get().irregular_verb(key)
+        content::get().irregular_verb(self.session.as_ref()?.current()?)
     }
 
     fn press_enter(&mut self, from_praeteritum: bool, secondary: bool, window: &mut Window, cx: &mut Context<Self>) {
-        match &self.phase {
+        match self.phase {
             Phase::Answering { .. } if from_praeteritum && self.partizip2.read(cx).value().trim().is_empty() => {
                 self.partizip2.update(cx, |input, cx| input.focus(window, cx));
             }
             Phase::Answering { .. } => self.check(cx),
-            Phase::Feedback(feedback) => {
-                let overridden = secondary && !feedback.correct();
-                self.next(overridden, window, cx);
+            Phase::Feedback { praeteritum, partizip2 } => {
+                self.next(secondary || (praeteritum && partizip2), window, cx)
             }
         }
     }
 
     fn check(&mut self, cx: &mut Context<Self>) {
         let Some(verb) = self.current_verb() else { return };
-        let mut feedback = Feedback {
+        self.phase = Phase::Feedback {
             praeteritum: check_form(&self.praeteritum.read(cx).value(), verb.praeteritum_forms()).is_correct(),
             partizip2: check_partizip2(verb, &self.partizip2.read(cx).value()),
-            overridden: false,
-            first_miss: false,
         };
-        if !feedback.correct() && !self.missed.contains(&verb.infinitive) {
-            feedback.first_miss = true;
-            self.missed.push(verb.infinitive.clone());
-        }
         for input in [&self.praeteritum, &self.partizip2] {
             input.update(cx, |input, cx| input.set_readonly(true, cx));
         }
-        self.phase = Phase::Feedback(feedback);
         cx.notify();
     }
 
-    /// Records the current verb and moves on; `overridden` counts a wrong answer as correct.
-    fn next(&mut self, overridden: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let Phase::Feedback(feedback) = &mut self.phase else {
-            return;
-        };
-        feedback.overridden |= overridden;
-        let correct = feedback.correct();
-        if overridden && feedback.first_miss {
-            self.missed.pop();
-        }
-
+    /// Records the current verb with its final outcome and moves on.
+    fn next(&mut self, correct: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Phase::Feedback { .. } = self.phase else { return };
         let answer = format!("{} | {}", self.praeteritum.read(cx).value(), self.partizip2.read(cx).value());
-        if let Some(session) = &mut self.session {
-            self.error = session
-                .finish_current(cx.global_mut::<Store>(), correct, &answer)
-                .err()
-                .map(|err| format!("Couldn’t save your answer: {err}.").into());
+        if let Some(session) = &mut self.session
+            && let Err(err) = session.finish_current(cx.global_mut::<Store>(), correct, &answer)
+        {
+            self.error = Some(format!("Couldn't save your answer: {err}").into());
         }
         self.show_current(window, cx);
     }
 
-    fn show_meaning(&mut self, _: &ShowMeaning, _: &mut Window, cx: &mut Context<Self>) {
-        if let Phase::Answering { meaning_shown } = &mut self.phase {
-            *meaning_shown = true;
+    fn reveal_hint(&mut self, _: &RevealHint, _: &mut Window, cx: &mut Context<Self>) {
+        if let Phase::Answering { hint_shown } = &mut self.phase {
+            *hint_shown = true;
             cx.notify();
         }
     }
 
-    fn render_header(&self, session: &Session, cx: &App) -> Div {
-        // Wrong answers are re-queued, so progress is the share of verbs already done.
-        let done = session.correct as f32;
-        let progress = 100. * done / (done + session.remaining() as f32).max(1.);
-        v_flex()
-            .gap_2()
-            .child(
-                h_flex()
-                    .justify_between()
-                    .text_sm()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(format!("{} left", session.remaining()))
-                    .child(format!("{} of {} correct", session.correct, session.answered)),
-            )
-            .child(Progress::new("irregular-verbs-progress").value(progress))
+    fn on_new_session(&mut self, _: &NewSession, window: &mut Window, cx: &mut Context<Self>) {
+        if self.current_verb().is_none() {
+            self.start_session(window, cx);
+        }
     }
 
-    fn render_item(&self, verb: &IrregularVerb, cx: &mut Context<Self>) -> Div {
-        let feedback = match &self.phase {
-            Phase::Feedback(feedback) => Some(feedback),
-            Phase::Answering { .. } => None,
-        };
-        let meaning: AnyElement = match &self.phase {
-            Phase::Answering { meaning_shown: false } => h_flex()
-                .child(
-                    Button::new("show-meaning")
-                        .text()
-                        .small()
-                        .tab_stop(false)
-                        .label("Show meaning")
-                        .child(shortcut("cmd-e"))
-                        .on_click(cx.listener(|this, _, window, cx| this.show_meaning(&ShowMeaning, window, cx))),
-                )
-                .into_any_element(),
-            _ => div().text_color(cx.theme().muted_foreground).child(verb.en.clone()).into_any_element(),
+    fn render_item(&self, session: &Session, verb: &IrregularVerb, cx: &mut Context<Self>) -> Div {
+        let (hint, results) = match self.phase {
+            Phase::Answering { hint_shown } => {
+                let reveal = cx.listener(|this, _, window, cx| this.reveal_hint(&RevealHint, window, cx));
+                (Some(kit::hint(hint_shown, verb.en.clone(), reveal, cx)), None)
+            }
+            Phase::Feedback { praeteritum, partizip2 } => (None, Some((praeteritum, partizip2))),
         };
 
         v_flex()
             .gap_6()
-            .child(
-                v_flex()
-                    .gap_1()
-                    .items_start()
-                    .child(div().text_3xl().font_weight(FontWeight::SEMIBOLD).child(verb.infinitive.clone()))
-                    .child(meaning),
-            )
+            .child(kit::header("irregular-verbs", session, cx))
+            .child(kit::prompt(verb.infinitive.clone(), verb.level, div().children(hint)))
             .child(
                 v_flex()
                     .gap_4()
-                    .child(field(
-                        "Präteritum",
-                        "er/sie/es",
-                        &self.praeteritum,
-                        feedback.map(|f| (f.praeteritum, join_forms(verb.praeteritum_forms()))),
-                        cx,
-                    ))
-                    .child(field(
-                        "Partizip II",
-                        "",
-                        &self.partizip2,
-                        feedback.map(|f| (f.partizip2, join_forms(verb.partizip2_forms()))),
-                        cx,
-                    )),
+                    .child(field("Präteritum", "er/sie/es", &self.praeteritum, results.map(|r| r.0), cx))
+                    .child(field("Partizip II", "", &self.partizip2, results.map(|r| r.1), cx)),
             )
-            .child(match feedback {
-                Some(feedback) => self.render_feedback(verb, feedback, cx),
-                None => h_flex()
-                    .gap_4()
-                    .text_sm()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(hint("tab", "Switch field"))
-                    .child(hint("enter", "Check")),
-            })
+            .children(results.map(|(praeteritum, partizip2)| self.render_feedback(verb, praeteritum && partizip2, cx)))
     }
 
-    fn render_feedback(&self, verb: &IrregularVerb, feedback: &Feedback, cx: &mut Context<Self>) -> Div {
-        let summary =
-            format!("er {}, {}, {} {}", verb.present_3sg, verb.praeteritum, auxiliary(verb.auxiliary), verb.partizip2);
-        v_flex()
-            .gap_4()
-            .child(
-                v_flex()
-                    .gap_1()
-                    .pt_4()
-                    .border_t_1()
-                    .border_color(cx.theme().border)
-                    .child(div().font_weight(FontWeight::MEDIUM).child(summary))
-                    .children(
-                        verb.note
-                            .clone()
-                            .map(|note| div().text_sm().text_color(cx.theme().muted_foreground).child(note)),
-                    ),
-            )
-            .child(
-                h_flex()
-                    .gap_2()
-                    .child(
-                        Button::new("next")
-                            .primary()
-                            .label("Next")
-                            .child(shortcut("enter"))
-                            .on_click(cx.listener(|this, _, window, cx| this.next(false, window, cx))),
-                    )
-                    .when(!feedback.correct(), |row| {
-                        row.child(
-                            Button::new("i-was-right")
-                                .label("I was right")
-                                .child(shortcut("cmd-enter"))
-                                .on_click(cx.listener(|this, _, window, cx| this.next(true, window, cx))),
-                        )
-                    }),
-            )
+    fn render_feedback(&self, verb: &IrregularVerb, correct: bool, cx: &mut Context<Self>) -> Div {
+        let forms = format!(
+            "er {}, {}, {} {}",
+            verb.present_3sg,
+            join_forms(verb.praeteritum_forms()),
+            auxiliary(verb.auxiliary),
+            join_forms(verb.partizip2_forms())
+        );
+        let details = kit::details(cx)
+            .child(div().text_lg().font_weight(FontWeight::SEMIBOLD).child(verb.infinitive.clone()))
+            .child(kit::detail("Forms", forms, cx))
+            .child(kit::detail("English", verb.en.clone(), cx))
+            .children(verb.note.clone().map(|note| kit::detail("Note", note, cx)));
+
+        let outcome = if correct { Outcome::Correct } else { Outcome::Wrong };
+        let next = cx.listener(move |this, _, window, cx| this.next(correct, window, cx));
+        let override_ = (!correct).then(|| cx.listener(|this, _, window, cx| this.next(true, window, cx)));
+        v_flex().gap_4().child(kit::verdict(&outcome, cx)).child(details).child(kit::actions(next, override_))
     }
 
     fn render_summary(&self, session: &Session, cx: &mut Context<Self>) -> Div {
-        let verbs = content::get();
-        let missed = self.missed.iter().filter_map(|key| {
-            let verb = verbs.irregular_verb(key)?;
-            Some(
-                h_flex()
-                    .gap_4()
-                    .child(div().w_32().font_weight(FontWeight::MEDIUM).child(verb.infinitive.clone()))
-                    .child(format!("{}, {} {}", verb.praeteritum, auxiliary(verb.auxiliary), verb.partizip2)),
-            )
-        });
-        // Wrong verbs come back until answered right, so `correct` is the number of verbs.
-        let verb_count = session.correct as usize;
-        let first_try = verb_count.saturating_sub(self.missed.len());
-
-        v_flex()
-            .gap_6()
-            .child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child("Session complete"))
-                    .child(
-                        div()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(format!("{first_try} of {verb_count} verbs right on the first try")),
-                    ),
-            )
-            .when(!self.missed.is_empty(), |this| {
-                this.child(
-                    v_flex()
-                        .gap_2()
-                        .child(div().text_sm().font_weight(FontWeight::MEDIUM).child("To review"))
-                        .children(missed),
-                )
+        let review = session
+            .missed()
+            .iter()
+            .filter_map(|key| content::get().irregular_verb(key))
+            .map(|verb| {
+                let forms = format!("{}, {} {}", verb.praeteritum, auxiliary(verb.auxiliary), verb.partizip2);
+                (verb.infinitive.clone(), forms)
             })
-            .child(
-                h_flex().child(
-                    Button::new("new-session")
-                        .primary()
-                        .label("New session")
-                        .track_focus(&self.new_session)
-                        .on_click(cx.listener(|this, _, window, cx| this.start_session(window, cx))),
-                ),
-            )
+            .collect();
+        let new_session = cx.listener(|this, _, window, cx| this.start_session(window, cx));
+        kit::summary(Drill::IrregularVerbs, session, review, new_session, cx)
     }
 }
 
 impl Render for IrregularVerbsDrill {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let body = match (&self.session, self.current_verb()) {
-            (Some(session), Some(verb)) => {
-                v_flex().gap_8().child(self.render_header(session, cx)).child(self.render_item(verb, cx))
-            }
+        let body = match (self.session.as_ref(), self.current_verb()) {
+            (Some(session), Some(verb)) => self.render_item(session, verb, cx),
             (Some(session), None) => self.render_summary(session, cx),
             (None, _) => div(),
         };
 
-        v_flex().key_context(CONTEXT).on_action(cx.listener(Self::show_meaning)).size_full().items_center().p_8().child(
-            v_flex()
-                .w_full()
-                .max_w(px(480.))
-                .gap_4()
-                .children(self.error.clone().map(|err| Alert::error("irregular-verbs-error", err)))
-                .child(body),
-        )
+        div()
+            .size_full()
+            .key_context(CONTEXT)
+            .track_focus(&self.focus_handle)
+            .on_action(cx.listener(Self::reveal_hint))
+            .on_action(cx.listener(Self::on_new_session))
+            .child(kit::frame("irregular-verbs", self.error.clone(), body))
     }
 }
 
-/// A labelled input; after checking, `result` holds whether it was right and the accepted forms.
+/// A labelled input; after checking, `correct` says whether the field was right.
 fn field(
     label: &'static str,
     detail: &'static str,
     input: &Entity<InputState>,
-    result: Option<(bool, String)>,
+    correct: Option<bool>,
     cx: &App,
 ) -> Div {
     let theme = cx.theme();
@@ -394,27 +251,17 @@ fn field(
                 .gap_2()
                 .text_sm()
                 .child(div().font_weight(FontWeight::MEDIUM).child(label))
-                .child(div().text_color(theme.muted_foreground).child(detail)),
+                .child(div().text_color(theme.muted_foreground).child(detail))
+                .when_some(correct, |row, correct| {
+                    let (icon, color) = if correct {
+                        (IconName::CircleCheck, theme.success)
+                    } else {
+                        (IconName::CircleX, theme.danger)
+                    };
+                    row.child(Icon::new(icon).small().text_color(color))
+                }),
         )
-        .child(Input::new(input))
-        .children(result.map(|(correct, forms)| {
-            let (icon, color) =
-                if correct { (IconName::CircleCheck, theme.success) } else { (IconName::CircleX, theme.danger) };
-            h_flex()
-                .gap_1p5()
-                .text_sm()
-                .child(Icon::new(icon).small().text_color(color))
-                .child(div().text_color(color).child(if correct { "Correct" } else { "Wrong" }))
-                .when(!correct, |row| row.child(div().font_weight(FontWeight::MEDIUM).child(forms)))
-        }))
-}
-
-fn hint(keystroke: &'static str, label: &'static str) -> Div {
-    h_flex().gap_1p5().child(shortcut(keystroke)).child(label)
-}
-
-fn shortcut(keystroke: &'static str) -> Kbd {
-    Kbd::new(Keystroke::parse(keystroke).expect("valid keystroke"))
+        .child(Input::new(input).large())
 }
 
 fn join_forms<'a>(forms: impl Iterator<Item = &'a str>) -> String {
