@@ -266,6 +266,7 @@ fn main() {
 
     application().with_assets(assets::Assets).run(move |cx| {
         init(cx);
+        ui::theme::init(cx);
         ui::drills::init(cx);
         ui::chat::init(cx);
 

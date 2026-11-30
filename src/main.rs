@@ -15,6 +15,7 @@ use gpui_kit::*;
 fn main() {
     application().with_assets(assets::Assets).run(|cx| {
         init(cx);
+        ui::theme::init(cx);
         ui::drills::init(cx);
         ui::chat::init(cx);
         cx.set_global(store::Store::open_default().expect("failed to open the progress database"));
