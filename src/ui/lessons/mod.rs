@@ -30,11 +30,7 @@ use lesson::LessonEvent;
 pub use lesson::LessonView;
 
 fn kind_label(kind: LessonKind) -> &'static str {
-    match kind {
-        LessonKind::Grammar => "Grammar",
-        LessonKind::Vocabulary => "Vocabulary",
-        LessonKind::Conversation => "Conversation",
-    }
+    kind.label()
 }
 
 /// `"01-erste-schritte"` → `"Unit 01"`.

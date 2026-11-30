@@ -4,6 +4,7 @@ mod app;
 mod content;
 #[allow(dead_code)]
 mod practice;
+mod stats;
 #[allow(dead_code)]
 mod store;
 mod ui;

@@ -31,6 +31,16 @@ pub enum LessonKind {
     Conversation,
 }
 
+impl LessonKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            LessonKind::Grammar => "Grammar",
+            LessonKind::Vocabulary => "Vocabulary",
+            LessonKind::Conversation => "Conversation",
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Lesson {
     /// `"<unit dir>/<file stem>"`, e.g. `"01-erste-schritte/03-pronomen-und-sein"`.
