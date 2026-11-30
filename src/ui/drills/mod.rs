@@ -125,8 +125,7 @@ impl DrillsPane {
         Self { open: None }
     }
 
-    /// Opens a drill, for `examples/screenshots.rs`.
-    #[cfg(feature = "screenshots")]
+    /// Opens `drill` with a new session.
     pub fn open(&mut self, drill: Drill, window: &mut Window, cx: &mut Context<Self>) {
         self.open = Some(OpenDrill::new(drill, window, cx));
         cx.notify();
@@ -161,12 +160,13 @@ impl DrillsPane {
                             .child(div().font_weight(FontWeight::MEDIUM).child(drill.title()))
                             .child(div().text_sm().text_color(cx.theme().muted_foreground).child(summary)),
                     )
-                    .child(Button::new(drill.as_str()).primary().small().label("Start").on_click(cx.listener(
-                        move |this, _, window, cx| {
-                            this.open = Some(OpenDrill::new(drill, window, cx));
-                            cx.notify();
-                        },
-                    )))
+                    .child(
+                        Button::new(drill.as_str())
+                            .primary()
+                            .small()
+                            .label("Start")
+                            .on_click(cx.listener(move |this, _, window, cx| this.open(drill, window, cx))),
+                    )
             })
             .collect();
 

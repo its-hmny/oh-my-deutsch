@@ -5,6 +5,7 @@ use gpui_kit::component::{
 use gpui_kit::*;
 use std::sync::{Arc, LazyLock};
 
+use crate::practice::Drill;
 use crate::ui::{
     chat::{ChatPane, ChatPaneEvent},
     drills::DrillsPane,
@@ -28,7 +29,7 @@ pub enum Section {
 impl Section {
     const ALL: [Section; 4] = [Section::Lessons, Section::Drills, Section::Conversation, Section::Progress];
 
-    fn label(self) -> &'static str {
+    pub fn label(self) -> &'static str {
         match self {
             Section::Lessons => "Lessons",
             Section::Drills => "Drills",
@@ -110,17 +111,28 @@ impl OhMyDeutsch {
         self.chat.clone()
     }
 
+    /// Shows `section`, as its sidebar item does.
+    pub fn select(&mut self, section: Section, window: &mut Window, cx: &mut Context<Self>) {
+        self.section = section;
+        if section == Section::Conversation {
+            self.chat.update(cx, |chat, cx| chat.focus(window, cx));
+        }
+        cx.notify();
+    }
+
+    /// Starts a new session of `drill` in the Drills section.
+    pub fn start_drill(&mut self, drill: Drill, window: &mut Window, cx: &mut Context<Self>) {
+        self.section = Section::Drills;
+        self.drills.update(cx, |drills, cx| drills.open(drill, window, cx));
+        cx.notify();
+    }
+
     fn render_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let items = Section::ALL.map(|section| {
-            SidebarMenuItem::new(section.label()).icon(section.icon()).active(self.section == section).on_click(
-                cx.listener(move |this, _, window, cx| {
-                    this.section = section;
-                    if section == Section::Conversation {
-                        this.chat.update(cx, |chat, cx| chat.focus(window, cx));
-                    }
-                    cx.notify();
-                }),
-            )
+            SidebarMenuItem::new(section.label())
+                .icon(section.icon())
+                .active(self.section == section)
+                .on_click(cx.listener(move |this, _, window, cx| this.select(section, window, cx)))
         });
 
         Sidebar::new("main-sidebar")

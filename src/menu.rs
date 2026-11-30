@@ -1,0 +1,128 @@
+//! The menu bar and its shortcuts.
+//!
+//! The commands are app-level actions aimed at the main window's root view, so
+//! they work whatever has focus. A listener on the root view's element would
+//! miss them when nothing is focused, because the action then starts at the
+//! window root, above that element.
+
+use gpui_kit::component::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
+use gpui_kit::*;
+
+use crate::app::{OhMyDeutsch, Section};
+use crate::practice::Drill;
+
+actions!(
+    oh_my_deutsch,
+    [
+        Quit,
+        Hide,
+        HideOthers,
+        ShowAll,
+        Minimize,
+        Zoom,
+        ShowLessons,
+        ShowDrills,
+        ShowConversation,
+        ShowProgress,
+        StartArticles,
+        StartPrefixVerbs,
+        StartIrregularVerbs,
+    ]
+);
+
+/// Builds the menu bar for the main window, whose root view is `root`.
+///
+/// Closing that window quits the app, like Cmd+Q: there is no way to reopen it
+/// from the Dock.
+pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
+    cx.on_action(|_: &Quit, cx| cx.quit());
+    cx.on_action(|_: &Hide, cx| cx.hide());
+    cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
+    cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
+    on_root::<Minimize>(window, root, cx, |_, window, _| window.minimize_window());
+    on_root::<Zoom>(window, root, cx, |_, window, _| window.zoom_window());
+    on_root::<ShowLessons>(window, root, cx, |root, window, cx| root.select(Section::Lessons, window, cx));
+    on_root::<ShowDrills>(window, root, cx, |root, window, cx| root.select(Section::Drills, window, cx));
+    on_root::<ShowConversation>(window, root, cx, |root, window, cx| root.select(Section::Conversation, window, cx));
+    on_root::<ShowProgress>(window, root, cx, |root, window, cx| root.select(Section::Progress, window, cx));
+    on_root::<StartArticles>(window, root, cx, |root, window, cx| root.start_drill(Drill::Articles, window, cx));
+    on_root::<StartPrefixVerbs>(window, root, cx, |root, window, cx| root.start_drill(Drill::PrefixVerbs, window, cx));
+    on_root::<StartIrregularVerbs>(window, root, cx, |root, window, cx| {
+        root.start_drill(Drill::IrregularVerbs, window, cx)
+    });
+    cx.on_window_closed(|cx, _| {
+        if cx.windows().is_empty() {
+            cx.quit();
+        }
+    })
+    .detach();
+
+    // The menus copy their shortcuts from the keymap, so bind the keys first.
+    cx.bind_keys([
+        KeyBinding::new("cmd-q", Quit, None),
+        KeyBinding::new("cmd-h", Hide, None),
+        KeyBinding::new("alt-cmd-h", HideOthers, None),
+        KeyBinding::new("cmd-m", Minimize, None),
+        KeyBinding::new("cmd-1", ShowLessons, None),
+        KeyBinding::new("cmd-2", ShowDrills, None),
+        KeyBinding::new("cmd-3", ShowConversation, None),
+        KeyBinding::new("cmd-4", ShowProgress, None),
+        KeyBinding::new("shift-cmd-1", StartArticles, None),
+        KeyBinding::new("shift-cmd-2", StartPrefixVerbs, None),
+        KeyBinding::new("shift-cmd-3", StartIrregularVerbs, None),
+    ]);
+    cx.set_menus([
+        Menu::new("Oh My Deutsch").items([
+            MenuItem::action("Hide Oh My Deutsch", Hide),
+            MenuItem::action("Hide Others", HideOthers),
+            MenuItem::action("Show All", ShowAll),
+            MenuItem::separator(),
+            MenuItem::action("Quit Oh My Deutsch", Quit),
+        ]),
+        // The focused text field handles these; the OS actions keep the
+        // platform's own Edit items (dictation, emoji) alongside them.
+        Menu::new("Edit").items([
+            MenuItem::os_action("Undo", Undo, OsAction::Undo),
+            MenuItem::os_action("Redo", Redo, OsAction::Redo),
+            MenuItem::separator(),
+            MenuItem::os_action("Cut", Cut, OsAction::Cut),
+            MenuItem::os_action("Copy", Copy, OsAction::Copy),
+            MenuItem::os_action("Paste", Paste, OsAction::Paste),
+            MenuItem::os_action("Select All", SelectAll, OsAction::SelectAll),
+        ]),
+        Menu::new("Go").items([
+            MenuItem::action(Section::Lessons.label(), ShowLessons),
+            MenuItem::action(Section::Drills.label(), ShowDrills),
+            MenuItem::action(Section::Conversation.label(), ShowConversation),
+            MenuItem::action(Section::Progress.label(), ShowProgress),
+            MenuItem::separator(),
+            MenuItem::action("Articles Drill", StartArticles),
+            MenuItem::action("Prefix Verbs Drill", StartPrefixVerbs),
+            MenuItem::action("Irregular Verbs Drill", StartIrregularVerbs),
+        ]),
+        Menu::new("Window").items([MenuItem::action("Minimize", Minimize), MenuItem::action("Zoom", Zoom)]),
+    ]);
+}
+
+/// Runs `command` on the root view when action `A` fires.
+fn on_root<A: Action>(
+    window: AnyWindowHandle,
+    root: &Entity<OhMyDeutsch>,
+    cx: &mut App,
+    command: impl Fn(&mut OhMyDeutsch, &mut Window, &mut Context<OhMyDeutsch>) + 'static,
+) {
+    let root = root.downgrade();
+    let command = std::rc::Rc::new(command);
+    cx.on_action(move |_: &A, cx| {
+        let (root, command) = (root.clone(), command.clone());
+        // A key press or menu command dispatches while the window is being
+        // updated, and it can't be updated again until that finishes.
+        cx.defer(move |cx| {
+            window
+                .update(cx, |_, window, cx| {
+                    root.update(cx, |root, cx| command(root, window, cx)).ok();
+                })
+                .ok();
+        });
+    });
+}

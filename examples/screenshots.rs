@@ -253,9 +253,7 @@ fn open_lesson(root: &Root, window: &mut Window, cx: &mut App) -> Entity<ui::les
 }
 
 fn open_drill(root: &Root, drill: Drill, window: &mut Window, cx: &mut App) {
-    show(root, Section::Drills, cx);
-    let (_, drills) = root.read(cx).panes();
-    drills.update(cx, |drills, cx| drills.open(drill, window, cx));
+    root.update(cx, |root, cx| root.start_drill(drill, window, cx));
 }
 
 fn main() {
