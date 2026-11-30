@@ -67,11 +67,11 @@ pub fn error(err: impl std::fmt::Display, cx: &App) -> Div {
 
 /// Horizontal accuracy bars, one per category. Categories with too few
 /// answers are drawn muted and say so, rather than being hidden.
-pub fn accuracy_bars(id: &'static str, categories: &[Category], cx: &App) -> AnyElement {
+pub fn accuracy_bars(id: &'static str, categories: &[Category], color: Hsla, cx: &App) -> AnyElement {
     if categories.iter().all(|category| category.tally.answers == 0) {
         return empty("No answers in this period.", cx).into_any_element();
     }
-    let (color, foreground, muted) = (cx.theme().chart_1, cx.theme().foreground, cx.theme().muted_foreground);
+    let (foreground, muted) = (cx.theme().foreground, cx.theme().muted_foreground);
     let data: Vec<(SharedString, Tally)> =
         categories.iter().map(|category| (category.label.clone().into(), category.tally)).collect();
     let rows = data.len() as f32;
@@ -94,8 +94,7 @@ pub fn accuracy_bars(id: &'static str, categories: &[Category], cx: &App) -> Any
 }
 
 /// Horizontal count bars, e.g. items per Leitner box.
-pub fn count_bars(id: &'static str, data: Vec<(SharedString, u32)>, cx: &App) -> Div {
-    let color = cx.theme().chart_1;
+pub fn count_bars(id: &'static str, data: Vec<(SharedString, u32)>, color: Hsla) -> Div {
     let rows = data.len() as f32;
     let chart = BarChart::new(data)
         .id(id)
@@ -112,8 +111,7 @@ pub fn count_bars(id: &'static str, data: Vec<(SharedString, u32)>, cx: &App) ->
 }
 
 /// Vertical bars over time, one per bucket.
-pub fn time_bars(id: &'static str, data: Vec<(Bucket, f32)>, format: fn(f32) -> String, cx: &App) -> Div {
-    let color = cx.theme().chart_1;
+pub fn time_bars(id: &'static str, data: Vec<(Bucket, f32)>, format: fn(f32) -> String, color: Hsla) -> Div {
     let labels = data.len().min(6);
     let data: Vec<(SharedString, SharedString, f32)> =
         data.into_iter().map(|(bucket, value)| (bucket.label.into(), bucket.title.into(), value)).collect();
@@ -131,7 +129,7 @@ pub fn time_bars(id: &'static str, data: Vec<(Bucket, f32)>, format: fn(f32) -> 
 }
 
 /// First-try accuracy over time; buckets without answers are left out.
-pub fn accuracy_line(id: &'static str, data: Vec<(Bucket, Tally)>, cx: &App) -> AnyElement {
+pub fn accuracy_line(id: &'static str, data: Vec<(Bucket, Tally)>, color: Hsla, cx: &App) -> AnyElement {
     let data: Vec<(SharedString, SharedString, Tally)> = data
         .into_iter()
         .filter(|(_, tally)| tally.answers > 0)
@@ -154,15 +152,14 @@ pub fn accuracy_line(id: &'static str, data: Vec<(Bucket, Tally)>, cx: &App) -> 
         .x_tick_count(labels)
         .linear()
         .dot()
-        .stroke(cx.theme().chart_1)
+        .stroke(color)
         .tooltip_title(|(_, title, _)| title.clone())
         .tooltip_value(|(_, _, tally), _| format!("{} of {} right", tally.correct, tally.answers).into());
     div().w_full().h(rems(TIME_CHART)).child(chart).into_any_element()
 }
 
 /// An area over time, e.g. mastered items.
-pub fn count_area(id: &'static str, data: Vec<(Bucket, u32)>, cx: &App) -> Div {
-    let color = cx.theme().chart_1;
+pub fn count_area(id: &'static str, data: Vec<(Bucket, u32)>, color: Hsla) -> Div {
     let labels = data.len().min(6);
     let data: Vec<(SharedString, SharedString, u32)> =
         data.into_iter().map(|(bucket, count)| (bucket.label.into(), bucket.title.into(), count)).collect();
@@ -190,12 +187,13 @@ pub fn progress_row(
     label: impl Into<SharedString>,
     value: f32,
     numbers: String,
+    color: Hsla,
     cx: &App,
 ) -> Div {
     h_flex()
         .gap_4()
         .child(div().w(rems(10.)).flex_none().text_sm().child(label.into()))
-        .child(div().flex_1().min_w_0().child(Progress::new(id).small().value(value)))
+        .child(div().flex_1().min_w_0().child(Progress::new(id).small().color(color).value(value)))
         .child(
             div()
                 .w(rems(13.))

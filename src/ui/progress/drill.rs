@@ -8,7 +8,7 @@ use super::widgets::{Column, accuracy_bars, columns, count_area, count_bars, emp
 use crate::stats::drill::{Detail, DrillReport};
 use crate::stats::{MIN_ANSWERS, Tally};
 
-pub fn render(report: &DrillReport, cx: &App) -> Div {
+pub fn render(report: &DrillReport, color: Hsla, cx: &App) -> Div {
     let head = figures(
         [
             ("Seen", format!("{} / {}", report.seen, report.total)),
@@ -29,7 +29,7 @@ pub fn render(report: &DrillReport, cx: &App) -> Div {
     let unseen = report.total.saturating_sub(report.seen);
     let boxes = v_flex()
         .gap_2()
-        .child(count_bars("boxes", boxes, cx))
+        .child(count_bars("boxes", boxes, color))
         .child(div().text_sm().text_color(cx.theme().muted_foreground).child(format!("{unseen} not seen yet")));
 
     let trouble_rows: Vec<Vec<String>> = report
@@ -65,10 +65,15 @@ pub fn render(report: &DrillReport, cx: &App) -> Div {
         .child(head)
         .child(columns(
             section("Boxes", Some("Box 5 counts as mastered.".to_string()), boxes, cx),
-            section("Accuracy by level", Some(first_tries()), accuracy_bars("by-level", &report.by_level, cx), cx),
+            section(
+                "Accuracy by level",
+                Some(first_tries()),
+                accuracy_bars("by-level", &report.by_level, color, cx),
+                cx,
+            ),
         ))
-        .child(section("Mastered over time", None, count_area("mastery", report.mastery.clone(), cx), cx))
-        .children(detail(&report.detail, cx))
+        .child(section("Mastered over time", None, count_area("mastery", report.mastery.clone(), color), cx))
+        .children(detail(&report.detail, color, cx))
         .child(section(
             "Trouble items",
             Some("The items you got wrong most often in this period.".to_string()),
@@ -81,7 +86,7 @@ fn first_tries() -> String {
     format!("First tries in this period; a bar needs at least {MIN_ANSWERS} answers.")
 }
 
-fn detail(detail: &Detail, cx: &App) -> Vec<Div> {
+fn detail(detail: &Detail, color: Hsla, cx: &App) -> Vec<Div> {
     match detail {
         Detail::Articles { confusion, by_article, by_rule } => {
             let articles = ["der", "die", "das"];
@@ -107,7 +112,7 @@ fn detail(detail: &Detail, cx: &App) -> Vec<Div> {
                     section(
                         "Accuracy by article",
                         Some(first_tries()),
-                        accuracy_bars("by-article", by_article, cx),
+                        accuracy_bars("by-article", by_article, color, cx),
                         cx,
                     ),
                     section(
@@ -115,7 +120,7 @@ fn detail(detail: &Detail, cx: &App) -> Vec<Div> {
                         Some(
                             "Rules shared by at least 3 nouns; answers after showing the hint don't count.".to_string(),
                         ),
-                        accuracy_bars("by-rule", by_rule, cx),
+                        accuracy_bars("by-rule", by_rule, color, cx),
                         cx,
                     ),
                 ),
@@ -145,7 +150,7 @@ fn detail(detail: &Detail, cx: &App) -> Vec<Div> {
                 section(
                     "Accuracy by prefix",
                     Some("Prefixes with at least 5 verbs, weakest first.".to_string()),
-                    accuracy_bars("by-prefix", by_prefix, cx),
+                    accuracy_bars("by-prefix", by_prefix, color, cx),
                     cx,
                 ),
                 section("Separable or not", Some("First-try accuracy.".to_string()), split, cx),
@@ -162,17 +167,17 @@ fn detail(detail: &Detail, cx: &App) -> Vec<Div> {
                 section(
                     "Which part goes wrong",
                     Some("The auxiliary counts only when you typed one.".to_string()),
-                    accuracy_bars("parts", parts, cx),
+                    accuracy_bars("parts", parts, color, cx),
                     cx,
                 ),
-                section("Accuracy by verb kind", Some(first_tries()), accuracy_bars("by-kind", by_kind, cx), cx),
+                section("Accuracy by verb kind", Some(first_tries()), accuracy_bars("by-kind", by_kind, color, cx), cx),
             ),
             section(
                 "Accuracy by ablaut pattern",
                 Some(
                     "Stem vowels of infinitive–Präteritum–Partizip II, shared by at least 3 strong verbs.".to_string(),
                 ),
-                accuracy_bars("by-ablaut", by_ablaut, cx),
+                accuracy_bars("by-ablaut", by_ablaut, color, cx),
                 cx,
             ),
         ],

@@ -3,10 +3,11 @@
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
 
+use super::Tab;
 use super::widgets::{accuracy_line, empty, figures, percent, progress_row, section, time_bars};
 use crate::stats::Overview;
 
-pub fn render(overview: &Overview, cx: &App) -> Div {
+pub fn render(overview: &Overview, color: Hsla, cx: &App) -> Div {
     let streak = match overview.streak {
         1 => "1 day".to_string(),
         days => format!("{days} days"),
@@ -34,7 +35,7 @@ pub fn render(overview: &Overview, cx: &App) -> Div {
     let time = if minutes.iter().all(|(_, minutes)| *minutes == 0.) {
         empty("No timed sessions in this period.", cx).into_any_element()
     } else {
-        time_bars("time-practised", minutes, |minutes| format!("{minutes:.0} min"), cx).into_any_element()
+        time_bars("time-practised", minutes, |minutes| format!("{minutes:.0} min"), color).into_any_element()
     };
 
     let vocabulary = v_flex().gap_3().children(overview.vocabulary.iter().map(|vocabulary| {
@@ -45,6 +46,7 @@ pub fn render(overview: &Overview, cx: &App) -> Div {
             super::drill_label(vocabulary.drill),
             value,
             numbers,
+            Tab::Drill(vocabulary.drill).color(cx),
             cx,
         )
     }));
@@ -55,13 +57,13 @@ pub fn render(overview: &Overview, cx: &App) -> Div {
         .child(section(
             "Activity",
             Some("Drill answers and lesson exercises.".to_string()),
-            time_bars("activity", activity, |answers| format!("{answers:.0}"), cx),
+            time_bars("activity", activity, |answers| format!("{answers:.0}"), color),
             cx,
         ))
         .child(section(
             "Accuracy",
             Some("Right on the first try; retries in a session don't count.".to_string()),
-            accuracy_line("accuracy", accuracy, cx),
+            accuracy_line("accuracy", accuracy, color, cx),
             cx,
         ))
         .child(section(

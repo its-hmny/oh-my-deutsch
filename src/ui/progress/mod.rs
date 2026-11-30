@@ -58,6 +58,19 @@ impl Tab {
             Tab::Lessons => "progress-lessons",
         }
     }
+
+    /// The chart color for the tab's subject. The Overview's vocabulary bars reuse each drill's color, so
+    /// a drill keeps one color across tabs.
+    fn color(self, cx: &App) -> Hsla {
+        let theme = cx.theme();
+        match self {
+            Tab::Overview => theme.chart_1,
+            Tab::Lessons => theme.chart_2,
+            Tab::Drill(Drill::Articles) => theme.chart_3,
+            Tab::Drill(Drill::PrefixVerbs) => theme.chart_4,
+            Tab::Drill(Drill::IrregularVerbs) => theme.chart_5,
+        }
+    }
 }
 
 fn drill_label(drill: Drill) -> &'static str {
@@ -138,9 +151,9 @@ impl Render for ProgressPane {
         let tabs = self.render_tabs(cx);
         let tab = self.tab;
         let body = match self.report(cx.global::<Store>()) {
-            Ok(Report::Overview(report)) => overview::render(report, cx),
-            Ok(Report::Drill(report)) => drill::render(report, cx),
-            Ok(Report::Lessons(report)) => lessons::render(report, cx),
+            Ok(Report::Overview(report)) => overview::render(report, tab.color(cx), cx),
+            Ok(Report::Drill(report)) => drill::render(report, tab.color(cx), cx),
+            Ok(Report::Lessons(report)) => lessons::render(report, tab.color(cx), cx),
             Err(err) => widgets::error(err, cx),
         };
 

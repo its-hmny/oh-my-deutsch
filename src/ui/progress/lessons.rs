@@ -6,12 +6,13 @@ use gpui_kit::*;
 use super::widgets::{Column, accuracy_bars, columns, empty, progress_row, section, table};
 use crate::stats::lessons::LessonsReport;
 
-pub fn render(report: &LessonsReport, cx: &App) -> Div {
+pub fn render(report: &LessonsReport, color: Hsla, cx: &App) -> Div {
     let course = progress_row(
         "course",
         "A1 course",
         100. * report.done as f32 / report.total.max(1) as f32,
         format!("{} of {} lessons done", report.done, report.total),
+        color,
         cx,
     );
     if report.done == 0 {
@@ -73,6 +74,7 @@ pub fn render(report: &LessonsReport, cx: &App) -> Div {
             .child(
                 Progress::new(SharedString::from(format!("unit-{ix}")))
                     .small()
+                    .color(color)
                     .value(100. * unit.done as f32 / unit.lessons.len().max(1) as f32),
             )
             .child(table(format!("unit-table-{ix}"), &columns, rows, cx))
@@ -91,13 +93,13 @@ pub fn render(report: &LessonsReport, cx: &App) -> Div {
             section(
                 "Accuracy by exercise type",
                 Some("Scored runs in this period, weakest first.".to_string()),
-                accuracy_bars("by-exercise", &report.by_exercise, cx),
+                accuracy_bars("by-exercise", &report.by_exercise, color, cx),
                 cx,
             ),
             section(
                 "Accuracy by lesson kind",
                 Some("Scored runs in this period.".to_string()),
-                accuracy_bars("by-lesson-kind", &report.by_kind, cx),
+                accuracy_bars("by-lesson-kind", &report.by_kind, color, cx),
                 cx,
             ),
         ))
