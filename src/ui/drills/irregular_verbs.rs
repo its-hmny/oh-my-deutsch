@@ -80,7 +80,10 @@ impl IrregularVerbsDrill {
     fn start_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let keys = content::get().irregular_verbs.iter().map(|verb| verb.infinitive.clone());
         match Session::new(Drill::IrregularVerbs, keys, cx.global::<Store>(), DEFAULT_SIZE) {
-            Ok(session) => {
+            Ok(mut session) => {
+                if let Some(key) = super::take_pinned(Drill::IrregularVerbs, cx) {
+                    session.put_first(&key);
+                }
                 self.session = Some(session);
                 self.error = None;
             }

@@ -18,6 +18,12 @@ pub enum Level {
 }
 
 impl Level {
+    pub const ALL: [Level; 4] = [Level::A1, Level::A2, Level::B1, Level::B2];
+
+    pub fn parse(value: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|level| level.as_str() == value)
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Level::A1 => "A1",
@@ -125,6 +131,35 @@ impl IrregularVerb {
     }
 }
 
+/// An entry of `content/chat/topics.toml`: a card of the chat's Topic mode.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Topic {
+    /// Unique across topics and scenarios; persisted with each conversation.
+    pub key: String,
+    pub title: String,
+    pub level: Level,
+    /// The lesson id ([`lessons::Lesson::id`]) the topic practises.
+    pub lesson: Option<String>,
+    /// A hint for the Partner's first line.
+    pub opener: Option<String>,
+}
+
+/// An entry of `content/chat/scenarios.toml`: a role-play for the chat.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Scenario {
+    /// Unique across topics and scenarios; persisted with each conversation.
+    pub key: String,
+    pub title: String,
+    pub level: Level,
+    pub lesson: Option<String>,
+    /// Where and when the scene happens.
+    pub setting: String,
+    /// Who the Partner plays, including du or Sie.
+    pub partner_role: String,
+    /// Shown to the learner; the Partner wraps up once it's reached.
+    pub learner_goal: String,
+}
+
 /// All content shipped with the app.
 pub struct Content {
     pub nouns: Vec<Noun>,
@@ -132,6 +167,10 @@ pub struct Content {
     pub irregular_verbs: Vec<IrregularVerb>,
     /// Syllabus lessons, grouped into units.
     pub units: Vec<lessons::Unit>,
+    /// Chat topics.
+    pub topics: Vec<Topic>,
+    /// Chat role-play scenarios.
+    pub scenarios: Vec<Scenario>,
 }
 
 impl Content {
@@ -149,6 +188,14 @@ impl Content {
     pub fn irregular_verb(&self, infinitive: &str) -> Option<&IrregularVerb> {
         self.irregular_verbs.iter().find(|verb| verb.infinitive == infinitive)
     }
+
+    pub fn topic(&self, key: &str) -> Option<&Topic> {
+        self.topics.iter().find(|topic| topic.key == key)
+    }
+
+    pub fn scenario(&self, key: &str) -> Option<&Scenario> {
+        self.scenarios.iter().find(|scenario| scenario.key == key)
+    }
 }
 
 pub fn get() -> &'static Content {
@@ -162,24 +209,36 @@ pub fn get() -> &'static Content {
         struct Verbs<T> {
             verbs: Vec<T>,
         }
+        #[derive(Deserialize)]
+        struct Topics {
+            topics: Vec<Topic>,
+        }
+        #[derive(Deserialize)]
+        struct Scenarios {
+            scenarios: Vec<Scenario>,
+        }
 
-        let nouns: Nouns = parse("nouns.toml", include_str!("../../content/drills/nouns.toml"));
+        let nouns: Nouns = parse("drills/nouns.toml", include_str!("../../content/drills/nouns.toml"));
         let prefix: Verbs<PrefixVerb> =
-            parse("prefix_verbs.toml", include_str!("../../content/drills/prefix_verbs.toml"));
+            parse("drills/prefix_verbs.toml", include_str!("../../content/drills/prefix_verbs.toml"));
         let irregular: Verbs<IrregularVerb> =
-            parse("irregular_verbs.toml", include_str!("../../content/drills/irregular_verbs.toml"));
+            parse("drills/irregular_verbs.toml", include_str!("../../content/drills/irregular_verbs.toml"));
+        let topics: Topics = parse("chat/topics.toml", include_str!("../../content/chat/topics.toml"));
+        let scenarios: Scenarios = parse("chat/scenarios.toml", include_str!("../../content/chat/scenarios.toml"));
 
         Content {
             nouns: nouns.nouns,
             prefix_verbs: prefix.verbs,
             irregular_verbs: irregular.verbs,
             units: lessons::load().unwrap_or_else(|err| panic!("invalid lesson: {err}")),
+            topics: topics.topics,
+            scenarios: scenarios.scenarios,
         }
     })
 }
 
 fn parse<T: serde::de::DeserializeOwned>(name: &str, source: &str) -> T {
-    toml::from_str(source).unwrap_or_else(|err| panic!("invalid content/drills/{name}: {err}"))
+    toml::from_str(source).unwrap_or_else(|err| panic!("invalid content/{name}: {err}"))
 }
 
 #[cfg(test)]
@@ -206,6 +265,29 @@ mod tests {
                 "{}: strong verbs, and only they, have an ablaut",
                 verb.infinitive
             );
+        }
+    }
+
+    #[test]
+    fn chat_topics_are_consistent() {
+        let content = super::get();
+        assert!(!content.topics.is_empty() && !content.scenarios.is_empty());
+
+        let keys = content.topics.iter().map(|topic| &topic.key).chain(content.scenarios.iter().map(|s| &s.key));
+        let mut seen = std::collections::HashSet::new();
+        for key in keys {
+            assert!(seen.insert(key), "duplicate chat topic key {key}");
+        }
+
+        let lessons: Vec<&str> =
+            content.units.iter().flat_map(|unit| &unit.lessons).map(|lesson| lesson.id.as_str()).collect();
+        let links = content
+            .topics
+            .iter()
+            .filter_map(|t| t.lesson.as_ref())
+            .chain(content.scenarios.iter().filter_map(|s| s.lesson.as_ref()));
+        for lesson in links {
+            assert!(lessons.contains(&lesson.as_str()), "unknown lesson {lesson}");
         }
     }
 }

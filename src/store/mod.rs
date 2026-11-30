@@ -103,6 +103,48 @@ pub struct ItemState {
     pub due_at: i64,
 }
 
+/// A row of the chat history list.
+#[derive(Clone, Debug)]
+pub struct ConversationSummary {
+    pub id: i64,
+    pub title: String,
+    /// `free`, `topic`, `role_play` or `of_the_day`.
+    pub mode: String,
+    /// Topic or scenario key; `None` for a free chat.
+    pub topic: Option<String>,
+    pub level: String,
+    pub partner_session: Option<String>,
+    pub tutor_session: Option<String>,
+    pub updated_at: i64,
+    /// Learner messages.
+    pub turns: u32,
+    pub issues: u32,
+}
+
+/// One stored message of a conversation.
+#[derive(Clone, Debug)]
+pub struct ChatTurn {
+    pub id: i64,
+    /// `learner`, `partner`, `help_question` or `help_answer`.
+    pub role: String,
+    pub text: String,
+    /// The Tutor's JSON feedback, on learner turns once it has arrived.
+    pub feedback: Option<String>,
+}
+
+/// One issue the Tutor found in a learner message, as stored in `chat_issues`.
+#[derive(Clone, Debug)]
+pub struct ChatIssue {
+    pub original: String,
+    pub suggestion: String,
+    pub category: String,
+    /// `error` or `suggestion`.
+    pub severity: String,
+    pub explanation_de: String,
+    pub explanation_en: String,
+    pub lemma: Option<String>,
+}
+
 pub struct Store {
     conn: Connection,
     /// Bumped on every write, so views can cache what they derive from the store.
@@ -136,6 +178,41 @@ const MIGRATIONS: &[&str] = &[
          PRIMARY KEY (run_id, group_ix)
      );
      CREATE INDEX attempts_by_time ON attempts (at);",
+    // 2: chat history. IF NOT EXISTS because pre-merge builds of the chat branch created these in `init`.
+    "CREATE TABLE IF NOT EXISTS conversations (
+         id              INTEGER PRIMARY KEY,
+         title           TEXT    NOT NULL,
+         mode            TEXT    NOT NULL,
+         topic           TEXT,
+         level           TEXT    NOT NULL,
+         partner_session TEXT,
+         tutor_session   TEXT,
+         created_at      INTEGER NOT NULL,
+         updated_at      INTEGER NOT NULL
+     );
+     CREATE TABLE IF NOT EXISTS chat_turns (
+         id              INTEGER PRIMARY KEY,
+         conversation_id INTEGER NOT NULL,
+         seq             INTEGER NOT NULL,
+         role            TEXT    NOT NULL,
+         text            TEXT    NOT NULL,
+         feedback        TEXT,
+         at              INTEGER NOT NULL
+     );
+     CREATE INDEX IF NOT EXISTS chat_turns_by_conversation ON chat_turns (conversation_id, seq);
+     CREATE TABLE IF NOT EXISTS chat_issues (
+         id             INTEGER PRIMARY KEY,
+         turn_id        INTEGER NOT NULL,
+         original       TEXT    NOT NULL,
+         suggestion     TEXT    NOT NULL,
+         category       TEXT    NOT NULL,
+         severity       TEXT    NOT NULL,
+         explanation_de TEXT    NOT NULL,
+         explanation_en TEXT    NOT NULL,
+         lemma          TEXT,
+         at             INTEGER NOT NULL
+     );
+     CREATE INDEX IF NOT EXISTS chat_issues_by_turn ON chat_issues (turn_id);",
 ];
 
 /// The Leitner box after an answer: up one when correct (new items start in box 1), else back to 1.
@@ -353,6 +430,137 @@ impl Store {
         .collect()
     }
 
+    /// Starts a conversation and returns its id.
+    pub fn create_conversation(&mut self, title: &str, mode: &str, topic: Option<&str>, level: &str) -> Result<i64> {
+        let now = self.now();
+        self.conn.execute(
+            "INSERT INTO conversations (title, mode, topic, level, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?5)",
+            params![title, mode, topic, level, now],
+        )?;
+        Ok(self.conn.last_insert_rowid())
+    }
+
+    /// Saves the Claude Code session ids used to resume the conversation. `None` keeps the stored one.
+    pub fn set_chat_sessions(&mut self, id: i64, partner: Option<&str>, tutor: Option<&str>) -> Result<()> {
+        self.conn.execute(
+            "UPDATE conversations SET partner_session = COALESCE(?2, partner_session),
+                                      tutor_session = COALESCE(?3, tutor_session)
+             WHERE id = ?1",
+            params![id, partner, tutor],
+        )?;
+        Ok(())
+    }
+
+    /// Appends a message to a conversation and returns the turn id.
+    pub fn append_chat_turn(&mut self, conversation: i64, role: &str, text: &str) -> Result<i64> {
+        let now = self.now();
+        let tx = self.conn.transaction()?;
+        tx.execute(
+            "INSERT INTO chat_turns (conversation_id, seq, role, text, at)
+             VALUES (?1, (SELECT COALESCE(MAX(seq), 0) + 1 FROM chat_turns WHERE conversation_id = ?1), ?2, ?3, ?4)",
+            params![conversation, role, text, now],
+        )?;
+        let id = tx.last_insert_rowid();
+        tx.execute("UPDATE conversations SET updated_at = ?2 WHERE id = ?1", params![conversation, now])?;
+        tx.commit()?;
+        Ok(id)
+    }
+
+    /// Replaces the text of a turn, e.g. a Partner reply that was retried.
+    pub fn set_chat_turn_text(&mut self, turn: i64, text: &str) -> Result<()> {
+        self.conn.execute("UPDATE chat_turns SET text = ?2 WHERE id = ?1", params![turn, text])?;
+        Ok(())
+    }
+
+    /// Stores the Tutor's feedback on a learner turn, replacing any earlier feedback.
+    pub fn set_chat_feedback(&mut self, turn: i64, feedback_json: &str, issues: &[ChatIssue]) -> Result<()> {
+        let now = self.now();
+        let tx = self.conn.transaction()?;
+        tx.execute("UPDATE chat_turns SET feedback = ?2 WHERE id = ?1", params![turn, feedback_json])?;
+        tx.execute("DELETE FROM chat_issues WHERE turn_id = ?1", params![turn])?;
+        for issue in issues {
+            tx.execute(
+                "INSERT INTO chat_issues (turn_id, original, suggestion, category, severity,
+                                          explanation_de, explanation_en, lemma, at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                params![
+                    turn,
+                    issue.original,
+                    issue.suggestion,
+                    issue.category,
+                    issue.severity,
+                    issue.explanation_de,
+                    issue.explanation_en,
+                    issue.lemma,
+                    now
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Every conversation, most recently active first.
+    pub fn conversations(&self) -> Result<Vec<ConversationSummary>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT c.id, c.title, c.mode, c.topic, c.level, c.partner_session, c.tutor_session, c.updated_at,
+                    (SELECT COUNT(*) FROM chat_turns t WHERE t.conversation_id = c.id AND t.role = 'learner'),
+                    (SELECT COUNT(*) FROM chat_issues i JOIN chat_turns t ON t.id = i.turn_id
+                     WHERE t.conversation_id = c.id)
+             FROM conversations c ORDER BY c.updated_at DESC, c.id DESC",
+        )?;
+        stmt.query_map([], |row| {
+            Ok(ConversationSummary {
+                id: row.get(0)?,
+                title: row.get(1)?,
+                mode: row.get(2)?,
+                topic: row.get(3)?,
+                level: row.get(4)?,
+                partner_session: row.get(5)?,
+                tutor_session: row.get(6)?,
+                updated_at: row.get(7)?,
+                turns: row.get(8)?,
+                issues: row.get(9)?,
+            })
+        })?
+        .collect()
+    }
+
+    /// The messages of a conversation, in order.
+    pub fn chat_turns(&self, conversation: i64) -> Result<Vec<ChatTurn>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT id, role, text, feedback FROM chat_turns WHERE conversation_id = ?1 ORDER BY seq")?;
+        stmt.query_map(params![conversation], |row| {
+            Ok(ChatTurn { id: row.get(0)?, role: row.get(1)?, text: row.get(2)?, feedback: row.get(3)? })
+        })?
+        .collect()
+    }
+
+    /// Deletes a conversation with its messages and issues.
+    pub fn delete_conversation(&mut self, id: i64) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        tx.execute(
+            "DELETE FROM chat_issues WHERE turn_id IN (SELECT id FROM chat_turns WHERE conversation_id = ?1)",
+            params![id],
+        )?;
+        tx.execute("DELETE FROM chat_turns WHERE conversation_id = ?1", params![id])?;
+        tx.execute("DELETE FROM conversations WHERE id = ?1", params![id])?;
+        tx.commit()
+    }
+
+    /// The most frequent error categories since `since` (Unix seconds), most frequent first.
+    /// Suggestions don't count.
+    pub fn top_issue_categories(&self, since: i64, limit: usize) -> Result<Vec<(String, u32)>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT category, COUNT(*) AS n FROM chat_issues
+             WHERE severity = 'error' AND at >= ?1
+             GROUP BY category ORDER BY n DESC, category LIMIT ?2",
+        )?;
+        stmt.query_map(params![since, limit as i64], |row| Ok((row.get(0)?, row.get(1)?)))?.collect()
+    }
+
     pub fn stats(&self, drill: Drill) -> Result<DrillStats> {
         let (attempts, correct) = self.conn.query_row(
             "SELECT COUNT(*), COALESCE(SUM(correct), 0) FROM attempts WHERE drill = ?1",
@@ -451,5 +659,43 @@ mod tests {
         let before = store.revision();
         store.record(Drill::Articles, "Tisch", true, "der").unwrap();
         assert!(store.revision() > before);
+    }
+
+    #[test]
+    fn conversations() {
+        let mut store = Store::open_in_memory().unwrap();
+        let id = store.create_conversation("Im Café", "role_play", Some("cafe"), "A1").unwrap();
+        store.set_chat_sessions(id, Some("p-1"), None).unwrap();
+        store.set_chat_sessions(id, None, Some("t-1")).unwrap();
+
+        store.append_chat_turn(id, "partner", "Guten Tag!").unwrap();
+        let turn = store.append_chat_turn(id, "learner", "Ich möchte ein Kaffee.").unwrap();
+        let issue = |category: &str, severity: &str| ChatIssue {
+            original: "ein".into(),
+            suggestion: "einen".into(),
+            category: category.into(),
+            severity: severity.into(),
+            explanation_de: "Akkusativ".into(),
+            explanation_en: "Accusative".into(),
+            lemma: Some("Kaffee".into()),
+        };
+        store.set_chat_feedback(turn, "{}", &[issue("case", "error"), issue("style", "suggestion")]).unwrap();
+        // Feedback for the same turn replaces the old issues.
+        store.set_chat_feedback(turn, "{}", &[issue("case", "error")]).unwrap();
+
+        let list = store.conversations().unwrap();
+        assert_eq!(list.len(), 1);
+        let summary = &list[0];
+        assert_eq!((summary.turns, summary.issues), (1, 1));
+        assert_eq!((summary.partner_session.as_deref(), summary.tutor_session.as_deref()), (Some("p-1"), Some("t-1")));
+
+        let turns = store.chat_turns(id).unwrap();
+        assert_eq!(turns.iter().map(|t| t.role.as_str()).collect::<Vec<_>>(), ["partner", "learner"]);
+        assert_eq!(turns[1].feedback.as_deref(), Some("{}"));
+        assert_eq!(store.top_issue_categories(0, 3).unwrap(), [("case".to_string(), 1)]);
+
+        store.delete_conversation(id).unwrap();
+        assert!(store.conversations().unwrap().is_empty());
+        assert!(store.top_issue_categories(0, 3).unwrap().is_empty());
     }
 }

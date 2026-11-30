@@ -1,4 +1,5 @@
 mod app;
+mod chat;
 // The shared modules are consumed piece by piece as the drill UIs land.
 #[allow(dead_code)]
 mod content;
@@ -15,6 +16,7 @@ fn main() {
     application().with_assets(assets::Assets).run(|cx| {
         init(cx);
         ui::drills::init(cx);
+        ui::chat::init(cx);
         cx.set_global(store::Store::open_default().expect("failed to open the progress database"));
         // Parse the embedded content up front so a malformed file fails at launch.
         content::get();

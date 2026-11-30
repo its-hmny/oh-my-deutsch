@@ -13,6 +13,9 @@
 #[path = "../src/app.rs"]
 mod app;
 #[allow(dead_code)]
+#[path = "../src/chat/mod.rs"]
+mod chat;
+#[allow(dead_code)]
 #[path = "../src/content/mod.rs"]
 mod content;
 #[allow(dead_code)]
@@ -73,6 +76,14 @@ fn scenes() -> Vec<Vec<Step>> {
             Type("bin"),
             Key("enter"),
             Shot("lesson-exercises"),
+        ],
+        // Conversation: the start screen (past chats are empty in a fresh store).
+        vec![
+            Do(|root, _, cx| {
+                show(root, Section::Conversation, cx);
+                root.read(cx).chat().update(cx, |chat, cx| chat.assume_claude_ready(cx));
+            }),
+            Shot("conversation"),
         ],
         // Drills: the list, then each drill with its hint revealed and after a wrong answer.
         vec![Do(|root, _, cx| show(root, Section::Drills, cx)), Shot("drills")],
@@ -256,6 +267,7 @@ fn main() {
     application().with_assets(assets::Assets).run(move |cx| {
         init(cx);
         ui::drills::init(cx);
+        ui::chat::init(cx);
 
         cx.spawn(async move |cx| {
             for mode in [ThemeMode::Light, ThemeMode::Dark] {

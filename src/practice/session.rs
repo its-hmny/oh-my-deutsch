@@ -67,6 +67,13 @@ impl Session {
         })
     }
 
+    /// Moves `key` to the front of the queue, adding it if it wasn't drawn,
+    /// e.g. to practise a word the learner just got wrong in a chat.
+    pub fn put_first(&mut self, key: &str) {
+        self.queue.retain(|queued| queued != key);
+        self.queue.push_front(key.to_string());
+    }
+
     pub fn drill(&self) -> Drill {
         self.drill
     }
@@ -151,5 +158,15 @@ mod tests {
         let first_tries: Vec<_> = rows.iter().skip(2).map(|row| (row.item.as_str(), row.first_try)).collect();
         assert_eq!(first_tries, [("b", true), ("a", true), ("c", true), ("b", false)]);
         assert!(rows[2].session.is_some() && rows.iter().skip(2).all(|row| row.session == rows[2].session));
+    }
+
+    #[test]
+    fn put_first() {
+        let store = Store::open_in_memory().unwrap();
+        let mut session = Session::new(Drill::Articles, ["a", "b"].map(String::from), &store, 10).unwrap();
+        session.put_first("z");
+        assert_eq!((session.current(), session.remaining()), (Some("z"), 3));
+        session.put_first("b");
+        assert_eq!((session.current(), session.remaining()), (Some("b"), 3));
     }
 }

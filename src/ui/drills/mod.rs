@@ -91,6 +91,22 @@ impl OpenDrill {
     }
 }
 
+/// An item to show first in the next session of its drill, e.g. from a chat correction.
+#[derive(Default)]
+struct PinnedItem(Option<(Drill, String)>);
+
+impl Global for PinnedItem {}
+
+/// Takes the item pinned for `drill`, if any. A drill calls this when it builds a session.
+pub(super) fn take_pinned(drill: Drill, cx: &mut App) -> Option<String> {
+    let pinned = &mut cx.default_global::<PinnedItem>().0;
+    if pinned.as_ref().is_some_and(|(pinned_drill, _)| *pinned_drill == drill) {
+        pinned.take().map(|(_, key)| key)
+    } else {
+        None
+    }
+}
+
 /// Registers the drills' key bindings. Call once at startup.
 pub fn init(cx: &mut App) {
     cx.bind_keys([
@@ -112,6 +128,13 @@ impl DrillsPane {
     /// Opens a drill, for `examples/screenshots.rs`.
     #[cfg(feature = "screenshots")]
     pub fn open(&mut self, drill: Drill, window: &mut Window, cx: &mut Context<Self>) {
+        self.open = Some(OpenDrill::new(drill, window, cx));
+        cx.notify();
+    }
+
+    /// Opens `drill` with the item `key` first in its session.
+    pub fn open_with_item(&mut self, drill: Drill, key: String, window: &mut Window, cx: &mut Context<Self>) {
+        cx.set_global(PinnedItem(Some((drill, key))));
         self.open = Some(OpenDrill::new(drill, window, cx));
         cx.notify();
     }

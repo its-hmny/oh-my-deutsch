@@ -5,7 +5,12 @@ use gpui_kit::component::{
 use gpui_kit::*;
 use std::sync::{Arc, LazyLock};
 
-use crate::ui::{drills::DrillsPane, lessons::LessonsPane, progress::ProgressPane};
+use crate::ui::{
+    chat::{ChatPane, ChatPaneEvent},
+    drills::DrillsPane,
+    lessons::LessonsPane,
+    progress::ProgressPane,
+};
 
 /// App logo shown in the sidebar header (the full-size icon lives in `assets/icon.png`).
 static LOGO: LazyLock<Arc<Image>> =
@@ -16,16 +21,18 @@ static LOGO: LazyLock<Arc<Image>> =
 pub enum Section {
     Lessons,
     Drills,
+    Conversation,
     Progress,
 }
 
 impl Section {
-    const ALL: [Section; 3] = [Section::Lessons, Section::Drills, Section::Progress];
+    const ALL: [Section; 4] = [Section::Lessons, Section::Drills, Section::Conversation, Section::Progress];
 
     fn label(self) -> &'static str {
         match self {
             Section::Lessons => "Lessons",
             Section::Drills => "Drills",
+            Section::Conversation => "Conversation",
             Section::Progress => "Progress",
         }
     }
@@ -34,6 +41,7 @@ impl Section {
         match self {
             Section::Lessons => IconName::BookOpen,
             Section::Drills => IconName::LayoutDashboard,
+            Section::Conversation => IconName::Bot,
             Section::Progress => IconName::ChartPie,
         }
     }
@@ -44,8 +52,10 @@ pub struct OhMyDeutsch {
     section: Section,
     lessons: Entity<LessonsPane>,
     drills: Entity<DrillsPane>,
+    chat: Entity<ChatPane>,
     progress: Entity<ProgressPane>,
     _appearance_subscription: Subscription,
+    _chat_subscription: Subscription,
 }
 
 impl OhMyDeutsch {
@@ -57,12 +67,24 @@ impl OhMyDeutsch {
             window.refresh();
         });
 
+        let chat = cx.new(|cx| ChatPane::new(window, cx));
+        // "Practise in drill" on a chat correction opens that drill.
+        let chat_subscription = cx.subscribe_in(&chat, window, |this, _, event, window, cx| match event {
+            ChatPaneEvent::OpenDrill { drill, key } => {
+                this.section = Section::Drills;
+                this.drills.update(cx, |drills, cx| drills.open_with_item(*drill, key.clone(), window, cx));
+                cx.notify();
+            }
+        });
+
         Self {
             section: Section::Lessons,
             lessons: cx.new(|cx| LessonsPane::new(window, cx)),
             drills: cx.new(|cx| DrillsPane::new(window, cx)),
+            chat,
             progress: cx.new(|cx| ProgressPane::new(window, cx)),
             _appearance_subscription: appearance_subscription,
+            _chat_subscription: chat_subscription,
         }
     }
 
@@ -83,11 +105,19 @@ impl OhMyDeutsch {
         self.progress.clone()
     }
 
+    #[cfg(feature = "screenshots")]
+    pub fn chat(&self) -> Entity<ChatPane> {
+        self.chat.clone()
+    }
+
     fn render_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let items = Section::ALL.map(|section| {
             SidebarMenuItem::new(section.label()).icon(section.icon()).active(self.section == section).on_click(
-                cx.listener(move |this, _, _, cx| {
+                cx.listener(move |this, _, window, cx| {
                     this.section = section;
+                    if section == Section::Conversation {
+                        this.chat.update(cx, |chat, cx| chat.focus(window, cx));
+                    }
                     cx.notify();
                 }),
             )
@@ -107,6 +137,7 @@ impl Render for OhMyDeutsch {
         let pane = match self.section {
             Section::Lessons => self.lessons.clone().into_any_element(),
             Section::Drills => self.drills.clone().into_any_element(),
+            Section::Conversation => self.chat.clone().into_any_element(),
             Section::Progress => self.progress.clone().into_any_element(),
         };
 

@@ -81,7 +81,10 @@ impl ArticlesDrill {
     fn start_session(&mut self, cx: &mut Context<Self>) {
         let keys = content::get().nouns.iter().map(|noun| noun.word.clone());
         match Session::new(Drill::Articles, keys, cx.global::<Store>(), DEFAULT_SIZE) {
-            Ok(session) => {
+            Ok(mut session) => {
+                if let Some(key) = super::take_pinned(Drill::Articles, cx) {
+                    session.put_first(&key);
+                }
                 self.session = Some(session);
                 self.error = None;
             }

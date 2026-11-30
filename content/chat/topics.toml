@@ -1,0 +1,34 @@
+# Conversation topics: the cards of the chat's Topic mode and the pool for the
+# topic of the day (together with scenarios.toml).
+#
+# Fields:
+#   key     identifier, stored with each conversation. Unique across topics.toml
+#           and scenarios.toml. Never rename: past chats would lose their topic.
+#   title   card title, in German.
+#   level   lowest CEFR level the topic suits: A1, A2, B1 or B2.
+#   lesson  optional lesson id ("<unit dir>/<file stem>") the topic practises.
+#   opener  optional hint for the Partner's first line.
+
+topics = [
+# ── A1 · Erste Schritte ──
+{ key = "kennenlernen", title = "Sich kennenlernen", level = "A1", lesson = "01-erste-schritte/07-sich-vorstellen", opener = "Stell dich kurz vor und frag, wie die Person heißt und woher sie kommt." },
+{ key = "laender-sprachen", title = "Länder & Sprachen", level = "A1", lesson = "01-erste-schritte/05-laender-und-sprachen", opener = "Frag, welche Sprachen die Person spricht." },
+
+# ── A1 · Menschen & Dinge ──
+{ key = "familie", title = "Meine Familie", level = "A1", lesson = "02-menschen-und-dinge/02-die-familie", opener = "Erzähl mir von deiner Familie!" },
+{ key = "meine-wohnung", title = "Meine Wohnung", level = "A1", lesson = "02-menschen-und-dinge/05-gegenstaende-im-alltag", opener = "Frag, wie die Wohnung der Person aussieht und was in ihrem Zimmer steht." },
+
+# ── A1 · Alltag ──
+{ key = "tagesablauf", title = "Mein Tagesablauf", level = "A1", lesson = "03-alltag/04-der-tagesablauf", opener = "Frag, wann die Person morgens aufsteht und was sie dann macht." },
+{ key = "wochenende", title = "Das Wochenende", level = "A1", lesson = "03-alltag/01-wochentage-monate-jahreszeiten", opener = "Frag, was die Person am Wochenende gemacht hat oder machen will." },
+{ key = "hobbys", title = "Hobbys & Freizeit", level = "A1", lesson = "03-alltag/08-hobbys-und-freizeit", opener = "Frag, was die Person in ihrer Freizeit gern macht." },
+{ key = "jahreszeiten-wetter", title = "Jahreszeiten & Wetter", level = "A1", lesson = "03-alltag/01-wochentage-monate-jahreszeiten", opener = "Frag nach der Lieblingsjahreszeit der Person." },
+
+# ── A1 · Essen & Trinken ──
+{ key = "essen", title = "Essen & Trinken", level = "A1", lesson = "04-essen-und-trinken/01-lebensmittel", opener = "Frag, was die Person gern isst und trinkt." },
+{ key = "kochen", title = "Kochen", level = "A1", lesson = "04-essen-und-trinken/08-kochen", opener = "Frag, ob die Person gern kocht und was ihr Lieblingsgericht ist." },
+
+# ── A2 ──
+{ key = "reisen", title = "Reisen & Urlaub", level = "A2", opener = "Frag nach dem letzten Urlaub der Person." },
+{ key = "arbeit", title = "Arbeit & Beruf", level = "A2", opener = "Frag, was die Person beruflich macht und wie ihr Arbeitstag aussieht." },
+]

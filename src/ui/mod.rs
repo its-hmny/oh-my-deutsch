@@ -1,4 +1,6 @@
+pub mod chat;
 pub mod drills;
+pub mod kit;
 pub mod lessons;
 pub mod progress;
 

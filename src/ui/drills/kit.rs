@@ -13,12 +13,13 @@ use gpui_kit::component::{
     button::{Button, ButtonVariants as _},
     group_box::GroupBox,
     h_flex,
-    kbd::Kbd,
     progress::Progress,
     tag::Tag,
     v_flex,
 };
 use gpui_kit::*;
+
+pub use crate::ui::kit::{detail, details, kbd};
 
 use crate::content::Level;
 use crate::practice::Drill;
@@ -27,11 +28,6 @@ use crate::store::Store;
 
 /// Width of the drill column.
 const COLUMN_WIDTH: Pixels = px(560.);
-
-/// A key hint, e.g. `kbd("cmd-e")`.
-pub fn kbd(keystroke: &'static str) -> Kbd {
-    Kbd::new(Keystroke::parse(keystroke).expect("valid keystroke"))
-}
 
 /// The drill page: a scrollable, centred column with an optional error above the content.
 pub fn frame(id: &'static str, error: Option<SharedString>, content: impl IntoElement) -> Stateful<Div> {
@@ -128,35 +124,12 @@ pub fn verdict(outcome: &Outcome, cx: &App) -> Div {
         Outcome::Close { .. } => (IconName::CircleCheck, theme.warning, "Almost: accepted with a typo"),
         Outcome::Wrong => (IconName::CircleX, theme.danger, "Wrong"),
     };
-    v_flex()
-        .gap_1()
-        .child(
-            h_flex()
-                .gap_2()
-                .items_center()
-                .text_lg()
-                .text_color(color)
-                .font_weight(FontWeight::SEMIBOLD)
-                .child(Icon::new(icon))
-                .child(title),
-        )
-        .children(match outcome {
-            Outcome::Close { answer, expected } => {
-                Some(div().text_sm().child(format!("You typed “{answer}”, expected “{expected}”.")))
-            }
-            _ => None,
-        })
-}
-
-/// The card with everything worth memorising, shown after every answer.
-pub fn details(cx: &App) -> Div {
-    let theme = cx.theme();
-    v_flex().gap_3().p_4().rounded(theme.radius).border_1().border_color(theme.border)
-}
-
-/// A labelled line inside [`details`].
-pub fn detail(label: &'static str, value: impl IntoElement, cx: &App) -> Div {
-    v_flex().gap_0p5().child(div().text_xs().text_color(cx.theme().muted_foreground).child(label)).child(value)
+    v_flex().gap_1().child(crate::ui::kit::judgement(icon, color, title)).children(match outcome {
+        Outcome::Close { answer, expected } => {
+            Some(div().text_sm().child(format!("You typed “{answer}”, expected “{expected}”.")))
+        }
+        _ => None,
+    })
 }
 
 /// "I was right" (⌘Enter, only when `on_override` is given) and "Next" (Enter), right-aligned.

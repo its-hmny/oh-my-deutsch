@@ -64,7 +64,10 @@ impl PrefixVerbsDrill {
     fn start_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let keys = content::get().prefix_verbs.iter().map(|verb| verb.verb.clone());
         match Session::new(Drill::PrefixVerbs, keys, cx.global::<Store>(), DEFAULT_SIZE) {
-            Ok(session) => {
+            Ok(mut session) => {
+                if let Some(key) = super::take_pinned(Drill::PrefixVerbs, cx) {
+                    session.put_first(&key);
+                }
                 self.session = Some(session);
                 self.error = None;
             }

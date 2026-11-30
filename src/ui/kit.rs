@@ -1,0 +1,33 @@
+//! Building blocks shared by the drills and the chat, so judgements and
+//! "what to remember" cards look the same everywhere.
+
+use gpui_kit::component::{ActiveTheme as _, Icon, IconName, h_flex, kbd::Kbd, v_flex};
+use gpui_kit::*;
+
+/// A key hint, e.g. `kbd("cmd-e")`.
+pub fn kbd(keystroke: &'static str) -> Kbd {
+    Kbd::new(Keystroke::parse(keystroke).expect("valid keystroke"))
+}
+
+/// A judgement line: a coloured icon and title, e.g. "Correct" or "2 errors".
+pub fn judgement(icon: IconName, color: Hsla, title: impl Into<SharedString>) -> Div {
+    h_flex()
+        .gap_2()
+        .items_center()
+        .text_lg()
+        .text_color(color)
+        .font_weight(FontWeight::SEMIBOLD)
+        .child(Icon::new(icon))
+        .child(title.into())
+}
+
+/// A bordered card with everything worth memorising.
+pub fn details(cx: &App) -> Div {
+    let theme = cx.theme();
+    v_flex().gap_3().p_4().rounded(theme.radius).border_1().border_color(theme.border)
+}
+
+/// A labelled line inside [`details`].
+pub fn detail(label: impl Into<SharedString>, value: impl IntoElement, cx: &App) -> Div {
+    v_flex().gap_0p5().child(div().text_xs().text_color(cx.theme().muted_foreground).child(label.into())).child(value)
+}

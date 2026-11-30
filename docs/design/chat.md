@@ -1,6 +1,8 @@
 # Conversation (text chat): design
 
-Status: agreed with the owner on 2026-11-30. Design only, nothing is built yet.
+Status: agreed with the owner on 2026-11-30 and built the same day on the
+`design/chat` branch. [Implementation notes](#implementation-notes) lists the
+spike results and where the build differs from the first draft.
 
 The learner chats with Claude **in German** about a topic. Every learner message
 gets two things:
@@ -78,8 +80,9 @@ latest one when none is selected. It follows the drill kit's visual language:
   category tag, severity colour, explanation;
 - **Corrected:** the full corrected sentence, and **Natürlicher:** a more
   natural phrasing when the Tutor has one;
-- an **EN** toggle in the panel header that swaps every explanation to English.
-  The choice is remembered;
+- an **English** switch in the panel header that swaps every explanation and
+  category label to English. The choice holds for every chat while the app
+  runs;
 - **Practise in drill** on a card whose `lemma` is a key in `nouns.toml`
   (article, gender and plural issues) or `irregular_verbs.toml` (verb-form and
   auxiliary issues). It opens that drill in a short session that contains this
@@ -235,15 +238,16 @@ content/chat/
   topics.toml        # topic cards for Topic mode and topic of the day
   scenarios.toml     # role-play scenarios
 src/chat/            # the engine: no GPUI views, no SQL
-  mod.rs             # Conversation, ChatConfig, Mode, ChatEvent, ChatError
-  cli.rs             # ClaudeProcess: find the binary, spawn, write JSON lines, read events, interrupt, kill
+  mod.rs             # Conversation, ChatConfig, Mode, ChatEvent, ChatError; topic of the day
+  cli.rs             # ClaudeProcess: find the binary, auth check, spawn, write JSON lines, read stdout
   protocol.rs        # serde types for the stream-json messages we use
   prompts.rs         # Partner and Tutor system prompts, the Tutor JSON schema
   feedback.rs        # Feedback, Issue, Category, Help; locating issue spans in the text
+src/ui/kit.rs        # shared with the drills: kbd, judgement, details, detail
 src/ui/chat/         # GPUI views
-  mod.rs             # ChatPane: start screen, chat screen, unavailable state
-  conversation.rs    # chat column and input
-  feedback.rs        # Feedback panel, hover card content
+  mod.rs             # ChatPane: start screen, history, unavailable state; ChatSettings
+  conversation.rs    # ConversationView: chat column, composer, Feedback panel, help box
+  feedback.rs        # underlined learner text, verdicts, issue cards, drill links
 ```
 
 Dependency direction follows the rest of the app: `ui → chat`, `ui → store`,
@@ -253,43 +257,52 @@ The view persists what the engine reports, the same way drill views drive
 
 ### Crates
 
-GPUI doesn't run a tokio runtime, so the engine uses `smol` (async process,
-async line reading, `async-channel`), plus `serde_json` for the protocol.
-Both are already in `Cargo.lock` through GPUI, so they add no new compile time.
-They still need to be added as direct dependencies, which the coordinator does
-(see [Proposed shared changes](#proposed-shared-changes)).
+GPUI doesn't run a tokio runtime. The engine uses plain `std::process` with
+one reader thread per process, and sends its events over an `async-channel`
+that the view awaits in a `cx.spawn` task. `serde_json` handles the protocol.
+Both crates were already in `Cargo.lock` through GPUI, so they add no compile
+time. (The first draft said `smol`; a blocking reader thread turned out
+simpler, and `async-channel` is all of `smol` that's needed.)
 
 ### Engine API
 
 ```rust
 pub struct ChatConfig {
     pub level: Level,
-    pub mode: Mode,                  // Free | Topic(key) | RolePlay(key) | OfTheDay(key)
-    pub focus: Vec<Category>,        // recurring mistakes to steer towards
-    pub spoken: bool,                // true for the voice feature
-    pub resume: Option<SessionIds>,  // partner + tutor Claude Code session ids
+    pub mode: Mode,                       // Free | Topic(&Topic) | RolePlay(&Scenario)
+    pub focus: Vec<Category>,             // recurring mistakes to steer towards
+    pub spoken: bool,                     // true for the voice feature
+    pub sessions: SessionIds,             // partner + tutor session ids to resume
+    pub history: Vec<(Speaker, String)>,  // seeds a fresh Partner session if resume fails
 }
 
 impl Conversation {
-    pub fn start(config: ChatConfig) -> Result<(Conversation, async_channel::Receiver<ChatEvent>), ChatError>;
-    pub fn send(&self, text: &str) -> TurnId;      // to the Partner and the Tutor
-    pub fn ask_help(&self, english: &str) -> TurnId; // to the Tutor only
-    pub fn retry(&self, turn: TurnId, role: Role);
-    pub fn interrupt(&self);                        // stop the Partner's streaming reply
+    pub fn start(config: &ChatConfig) -> Result<(Conversation, Receiver<ChatEvent>), ChatError>;
+    pub fn open(&mut self) -> TurnId;                                  // Partner's opening line
+    pub fn send(&mut self, partner_said: Option<&str>, text: &str) -> TurnId;  // both roles
+    pub fn reply(&mut self, text: &str) -> TurnId;                     // Partner only (retry)
+    pub fn check(&mut self, partner_said: Option<&str>, text: &str) -> TurnId; // Tutor only (retry)
+    pub fn ask_help(&mut self, english: &str) -> TurnId;               // Tutor only
+    pub fn interrupt(&self);                                           // stop the streaming reply
+    pub fn is_replying(&self) -> bool;
 }
 
 pub enum ChatEvent {
-    Ready { sessions: SessionIds },               // both processes initialised
+    Session { role: Role, id: String },           // store it for --resume
     ReplyDelta { turn: TurnId, text: String },
-    ReplyDone { turn: TurnId, text: String },
+    ReplyDone { turn: TurnId, text: String },     // also after an interrupt, with the partial text
     Feedback { turn: TurnId, feedback: Feedback },
     Help { turn: TurnId, help: Help },
     TurnFailed { turn: TurnId, role: Role, error: ChatError },
-    Status(Status),                               // Retrying, RateLimited { resets_at }, Ok
+    Status(Status),                               // Ok, Retrying, RateLimited { resets_at }
 }
 
-pub enum ChatError { CliMissing, NotLoggedIn, RateLimited { resets_at: Option<i64> }, Overloaded, ProcessExited, Invalid(String) }
+pub enum ChatError { CliMissing, NotLoggedIn, RateLimited { resets_at: Option<i64> }, Overloaded, ProcessExited, Failed(String) }
 ```
+
+Retries get a fresh turn id, so a message loaded from history can be retried
+too. Dropping the `Conversation` kills both processes; if the app quits
+without dropping it, the CLI exits on its own when stdin closes.
 
 The opening line is the Partner's reply to a synthetic first message that the
 engine sends on start (on a new chat only), so it streams like any other turn.
@@ -340,7 +353,7 @@ ignored, so newer CLIs keep working.
 | Direction | Message | Used for |
 | --- | --- | --- |
 | stdin | `{"type":"user","message":{"role":"user","content":"…"}}` | Every learner turn and help request. |
-| stdin | `{"type":"control_request","request_id":"…","request":{"subtype":"interrupt"}}` | Esc. If no `control_response` arrives within 2 s, kill and resume the process. |
+| stdin | `{"type":"control_request","request_id":"…","request":{"subtype":"interrupt"}}` | Esc. The CLI answers with a `control_response`, then ends the turn with `error_during_execution`; the engine reports the partial text as `ReplyDone`. |
 | stdout | `system` / `init` | `session_id` (stored for resume), `claude_code_version`. |
 | stdout | `stream_event` with `content_block_delta` / `text_delta` | `ReplyDelta` (Partner). `thinking_delta` is ignored. |
 | stdout | `assistant` | Its `error` field: `authentication_failed`, `rate_limit`, `overloaded`, `billing_error`, `model_not_found`… |
@@ -541,7 +554,12 @@ Proposed store methods:
 - `conversations()` for the Recent list (with turn and issue counts),
   `conversation_turns(id)`, `delete_conversation(id)`;
 - `top_issue_categories(since, limit)` for the focus checkboxes;
-- `chat_stats()`: chats, learner turns, perfect turns, issues by category.
+- `set_chat_turn_text` fills in a Partner reply once it's complete (the row is
+  created empty when the reply starts, so the order on disk matches the
+  screen).
+
+Help answers are stored as JSON (`german`, `note_de`, `note_en`) in
+`chat_turns` with the role `help_answer`, right after their `help_question`.
 
 ### Recurring mistakes
 
@@ -555,8 +573,9 @@ Proposed store methods:
 
   The button opens that drill with the item first in the session. Nothing is
   written to the Leitner tables unless the learner then answers it in the drill.
-- **Stats:** `chat_stats()` can feed a line on the Drills or a future stats
-  screen ("This week: 34 messages, 21 perfect; most common: Akkusativ").
+- **Stats (later):** a `chat_stats()` query could feed a line on the Drills or
+  a future stats screen ("This week: 34 messages, 21 perfect; most common:
+  Akkusativ"). Not built yet.
 
 ## Content: topics and scenarios
 
@@ -624,43 +643,69 @@ without changes:
 - **Not shared:** audio capture, STT, TTS and the voice screen. GPUI Kit has a
   `speech` module (`gpui-component/src/speech/`) that's worth a look.
 
-## Proposed shared changes
+## Shared changes
 
-These are owned by the coordinator; the chat thread asks for them rather than
-making them.
+The owner asked this thread to make the shared changes too, for the
+coordinator to cherry-pick. They are all on `design/chat`:
 
-1. **Dependencies:** add `smol` and `serde_json` to `Cargo.toml`. Both are
-   already in the lock file through GPUI.
-2. **Store:** the three tables and the methods in [Tables](#tables).
-3. **Content:** `content/chat/topics.toml` and `scenarios.toml`, their serde
-   models in `src/content/`, and `content::get().topics` / `.scenarios`, with
-   the parse test extended.
-4. **Navigation:** a `Conversation` section in `app.rs` (icon: a speech bubble),
-   holding a `ChatPane` entity.
-5. **Shared kit:** move the generic parts of `src/ui/drills/kit.rs` (`kbd`,
-   `verdict`, `details`, `detail`) to `src/ui/kit.rs` so chat and drills share
-   them.
-6. **Drill deep link:** a way to open a drill with a given item first, e.g.
-   `Session::with_first(drill, key, …)` plus a `DrillsPane` entry point, for
-   "Practise in drill".
-7. **Docs:** an ARCHITECTURE.md section for `chat` once it's built, and the
-   README status list.
+1. **Dependencies:** `async-channel` and `serde_json` in `Cargo.toml`.
+2. **Store:** the three tables and the methods in [Tables](#tables), with a
+   unit test.
+3. **Content:** `content/chat/topics.toml` (12 topics) and `scenarios.toml`
+   (11 scenarios), `content::Topic` / `Scenario`, `content::get().topics` /
+   `.scenarios`, `Content::topic` / `scenario`, `Level::ALL` / `Level::parse`,
+   and a test that keys are unique and lesson links exist. Content parse errors
+   now name the path relative to `content/`.
+4. **Navigation:** a `Conversation` section in `app.rs` (icon `Bot`, as GPUI
+   Kit has no chat icon), holding the `ChatPane`; `main.rs` calls
+   `ui::chat::init`.
+5. **Shared kit:** `src/ui/kit.rs` holds `kbd`, `judgement`, `details` and
+   `detail`; `src/ui/drills/kit.rs` re-exports them and its `verdict` uses
+   `judgement`. `detail` now takes any `Into<SharedString>` label.
+6. **Drill deep link:** `Session::put_first(key)`, and
+   `DrillsPane::open_with_item(drill, key, …)`, which pins the item in a small
+   `PinnedItem` global that each drill's `start_session` takes. That's a
+   three-line change in each drill view.
+7. **Docs:** ARCHITECTURE.md and the README status list.
 
-## Build order
+## Implementation notes
 
-1. **Spike:** `cli.rs` and `protocol.rs`.
-   - Confirm `--json-schema` applies to every turn of a multi-turn
-     stream-json session.
-   - Confirm `--resume` works with `--safe-mode` and the empty working
-     directory.
-   - Confirm the interrupt `control_request` works without an `initialize`
-     request first. If it doesn't, send `initialize` at startup as the SDK
-     does.
-   - If `--json-schema` doesn't apply to every turn, the Tutor becomes one
-     `claude -p` call per message, with the previous Partner line included.
-2. Shared changes 1–4 from the coordinator.
-3. Engine: `Conversation`, prompts, feedback parsing and span location, with
-   unit tests for span location and protocol parsing.
-4. UI: chat column with streaming, then the Feedback panel and hover cards, then
-   the start screen and Recent list.
-5. Help box, drill deep links (shared change 6), focus categories.
+### Spike results (2026-11-30, `claude` 2.1.311)
+
+- `--json-schema` applies to **every** turn of a multi-turn stream-json
+  session. Each result carries `structured_output` (and the same JSON as a
+  string in `result`). The CLI produces it through a `StructuredOutput` tool,
+  so the Tutor's output doesn't stream.
+- `--resume <id>` works with the lockdown flags and restores the session's
+  memory.
+- A missing session (`--resume` with an unknown id) prints `No conversation
+  found…` to stderr, emits a `result` with `error_during_execution` **before
+  any `system/init`**, and exits 1. The engine treats "result before init on a
+  resumed process" as a failed resume and re-seeds.
+- The interrupt `control_request` works without an `initialize` request.
+- `system/init` arrives once per turn, after the first user message, not at
+  process start.
+- `claude auth status --json` returns `{"loggedIn": true, …}`.
+- The owner's enterprise setup authenticates through an `apiKeyHelper`, which
+  `--safe-mode` keeps working.
+
+### Verified in a real window
+
+Run in an offscreen harness against the live CLI: start screen, topic chat,
+streaming reply, Tutor feedback with wavy underlines (including a split phrase
+`habe … gefahren`), suggestions in amber, the English switch, a "Wie sagt
+man…?" answer, "Practise in drill" opening the Irregular verbs drill with
+*fahren* first, the Recent list with recurring-mistake focus, and resuming a
+chat with the Partner remembering earlier turns.
+
+Not exercised in the UI: **Esc** on a streaming reply (replies were too short
+to catch mid-stream; the interrupt itself was verified in the spike), the
+usage-limit and not-signed-in banners, and the "isn't available" screen.
+
+### Differences from the first draft
+
+- `async-channel` and a reader thread instead of `smol`.
+- No kill-after-2-seconds fallback for an interrupt; the CLI answers interrupts
+  promptly.
+- The EN toggle is a `Switch` labelled "English", so its state is visible.
+- `chat_stats()` isn't built.
