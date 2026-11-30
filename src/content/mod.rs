@@ -55,6 +55,8 @@ pub struct Noun {
     pub en: String,
     pub level: Level,
     pub hint: Option<String>,
+    /// Short, stable name of the gender rule in `hint`, e.g. `"-ung"`; groups nouns in Progress.
+    pub rule: Option<String>,
 }
 
 /// An entry of `content/drills/prefix_verbs.toml`.
@@ -95,6 +97,8 @@ pub struct IrregularVerb {
     pub infinitive: String,
     pub en: String,
     pub kind: VerbKind,
+    /// Stem vowels of infinitive–Präteritum–Partizip II, e.g. `"ei–ie–ie"`; strong verbs only.
+    pub ablaut: Option<String>,
     /// er/sie/es form.
     pub praeteritum: String,
     /// Without auxiliary.
@@ -186,5 +190,22 @@ mod tests {
         assert!(!content.nouns.is_empty());
         assert!(!content.prefix_verbs.is_empty());
         assert!(!content.irregular_verbs.is_empty());
+    }
+
+    #[test]
+    fn rules_and_ablaut_are_complete() {
+        let content = super::get();
+        for noun in &content.nouns {
+            assert_eq!(noun.hint.is_some(), noun.rule.is_some(), "{}: a hint needs a rule and vice versa", noun.word);
+        }
+        for verb in &content.irregular_verbs {
+            let strong = verb.kind == super::VerbKind::Strong;
+            assert_eq!(
+                strong,
+                verb.ablaut.is_some(),
+                "{}: strong verbs, and only they, have an ablaut",
+                verb.infinitive
+            );
+        }
     }
 }
