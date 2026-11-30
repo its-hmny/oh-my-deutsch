@@ -10,11 +10,13 @@ The app follows the macOS light/dark appearance and switches live when it change
 
 ## What it does
 
-The app has three sections:
+The app has four sections:
 
-- **Lessons** follow the course syllabus in [`Syllabus/`](Syllabus/), 26 lessons
-  from A1 to B2/C1. Each lesson gets a set of practice exercises to do after
-  studying it.
+- **Lessons** are short, focused lessons in markdown, each ending with
+  exercises: grammar, vocabulary for one domain (food, clothes, the home, …)
+  and everyday conversation. The [curriculum](content/lessons/CURRICULUM.md)
+  plans 13 units from A1 to B2. The A1 units are written so far (4 units,
+  32 lessons).
 - **Drills** are in-depth lexical practice, with many examples each:
   - **Articles:** shown a noun, answer der/die/das. Plurals take die.
   - **Prefix verbs → meaning:** shown a verb such as *umbringen*, type its
@@ -26,29 +28,26 @@ The app has three sections:
   role-play, or the topic of the day. Every message you write is checked, with
   mistakes underlined and explained. It needs the
   [Claude Code](https://claude.com/claude-code) CLI, signed in.
+- **Progress** shows how you're doing: an overview, your lessons, and each
+  drill, over the last 7, 30 or 90 days or all time.
 
-All content is hand-curated TOML under `content/`. Progress is saved locally in
-SQLite, and a simple spaced-repetition scheme (Leitner boxes) brings back the
-items you got wrong.
+Content is hand-curated and committed under `content/`: TOML for drills and
+chat topics, markdown for lessons. Progress is saved locally in SQLite, and a
+simple spaced-repetition scheme (Leitner boxes) brings back the items you got
+wrong.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module layout, content
-schemas, progress model and conventions.
+schemas, progress model and conventions, and [`docs/design/`](docs/design/) for
+the design of each larger feature.
 
-## Status
+## Roadmap
 
-- [x] App shell: sidebar with Lessons, Drills and Progress, light/dark appearance
-- [x] Drill content: 280 nouns, 175 prefix verbs, 244 irregular verbs
-- [x] Content loading (`src/content/`)
-- [x] Answer checking and session queue (`src/practice/`)
-- [x] Progress database and spaced repetition (`src/store/`)
-- [x] Drills list with per-drill stats (items, seen, mastered, due)
-- [ ] Articles drill UI, in progress
-- [ ] Prefix verbs drill UI, in progress
-- [ ] Irregular verbs drill UI, in progress
-- [ ] Lessons: split the syllabus into per-lesson notes and add exercises
-- [x] Conversation: chat with corrections through the Claude Code CLI
-  ([design](docs/design/chat.md))
-- [x] Progress: overview, per-drill and lesson stats over 7/30/90 days or all time ([design](docs/design/stats.md))
+Everything above is built. Next:
+
+- **Lessons for A2 to B2:** the remaining 9 units of the curriculum. The old
+  notes in [`Syllabus/`](Syllabus/) are deleted as the new units cover them.
+- **Voice conversation:** talking instead of typing, with open-source speech
+  recognition and text-to-speech. Being designed.
 
 ## Prerequisites
 

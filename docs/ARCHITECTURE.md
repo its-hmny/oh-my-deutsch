@@ -2,7 +2,7 @@
 
 This document is the source of truth for the scope, structure and conventions of
 oh-my-deutsch. Read it before you change anything outside a single drill view.
-The [Status](../README.md#status) list in the README says what is built so far.
+The [Roadmap](../README.md#roadmap) in the README says what isn't built yet.
 
 ## Scope
 
