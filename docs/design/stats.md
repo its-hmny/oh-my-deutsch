@@ -22,7 +22,7 @@ open other views (owner decision). Practising stays in Drills and Lessons.
 | Topic | Decision |
 | --- | --- |
 | Placement | A new sidebar entry, **Progress**, after Drills. |
-| Navigation | One page with a tab bar: Overview, Articles, Prefix verbs, Irregular verbs, Lessons. |
+| Navigation | One page with a tab bar: Overview, Lessons, Articles, Prefix verbs, Irregular verbs (Lessons moved after Overview on 2026-11-30). |
 | Time range | A selector with **7 days, 30 days, 90 days, All**, shared by all tabs. Default 30 days. |
 | Mastered | Leitner box 5, as `DrillStats::mastered` counts it today. See "Known caveats". |
 | Actions | None. No "Practice" buttons, no "practice these items". |
@@ -54,7 +54,7 @@ Each tab reads top to bottom: summary figures, then charts, then tables.
 │ [logo] Oh My │  Progress                                                │
 │       Deutsch│  How your German is coming along.                        │
 │              │                                                          │
-│  ▢ Lessons   │  [Overview] Articles  Prefix verbs  Irregular  Lessons   │
+│  ▢ Lessons   │  [Overview] Lessons  Articles  Prefix verbs  Irregular   │
 │  ▢ Drills    │                                     [7d|30d|90d|All]     │
 │  ▣ Progress  │  ─────────────────────────────────────────────────────── │
 │              │  Due now      Streak        Answers      Accuracy        │
@@ -82,7 +82,7 @@ All three drills use the same structure, like the drill kit. The
 drill-specific block sits between the charts and the trouble-items table.
 
 ```
-│  Overview [Articles] Prefix verbs  Irregular  Lessons   [7d|30d|90d|All]  │
+│  Overview  Lessons [Articles] Prefix verbs  Irregular   [7d|30d|90d|All]  │
 │  ───────────────────────────────────────────────────────────────────────  │
 │  Seen         Mastered     Due now     Accuracy                           │
 │  214 / 280    112          21          87 %                               │
@@ -129,7 +129,7 @@ auxiliary), accuracy by verb kind, and accuracy by ablaut pattern.
 ### Lessons tab
 
 ```
-│  Overview  Articles  Prefix verbs  Irregular [Lessons]  [7d|30d|90d|All]  │
+│  Overview [Lessons] Articles  Prefix verbs  Irregular   [7d|30d|90d|All]  │
 │  ───────────────────────────────────────────────────────────────────────  │
 │  A1 course  ████████░░░░░░░░  12 of 32 lessons done                       │
 │                                                                           │

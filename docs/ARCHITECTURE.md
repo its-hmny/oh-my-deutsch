@@ -20,8 +20,8 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
   3. **Irregular verbs.** Shown the infinitive, type the Präteritum (er/sie/es)
      and the Partizip II. The data also stores the auxiliary and the present
      tense 3rd-person form for future drills; these aren't drilled yet.
-- **Progress** shows how the learner is doing: an overview, one tab per drill
-  and one for lessons, over 7 days, 30 days, 90 days or all time. It only
+- **Progress** shows how the learner is doing: an overview, one tab for lessons
+  and one per drill, over 7 days, 30 days, 90 days or all time. It only
   shows information. The design is in [design/stats.md](design/stats.md).
 
 Principles:

@@ -1,4 +1,4 @@
-//! Progress section: an overview, one tab per drill, and lessons, over a
+//! Progress section: an overview, lessons, and one tab per drill, over a
 //! chosen time range. It only shows information; practice happens in Drills
 //! and Lessons. See `docs/design/stats.md`.
 //!
@@ -34,10 +34,10 @@ pub enum Tab {
 impl Tab {
     const ALL: [Tab; 5] = [
         Tab::Overview,
+        Tab::Lessons,
         Tab::Drill(Drill::Articles),
         Tab::Drill(Drill::PrefixVerbs),
         Tab::Drill(Drill::IrregularVerbs),
-        Tab::Lessons,
     ];
 
     fn label(self) -> &'static str {
