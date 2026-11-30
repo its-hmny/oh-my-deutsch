@@ -1,0 +1,188 @@
+//! A drill's tab: one template for all three drills, with each drill's own
+//! breakdowns between the charts and the trouble items.
+
+use gpui_kit::component::{ActiveTheme as _, v_flex};
+use gpui_kit::*;
+
+use super::widgets::{Column, accuracy_bars, columns, count_area, count_bars, empty, figures, percent, section, table};
+use crate::stats::drill::{Detail, DrillReport};
+use crate::stats::{MIN_ANSWERS, Tally};
+
+pub fn render(report: &DrillReport, cx: &App) -> Div {
+    let head = figures(
+        [
+            ("Seen", format!("{} / {}", report.seen, report.total)),
+            ("Mastered", report.mastered.to_string()),
+            ("Due now", report.due.to_string()),
+            ("Accuracy", percent(report.accuracy)),
+        ],
+        cx,
+    );
+    if report.seen == 0 {
+        return v_flex()
+            .gap_8()
+            .child(head)
+            .child(empty("No answers yet. Practise this drill to see your progress here.", cx));
+    }
+
+    let boxes = (1..).zip(report.boxes).map(|(n, count)| (SharedString::from(format!("Box {n}")), count)).collect();
+    let unseen = report.total.saturating_sub(report.seen);
+    let boxes = v_flex()
+        .gap_2()
+        .child(count_bars("boxes", boxes, cx))
+        .child(div().text_sm().text_color(cx.theme().muted_foreground).child(format!("{unseen} not seen yet")));
+
+    let trouble_rows: Vec<Vec<String>> = report
+        .trouble
+        .iter()
+        .map(|item| {
+            vec![
+                item.item.clone(),
+                item.expected.clone(),
+                item.wrong.to_string(),
+                percent(item.accuracy),
+                item.leitner_box.map_or_else(|| "–".to_string(), |b| b.to_string()),
+                item.last_wrong.clone(),
+            ]
+        })
+        .collect();
+    let trouble = if trouble_rows.is_empty() {
+        empty("No mistakes in this period.", cx).into_any_element()
+    } else {
+        let columns = [
+            Column::text("Item"),
+            Column::text("Answer"),
+            Column::number("Wrong"),
+            Column::number("First try"),
+            Column::number("Box"),
+            Column::text("Your last wrong answer"),
+        ];
+        table("trouble", &columns, trouble_rows, cx)
+    };
+
+    v_flex()
+        .gap_8()
+        .child(head)
+        .child(columns(
+            section("Boxes", Some("Box 5 counts as mastered.".to_string()), boxes, cx),
+            section("Accuracy by level", Some(first_tries()), accuracy_bars("by-level", &report.by_level, cx), cx),
+        ))
+        .child(section("Mastered over time", None, count_area("mastery", report.mastery.clone(), cx), cx))
+        .children(detail(&report.detail, cx))
+        .child(section(
+            "Trouble items",
+            Some("The items you got wrong most often in this period.".to_string()),
+            trouble,
+            cx,
+        ))
+}
+
+fn first_tries() -> String {
+    format!("First tries in this period; a bar needs at least {MIN_ANSWERS} answers.")
+}
+
+fn detail(detail: &Detail, cx: &App) -> Vec<Div> {
+    match detail {
+        Detail::Articles { confusion, by_article, by_rule } => {
+            let articles = ["der", "die", "das"];
+            let rows = articles
+                .iter()
+                .zip(confusion)
+                .map(|(article, chosen)| {
+                    let mut row = vec![format!("{article} nouns")];
+                    row.extend(chosen.iter().map(u32::to_string));
+                    row
+                })
+                .collect();
+            let columns =
+                [Column::text("Right article"), Column::number("der"), Column::number("die"), Column::number("das")];
+            vec![
+                section(
+                    "Article mix-ups",
+                    Some("What you chose on the first try, by the right article.".to_string()),
+                    table("confusion", &columns, rows, cx),
+                    cx,
+                ),
+                super::widgets::columns(
+                    section(
+                        "Accuracy by article",
+                        Some(first_tries()),
+                        accuracy_bars("by-article", by_article, cx),
+                        cx,
+                    ),
+                    section(
+                        "Accuracy by gender rule",
+                        Some(
+                            "Rules shared by at least 3 nouns; answers after showing the hint don't count.".to_string(),
+                        ),
+                        accuracy_bars("by-rule", by_rule, cx),
+                        cx,
+                    ),
+                ),
+            ]
+        }
+        Detail::PrefixVerbs { by_prefix, separable, inseparable, families } => {
+            let split =
+                figures([("Separable", split_figure(*separable)), ("Inseparable", split_figure(*inseparable))], cx);
+            let rows = families
+                .iter()
+                .map(|family| {
+                    vec![
+                        family.base.clone(),
+                        family.verbs.to_string(),
+                        family.tally.answers.to_string(),
+                        percent(family.tally),
+                    ]
+                })
+                .collect();
+            let columns = [
+                Column::text("Base verb"),
+                Column::number("Verbs"),
+                Column::number("Answers"),
+                Column::number("First try"),
+            ];
+            vec![
+                section(
+                    "Accuracy by prefix",
+                    Some("Prefixes with at least 5 verbs, weakest first.".to_string()),
+                    accuracy_bars("by-prefix", by_prefix, cx),
+                    cx,
+                ),
+                section("Separable or not", Some("First-try accuracy.".to_string()), split, cx),
+                section(
+                    "Verb families",
+                    Some("Base verbs with at least 3 prefix verbs, weakest first.".to_string()),
+                    table("families", &columns, rows, cx),
+                    cx,
+                ),
+            ]
+        }
+        Detail::IrregularVerbs { parts, by_kind, by_ablaut } => vec![
+            super::widgets::columns(
+                section(
+                    "Which part goes wrong",
+                    Some("The auxiliary counts only when you typed one.".to_string()),
+                    accuracy_bars("parts", parts, cx),
+                    cx,
+                ),
+                section("Accuracy by verb kind", Some(first_tries()), accuracy_bars("by-kind", by_kind, cx), cx),
+            ),
+            section(
+                "Accuracy by ablaut pattern",
+                Some(
+                    "Stem vowels of infinitive–Präteritum–Partizip II, shared by at least 3 strong verbs.".to_string(),
+                ),
+                accuracy_bars("by-ablaut", by_ablaut, cx),
+                cx,
+            ),
+        ],
+    }
+}
+
+/// `"84% of 31"`.
+fn split_figure(tally: Tally) -> String {
+    match tally.answers {
+        0 => "–".to_string(),
+        answers => format!("{} of {answers}", percent(tally)),
+    }
+}

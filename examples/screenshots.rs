@@ -18,6 +18,9 @@ mod content;
 #[path = "../src/practice/mod.rs"]
 mod practice;
 #[allow(dead_code)]
+#[path = "../src/stats/mod.rs"]
+mod stats;
+#[allow(dead_code)]
 #[path = "../src/store/mod.rs"]
 mod store;
 #[path = "../src/ui/mod.rs"]
@@ -31,6 +34,7 @@ use gpui_kit::*;
 
 use app::{OhMyDeutsch, Section};
 use practice::Drill;
+use ui::progress::Tab;
 
 const SIZE: (f32, f32) = (1000., 800.);
 /// Time for the UI to settle after each step.
@@ -94,7 +98,133 @@ fn scenes() -> Vec<Vec<Step>> {
             Key("enter"),
             Shot("drill-irregular-verbs-feedback"),
         ],
+        // Progress, over six weeks of made-up practice.
+        vec![Do(|root, window, cx| show_progress(root, window, Tab::Overview, cx)), Shot("progress-overview")],
+        vec![
+            Do(|root, window, cx| show_progress(root, window, Tab::Drill(Drill::Articles), cx)),
+            Shot("progress-articles"),
+        ],
+        vec![
+            Do(|root, window, cx| show_progress(root, window, Tab::Drill(Drill::PrefixVerbs), cx)),
+            Shot("progress-prefix-verbs"),
+        ],
+        vec![
+            Do(|root, window, cx| show_progress(root, window, Tab::Drill(Drill::IrregularVerbs), cx)),
+            Shot("progress-irregular-verbs"),
+        ],
+        vec![Do(|root, window, cx| show_progress(root, window, Tab::Lessons, cx)), Shot("progress-lessons")],
     ]
+}
+
+fn show_progress(root: &Root, window: &mut Window, tab: Tab, cx: &mut App) {
+    // Park the pointer now, so a chart's hover tooltip has faded out by the shot.
+    let corner = MouseMoveEvent { position: point(px(0.), px(0.)), ..Default::default() };
+    window.dispatch_event(PlatformInput::MouseMove(corner), cx);
+    seed_history(cx.global_mut::<store::Store>());
+    show(root, Section::Progress, cx);
+    root.read(cx).progress().update(cx, |progress, cx| progress.show(tab, cx));
+}
+
+/// Six weeks of practice with a few days off: drill sessions with retries and
+/// hints, and the first lessons run once or twice.
+fn seed_history(store: &mut store::Store) {
+    const DAY: i64 = 24 * 60 * 60;
+    let content = content::get();
+    let today = store::now();
+    let mut lessons = content.units.iter().flat_map(|unit| &unit.lessons).take(14).cycle();
+    for days_ago in (0..42).rev() {
+        // Days off, but none lately, so there's a streak.
+        if days_ago > 5 && fastrand::u8(..10) < 2 {
+            continue;
+        }
+        let mut at = today - days_ago * DAY - 3 * 60 * 60;
+        for drill in Drill::ALL {
+            if fastrand::bool() {
+                continue;
+            }
+            let keys: Vec<String> = match drill {
+                Drill::Articles => content.nouns.iter().take(160).map(|n| n.word.clone()).collect(),
+                Drill::PrefixVerbs => content.prefix_verbs.iter().take(90).map(|v| v.verb.clone()).collect(),
+                Drill::IrregularVerbs => {
+                    content.irregular_verbs.iter().take(120).map(|v| v.infinitive.clone()).collect()
+                }
+            };
+            let session = store.start_session(drill.as_str(), at).expect("session");
+            // Practice pays off: later days go better.
+            let skill = 0.55 + 0.35 * (42 - days_ago) as f32 / 42.;
+            for _ in 0..20 {
+                let key = &keys[fastrand::usize(..keys.len())];
+                let mut first_try = true;
+                loop {
+                    at += fastrand::i64(8..40);
+                    let correct = fastrand::f32() < if first_try { skill } else { 0.8 };
+                    let (answer, parts) = demo_answer(drill, key, correct);
+                    let attempt = store::Attempt {
+                        correct,
+                        answer: &answer,
+                        session: Some(session),
+                        first_try,
+                        hinted: fastrand::u8(..10) == 0,
+                        parts,
+                    };
+                    store.record_attempt_at(drill, key, &attempt, at).expect("attempt");
+                    if correct {
+                        break;
+                    }
+                    first_try = false;
+                }
+            }
+            at += 5 * 60;
+        }
+        if days_ago % 3 == 0 {
+            let lesson = lessons.next().expect("cycles");
+            let groups: Vec<_> = lesson
+                .exercises
+                .iter()
+                .map(|group| {
+                    let total = group.items.len() as u32;
+                    let correct = total - fastrand::u32(..=total.div_ceil(2));
+                    store::GroupScore { kind: group.kind, correct, total }
+                })
+                .collect();
+            store.record_lesson_run_at(&lesson.id, at, &groups, at + 8 * 60).expect("lesson run");
+        }
+    }
+}
+
+/// A plausible answer for the demo history.
+fn demo_answer(drill: Drill, key: &str, correct: bool) -> (String, Option<store::Parts>) {
+    let content = content::get();
+    match drill {
+        Drill::Articles => {
+            let right = content.noun(key).expect("demo key").article.as_str();
+            let wrong = ["der", "die", "das"].into_iter().filter(|a| *a != right).nth(fastrand::usize(..2));
+            ((if correct { right } else { wrong.expect("two others") }).to_string(), None)
+        }
+        Drill::PrefixVerbs => {
+            let verb = content.prefix_verb(key).expect("demo key");
+            ((if correct { verb.meanings[0].as_str() } else { "to stand" }).to_string(), None)
+        }
+        Drill::IrregularVerbs => {
+            let verb = content.irregular_verb(key).expect("demo key");
+            let parts = if correct {
+                store::Parts { praeteritum: true, partizip2: true, auxiliary: None }
+            } else {
+                let praeteritum = fastrand::bool();
+                store::Parts {
+                    praeteritum,
+                    partizip2: praeteritum || fastrand::bool(),
+                    auxiliary: Some(fastrand::bool()),
+                }
+            };
+            let praeteritum = if parts.praeteritum {
+                verb.praeteritum.clone()
+            } else {
+                format!("{}te", verb.infinitive.trim_end_matches("en"))
+            };
+            (format!("{praeteritum} | {}", verb.partizip2), Some(parts))
+        }
+    }
 }
 
 fn show(root: &Root, section: Section, cx: &mut App) {

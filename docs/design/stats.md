@@ -1,8 +1,10 @@
 # Progress section: design
 
-Status: agreed with the owner on 2026-11-30. This is a design document; no
-code exists yet. Store, schema and content changes listed here are proposals
-for the coordinator, who owns `src/store/`, `src/content/` and `content/`.
+Status: agreed with the owner on 2026-11-30 and implemented, both phases, on
+the `design/stats` branch. The owner asked for the store, schema and content
+changes to be made here rather than by the coordinator; they may be amended
+when the branch is rebased. "Implementation notes" at the end lists where the
+build differs from the plan below.
 
 ## Purpose
 
@@ -172,7 +174,7 @@ current state (boxes, mastered, due, completion) always show "now".
 | D1 | Summary: seen, mastered, due now, accuracy | Text figures | Accuracy only | `srs`, `attempts` | 1 |
 | D2 | Box distribution (1–5), plus "N not seen yet" as text | Horizontal `BarChart` | No | `srs` + content count | 1 |
 | D3 | Trouble items: item, wrong, accuracy, box, last wrong answer | `Table`, sorted by wrong count | Yes | `attempts`, `srs` | 1 |
-| D5 | Mastered over time | `AreaChart`, `step_after` | Yes | Replay of `attempts` | 1 |
+| D5 | Mastered over time | `AreaChart` | Yes | Replay of `attempts` | 1 |
 | D6 | Accuracy by CEFR level | Horizontal `BarChart` | Yes | `attempts` + content `level` | 1 |
 
 D3 shows at most 20 rows and only items with at least one wrong answer in the
@@ -320,3 +322,42 @@ that starts practice from this section.
    O5, D1–D3, D5, D6, A1, A3, P1–P3, I2, L1–L3, L5, and the phase 1 queries.
 2. **Phase 2:** S1–S4 and C1–C2, then O6, A2, I1, I3, L4, and first-try
    accuracy in O5, D1 and D3.
+
+Both are built.
+
+## Implementation notes
+
+Where the code is, and where it settled a detail this document left open or
+differs from it:
+
+- **Code.** Queries in `src/store/stats.rs`; all grouping, bucketing, the
+  streak and the Leitner replay in `src/stats/` (unit-tested, no GPUI); the
+  pane in `src/ui/progress/`. `examples/screenshots.rs` seeds six weeks of
+  made-up history and renders every tab to `docs/screenshots/progress-*.png`.
+- **Store.** One migration (`store::MIGRATIONS[0]`) adds S1–S4, tracked by
+  `user_version`. A store session is created with a drill session's first
+  answer, so sessions left without answering leave no row. Lesson runs get a
+  `lesson` session from starting the exercises to finishing them; practice
+  rounds of missed items stay unrecorded, as before. Irregular `parts` is
+  JSON read back with SQLite's `json_extract`; after "I was right" every part
+  is recorded as right.
+- **Content.** C1 `rule` names are derived from the hints (e.g. all 14
+  "compound: gender of last part (…)" hints are `compounds`; days, months and
+  seasons share one). C2 `ablaut` patterns were derived from the forms and
+  checked by hand (`backen` is `a–a–a`, `schreien` `ei–ie–ie`).
+- **Thresholds.** Gender rules, verb families and ablaut patterns get a bar
+  when at least 3 entries share them; prefixes at 5 verbs. A category with
+  fewer than 5 first-try answers shows "too few answers" and no bar, rather
+  than a muted bar, since a bar's length would overstate it.
+- **Overview.** Answers and accuracy include lesson exercise items as well as
+  drill answers. Time practised counts each drill answer's gap to the previous
+  one in its session (or the session start), capped at 2 minutes, plus each
+  lesson run's duration, capped at an hour. Answers from before migration 1
+  have no session and count no time.
+- **Charts.** Bars over time have no value axis (the tooltip gives the
+  number); the accuracy line and mastery area have no headroom above the top
+  tick, so it reads 100%. Mastery is a straight-segment area: a stepped one
+  drew today's count with no width at the trailing edge. Charts don't animate
+  in, since a tab's numbers aren't news each time it opens.
+- **Caching.** The open tab's report is recomputed only when the tab, range,
+  `Store::revision()` (bumped on every write) or the local day changes.

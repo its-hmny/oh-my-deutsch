@@ -32,7 +32,7 @@ schemas, progress model and conventions.
 
 ## Status
 
-- [x] App shell: sidebar with Lessons and Drills, light/dark appearance
+- [x] App shell: sidebar with Lessons, Drills and Progress, light/dark appearance
 - [x] Drill content: 280 nouns, 175 prefix verbs, 244 irregular verbs
 - [x] Content loading (`src/content/`)
 - [x] Answer checking and session queue (`src/practice/`)
@@ -42,6 +42,7 @@ schemas, progress model and conventions.
 - [ ] Prefix verbs drill UI, in progress
 - [ ] Irregular verbs drill UI, in progress
 - [ ] Lessons: split the syllabus into per-lesson notes and add exercises
+- [x] Progress: overview, per-drill and lesson stats over 7/30/90 days or all time ([design](docs/design/stats.md))
 
 ## Prerequisites
 
@@ -104,6 +105,7 @@ src/
   content/                 # serde models for content/*.toml, embedded at compile time
   practice/                # drill ids, answer checking, session queue
   store/                   # SQLite progress + Leitner spaced repetition
+  stats/                   # Progress numbers derived from the store and content
   ui/
     mod.rs                 # shared page frame (title + description)
     lessons/               # Lessons pane: units, reader, exercises
@@ -111,6 +113,7 @@ src/
       mod.rs               # Drills pane: list with stats, opens a drill
       kit.rs               # shared drill layout: header, hint, verdict, details card, summary
       <drill>.rs           # one view per drill
+    progress/              # Progress pane: tabs, range selector, charts
 ```
 
 Progress is stored in `~/Library/Application Support/oh-my-deutsch/progress.db`.

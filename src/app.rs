@@ -5,7 +5,7 @@ use gpui_kit::component::{
 use gpui_kit::*;
 use std::sync::{Arc, LazyLock};
 
-use crate::ui::{drills::DrillsPane, lessons::LessonsPane};
+use crate::ui::{drills::DrillsPane, lessons::LessonsPane, progress::ProgressPane};
 
 /// App logo shown in the sidebar header (the full-size icon lives in `assets/icon.png`).
 static LOGO: LazyLock<Arc<Image>> =
@@ -16,15 +16,17 @@ static LOGO: LazyLock<Arc<Image>> =
 pub enum Section {
     Lessons,
     Drills,
+    Progress,
 }
 
 impl Section {
-    const ALL: [Section; 2] = [Section::Lessons, Section::Drills];
+    const ALL: [Section; 3] = [Section::Lessons, Section::Drills, Section::Progress];
 
     fn label(self) -> &'static str {
         match self {
             Section::Lessons => "Lessons",
             Section::Drills => "Drills",
+            Section::Progress => "Progress",
         }
     }
 
@@ -32,6 +34,7 @@ impl Section {
         match self {
             Section::Lessons => IconName::BookOpen,
             Section::Drills => IconName::LayoutDashboard,
+            Section::Progress => IconName::ChartPie,
         }
     }
 }
@@ -41,6 +44,7 @@ pub struct OhMyDeutsch {
     section: Section,
     lessons: Entity<LessonsPane>,
     drills: Entity<DrillsPane>,
+    progress: Entity<ProgressPane>,
     _appearance_subscription: Subscription,
 }
 
@@ -57,6 +61,7 @@ impl OhMyDeutsch {
             section: Section::Lessons,
             lessons: cx.new(|cx| LessonsPane::new(window, cx)),
             drills: cx.new(|cx| DrillsPane::new(window, cx)),
+            progress: cx.new(|cx| ProgressPane::new(window, cx)),
             _appearance_subscription: appearance_subscription,
         }
     }
@@ -71,6 +76,11 @@ impl OhMyDeutsch {
     #[cfg(feature = "screenshots")]
     pub fn panes(&self) -> (Entity<LessonsPane>, Entity<DrillsPane>) {
         (self.lessons.clone(), self.drills.clone())
+    }
+
+    #[cfg(feature = "screenshots")]
+    pub fn progress(&self) -> Entity<ProgressPane> {
+        self.progress.clone()
     }
 
     fn render_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -97,6 +107,7 @@ impl Render for OhMyDeutsch {
         let pane = match self.section {
             Section::Lessons => self.lessons.clone().into_any_element(),
             Section::Drills => self.drills.clone().into_any_element(),
+            Section::Progress => self.progress.clone().into_any_element(),
         };
 
         h_flex()

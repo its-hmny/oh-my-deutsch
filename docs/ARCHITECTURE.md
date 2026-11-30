@@ -7,7 +7,7 @@ The [Status](../README.md#status) list in the README says what is built so far.
 ## Scope
 
 oh-my-deutsch is a personal desktop app for learning German, built in Rust with
-[GPUI Kit](https://gpui-kit.com/). It has two sections:
+[GPUI Kit](https://gpui-kit.com/). It has three sections:
 
 - **Lessons** follow the course syllabus in `Syllabus/` (26 lessons, A1 to
   B2/C1). Each lesson gets a set of practice exercises to do after studying it.
@@ -20,6 +20,9 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
   3. **Irregular verbs.** Shown the infinitive, type the Präteritum (er/sie/es)
      and the Partizip II. The data also stores the auxiliary and the present
      tense 3rd-person form for future drills; these aren't drilled yet.
+- **Progress** shows how the learner is doing: an overview, one tab per drill
+  and one for lessons, over 7 days, 30 days, 90 days or all time. It only
+  shows information. The design is in [design/stats.md](design/stats.md).
 
 Principles:
 
@@ -51,7 +54,10 @@ src/
     mod.rs                 # `Drill` enum (persisted ids)
     check.rs               # answer checking: `check_form`, `check_meaning`
     session.rs             # `Session`: the queue of items for one practice run
-  store/mod.rs             # SQLite progress DB + Leitner SRS, a gpui `Global`
+  store/
+    mod.rs                 # SQLite progress DB + Leitner SRS, a gpui `Global`
+    stats.rs               # read-only queries behind Progress
+  stats/                   # Progress numbers: periods, overview, drill and lesson reports
   ui/
     mod.rs                 # shared `page` frame (title + description)
     lessons.rs             # Lessons pane (placeholder)
@@ -60,6 +66,10 @@ src/
       articles.rs          # Articles drill view
       prefix_verbs.rs      # Prefix verbs drill view
       irregular_verbs.rs   # Irregular verbs drill view
+    progress/
+      mod.rs               # `ProgressPane`: tabs, range selector, cached report
+      widgets.rs           # figures, sections, charts and tables shared by the tabs
+      overview.rs, drill.rs, lessons.rs   # one render function per tab
 ```
 
 | Module | Responsibility |
@@ -68,12 +78,13 @@ src/
 | `app.rs` | Root view. Owns the sidebar (with the embedded `assets/logo-128.png` in its header), the active `Section` and the `DrillsPane` entity, and follows the OS light/dark appearance. |
 | `content` | One serde struct per TOML schema below. The files are embedded with `include_str!` and parsed once into a `OnceLock`; `content::get()` returns `&'static Content` with `nouns`, `prefix_verbs` and `irregular_verbs`. No UI and no progress. |
 | `practice` | Logic shared by every drill, with no GPUI and no SQL: the `Drill` ids, answer checking and the session queue. |
-| `store` | The progress database: records attempts, updates Leitner boxes, and reports item states and per-drill stats. |
+| `store` | The progress database: records attempts, sessions and lesson runs, updates Leitner boxes, and reports item states, per-drill stats and the raw rows Progress needs. |
+| `stats` | Turns store rows and content into what a Progress tab shows: time buckets, streak, accuracy by category, the Leitner replay. No GPUI and no SQL. |
 | `ui` | GPUI views only. A drill view reads `content::get()`, checks answers with `practice::check`, and drives a `practice::session::Session` against the `Store` global. No answer checking or SQL in UI code. |
 
-Dependency direction: `ui → practice → store`, `ui → content`. `content`,
-`practice` and `store` never import from `ui` (apart from `store` using
-`gpui_kit::Global`).
+Dependency direction: `ui → practice → store`, `ui → stats → store`,
+`ui → content`. `content`, `practice`, `stats` and `store` never import from
+`ui` (apart from `store` using `gpui_kit::Global`).
 
 ### Dependencies
 
@@ -129,6 +140,7 @@ Top-level array `nouns`, model `content::Noun`.
 | `en` | string | English gloss. |
 | `level` | `A1`–`B2` | |
 | `hint` | string, optional | Only where a gender rule applies, e.g. "ends in -e but masculine". |
+| `rule` | string, with `hint` | Short, stable name of the rule, e.g. "-ung" or "compounds". Progress groups nouns by it. Required exactly when `hint` is set (a test checks). |
 
 ### `content/drills/prefix_verbs.toml` (Prefix verbs → meaning)
 
@@ -161,9 +173,10 @@ Top-level array `verbs`, model `content::IrregularVerb`.
 | `infinitive` | string | The prompt and the key. |
 | `en` | string | English gloss. |
 | `kind` | `strong` \| `mixed` \| `modal` \| `irregular` | `irregular` covers sein, haben, werden, tun and suppletive verbs like gehen. |
+| `ablaut` | string, strong verbs only | Stem vowels of infinitive–Präteritum–Partizip II, e.g. "ei–ie–ie". Progress groups verbs by it. Required exactly for `strong` (a test checks). |
 | `praeteritum` | string | er/sie/es form. Drilled. |
 | `partizip2` | string | Without auxiliary. Drilled. |
-| `auxiliary` | `haben` \| `sein` \| `both` | `both` means it depends on usage (e.g. fahren, ziehen). Stored, not drilled yet. |
+| `auxiliary` | `haben` \| `sein` \| `both` | `both` means it depends on usage (e.g. fahren, ziehen). Optional in the answer, but checked when typed. |
 | `present_3sg` | string | er/sie/es present, showing any stem change. Stored, not drilled yet. |
 | `level` | `A1`–`B2` | |
 | `alt_praeteritum` | array of strings, optional | Other accepted Präteritum forms. |
@@ -226,10 +239,13 @@ drill's item keys. `DEFAULT_SIZE` is 20. Items are ordered:
 The queue is then cut to `size`. `current()` returns the key to show (`None`
 when the session is over), and `remaining()` the number left.
 
-`finish_current(&mut store, correct, answer)` records the result and moves on.
-Call it **after** the learner has seen the feedback, so that "I was right" can
-still flip `correct`. A wrong item is re-queued 3 positions later, or at the end
-if fewer remain. `answered` and `correct` count the session's results.
+`finish_current(&mut store, attempt)` records the result and moves on. The
+drill fills in the `store::Attempt`'s `correct`, `answer`, `hinted` (⌘E was
+used) and, for irregular verbs, `parts`; the session adds its store session id
+(created with the first answer) and `first_try`. Call it **after** the learner
+has seen the feedback, so that "I was right" can still flip `correct`. A wrong
+item is re-queued 3 positions later, or at the end if fewer remain. `answered`
+and `correct` count the session's results.
 
 ## Progress and spaced repetition (`store`)
 
@@ -241,15 +257,33 @@ if fewer remain. `answered` and `correct` count the session's results.
 
 Tables:
 
-- `attempts(id, drill, item, correct, answer, at)`: one row per answer, kept
-  forever, for stats.
+- `attempts(id, drill, item, correct, answer, at, session_id, first_try, hinted, parts)`:
+  one row per answer, kept forever, for stats. `first_try` is 0 for an
+  in-session retry, `hinted` is 1 when the hint was shown first, and `parts`
+  is JSON with the irregular verbs drill's per-part results
+  (`{"praeteritum":true,"partizip2":false,"auxiliary":null}`). The last four
+  are NULL on rows from before migration 1, which count as unhinted first tries.
 - `srs(drill, item, box, due_at)`: the current Leitner state per item, primary
   key `(drill, item)`.
+- `sessions(id, source, started_at, ended_at)`: one sitting. `source` is the
+  drill's id, or `lesson` for a lesson run.
+- `lesson_runs(id, lesson, correct, total, at, session_id)`: one row per scored
+  run through a lesson's exercises.
+- `lesson_run_groups(run_id, group_ix, kind, correct, total)`: the run's score
+  per exercise group; `kind` is the exercise type's name, e.g. `Lücke`.
 
 `item` is the entry's key field and times are Unix seconds.
 
-**Leitner boxes.** `Store::record(drill, item, correct, answer)` logs the
-attempt and updates the box in one transaction. A correct answer moves the item
+**Migrations.** The original `attempts`, `srs` and `lesson_runs` tables are
+created if missing; every later change is an entry of `store::MIGRATIONS`,
+applied in order and tracked by SQLite's `user_version`. Append new entries;
+never edit a shipped one. `Store::revision()` changes on every write, so views
+can cache what they derive.
+
+**Leitner boxes.** `Store::record_attempt(drill, item, &attempt)` logs the
+attempt and updates the box in one transaction (`record(drill, item, correct,
+answer)` is the shorthand tests use). `store::next_box` holds the rule, which
+Progress replays to chart mastery over time. A correct answer moves the item
 up one box (box 5, `MAX_BOX`, is the top); a wrong one sends it to box 1. A
 first correct answer goes straight to box 2. The item is then due after its
 box's interval:
@@ -270,6 +304,12 @@ Queries:
 - `stats(drill)` returns `DrillStats { attempts, correct, seen, mastered, due }`.
   `mastered` counts items in box 5; `due` counts seen items whose review is due
   now.
+- `lesson_progress()` returns each run lesson's runs, best score and last run.
+- For Progress (`store/stats.rs`): `today()`, `first_day()` and `active_days()`
+  in local days, `attempts(drill, from)`, `session_starts()`,
+  `lesson_runs(from)` and `lesson_group_scores(from)`. A *local day* is the
+  local wall-clock time read as UTC, divided by 86 400, so days follow the
+  learner's time zone.
 
 Entries removed from a content file are simply never queued again; their rows
 stay in the database.
