@@ -3,7 +3,8 @@
 //! Run with `cargo screenshots` (an alias in `.cargo/config.toml`) after any UI
 //! change, and commit the updated images with it. The window is drawn offscreen,
 //! so no screen-recording permission is needed. Progress lives in an in-memory
-//! database and shuffling is seeded, so every run produces the same images.
+//! database, shuffling is seeded and the clock and timezone are pinned, so every run
+//! produces the same images, on any day.
 //!
 //! To add a screen, add a [`Step`] sequence to [`scenes`]. Navigate through the
 //! views' `#[cfg(feature = "screenshots")]` hooks rather than by clicking
@@ -37,6 +38,8 @@ use practice::Drill;
 use ui::progress::Tab;
 
 const SIZE: (f32, f32) = (1000., 800.);
+/// The pinned "now" (2026-11-30 12:00 UTC), so Progress shows the same dates on any day.
+const NOW: i64 = 1_796_040_000;
 /// Time for the UI to settle after each step.
 const SETTLE: Duration = Duration::from_millis(250);
 
@@ -130,7 +133,7 @@ fn show_progress(root: &Root, window: &mut Window, tab: Tab, cx: &mut App) {
 fn seed_history(store: &mut store::Store) {
     const DAY: i64 = 24 * 60 * 60;
     let content = content::get();
-    let today = store::now();
+    let today = store.now();
     let mut lessons = content.units.iter().flat_map(|unit| &unit.lessons).take(14).cycle();
     for days_ago in (0..42).rev() {
         // Days off, but none lately, so there's a streak.
@@ -245,6 +248,8 @@ fn open_drill(root: &Root, drill: Drill, window: &mut Window, cx: &mut App) {
 }
 
 fn main() {
+    // Day boundaries are local, so pin the timezone too. Nothing else runs yet.
+    unsafe { std::env::set_var("TZ", "UTC") };
     let out = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/screenshots");
     std::fs::create_dir_all(&out).expect("create docs/screenshots");
 
@@ -259,7 +264,9 @@ fn main() {
                     fastrand::seed(7);
                     let window = cx
                         .update(|cx| {
-                            cx.set_global(store::Store::open_in_memory().expect("in-memory store"));
+                            let mut store = store::Store::open_in_memory().expect("in-memory store");
+                            store.set_clock(NOW);
+                            cx.set_global(store);
                             let bounds = WindowBounds::centered(None, size(px(SIZE.0), px(SIZE.1)), cx);
                             let options = WindowOptions { window_bounds: Some(bounds), ..Default::default() };
                             open_window(options, cx, |window, cx| cx.new(|cx| OhMyDeutsch::new(window, cx)))

@@ -255,6 +255,10 @@ and `correct` count the session's results.
 `cx.global::<Store>()` and `cx.global_mut::<Store>()`. Tests use
 `Store::open_in_memory()`. The database is never committed.
 
+Code that needs the current time asks the store, `store.now()`, never the system
+clock directly: `Store::set_clock` pins it, which `examples/screenshots.rs` uses
+(along with `TZ=UTC`) so the Progress screenshots show the same dates on any day.
+
 Tables:
 
 - `attempts(id, drill, item, correct, answer, at, session_id, first_try, hinted, parts)`:

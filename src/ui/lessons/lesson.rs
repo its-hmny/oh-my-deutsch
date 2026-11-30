@@ -21,7 +21,7 @@ use super::exercise::{Answer, Run, RunGroup, RunItem};
 use super::{kind_label, scroll_page};
 use crate::content::lessons::{ExerciseKind, Item, Lesson};
 use crate::practice::check::Verdict;
-use crate::store::{self, GroupScore, Store};
+use crate::store::{GroupScore, Store};
 
 pub enum LessonEvent {
     /// The learner finished and wants the following lesson.
@@ -82,7 +82,7 @@ impl LessonView {
         self.round += 1;
         self.step = Step::Exercises;
         self.in_progress = true;
-        self.started_at = store::now();
+        self.started_at = cx.global::<Store>().now();
         self.focus_next_open(window, cx);
         cx.notify();
     }

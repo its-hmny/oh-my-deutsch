@@ -34,7 +34,7 @@ impl Session {
         size: usize,
     ) -> store::Result<Self> {
         let states: HashMap<String, store::ItemState> = store.item_states(drill)?.into_iter().collect();
-        let now = store::now();
+        let now = store.now();
 
         let (mut due, mut unseen, mut rest) = (Vec::new(), Vec::new(), Vec::new());
         for key in keys {

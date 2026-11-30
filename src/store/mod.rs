@@ -107,6 +107,8 @@ pub struct Store {
     conn: Connection,
     /// Bumped on every write, so views can cache what they derive from the store.
     revision: u64,
+    /// A fixed "now" instead of the system clock, see [`Store::set_clock`].
+    clock: Option<i64>,
 }
 
 /// Schema changes after the original three tables, applied in order. Entry `i`
@@ -187,7 +189,7 @@ impl Store {
                  at      INTEGER NOT NULL
              );",
         )?;
-        let mut store = Self { conn, revision: 0 };
+        let mut store = Self { conn, revision: 0, clock: None };
         store.migrate()?;
         Ok(store)
     }
@@ -201,6 +203,17 @@ impl Store {
             tx.commit()?;
         }
         Ok(())
+    }
+
+    /// Pins the store's clock to `now` (Unix seconds), so `examples/screenshots.rs`
+    /// renders the same dates on any day.
+    pub fn set_clock(&mut self, now: i64) {
+        self.clock = Some(now);
+    }
+
+    /// The current time in Unix seconds: the system clock, or the one set with [`Self::set_clock`].
+    pub fn now(&self) -> i64 {
+        self.clock.unwrap_or_else(now)
     }
 
     /// Changes whenever the store is written to.
@@ -225,7 +238,7 @@ impl Store {
 
     /// Records an attempt, updates the item's Leitner box and the session's end time.
     pub fn record_attempt(&mut self, drill: Drill, item: &str, attempt: &Attempt) -> Result<ItemState> {
-        self.record_attempt_at(drill, item, attempt, now())
+        self.record_attempt_at(drill, item, attempt, self.now())
     }
 
     /// [`Self::record_attempt`] at a given time, for tests and `examples/screenshots.rs`.
@@ -286,7 +299,7 @@ impl Store {
     /// Records a completed run through a lesson's exercises, started at `started_at`,
     /// with one score per exercise group. `lesson` is [`crate::content::lessons::Lesson::id`].
     pub fn record_lesson_run(&mut self, lesson: &str, started_at: i64, groups: &[GroupScore]) -> Result<()> {
-        self.record_lesson_run_at(lesson, started_at, groups, now())
+        self.record_lesson_run_at(lesson, started_at, groups, self.now())
     }
 
     /// [`Self::record_lesson_run`] finished at a given time, for tests and `examples/screenshots.rs`.
@@ -351,7 +364,7 @@ impl Store {
                     COALESCE(SUM(box = ?2), 0),
                     COALESCE(SUM(due_at <= ?3), 0)
              FROM srs WHERE drill = ?1",
-            params![drill.as_str(), MAX_BOX, now()],
+            params![drill.as_str(), MAX_BOX, self.now()],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )?;
         Ok(DrillStats { attempts, correct, seen, mastered, due })

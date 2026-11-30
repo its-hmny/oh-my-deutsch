@@ -51,7 +51,7 @@ pub struct LessonRunRow {
 impl Store {
     /// Today's local day.
     pub fn today(&self) -> Result<i64> {
-        self.conn.query_row("SELECT CAST(strftime('%s', 'now', 'localtime') AS INTEGER) / 86400", [], |row| row.get(0))
+        self.conn.query_row(concat!("SELECT ", local_day!("?1")), params![self.now()], |row| row.get(0))
     }
 
     /// The first local day with any practice, or `None` before the first answer.
