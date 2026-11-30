@@ -21,7 +21,7 @@ use super::exercise::{Answer, Run, RunGroup, RunItem};
 use super::{kind_label, scroll_page};
 use crate::content::lessons::{ExerciseKind, Item, Lesson};
 use crate::practice::check::Verdict;
-use crate::store::Store;
+use crate::store::{self, GroupScore, Store};
 
 pub enum LessonEvent {
     /// The learner finished and wants the following lesson.
@@ -41,6 +41,8 @@ pub struct LessonView {
     run: Option<Run>,
     /// The run was started and hasn't reached its summary yet.
     in_progress: bool,
+    /// When the current run started, for time practised in Progress.
+    started_at: i64,
     /// Counts runs, so each run's pages get fresh scroll positions.
     round: usize,
     /// The score of the last scored run, shown after a practice round.
@@ -59,6 +61,7 @@ impl LessonView {
             step: Step::Reading,
             run: None,
             in_progress: false,
+            started_at: 0,
             round: 0,
             scored: None,
             next_focus: cx.focus_handle(),
@@ -79,6 +82,7 @@ impl LessonView {
         self.round += 1;
         self.step = Step::Exercises;
         self.in_progress = true;
+        self.started_at = store::now();
         self.focus_next_open(window, cx);
         cx.notify();
     }
@@ -147,11 +151,19 @@ impl LessonView {
     fn finish(&mut self, cx: &mut Context<Self>) {
         let Some(run) = &self.run else { return };
         if run.scored {
-            let (correct, total) = (run.correct(), run.total());
-            self.scored = Some((correct, total));
+            self.scored = Some((run.correct(), run.total()));
+            let groups: Vec<_> = run
+                .groups
+                .iter()
+                .map(|group| GroupScore {
+                    kind: group.group.kind,
+                    correct: group.correct() as u32,
+                    total: group.items.len() as u32,
+                })
+                .collect();
             self.error = cx
                 .global_mut::<Store>()
-                .record_lesson_run(&self.lesson.id, correct as u32, total as u32)
+                .record_lesson_run(&self.lesson.id, self.started_at, &groups)
                 .err()
                 .map(|err| format!("Couldn't save the result: {err}").into());
         }

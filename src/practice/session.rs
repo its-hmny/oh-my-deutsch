@@ -3,7 +3,7 @@
 use std::collections::{HashMap, VecDeque};
 
 use super::Drill;
-use crate::store::{self, Store};
+use crate::store::{self, Attempt, Store};
 
 pub const DEFAULT_SIZE: usize = 20;
 
@@ -19,6 +19,9 @@ pub struct Session {
     pub correct: u32,
     /// Distinct items answered correctly on their first attempt.
     pub first_try: u32,
+    started_at: i64,
+    /// The store's session id, created with the first answer so unanswered sessions leave no trace.
+    store_session: Option<i64>,
 }
 
 impl Session {
@@ -52,7 +55,16 @@ impl Session {
             .chain(rest.into_iter().map(|(_, _, key)| key))
             .take(size)
             .collect();
-        Ok(Self { drill, queue, missed: Vec::new(), answered: 0, correct: 0, first_try: 0 })
+        Ok(Self {
+            drill,
+            queue,
+            missed: Vec::new(),
+            answered: 0,
+            correct: 0,
+            first_try: 0,
+            started_at: now,
+            store_session: None,
+        })
     }
 
     pub fn drill(&self) -> Drill {
@@ -77,14 +89,24 @@ impl Session {
     ///
     /// Call this once the learner has seen the feedback, so an "I was right"
     /// override can flip `correct` first. Wrong items are re-queued in this session.
-    pub fn finish_current(&mut self, store: &mut Store, correct: bool, answer: &str) -> store::Result<()> {
+    /// The session fills in `attempt.session` and `attempt.first_try`.
+    pub fn finish_current(&mut self, store: &mut Store, attempt: Attempt) -> store::Result<()> {
         let Some(key) = self.queue.front() else { return Ok(()) };
+        let session = match self.store_session {
+            Some(id) => id,
+            None => *self.store_session.insert(store.start_session(self.drill.as_str(), self.started_at)?),
+        };
+        let first_attempt = !self.missed.contains(key);
+        let correct = attempt.correct;
         // Save first, so a failed write leaves the item queued and the score untouched.
-        store.record(self.drill, key, correct, answer)?;
+        store.record_attempt(
+            self.drill,
+            key,
+            &Attempt { session: Some(session), first_try: first_attempt, ..attempt },
+        )?;
         let key = self.queue.pop_front().expect("checked above");
 
         self.answered += 1;
-        let first_attempt = !self.missed.contains(&key);
         if correct {
             self.correct += 1;
             self.first_try += u32::from(first_attempt);
@@ -114,12 +136,20 @@ mod tests {
         assert_eq!(session.current(), Some("b"));
         assert_eq!(session.remaining(), 3);
 
-        session.finish_current(&mut store, false, "x").unwrap();
+        let answer = |correct| Attempt { correct, answer: "x", ..Default::default() };
+        session.finish_current(&mut store, answer(false)).unwrap();
         assert_eq!(session.remaining(), 3); // re-queued
-        session.finish_current(&mut store, true, "x").unwrap(); // a
-        session.finish_current(&mut store, true, "x").unwrap(); // c
+        session.finish_current(&mut store, answer(true)).unwrap(); // a
+        session.finish_current(&mut store, answer(true)).unwrap(); // c
         assert_eq!(session.current(), Some("b"));
         assert_eq!((session.answered, session.correct, session.first_try), (3, 2, 2));
         assert_eq!(session.missed(), ["b"]);
+
+        // The retry of b is recorded as such, all in one store session.
+        session.finish_current(&mut store, answer(true)).unwrap();
+        let rows = store.attempts(Some(d), None).unwrap();
+        let first_tries: Vec<_> = rows.iter().skip(2).map(|row| (row.item.as_str(), row.first_try)).collect();
+        assert_eq!(first_tries, [("b", true), ("a", true), ("c", true), ("b", false)]);
+        assert!(rows[2].session.is_some() && rows.iter().skip(2).all(|row| row.session == rows[2].session));
     }
 }

@@ -22,4 +22,9 @@ impl Drill {
             Drill::IrregularVerbs => "irregular_verbs",
         }
     }
+
+    /// The drill whose [`Self::as_str`] is `name`.
+    pub fn parse(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|drill| drill.as_str() == name)
+    }
 }

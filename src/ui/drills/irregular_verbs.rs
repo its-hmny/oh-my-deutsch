@@ -20,7 +20,7 @@ use crate::content::{self, Auxiliary, IrregularVerb};
 use crate::practice::Drill;
 use crate::practice::check::check_form;
 use crate::practice::session::{DEFAULT_SIZE, Session};
-use crate::store::Store;
+use crate::store::{Attempt, Parts, Store};
 
 const CONTEXT: &str = "IrregularVerbsDrill";
 
@@ -28,10 +28,12 @@ enum Phase {
     Answering {
         hint_shown: bool,
     },
-    /// Whether each field was right.
+    /// Whether each field was right, plus what's recorded for Progress.
     Feedback {
         praeteritum: bool,
         partizip2: bool,
+        parts: Parts,
+        hinted: bool,
     },
 }
 
@@ -117,17 +119,21 @@ impl IrregularVerbsDrill {
                 self.partizip2.update(cx, |input, cx| input.focus(window, cx));
             }
             Phase::Answering { .. } => self.check(cx),
-            Phase::Feedback { praeteritum, partizip2 } => {
+            Phase::Feedback { praeteritum, partizip2, .. } => {
                 self.next(secondary || (praeteritum && partizip2), window, cx)
             }
         }
     }
 
     fn check(&mut self, cx: &mut Context<Self>) {
-        let Some(verb) = self.current_verb() else { return };
+        let (Some(verb), &Phase::Answering { hint_shown }) = (self.current_verb(), &self.phase) else { return };
+        let praeteritum = check_form(&self.praeteritum.read(cx).value(), verb.praeteritum_forms()).is_correct();
+        let (participle, auxiliary) = check_partizip2(verb, &self.partizip2.read(cx).value());
         self.phase = Phase::Feedback {
-            praeteritum: check_form(&self.praeteritum.read(cx).value(), verb.praeteritum_forms()).is_correct(),
-            partizip2: check_partizip2(verb, &self.partizip2.read(cx).value()),
+            praeteritum,
+            partizip2: participle && auxiliary != Some(false),
+            parts: Parts { praeteritum, partizip2: participle, auxiliary },
+            hinted: hint_shown,
         };
         for input in [&self.praeteritum, &self.partizip2] {
             input.update(cx, |input, cx| input.set_readonly(true, cx));
@@ -137,10 +143,17 @@ impl IrregularVerbsDrill {
 
     /// Records the current verb with its final outcome and moves on.
     fn next(&mut self, correct: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let Phase::Feedback { .. } = self.phase else { return };
+        let Phase::Feedback { parts, hinted, .. } = self.phase else { return };
         let answer = format!("{} | {}", self.praeteritum.read(cx).value(), self.partizip2.read(cx).value());
+        // "I was right" vouches for every part.
+        let parts = if correct {
+            Parts { praeteritum: true, partizip2: true, auxiliary: parts.auxiliary.map(|_| true) }
+        } else {
+            parts
+        };
+        let attempt = Attempt { correct, answer: &answer, hinted, parts: Some(parts), ..Default::default() };
         if let Some(session) = &mut self.session
-            && let Err(err) = session.finish_current(cx.global_mut::<Store>(), correct, &answer)
+            && let Err(err) = session.finish_current(cx.global_mut::<Store>(), attempt)
         {
             self.error = Some(format!("Couldn't save your answer: {err}").into());
         }
@@ -166,7 +179,7 @@ impl IrregularVerbsDrill {
                 let reveal = cx.listener(|this, _, window, cx| this.reveal_hint(&RevealHint, window, cx));
                 (Some(kit::hint(hint_shown, verb.en.clone(), reveal, cx)), None)
             }
-            Phase::Feedback { praeteritum, partizip2 } => (None, Some((praeteritum, partizip2))),
+            Phase::Feedback { praeteritum, partizip2, .. } => (None, Some((praeteritum, partizip2))),
         };
 
         v_flex()
@@ -276,9 +289,10 @@ fn auxiliary(auxiliary: Auxiliary) -> &'static str {
     }
 }
 
-/// Checks a Partizip II answer. The auxiliary is optional ("gegangen" or
+/// Checks a Partizip II answer: whether the participle is right, and whether
+/// the auxiliary is, if one was given. The auxiliary is optional ("gegangen" or
 /// "ist gegangen"), but if given it must be the right one.
-fn check_partizip2(verb: &IrregularVerb, answer: &str) -> bool {
+fn check_partizip2(verb: &IrregularVerb, answer: &str) -> (bool, Option<bool>) {
     let answer = answer.trim();
     let (auxiliary_ok, participle) = match answer.split_once(char::is_whitespace) {
         Some((first, rest)) if matches!(first.to_lowercase().as_str(), "hat" | "ist") => {
@@ -288,9 +302,9 @@ fn check_partizip2(verb: &IrregularVerb, answer: &str) -> bool {
                 Auxiliary::Sein => first == "ist",
                 Auxiliary::Both => true,
             };
-            (ok, rest)
+            (Some(ok), rest)
         }
-        _ => (true, answer),
+        _ => (None, answer),
     };
-    auxiliary_ok && check_form(participle, verb.partizip2_forms()).is_correct()
+    (check_form(participle, verb.partizip2_forms()).is_correct(), auxiliary_ok)
 }

@@ -18,7 +18,7 @@ use crate::content::{self, PrefixVerb};
 use crate::practice::Drill;
 use crate::practice::check::{self, Verdict};
 use crate::practice::session::{DEFAULT_SIZE, Session};
-use crate::store::Store;
+use crate::store::{Attempt, Store};
 
 const CONTEXT: &str = "PrefixVerbsDrill";
 
@@ -28,7 +28,7 @@ fn find_verb(key: &str) -> Option<&'static PrefixVerb> {
 
 enum Phase {
     Answering { hint_shown: bool },
-    Feedback { answer: String, outcome: Outcome },
+    Feedback { answer: String, outcome: Outcome, hinted: bool },
 }
 
 pub struct PrefixVerbsDrill {
@@ -106,7 +106,7 @@ impl PrefixVerbsDrill {
     }
 
     fn submit(&mut self, cx: &mut Context<Self>) {
-        let Some(verb) = self.current_verb() else { return };
+        let (Some(verb), &Phase::Answering { hint_shown }) = (self.current_verb(), &self.phase) else { return };
         let answer = self.input.read(cx).value().trim().to_string();
         if answer.is_empty() {
             return;
@@ -118,15 +118,16 @@ impl PrefixVerbsDrill {
             Verdict::Wrong => Outcome::Wrong,
         };
         self.input.update(cx, |input, cx| input.set_readonly(true, cx));
-        self.phase = Phase::Feedback { answer, outcome };
+        self.phase = Phase::Feedback { answer, outcome, hinted: hint_shown };
         cx.notify();
     }
 
     /// Records the shown verb with its final outcome and moves to the next one.
     fn advance(&mut self, correct: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let Phase::Feedback { answer, .. } = &self.phase else { return };
+        let Phase::Feedback { answer, hinted, .. } = &self.phase else { return };
+        let attempt = Attempt { correct, answer, hinted: *hinted, ..Default::default() };
         if let Some(session) = &mut self.session
-            && let Err(err) = session.finish_current(cx.global_mut::<Store>(), correct, answer)
+            && let Err(err) = session.finish_current(cx.global_mut::<Store>(), attempt)
         {
             self.error = Some(format!("Couldn't save your answer: {err}").into());
         }

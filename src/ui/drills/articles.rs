@@ -20,7 +20,7 @@ use super::{NewSession, RevealHint};
 use crate::content::{self, Article, Noun};
 use crate::practice::Drill;
 use crate::practice::session::{DEFAULT_SIZE, Session};
-use crate::store::Store;
+use crate::store::{Attempt, Store};
 
 actions!(articles_drill, [ChooseDer, ChooseDie, ChooseDas, Continue]);
 
@@ -58,6 +58,7 @@ enum Phase {
     /// The answer is in and its feedback is on screen.
     Feedback {
         chosen: Article,
+        hinted: bool,
     },
 }
 
@@ -98,18 +99,19 @@ impl ArticlesDrill {
     }
 
     fn choose(&mut self, chosen: Article, cx: &mut Context<Self>) {
-        let (Phase::Answering { .. }, Some(_)) = (&self.phase, self.current_noun()) else { return };
-        self.phase = Phase::Feedback { chosen };
+        let (&Phase::Answering { hint_shown }, Some(_)) = (&self.phase, self.current_noun()) else { return };
+        self.phase = Phase::Feedback { chosen, hinted: hint_shown };
         cx.notify();
     }
 
     /// Records the answer on screen and shows the next noun, or the summary.
     fn advance(&mut self, cx: &mut Context<Self>) {
-        let Phase::Feedback { chosen } = self.phase else { return };
+        let Phase::Feedback { chosen, hinted } = self.phase else { return };
         let (Some(noun), Some(session)) = (self.current_noun(), self.session.as_mut()) else { return };
 
-        let correct = chosen == noun.article;
-        if let Err(err) = session.finish_current(cx.global_mut::<Store>(), correct, chosen.as_str()) {
+        let attempt =
+            Attempt { correct: chosen == noun.article, answer: chosen.as_str(), hinted, ..Default::default() };
+        if let Err(err) = session.finish_current(cx.global_mut::<Store>(), attempt) {
             self.error = Some(format!("Couldn't save your answer: {err}").into());
         }
         self.phase = Phase::Answering { hint_shown: false };
@@ -139,7 +141,7 @@ impl ArticlesDrill {
 
     fn render_answer_buttons(&self, noun: &Noun, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
         let chosen = match self.phase {
-            Phase::Feedback { chosen } => Some(chosen),
+            Phase::Feedback { chosen, .. } => Some(chosen),
             Phase::Answering { .. } => None,
         };
         h_flex().gap_3().children(ARTICLES.map(|article| {
@@ -202,7 +204,7 @@ impl ArticlesDrill {
             .child(kit::prompt(noun.word.clone(), noun.level, div().children(hint)))
             .child(self.render_answer_buttons(noun, window, cx))
             .children(match self.phase {
-                Phase::Feedback { chosen } => Some(self.render_feedback(noun, chosen, cx)),
+                Phase::Feedback { chosen, .. } => Some(self.render_feedback(noun, chosen, cx)),
                 Phase::Answering { .. } => None,
             })
     }
