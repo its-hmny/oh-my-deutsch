@@ -57,8 +57,9 @@ noted as `(was L#)`.
 4. G: Dativ: articles & pronouns (was L11)
 5. G: Wechselpräpositionen 1: *wo?* + Dativ (was L12)
 6. G: Wechselpräpositionen 2: *wohin?* + Akkusativ, *stellen/stehen, legen/liegen* (was L12)
-7. C: Eine Wohnung suchen: ads, viewing a flat
-8. G: Modalverben 2: *müssen, dürfen, sollen* (was L8)
+7. G: Modalverben 2: *müssen, dürfen, sollen* (was L8)
+8. C: Eine Wohnung suchen: ads, viewing a flat
+9. V: Hausarbeit: household chores, how often
 
 ### 06 · Kleidung & Körper (clothes and body)
 1. V: Kleidung
