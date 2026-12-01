@@ -181,9 +181,9 @@ impl LessonView {
                 h_flex()
                     .gap_2()
                     .child(Tag::secondary().small().child(lesson.level.as_str()))
-                    .child(Tag::secondary().small().child(kind_label(lesson.kind)))
-                    .child(div().text_sm().text_color(cx.theme().muted_foreground).child(lesson.summary.clone())),
-            );
+                    .child(Tag::secondary().small().child(kind_label(lesson.kind))),
+            )
+            .child(div().text_sm().text_color(cx.theme().muted_foreground).child(lesson.summary.clone()));
         let body = v_flex()
             .gap_6()
             .max_w(rems(48.))
@@ -319,11 +319,14 @@ impl LessonView {
                 let answered = run_item.is_answered();
                 let conjugation = group.group.kind == ExerciseKind::Konjugiere;
                 let field = h_flex()
-                    .gap_3()
+                    .flex_wrap()
+                    .gap_x_3()
+                    .gap_y_2()
                     .child(
                         div()
-                            .w(rems(if conjugation { 14. } else { 22. }))
-                            .flex_none()
+                            .flex_1()
+                            .min_w(rems(8.))
+                            .max_w(rems(if conjugation { 14. } else { 22. }))
                             .child(Input::new(input).disabled(answered)),
                     )
                     .when(!answered, |this| {
@@ -348,7 +351,7 @@ impl LessonView {
                                 .child(
                                     div().w(rems(6.)).flex_none().font_weight(FontWeight::MEDIUM).child(prompt.clone()),
                                 )
-                                .child(field),
+                                .child(field.flex_1().min_w_0()),
                         )
                         .children(revealed.map(|answer| answer.pl(rems(6.75))));
                 }
@@ -624,8 +627,9 @@ fn status(icon: IconName, color: Hsla, text: impl Into<SharedString>) -> Div {
         .gap_2()
         .text_sm()
         .text_color(color)
+        .min_w_0()
         .child(Icon::new(icon).small())
-        .child(div().font_weight(FontWeight::MEDIUM).child(text.into()))
+        .child(div().min_w_0().font_weight(FontWeight::MEDIUM).child(text.into()))
 }
 
 /// Keeps the line breaks of a `Lesen` text (one dialogue turn per line) as markdown hard breaks.

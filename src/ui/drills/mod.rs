@@ -157,6 +157,7 @@ impl DrillsPane {
                     .child(
                         v_flex()
                             .flex_1()
+                            .min_w_0()
                             .child(div().font_weight(FontWeight::MEDIUM).child(drill.title()))
                             .child(div().text_sm().text_color(cx.theme().muted_foreground).child(summary)),
                     )

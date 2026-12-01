@@ -43,6 +43,8 @@ use ui::progress::Tab;
 const SIZE: (f32, f32) = (1000., 800.);
 /// The pinned "now" (2026-11-30 12:00 UTC), so Progress shows the same dates on any day.
 const NOW: i64 = 1_796_040_000;
+/// The display scale every image is rendered at (Retina).
+const SCALE: f32 = 2.;
 /// Time for the UI to settle after each step.
 const SETTLE: Duration = Duration::from_millis(250);
 
@@ -267,6 +269,8 @@ fn main() {
         ui::theme::init(cx);
         ui::drills::init(cx);
         ui::chat::init(cx);
+        // A blinking caret is visible in some shots and not others; keep it steady.
+        Theme::update(cx, |theme| theme.cursor_blink = gpui_kit::component::input::CursorBlink::steady());
 
         cx.spawn(async move |cx| {
             for mode in [ThemeMode::Light, ThemeMode::Dark] {
@@ -287,6 +291,15 @@ fn main() {
                     // The app follows the OS appearance when it opens, so force the mode afterwards.
                     handle
                         .update(cx, |_, window, cx| {
+                            // Images take the scale of the window's display; keep them all at 2×.
+                            if window.scale_factor() != SCALE {
+                                eprintln!(
+                                    "error: the window opened at {}×, not {SCALE}×. Run this with a Retina display as \
+                                     the active one (e.g. focus a window on the built-in screen); nothing was saved.",
+                                    window.scale_factor()
+                                );
+                                std::process::exit(1);
+                            }
                             Theme::change(mode, Some(window), cx);
                             window.refresh();
                         })

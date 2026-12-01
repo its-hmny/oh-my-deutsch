@@ -17,6 +17,9 @@ use crate::ui::{
 static LOGO: LazyLock<Arc<Image>> =
     LazyLock::new(|| Arc::new(Image::from_bytes(ImageFormat::Png, include_bytes!("../assets/logo-128.png").to_vec())));
 
+/// Below this window width the sidebar collapses to icons, leaving the room to the pane.
+const COLLAPSE_SIDEBAR_BELOW: Pixels = px(860.);
+
 /// Top-level navigation sections shown in the sidebar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Section {
@@ -127,7 +130,7 @@ impl OhMyDeutsch {
         cx.notify();
     }
 
-    fn render_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_sidebar(&self, collapsed: bool, cx: &mut Context<Self>) -> impl IntoElement {
         let items = Section::ALL.map(|section| {
             SidebarMenuItem::new(section.label())
                 .icon(section.icon())
@@ -135,17 +138,21 @@ impl OhMyDeutsch {
                 .on_click(cx.listener(move |this, _, window, cx| this.select(section, window, cx)))
         });
 
+        let logo = img(LOGO.clone()).size_8().rounded_md();
         Sidebar::new("main-sidebar")
-            .header(
-                SidebarHeader::new()
-                    .child(h_flex().gap_2().child(img(LOGO.clone()).size_8().rounded_md()).child("Oh My Deutsch")),
-            )
+            .collapsed(collapsed)
+            .header(SidebarHeader::new().child(if collapsed {
+                logo.into_any_element()
+            } else {
+                h_flex().gap_2().child(logo).child("Oh My Deutsch").into_any_element()
+            }))
             .child(SidebarMenu::new().children(items))
     }
 }
 
 impl Render for OhMyDeutsch {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let collapsed = window.viewport_size().width < COLLAPSE_SIDEBAR_BELOW;
         let pane = match self.section {
             Section::Lessons => self.lessons.clone().into_any_element(),
             Section::Drills => self.drills.clone().into_any_element(),
@@ -157,7 +164,7 @@ impl Render for OhMyDeutsch {
             .size_full()
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
-            .child(self.render_sidebar(cx))
+            .child(self.render_sidebar(collapsed, cx))
             .child(div().flex_1().min_w_0().h_full().child(pane))
     }
 }

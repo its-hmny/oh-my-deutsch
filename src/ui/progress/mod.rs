@@ -12,7 +12,7 @@ mod overview;
 mod widgets;
 
 use gpui_kit::component::{
-    ActiveTheme as _, Sizable as _,
+    ActiveTheme as _, Sizable as _, h_flex,
     scroll::ScrollableElement as _,
     tab::{Tab as TabItem, TabBar},
     v_flex,
@@ -122,7 +122,8 @@ impl ProgressPane {
         &self.cache.as_ref().expect("filled above").1
     }
 
-    fn render_tabs(&self, cx: &mut Context<Self>) -> TabBar {
+    /// The section tabs, and the range selector shown next to the title.
+    fn render_tabs(&self, cx: &mut Context<Self>) -> (TabBar, TabBar) {
         let tab_ix = Tab::ALL.iter().position(|tab| *tab == self.tab).unwrap_or_default();
         let range_ix = Range::ALL.iter().position(|range| *range == self.range).unwrap_or_default();
         let ranges = TabBar::new("progress-range")
@@ -134,21 +135,21 @@ impl ProgressPane {
                 this.range = Range::ALL[*ix];
                 cx.notify();
             }));
-        TabBar::new("progress-tabs")
+        let tabs = TabBar::new("progress-tabs")
             .underline()
             .selected_index(tab_ix)
             .children(Tab::ALL.map(|tab| TabItem::new().label(tab.label())))
-            .suffix(div().pb_1().child(ranges))
             .on_click(cx.listener(|this, ix: &usize, _, cx| {
                 this.tab = Tab::ALL[*ix];
                 cx.notify();
-            }))
+            }));
+        (tabs, ranges)
     }
 }
 
 impl Render for ProgressPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let tabs = self.render_tabs(cx);
+        let (tabs, ranges) = self.render_tabs(cx);
         let tab = self.tab;
         let body = match self.report(cx.global::<Store>()) {
             Ok(Report::Overview(report)) => overview::render(report, tab.color(cx), cx),
@@ -165,15 +166,23 @@ impl Render for ProgressPane {
                     .pt_8()
                     .gap_4()
                     .child(
-                        v_flex()
-                            .gap_1()
-                            .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child("Progress"))
+                        h_flex()
+                            .flex_wrap()
+                            .items_end()
+                            .justify_between()
+                            .gap_4()
                             .child(
-                                div()
-                                    .text_sm()
-                                    .text_color(cx.theme().muted_foreground)
-                                    .child("How your German is coming along."),
-                            ),
+                                v_flex()
+                                    .gap_1()
+                                    .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child("Progress"))
+                                    .child(
+                                        div()
+                                            .text_sm()
+                                            .text_color(cx.theme().muted_foreground)
+                                            .child("How your German is coming along."),
+                                    ),
+                            )
+                            .child(ranges),
                     )
                     .child(tabs),
             )
