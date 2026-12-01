@@ -28,7 +28,18 @@ topics = [
 { key = "essen", title = "Essen & Trinken", level = "A1", lesson = "04-essen-und-trinken/01-lebensmittel", opener = "Frag, was die Person gern isst und trinkt." },
 { key = "kochen", title = "Kochen", level = "A1", lesson = "04-essen-und-trinken/08-kochen", opener = "Frag, ob die Person gern kocht und was ihr Lieblingsgericht ist." },
 
-# ── A2 ──
-{ key = "reisen", title = "Reisen & Urlaub", level = "A2", opener = "Frag nach dem letzten Urlaub der Person." },
-{ key = "arbeit", title = "Arbeit & Beruf", level = "A2", opener = "Frag, was die Person beruflich macht und wie ihr Arbeitstag aussieht." },
+# ── A2 · Wohnen ──
+{ key = "hausarbeit", title = "Hausarbeit", level = "A2", lesson = "05-wohnen/09-hausarbeit", opener = "Frag, wer bei der Person zu Hause putzt, kocht und aufräumt." },
+
+# ── A2 · Kleidung & Körper ──
+{ key = "kleidung", title = "Kleidung & Mode", level = "A2", lesson = "06-kleidung-und-koerper/01-kleidung", opener = "Frag, was die Person gern trägt und was sie heute anhat." },
+{ key = "gesundheit", title = "Gesundheit", level = "A2", lesson = "06-kleidung-und-koerper/09-gesundheit-und-apotheke", opener = "Frag, was die Person bei einer Erkältung macht." },
+
+# ── A2 · Arbeit ──
+{ key = "arbeit", title = "Arbeit & Beruf", level = "A2", lesson = "07-arbeit/01-berufe", opener = "Frag, was die Person beruflich macht und wie ihr Arbeitstag aussieht." },
+{ key = "gestern", title = "Was hast du gestern gemacht?", level = "A2", lesson = "07-arbeit/02-perfekt-mit-haben", opener = "Frag, was die Person gestern gemacht hat, vom Aufstehen bis zum Abend." },
+
+# ── A2 · Stadt & Reisen ──
+{ key = "meine-stadt", title = "Meine Stadt", level = "A2", lesson = "08-stadt-und-reisen/01-in-der-stadt", opener = "Frag, in welcher Stadt die Person wohnt und was es dort gibt." },
+{ key = "reisen", title = "Reisen & Urlaub", level = "A2", lesson = "08-stadt-und-reisen/09-urlaub", opener = "Frag nach dem letzten Urlaub der Person." },
 ]
