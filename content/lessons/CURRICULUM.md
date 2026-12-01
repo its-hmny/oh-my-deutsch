@@ -83,14 +83,15 @@ noted as `(was L#)`.
 8. C: Am Telefon & Termine machen
 
 ### 08 · Stadt & Reisen (city and travel)
-1. V: In der Stadt: buildings & directions
+1. V: In der Stadt: buildings & directions, ordinal numbers
 2. V: Verkehrsmittel & Reisen
-3. G: Dativpräpositionen: *aus, bei, mit, nach, seit, von, zu* (was L11)
-4. G: Nebensätze 1: *weil, dass* (was L16)
+3. G: Dativpräpositionen: *aus, außer, bei, gegenüber, mit, nach, seit, von, zu* (was L11)
+4. G: Nebensätze 1: *weil, dass, obwohl* (was L16)
 5. G: Nebensätze 2: *wenn, ob*, indirect questions (was L16)
 6. C: Am Bahnhof & im Hotel
 7. V: Das Wetter & die Natur
 8. G: Präteritum: *sein, haben* & modal verbs (was L18)
+9. V: Urlaub: holiday types, places & planning
 
 ## B1
 
