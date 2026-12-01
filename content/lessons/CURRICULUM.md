@@ -70,6 +70,7 @@ noted as `(was L#)`.
 6. G: Der Imperativ
 7. G: Reflexive Verben: *sich anziehen, sich waschen*
 8. G: Komparativ & Superlativ
+9. V: Gesundheit & Apotheke: medicine, the pharmacy
 
 ### 07 · Arbeit (work)
 1. V: Berufe, with masculine and *-in* forms
