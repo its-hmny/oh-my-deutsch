@@ -9,7 +9,7 @@ use crate::stats::lessons::LessonsReport;
 pub fn render(report: &LessonsReport, color: Hsla, cx: &App) -> Div {
     let course = progress_row(
         "course",
-        "A1 course",
+        "Whole course",
         100. * report.done as f32 / report.total.max(1) as f32,
         format!("{} of {} lessons done", report.done, report.total),
         color,
