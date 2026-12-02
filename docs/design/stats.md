@@ -22,7 +22,7 @@ open other views (owner decision). Practising stays in Drills and Lessons.
 | Topic | Decision |
 | --- | --- |
 | Placement | A new sidebar entry, **Progress**, after Drills. |
-| Navigation | One page with a tab bar: Overview, Lessons, Articles, Prefix verbs, Irregular verbs (Lessons moved after Overview on 2026-11-30). |
+| Navigation | One page with a tab bar: Overview, Lessons, Articles, Prefix verbs, Irregular verbs, Vocab EN → DE, Vocab DE → EN (Lessons moved after Overview on 2026-11-30; the vocabulary tabs were added with the Vocabulary drills on 2026-12-02). |
 | Time range | A selector with **7 days, 30 days, 90 days, All**, shared by all tabs. Default 30 days. |
 | Mastered | Leitner box 5, as `DrillStats::mastered` counts it today. See "Known caveats". |
 | Actions | None. No "Practice" buttons, no "practice these items". |
@@ -203,6 +203,13 @@ range. Its empty state reads "No mistakes in this period."
 | I1 | Which part goes wrong: Präteritum, Partizip II, auxiliary | Horizontal `BarChart` | Yes | S3 | 2 |
 | I2 | Accuracy by verb kind | Horizontal `BarChart` | Yes | content `kind` | 1 |
 | I3 | Accuracy by ablaut pattern | Horizontal `BarChart`, weakest first | Yes | C2 | 2 |
+
+### Vocabulary (EN → DE and DE → EN)
+
+One tab per direction, each with its own Leitner boxes. Both use the shared
+drill template, plus accuracy by word type (noun, verb, other) and by topic.
+Both tabs use the Lessons tab's colour, as the five chart colours were taken.
+See [vocabulary.md](vocabulary.md).
 
 ### Lessons
 

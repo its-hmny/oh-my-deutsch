@@ -85,7 +85,10 @@ src/
   ui/
     mod.rs                 # shared `page` frame (title + description)
     kit.rs                 # building blocks shared by drills and chat (kbd, judgement, details)
-    lessons.rs             # Lessons pane (placeholder)
+    lessons/
+      mod.rs               # `LessonsPane`: units, then a unit's lessons
+      lesson.rs            # `LessonView`: the reader, one exercise group per page, the summary
+      exercise.rs          # a run through a lesson's exercises and its answers
     drills/
       mod.rs               # `DrillsPane`: drill list with stats, setup screen, open drill
       setup.rs             # `SetupView`: the setup screen, generic over a drill's `Catalog`
@@ -224,9 +227,18 @@ form followed by the alternatives, ready to pass to `check_form`.
 
 ### `content/lessons/`
 
-Not designed yet. The plan is to split `Syllabus/` into one note per lesson with
-its exercises next to it. The format will be defined in the shared modules
-before any lesson UI is built.
+One markdown file per lesson, `content/lessons/<NN-unit>/<NN-lesson>.md`,
+grouped into the units planned in `content/lessons/CURRICULUM.md` (A1 to B2).
+Each file has TOML front matter between `+++` lines (title, level, kind and an
+optional `topic`), a free-form markdown body, and an `## Übungen` section with
+the exercises. The full format, the eight exercise types and the `Wortschatz`
+row rules are specified in
+[content/lessons/README.md](../content/lessons/README.md).
+
+`content/lessons.rs` embeds the folder with `include_dir!` and parses it into
+units, lessons and exercise groups; `content::lessons::tests::all_lessons_parse`
+checks every file. Lesson answers are checked by `practice::lesson`. The old
+notes in `Syllabus/` are deleted once a unit covers them.
 
 ### Vocabulary (`content/vocabulary.rs`)
 
