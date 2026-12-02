@@ -10,7 +10,7 @@ The app follows the macOS light/dark appearance and switches live when it change
 
 ## What it does
 
-The app has four sections:
+The app has five sections:
 
 - **Lessons** are short, focused lessons in markdown, each ending with
   exercises: grammar, vocabulary for one domain (food, clothes, the home, …)
@@ -36,6 +36,11 @@ The app has four sections:
   role-play, or the topic of the day. Every message you write is checked, with
   mistakes underlined and explained. It needs the
   [Claude Code](https://claude.com/claude-code) CLI, signed in.
+- **Voice** is the same chat, out loud: hold Space to speak, check what was
+  heard, and listen to the reply, at a slower pace if you like. Speech
+  recognition ([Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3))
+  and the voices ([Piper](https://github.com/rhasspy/piper)) run on your Mac;
+  the first visit offers a one-time download of about 600 MB.
 - **Progress** shows how you're doing: an overview, your lessons, and each
   drill, over the last 7, 30 or 90 days or all time.
 
@@ -57,8 +62,9 @@ Everything above is built. Next:
 - **More drills:** plurals, auxiliaries and present-tense forms, verbs with
   prepositions, prepositions and case, adjective endings. See
   [docs/design/drill-ideas.md](docs/design/drill-ideas.md).
-- **Voice conversation:** talking instead of typing, with open-source speech
-  recognition and text-to-speech. Being designed.
+- **Voice, a bigger model:** if the local recognizer turns out too forgiving
+  of mistakes (it sometimes hears what you meant, not what you said), try a
+  larger or cloud one. See [design/voice.md](docs/design/voice.md#risks).
 
 ## Prerequisites
 
@@ -104,6 +110,9 @@ cargo install cargo-bundle   # once
 cargo bundle --release       # → target/release/bundle/osx/Oh My Deutsch.app
 ```
 
+The bundle carries the text macOS shows when Voice first asks for the
+microphone (`assets/Info.plist.ext`).
+
 ## Layout
 
 ```
@@ -124,6 +133,7 @@ src/
   store/                   # SQLite progress + Leitner spaced repetition
   stats/                   # Progress numbers derived from the store and content
   chat/                    # conversation engine: drives the `claude` CLI
+  voice/                   # speech engine: model downloads, speech-to-text, text-to-speech, playback
   ui/
     mod.rs                 # shared page frame (title + description)
     kit.rs                 # building blocks shared by drills and chat
@@ -134,11 +144,13 @@ src/
       kit.rs               # shared drill layout: header, hint, verdict, details card, summary
       <drill>.rs           # one view per drill
     chat/                  # Conversation pane: start screen, past chats, open chat
+    voice/                 # Voice: model setup card and the open voice chat
     progress/              # Progress pane: tabs, range selector, charts
 ```
 
 Progress is stored in `~/Library/Application Support/oh-my-deutsch/progress.db`.
-Delete that file to start over.
+Delete that file to start over. Voice's models live next to it, in
+`models/`; remove them from the setup card on the Voice start screen.
 
 ## Adding content
 
@@ -178,5 +190,7 @@ Everything UI-related comes from the single `gpui-kit` crate, pinned to an
 exact version. It re-exports GPUI (`use gpui_kit::*;`), so you don't need a
 separate `gpui` git dependency. Besides it the app uses `serde` and `toml`
 (content), `rusqlite` with bundled SQLite and `dirs` (progress), `strsim`
-(typo tolerance) and `fastrand` (shuffling). `Cargo.lock` is committed so
+(typo tolerance) and `fastrand` (shuffling). Voice adds `sherpa-onnx` and
+`piper-phonemize` (speech models), `cpal` (playback), and `ureq` and `sha2`
+(model downloads). `Cargo.lock` is committed so
 builds stay reproducible.

@@ -26,17 +26,20 @@ pub enum Section {
     Lessons,
     Drills,
     Conversation,
+    Voice,
     Progress,
 }
 
 impl Section {
-    const ALL: [Section; 4] = [Section::Lessons, Section::Drills, Section::Conversation, Section::Progress];
+    const ALL: [Section; 5] =
+        [Section::Lessons, Section::Drills, Section::Conversation, Section::Voice, Section::Progress];
 
     pub fn label(self) -> &'static str {
         match self {
             Section::Lessons => "Lessons",
             Section::Drills => "Drills",
             Section::Conversation => "Conversation",
+            Section::Voice => "Voice",
             Section::Progress => "Progress",
         }
     }
@@ -46,6 +49,7 @@ impl Section {
             Section::Lessons => IconName::BookOpen,
             Section::Drills => IconName::LayoutDashboard,
             Section::Conversation => IconName::Bot,
+            Section::Voice => IconName::Mic,
             Section::Progress => IconName::ChartPie,
         }
     }
@@ -57,9 +61,11 @@ pub struct OhMyDeutsch {
     lessons: Entity<LessonsPane>,
     drills: Entity<DrillsPane>,
     chat: Entity<ChatPane>,
+    /// The Voice section: the chat pane in spoken mode.
+    voice: Entity<ChatPane>,
     progress: Entity<ProgressPane>,
     _appearance_subscription: Subscription,
-    _chat_subscription: Subscription,
+    _chat_subscriptions: [Subscription; 2],
 }
 
 impl OhMyDeutsch {
@@ -71,24 +77,31 @@ impl OhMyDeutsch {
             window.refresh();
         });
 
-        let chat = cx.new(|cx| ChatPane::new(window, cx));
+        let chat = cx.new(|cx| ChatPane::new(false, window, cx));
+        let voice = cx.new(|cx| ChatPane::new(true, window, cx));
         // "Practise in drill" on a chat correction opens that drill.
-        let chat_subscription = cx.subscribe_in(&chat, window, |this, _, event, window, cx| match event {
-            ChatPaneEvent::OpenDrill { drill, key } => {
-                this.section = Section::Drills;
-                this.drills.update(cx, |drills, cx| drills.open_with_item(*drill, key.clone(), window, cx));
-                cx.notify();
-            }
-        });
+        let open_drill =
+            |this: &mut Self, event: &ChatPaneEvent, window: &mut Window, cx: &mut Context<Self>| match event {
+                ChatPaneEvent::OpenDrill { drill, key } => {
+                    this.section = Section::Drills;
+                    this.drills.update(cx, |drills, cx| drills.open_with_item(*drill, key.clone(), window, cx));
+                    cx.notify();
+                }
+            };
+        let chat_subscriptions = [
+            cx.subscribe_in(&chat, window, move |this, _, event, window, cx| open_drill(this, event, window, cx)),
+            cx.subscribe_in(&voice, window, move |this, _, event, window, cx| open_drill(this, event, window, cx)),
+        ];
 
         Self {
             section: Section::Lessons,
             lessons: cx.new(|cx| LessonsPane::new(window, cx)),
             drills: cx.new(|cx| DrillsPane::new(window, cx)),
             chat,
+            voice,
             progress: cx.new(|cx| ProgressPane::new(window, cx)),
             _appearance_subscription: appearance_subscription,
-            _chat_subscription: chat_subscription,
+            _chat_subscriptions: chat_subscriptions,
         }
     }
 
@@ -114,11 +127,18 @@ impl OhMyDeutsch {
         self.chat.clone()
     }
 
+    #[cfg(feature = "screenshots")]
+    pub fn voice(&self) -> Entity<ChatPane> {
+        self.voice.clone()
+    }
+
     /// Shows `section`, as its sidebar item does.
     pub fn select(&mut self, section: Section, window: &mut Window, cx: &mut Context<Self>) {
         self.section = section;
-        if section == Section::Conversation {
-            self.chat.update(cx, |chat, cx| chat.focus(window, cx));
+        match section {
+            Section::Conversation => self.chat.update(cx, |chat, cx| chat.focus(window, cx)),
+            Section::Voice => self.voice.update(cx, |voice, cx| voice.focus(window, cx)),
+            _ => {}
         }
         cx.notify();
     }
@@ -157,6 +177,7 @@ impl Render for OhMyDeutsch {
             Section::Lessons => self.lessons.clone().into_any_element(),
             Section::Drills => self.drills.clone().into_any_element(),
             Section::Conversation => self.chat.clone().into_any_element(),
+            Section::Voice => self.voice.clone().into_any_element(),
             Section::Progress => self.progress.clone().into_any_element(),
         };
 

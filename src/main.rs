@@ -10,6 +10,8 @@ mod stats;
 #[allow(dead_code)]
 mod store;
 mod ui;
+#[allow(dead_code)]
+mod voice;
 
 use gpui_kit::*;
 
@@ -19,6 +21,7 @@ fn main() {
         ui::theme::init(cx);
         ui::drills::init(cx);
         ui::chat::init(cx);
+        ui::voice::init(cx);
         cx.set_global(store::Store::open_default().expect("failed to open the progress database"));
         // Parse the embedded content up front so a malformed file fails at launch.
         content::get();

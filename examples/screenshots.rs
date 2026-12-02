@@ -29,6 +29,9 @@ mod stats;
 mod store;
 #[path = "../src/ui/mod.rs"]
 mod ui;
+#[allow(dead_code)]
+#[path = "../src/voice/mod.rs"]
+mod voice;
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -39,6 +42,7 @@ use gpui_kit::*;
 use app::{OhMyDeutsch, Section};
 use practice::Drill;
 use ui::progress::Tab;
+use voice::turn::Phase;
 
 const SIZE: (f32, f32) = (1000., 800.);
 /// The pinned "now" (2026-11-30 12:00 UTC), so Progress shows the same dates on any day.
@@ -86,6 +90,22 @@ fn scenes() -> Vec<Vec<Step>> {
                 root.read(cx).chat().update(cx, |chat, cx| chat.assume_claude_ready(cx));
             }),
             Shot("conversation"),
+        ],
+        // Voice: the start screen before setup, and a voice chat while reviewing and speaking.
+        vec![
+            Do(|root, _, cx| {
+                show(root, Section::Voice, cx);
+                root.read(cx).voice().update(cx, |voice, cx| voice.assume_claude_ready(cx));
+            }),
+            Shot("voice"),
+        ],
+        vec![Do(|root, window, cx| open_voice(root, Phase::Review, window, cx)), Shot("voice-review")],
+        vec![
+            Do(|root, window, cx| {
+                cx.global_mut::<ui::voice::VoiceSettings>().hide_text = true;
+                open_voice(root, Phase::Speaking, window, cx);
+            }),
+            Shot("voice-speaking"),
         ],
         // Drills: the list, a setup screen with a remembered choice, then each drill (started
         // from its setup with Enter) with its hint revealed and after a wrong answer.
@@ -303,6 +323,11 @@ fn open_lesson(root: &Root, window: &mut Window, cx: &mut App) -> Entity<ui::les
     lessons.update(cx, |lessons, cx| lessons.open(0, 2, window, cx))
 }
 
+fn open_voice(root: &Root, phase: Phase, window: &mut Window, cx: &mut App) {
+    show(root, Section::Voice, cx);
+    root.read(cx).voice().update(cx, |voice, cx| voice.open_voice_demo(phase, window, cx));
+}
+
 fn open_drill(root: &Root, drill: Drill, window: &mut Window, cx: &mut App) {
     root.update(cx, |root, cx| root.start_drill(drill, window, cx));
 }
@@ -318,6 +343,10 @@ fn main() {
         ui::theme::init(cx);
         ui::drills::init(cx);
         ui::chat::init(cx);
+        ui::voice::init(cx);
+        // A models folder that's never created, so Voice looks the same on every machine.
+        let models = voice::models::default_root().with_file_name("screenshot-models");
+        cx.set_global(ui::voice::ModelsRoot(models));
         // A blinking caret is visible in some shots and not others; keep it steady.
         Theme::update(cx, |theme| theme.cursor_blink = gpui_kit::component::input::CursorBlink::steady());
 

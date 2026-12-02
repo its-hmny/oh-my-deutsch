@@ -196,8 +196,13 @@ impl ConversationView {
         if !self.start_engine(&config, cx) {
             return;
         }
-        let created =
-            cx.global_mut::<Store>().create_conversation(&self.title, mode, config.mode.key(), config.level.as_str());
+        let created = cx.global_mut::<Store>().create_conversation(
+            &self.title,
+            mode,
+            config.mode.key(),
+            config.level.as_str(),
+            false,
+        );
         self.id = self.saved(created);
         let turn = self.conversation.as_mut().map(Conversation::open);
         self.push_partner(turn, cx);
@@ -858,14 +863,14 @@ impl Render for ConversationView {
     }
 }
 
-fn goal(mode: Mode) -> Option<String> {
+pub fn goal(mode: Mode) -> Option<String> {
     match mode {
         Mode::RolePlay(scenario) => Some(scenario.learner_goal.clone()),
         _ => None,
     }
 }
 
-fn rate_limit_text(resets_at: Option<i64>) -> String {
+pub fn rate_limit_text(resets_at: Option<i64>) -> String {
     let Some(resets_at) = resets_at else { return "Usage limit reached. Try again later.".to_string() };
     let minutes = ((resets_at - store::now()).max(0) + 59) / 60;
     let wait = match minutes {

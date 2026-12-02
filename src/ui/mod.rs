@@ -4,6 +4,7 @@ pub mod kit;
 pub mod lessons;
 pub mod progress;
 pub mod theme;
+pub mod voice;
 
 use gpui_kit::component::{ActiveTheme as _, v_flex};
 use gpui_kit::*;

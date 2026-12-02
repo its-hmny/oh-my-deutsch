@@ -218,6 +218,8 @@ const MIGRATIONS: &[&str] = &[
          drill  TEXT NOT NULL PRIMARY KEY,
          setup  TEXT NOT NULL
      );",
+    // 4: voice chats, listed apart from text chats.
+    "ALTER TABLE conversations ADD COLUMN spoken INTEGER NOT NULL DEFAULT 0;",
 ];
 
 /// The Leitner box after an answer: up one when correct (new items start in box 1), else back to 1.
@@ -435,13 +437,20 @@ impl Store {
         .collect()
     }
 
-    /// Starts a conversation and returns its id.
-    pub fn create_conversation(&mut self, title: &str, mode: &str, topic: Option<&str>, level: &str) -> Result<i64> {
+    /// Starts a conversation and returns its id. `spoken` marks a voice chat.
+    pub fn create_conversation(
+        &mut self,
+        title: &str,
+        mode: &str,
+        topic: Option<&str>,
+        level: &str,
+        spoken: bool,
+    ) -> Result<i64> {
         let now = self.now();
         self.conn.execute(
-            "INSERT INTO conversations (title, mode, topic, level, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?5)",
-            params![title, mode, topic, level, now],
+            "INSERT INTO conversations (title, mode, topic, level, spoken, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)",
+            params![title, mode, topic, level, spoken, now],
         )?;
         Ok(self.conn.last_insert_rowid())
     }
@@ -506,16 +515,16 @@ impl Store {
         Ok(())
     }
 
-    /// Every conversation, most recently active first.
-    pub fn conversations(&self) -> Result<Vec<ConversationSummary>> {
+    /// The text chats (`spoken = false`) or the voice chats, most recently active first.
+    pub fn conversations(&self, spoken: bool) -> Result<Vec<ConversationSummary>> {
         let mut stmt = self.conn.prepare(
             "SELECT c.id, c.title, c.mode, c.topic, c.level, c.partner_session, c.tutor_session, c.updated_at,
                     (SELECT COUNT(*) FROM chat_turns t WHERE t.conversation_id = c.id AND t.role = 'learner'),
                     (SELECT COUNT(*) FROM chat_issues i JOIN chat_turns t ON t.id = i.turn_id
                      WHERE t.conversation_id = c.id)
-             FROM conversations c ORDER BY c.updated_at DESC, c.id DESC",
+             FROM conversations c WHERE c.spoken = ?1 ORDER BY c.updated_at DESC, c.id DESC",
         )?;
-        stmt.query_map([], |row| {
+        stmt.query_map(params![spoken], |row| {
             Ok(ConversationSummary {
                 id: row.get(0)?,
                 title: row.get(1)?,
@@ -697,7 +706,7 @@ mod tests {
     #[test]
     fn conversations() {
         let mut store = Store::open_in_memory().unwrap();
-        let id = store.create_conversation("Im Café", "role_play", Some("cafe"), "A1").unwrap();
+        let id = store.create_conversation("Im Café", "role_play", Some("cafe"), "A1", false).unwrap();
         store.set_chat_sessions(id, Some("p-1"), None).unwrap();
         store.set_chat_sessions(id, None, Some("t-1")).unwrap();
 
@@ -716,7 +725,7 @@ mod tests {
         // Feedback for the same turn replaces the old issues.
         store.set_chat_feedback(turn, "{}", &[issue("case", "error")]).unwrap();
 
-        let list = store.conversations().unwrap();
+        let list = store.conversations(false).unwrap();
         assert_eq!(list.len(), 1);
         let summary = &list[0];
         assert_eq!((summary.turns, summary.issues), (1, 1));
@@ -728,7 +737,17 @@ mod tests {
         assert_eq!(store.top_issue_categories(0, 3).unwrap(), [("case".to_string(), 1)]);
 
         store.delete_conversation(id).unwrap();
-        assert!(store.conversations().unwrap().is_empty());
+        assert!(store.conversations(false).unwrap().is_empty());
         assert!(store.top_issue_categories(0, 3).unwrap().is_empty());
+    }
+
+    #[test]
+    fn voice_chats_are_listed_apart() {
+        let mut store = Store::open_in_memory().unwrap();
+        let text = store.create_conversation("Familie", "topic", Some("familie"), "A1", false).unwrap();
+        let voice = store.create_conversation("Im Café", "role_play", Some("cafe"), "A1", true).unwrap();
+        let ids = |spoken| store.conversations(spoken).unwrap().iter().map(|c| c.id).collect::<Vec<_>>();
+        assert_eq!(ids(false), [text]);
+        assert_eq!(ids(true), [voice]);
     }
 }

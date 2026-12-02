@@ -7,7 +7,7 @@ The [Roadmap](../README.md#roadmap) in the README says what isn't built yet.
 ## Scope
 
 oh-my-deutsch is a personal desktop app for learning German, built in Rust with
-[GPUI Kit](https://gpui-kit.com/). It has three sections:
+[GPUI Kit](https://gpui-kit.com/). It has five sections:
 
 - **Lessons** follow the course syllabus in `Syllabus/` (26 lessons, A1 to
   B2/C1). Each lesson gets a set of practice exercises to do after studying it.
@@ -29,6 +29,10 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
   CLI. A Partner replies and keeps the conversation going; a Tutor checks every
   learner message, underlines the mistakes and explains them. The design is in
   [design/chat.md](design/chat.md).
+- **Voice** is the same chat, spoken: the learner holds Space to talk, checks
+  the transcript, and hears the Partner's reply. Speech recognition and the
+  voices run on the Mac, with models downloaded on first use. The design is in
+  [design/voice.md](design/voice.md).
 - **Progress** shows how the learner is doing: an overview, one tab for lessons
   and one per drill, over 7 days, 30 days, 90 days or all time. It only
   shows information. The design is in [design/stats.md](design/stats.md).
@@ -50,6 +54,7 @@ Principles:
 assets/
   icon.png                 # 1024px app icon, the source for the others
   icon.icns                # generated from icon.png, used by `cargo bundle`
+  Info.plist.ext           # the microphone usage text, merged into the bundle's Info.plist
   logo-128.png             # sidebar header logo, embedded in app.rs
 content/
   drills/
@@ -82,6 +87,13 @@ src/
     protocol.rs            # stream-json message types
     prompts.rs             # Partner and Tutor prompts, the Tutor's JSON schema
     feedback.rs            # `Feedback`, `Issue`, `Category`; locating issues in the text
+  voice/                   # speech engine: models, STT, TTS, playback, no GPUI views, no SQL
+    mod.rs                 # timing log, round-trip sentences and tests
+    models.rs              # model manifest, download + SHA-256 check + unpack, removal
+    stt.rs                 # Parakeet through sherpa-onnx, as a GPUI Kit `SpeechRecognizer`
+    tts.rs                 # Piper voices through sherpa-onnx + piper-phonemize, `Pace`
+    player.rs              # `Clip` and `Player`: plays a growing clip through cpal
+    turn.rs                # `Phase`: the push-to-talk state machine, pure
   ui/
     mod.rs                 # shared `page` frame (title + description)
     kit.rs                 # building blocks shared by drills and chat (kbd, judgement, details)
@@ -100,6 +112,9 @@ src/
       mod.rs               # `ChatPane`: start screen and past chats
       conversation.rs      # `ConversationView`: one open chat and its Feedback panel
       feedback.rs          # underlined text, verdicts, issue cards, drill links
+    voice/
+      mod.rs               # `VoiceSettings`, `VoiceSetup`: the model download card
+      session.rs           # `VoiceView`: one open voice chat, its footer and Corrections panel
     progress/
       mod.rs               # `ProgressPane`: tabs, range selector, cached report
       widgets.rs           # figures, sections, charts and tables shared by the tabs
@@ -112,15 +127,18 @@ src/
 | `app.rs` | Root view. Owns the sidebar (with the embedded `assets/logo-128.png` in its header), the active `Section` and the `DrillsPane` entity, and follows the OS light/dark appearance. |
 | `content` | One serde struct per TOML schema below. The files are embedded with `include_str!` and parsed once into a `OnceLock`; `content::get()` returns `&'static Content` with `nouns`, `prefix_verbs`, `irregular_verbs`, the lesson `units` and the `vocabulary` read from them. No UI and no progress. |
 | `practice` | Logic shared by every drill, with no GPUI and no SQL: the `Drill` ids, answer checking and the session queue. |
-| `chat` | The conversation engine, with no GPUI and no SQL, so the planned voice feature can reuse it: two `claude -p` stream-json processes per chat (Partner and Tutor), their prompts, and the Tutor's feedback. Results arrive as `ChatEvent`s on a channel. |
+| `chat` | The conversation engine, with no GPUI and no SQL, shared by Conversation and Voice: two `claude -p` stream-json processes per chat (Partner and Tutor), their prompts, and the Tutor's feedback. Results arrive as `ChatEvent`s on a channel. |
+| `voice` | The speech engine, with no GPUI views and no SQL: the model manifest and installer, speech-to-text, text-to-speech, playback and the turn state machine. It implements GPUI Kit's `SpeechRecognizer` trait, so the UI records through GPUI Kit's `SpeechState`. |
 | `store` | The progress database: records attempts, sessions and lesson runs, updates Leitner boxes, and reports item states, per-drill stats and the raw rows Progress needs. |
 | `stats` | Turns store rows and content into what a Progress tab shows: time buckets, streak, accuracy by category, the Leitner replay. No GPUI and no SQL. |
 | `ui` | GPUI views only. A drill view reads `content::get()`, checks answers with `practice::check`, and drives a `practice::session::Session` against the `Store` global. No answer checking or SQL in UI code. |
 
 Dependency direction: `ui → practice → store`, `ui → stats → store`,
-`ui → content`, `ui → chat → content`. `content`, `practice`, `stats`, `store`
-and `chat` never import from `ui` (apart from `store` using `gpui_kit::Global`).
-The chat view saves what the engine reports to the `Store`, as drill views do.
+`ui → content`, `ui → chat → content`, `ui → voice`. `content`, `practice`,
+`stats`, `store`, `chat` and `voice` never import from `ui` (apart from `store`
+using `gpui_kit::Global` and `voice::stt` implementing GPUI Kit's speech traits).
+The chat and voice views save what the engine reports to the `Store`, as drill
+views do.
 
 ### Dependencies
 
@@ -134,6 +152,11 @@ The chat view saves what the engine reports to the `Store`, as drill views do.
 | `fastrand` | Shuffling unseen items in a session. |
 | `serde_json` | The Claude Code CLI's stream-json protocol, and chat feedback stored in the database. |
 | `async-channel` | Delivering chat engine events from its reader threads to the UI. |
+| `gpui-kit` feature `speech` | Recording from the microphone (`SpeechState`, `Microphone`) and the waveform. |
+| `sherpa-onnx` | Running the speech models: Parakeet (speech-to-text) and Piper voices (text-to-speech). Downloads prebuilt static libraries at build time. |
+| `piper-phonemize` | German text to espeak-ng phonemes for the Piper voices, which sherpa-onnx 2 no longer does itself. |
+| `cpal` | Playing speech. The same 0.15 version GPUI Kit's microphone uses. |
+| `ureq`, `sha2` | Downloading the speech models and checking them. Unpacking uses the system `tar`. |
 
 Ask the owner before adding a crate.
 
@@ -141,7 +164,9 @@ Packaging: `[package.metadata.bundle]` in `Cargo.toml` configures
 [cargo-bundle](https://github.com/burtonageo/cargo-bundle), an optional tool
 installed separately, not a dependency. `cargo bundle --release` builds
 `Oh My Deutsch.app` with `assets/icon.icns`. GPUI can't set the Dock icon at
-runtime, so `cargo run` shows a generic one.
+runtime, so `cargo run` shows a generic one. `assets/Info.plist.ext` adds
+`NSMicrophoneUsageDescription`, which macOS needs before it asks for microphone
+access from a bundled app.
 
 ## Content
 
@@ -419,6 +444,9 @@ Migration 3 adds `drill_setups(drill, setup)`: each drill's last setup as JSON
 (owned by `practice::setup`), read and written with `Store::drill_setup` and
 `Store::set_drill_setup`.
 
+Migration 4 adds `conversations.spoken`, set on voice chats, so Conversation and
+Voice each list only their own chats.
+
 **Leitner boxes.** `Store::record_attempt(drill, item, &attempt)` logs the
 attempt and updates the box in one transaction (`record(drill, item, correct,
 answer)` is the shorthand tests use). `store::next_box` holds the rule, which
@@ -488,6 +516,8 @@ stay in the database.
   which owns `src/chat/`, `src/ui/chat/` and `docs/design/chat.md`. At the
   owner's request it also made its shared changes there, for the coordinator
   to cherry-pick.
+- Voice was built the same way on `design/voice`, which owns `src/voice/`,
+  `src/ui/voice/` and `docs/design/voice.md`, and made its shared changes there.
 - Agents commit to their own branch with clear messages and **never push**. The
   owner pushes and merges.
 - If you change a schema, a module's responsibility or a convention, update this

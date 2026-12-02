@@ -4,10 +4,13 @@
 //! [`ConversationView`]. The engine lives in [`crate::chat`]; see
 //! `docs/design/chat.md` for the design.
 //!
+//! The Voice section uses the same pane in spoken mode: the start screen adds the
+//! speech model setup, lists only voice chats, and opens a [`VoiceView`].
+//!
 //! Keyboard: Enter on the start screen starts the chat.
 
 mod conversation;
-mod feedback;
+pub mod feedback;
 
 use gpui_kit::component::{
     ActiveTheme as _, Disableable as _, IconName, Selectable as _, Sizable as _, WindowExt as _,
@@ -19,8 +22,10 @@ use gpui_kit::component::{
 };
 use gpui_kit::*;
 
-use self::conversation::{ConversationEvent, ConversationView, Opening};
+use self::conversation::ConversationView;
+pub use self::conversation::{ConversationEvent, Opening, goal, rate_limit_text};
 use super::kit::kbd;
+use super::voice::{VoiceSetup, VoiceView};
 use crate::chat::{self, Category, ChatConfig, Mode};
 use crate::content::{self, Level};
 use crate::practice::Drill;
@@ -84,8 +89,18 @@ impl ModeChoice {
     }
 }
 
+/// The open chat, typed or spoken.
+enum Open {
+    Text(Entity<ConversationView>),
+    Voice(Entity<VoiceView>),
+}
+
 pub struct ChatPane {
     focus_handle: FocusHandle,
+    /// The Voice section's pane: voice chats only.
+    spoken: bool,
+    /// The speech model setup, in spoken mode.
+    setup: Option<Entity<VoiceSetup>>,
     /// `None` when Claude Code isn't installed.
     binary: Option<std::path::PathBuf>,
     /// From `claude auth status`; `None` until known.
@@ -98,15 +113,18 @@ pub struct ChatPane {
     focus: Vec<(Category, u32, bool)>,
     recent: Vec<ConversationSummary>,
     error: Option<SharedString>,
-    open: Option<Entity<ConversationView>>,
+    open: Option<Open>,
     _auth_check: Option<Task<()>>,
     _open_subscription: Option<Subscription>,
+    _setup_subscription: Option<Subscription>,
 }
 
 impl EventEmitter<ChatPaneEvent> for ChatPane {}
 
 impl ChatPane {
-    pub fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(spoken: bool, _: &mut Window, cx: &mut Context<Self>) -> Self {
+        let setup = spoken.then(|| cx.new(VoiceSetup::new));
+        let setup_subscription = setup.as_ref().map(|setup| cx.subscribe(setup, |_, _, _, cx| cx.notify()));
         let binary = chat::cli::find_binary();
         let auth_check = binary.clone().map(|binary| {
             cx.spawn(async move |this, cx| {
@@ -119,6 +137,8 @@ impl ChatPane {
         });
         let mut this = Self {
             focus_handle: cx.focus_handle(),
+            spoken,
+            setup,
             binary,
             logged_in: None,
             level: suggested_level(cx.global::<Store>()),
@@ -130,6 +150,7 @@ impl ChatPane {
             open: None,
             _auth_check: auth_check,
             _open_subscription: None,
+            _setup_subscription: setup_subscription,
         };
         this.refresh(cx);
         this
@@ -145,6 +166,14 @@ impl ChatPane {
         cx.notify();
     }
 
+    /// Opens a demo voice chat in `phase`, for `examples/screenshots.rs`. Runs no engine.
+    #[cfg(feature = "screenshots")]
+    pub fn open_voice_demo(&mut self, phase: crate::voice::turn::Phase, window: &mut Window, cx: &mut Context<Self>) {
+        let view = cx.new(|cx| VoiceView::demo(phase, window, cx));
+        self.open = Some(Open::Voice(view));
+        cx.notify();
+    }
+
     /// Gives the start screen keyboard focus, e.g. when the section is selected.
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
         if self.open.is_none() {
@@ -155,7 +184,7 @@ impl ChatPane {
     /// Reloads past chats and recurring mistakes.
     fn refresh(&mut self, cx: &mut Context<Self>) {
         let store = cx.global::<Store>();
-        let recent = store.conversations();
+        let recent = store.conversations(self.spoken);
         let top = store.top_issue_categories(store.now() - FOCUS_WINDOW, 3);
         match (recent, top) {
             (Ok(recent), Ok(top)) => {
@@ -182,10 +211,19 @@ impl ChatPane {
         }
     }
 
+    /// Whether the speech models are installed, or this is the text chat.
+    fn models_ready(&self, cx: &App) -> bool {
+        self.setup.as_ref().is_none_or(|setup| setup.read(cx).is_ready())
+    }
+
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(mode) = self.chosen_mode() else { return };
+        if !self.models_ready(cx) {
+            return;
+        }
         let config = ChatConfig {
             focus: self.focus.iter().filter(|(_, _, on)| *on).map(|(category, _, _)| *category).collect(),
+            spoken: self.spoken,
             ..ChatConfig::new(self.level, mode)
         };
         let of_the_day = self.mode == ModeChoice::OfTheDay;
@@ -193,19 +231,34 @@ impl ChatPane {
     }
 
     fn open_view(&mut self, opening: Opening, window: &mut Window, cx: &mut Context<Self>) {
-        let view = cx.new(|cx| ConversationView::new(opening, window, cx));
-        self._open_subscription = Some(cx.subscribe_in(&view, window, |this, _, event, window, cx| match event {
-            ConversationEvent::Close => {
-                this.open = None;
-                this._open_subscription = None;
-                this.refresh(cx);
-                this.focus_handle.focus(window, cx);
-            }
-            ConversationEvent::OpenDrill { drill, key } => {
-                cx.emit(ChatPaneEvent::OpenDrill { drill: *drill, key: key.clone() })
-            }
-        }));
-        self.open = Some(view);
+        if self.spoken && !self.models_ready(cx) {
+            return;
+        }
+        let on_event =
+            |this: &mut Self, event: &ConversationEvent, window: &mut Window, cx: &mut Context<Self>| match event {
+                ConversationEvent::Close => {
+                    this.open = None;
+                    this._open_subscription = None;
+                    this.refresh(cx);
+                    this.focus_handle.focus(window, cx);
+                }
+                ConversationEvent::OpenDrill { drill, key } => {
+                    cx.emit(ChatPaneEvent::OpenDrill { drill: *drill, key: key.clone() })
+                }
+            };
+        let (open, subscription) = if self.spoken {
+            let view = cx.new(|cx| VoiceView::new(opening, window, cx));
+            let subscription =
+                cx.subscribe_in(&view, window, move |this, _, event, window, cx| on_event(this, event, window, cx));
+            (Open::Voice(view), subscription)
+        } else {
+            let view = cx.new(|cx| ConversationView::new(opening, window, cx));
+            let subscription =
+                cx.subscribe_in(&view, window, move |this, _, event, window, cx| on_event(this, event, window, cx));
+            (Open::Text(view), subscription)
+        };
+        self._open_subscription = Some(subscription);
+        self.open = Some(open);
         cx.notify();
     }
 
@@ -333,7 +386,7 @@ impl ChatPane {
                             .primary()
                             .label("Start")
                             .child(kbd("enter"))
-                            .disabled(self.chosen_mode().is_none())
+                            .disabled(self.chosen_mode().is_none() || !self.models_ready(cx))
                             .on_click(cx.listener(|this, _, window, cx| this.start(window, cx))),
                     ),
                 ),
@@ -369,11 +422,15 @@ impl ChatPane {
                                 .child(div().font_weight(FontWeight::MEDIUM).child(summary.title.clone()))
                                 .child(div().text_sm().text_color(muted).child(meta)),
                         )
-                        .child(Button::new(("resume-chat", summary.id as u64)).small().label("Resume").on_click(
-                            cx.listener(move |this, _, window, cx| {
-                                this.open_view(Opening::Resume(resume.clone()), window, cx)
-                            }),
-                        ))
+                        .child(
+                            Button::new(("resume-chat", summary.id as u64))
+                                .small()
+                                .label("Resume")
+                                .disabled(!self.models_ready(cx))
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.open_view(Opening::Resume(resume.clone()), window, cx)
+                                })),
+                        )
                         .child(
                             Button::new(("delete-chat", summary.id as u64))
                                 .ghost()
@@ -394,8 +451,10 @@ impl ChatPane {
 
 impl Render for ChatPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if let Some(open) = &self.open {
-            return open.clone().into_any_element();
+        match &self.open {
+            Some(Open::Text(view)) => return view.clone().into_any_element(),
+            Some(Open::Voice(view)) => return view.clone().into_any_element(),
+            None => {}
         }
         if self.binary.is_none() {
             return v_flex()
@@ -418,6 +477,12 @@ impl Render for ChatPane {
             }),
         ];
 
+        let (title, description) = if self.spoken {
+            ("Voice", "Talk in German, out loud. Hold Space to speak; everything you say gets checked.")
+        } else {
+            ("Conversation", "Chat in German. Every message you write gets checked as you go.")
+        };
+
         div()
             .id("chat-start")
             .size_full()
@@ -430,14 +495,10 @@ impl Render for ChatPane {
                     .p_8()
                     .gap_4()
                     .max_w(px(760.))
-                    .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child("Conversation"))
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_color(cx.theme().muted_foreground)
-                            .child("Chat in German. Every message you write gets checked as you go."),
-                    )
+                    .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child(title))
+                    .child(div().text_sm().text_color(cx.theme().muted_foreground).child(description))
                     .children(alerts.into_iter().flatten())
+                    .children(self.setup.clone())
                     .child(self.render_form(cx))
                     .child(self.render_recent(cx)),
             )

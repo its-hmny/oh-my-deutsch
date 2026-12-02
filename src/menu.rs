@@ -23,6 +23,7 @@ actions!(
         ShowLessons,
         ShowDrills,
         ShowConversation,
+        ShowVoice,
         ShowProgress,
         StartArticles,
         StartPrefixVerbs,
@@ -46,6 +47,7 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
     on_root::<ShowLessons>(window, root, cx, |root, window, cx| root.select(Section::Lessons, window, cx));
     on_root::<ShowDrills>(window, root, cx, |root, window, cx| root.select(Section::Drills, window, cx));
     on_root::<ShowConversation>(window, root, cx, |root, window, cx| root.select(Section::Conversation, window, cx));
+    on_root::<ShowVoice>(window, root, cx, |root, window, cx| root.select(Section::Voice, window, cx));
     on_root::<ShowProgress>(window, root, cx, |root, window, cx| root.select(Section::Progress, window, cx));
     on_root::<StartArticles>(window, root, cx, |root, window, cx| root.start_drill(Drill::Articles, window, cx));
     on_root::<StartPrefixVerbs>(window, root, cx, |root, window, cx| root.start_drill(Drill::PrefixVerbs, window, cx));
@@ -74,7 +76,8 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
         KeyBinding::new("cmd-1", ShowLessons, None),
         KeyBinding::new("cmd-2", ShowDrills, None),
         KeyBinding::new("cmd-3", ShowConversation, None),
-        KeyBinding::new("cmd-4", ShowProgress, None),
+        KeyBinding::new("cmd-4", ShowVoice, None),
+        KeyBinding::new("cmd-5", ShowProgress, None),
         KeyBinding::new("shift-cmd-1", StartArticles, None),
         KeyBinding::new("shift-cmd-2", StartPrefixVerbs, None),
         KeyBinding::new("shift-cmd-3", StartIrregularVerbs, None),
@@ -104,6 +107,7 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
             MenuItem::action(Section::Lessons.label(), ShowLessons),
             MenuItem::action(Section::Drills.label(), ShowDrills),
             MenuItem::action(Section::Conversation.label(), ShowConversation),
+            MenuItem::action(Section::Voice.label(), ShowVoice),
             MenuItem::action(Section::Progress.label(), ShowProgress),
             MenuItem::separator(),
             MenuItem::action("Articles Drill", StartArticles),

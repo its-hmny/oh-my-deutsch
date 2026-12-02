@@ -1,7 +1,8 @@
 # Voice conversation: design
 
-Status: agreed with the owner on 2026-12-01. Not built yet. The first step is
-the [spike](#step-0-spike), which decides between the two STT/TTS integrations.
+Status: agreed with the owner on 2026-12-01, built on `design/voice` on
+2026-12-02. Where the build differs from this design, [As built](#as-built)
+says how and why; the rest of the document is kept as the design.
 
 The learner talks with Claude **in German, out loud**. They hold Space and
 speak, check the transcript, and send it. The Partner's reply is read aloud,
@@ -31,6 +32,76 @@ open-weights models. The LLM is the Claude Code CLI, as in the text chat.
 | Listening practice | **Included:** an option to hide the Partner's text until it has finished speaking. |
 | Disk budget | About 0.8 GB for the default set is fine. |
 | Grammar-fixing STT | Not addressed for now. The ideas are kept under [Later](#later). |
+
+## As built
+
+What changed while building it, and what was measured.
+
+**Differences from the design**
+
+- **Playback uses `cpal` directly, not `rodio`.** rodio pulls in a newer cpal,
+  and two cpal versions can't link together (both declare `links = "alsa"`).
+  `voice/player.rs` plays through cpal 0.15, the version GPUI Kit's microphone
+  already uses, with linear resampling from the voice's 22.05 kHz. So neither
+  `rodio` nor a resampling crate is needed.
+- **`piper-phonemize` is an extra crate.** sherpa-onnx 2 removed its built-in
+  espeak-ng, so it no longer turns text into phonemes for Piper voices. The
+  `piper-phonemize` crate (from the sherpa-onnx authors) does it, and the
+  phonemes are passed as `GenerationConfig::phoneme_codepoints`, one sentence
+  at a time. espeak-ng keeps global state, so calls are serialised.
+- **Pace is calibrated.** Piper's speed setting does less than it says: 0.8
+  makes speech only about 12 % longer. `tts::Pace` maps each label to a
+  measured engine value (0.7× → 0.5, 0.8× → 0.65, 0.9× → 0.8, 1.1× → 1.3).
+  The header offers 0.8× to 1.1×; 0.7× is reached only through *Slower*,
+  which replays one turn two steps down.
+- **Two voices:** Thorsten (high, the default) and Kerstin (low). Eva K and
+  Ramona are left out because their model cards don't state a licence; both
+  shipped voices are CC0.
+- **Setup is a card, not a sheet.** `VoiceSetup` sits on the Voice start
+  screen, above the start form: one row per model with Download, progress and
+  Cancel, Retry, or Remove (with a confirm dialog), and one primary *Download*
+  button for what's missing. Start and Resume stay disabled until the
+  recognizer and one voice are installed.
+- **Corrections are a toggle panel, not an end-of-chat sheet.** *Corrections
+  (N)* in the header opens a side panel listing every issue so far, with the
+  English switch, as in the text chat.
+- **The header has two rows:** back, title, level and *Corrections* on the
+  first; the goal, Pace, the voice picker (when more than one voice is
+  installed) and *Hide text* on the second. One row overflowed with two voices.
+- **Keys are handled in the capture phase.** GPUI Kit buttons take focus on
+  click and treat Space as a click, so `VoiceView` handles Space, Enter and
+  Esc in `capture_key_down`/`capture_key_up` and stops propagation, except
+  while the review field is being edited.
+- **The start form wasn't extracted.** `ChatPane::new(spoken, …)` serves both
+  sections; in spoken mode it shows the setup card, lists spoken chats, and
+  opens a `VoiceView` instead of a `ConversationView`.
+- **The chat engine and prompts are unchanged.** The optional prompt rule
+  (shared change 6) wasn't needed: `tts::speakable` strips markdown and emoji
+  and reads common abbreviations in full.
+
+**Measured** (on the owner's Mac, with the real models and the real `claude` CLI;
+the microphone replaced by a Kerstin recording, playback muted)
+
+| Step | Time |
+| --- | --- |
+| Opening a new chat → the opening line starts playing | 2–4.5 s (mostly the Partner) |
+| Releasing Space → transcript in the review field (4 s of speech) | 0.40–0.47 s |
+| Enter → the Partner's reply starts playing | 0.8–1.0 s |
+
+The live run sent *"Ich habe am Wochenende nach Berlin gefahren."*, which
+Parakeet transcribed exactly. The Tutor flagged *habe → bin*, the Partner
+recast it, Space during the reply interrupted it, and Esc went back to idle.
+
+**Round trip** (`voice::tests::round_trip_through_tts_and_stt`): 20 learner
+sentences, 12 with a planted mistake, spoken by Thorsten and transcribed by
+Parakeet: 2.7 % word error rate. One planted mistake was "fixed": *Ich gebe
+der Mann das Buch* was heard as *dem Mann*. This is the grammar-fixing risk,
+seen once in 12; the mitigations stay under [Later](#later).
+
+**Not tested yet:** a real microphone and the permission prompt, audible
+playback, resuming a voice chat, and the `.app` bundle's microphone text
+(cargo-bundle isn't installed on the build machine). These are in the
+[manual checklist](#manual-checklist-owner-real-hardware).
 
 ## How it fits together
 
@@ -374,8 +445,10 @@ unpacking. The spike pins the exact URLs and hashes.
 - The `.app` needs `NSMicrophoneUsageDescription` in its Info.plist, or macOS
   refuses access without asking. Add it through cargo-bundle's
   `osx_info_plist_exts`, with this text: "Oh My Deutsch listens while you hold
-  Space, to transcribe your German. Audio never leaves this Mac." This is a
-  shared change; check the exact cargo-bundle key during the build.
+  Space, to transcribe your German. Audio never leaves this Mac." As built:
+  `info_plist_exts = ["assets/Info.plist.ext"]` under
+  `[package.metadata.bundle.osx]`, the form in cargo-bundle's README. Not yet
+  checked with a real bundle.
 - Under `cargo run`, macOS asks on behalf of the **terminal app**, and the
   permission belongs to that app.
 - `Microphone` reports a denial as `SpeechError::PermissionDenied`, and the
@@ -524,28 +597,28 @@ audio hardware.
 
 ## Shared changes
 
-Proposed for the coordinator. The voice thread doesn't make these itself unless
-the owner says so, as with the chat thread.
+At the owner's request these were made on `design/voice`, for the coordinator
+to cherry-pick, as with the chat thread. As built:
 
 1. **`Cargo.toml`:** turn on the `speech` feature of `gpui-kit`, and add
-   `sherpa-onnx`, `rodio`, `ureq` and `sha2`. All were approved by the owner;
+   `sherpa-onnx`, `piper-phonemize`, `cpal`, `ureq` and `sha2` (see
+   [As built](#as-built) for why `cpal` and `piper-phonemize` replace `rodio`).
    `rubato` and `objc2-av-foundation` from the first draft aren't needed,
    because GPUI Kit covers them.
 2. **Bundle:** `NSMicrophoneUsageDescription` through
    `[package.metadata.bundle]` (see [Microphone permission](#microphone-permission)).
 3. **`app.rs` / `main.rs`:** a `Section::Voice` labelled "Voice", icon
-   `IconName::Mic`, after Conversation, holding `VoicePane`; `ui::voice::init`
-   in `main.rs` registers the Space and Esc key bindings. A menu bar item and
-   shortcut next to Conversation's in `menu.rs`.
+   `IconName::Mic`, after Conversation, holding a `ChatPane` in spoken mode;
+   `ui::voice::init` in `main.rs` sets the voice globals. A Go menu item on
+   Cmd-4 in `menu.rs`; Progress moves to Cmd-5.
 4. **Store:** the `spoken` column (as a new migration),
    `create_conversation(…, spoken)` and `conversations(spoken)`. The
    Conversation pane passes `spoken = false`.
-5. **Chat UI:** make the start form in `src/ui/chat/mod.rs` reusable by
-   Voice: a function or entity that takes "spoken" and returns a
-   `ChatConfig`. The chat view's behaviour doesn't change.
-6. **Chat prompts (small):** in the spoken Partner rule, add "Keine
-   Abkürzungen; schreib Zahlen und Uhrzeiten als Wörter." TTS clean-up covers
-   the common cases anyway, so this is optional.
+5. **Chat UI:** `ChatPane::new(spoken, …)`, with the setup card and the
+   spoken Recent list in spoken mode; `goal` and `rate_limit_text` in
+   `conversation.rs` made public for `VoiceView`. The text chat's behaviour
+   doesn't change.
+6. **Chat prompts:** not changed; see [As built](#as-built).
 7. **Docs:** the Voice section in ARCHITECTURE.md (module layout, `voice`
    module, dependencies, models folder) and the README roadmap.
 8. **Screenshots:** the voice scenes in `examples/screenshots.rs`, which
