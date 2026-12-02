@@ -15,8 +15,8 @@ The app has four sections:
 - **Lessons** are short, focused lessons in markdown, each ending with
   exercises: grammar, vocabulary for one domain (food, clothes, the home, …)
   and everyday conversation. The [curriculum](content/lessons/CURRICULUM.md)
-  plans 13 units from A1 to B2. The A1 units are written so far (4 units,
-  32 lessons).
+  plans 13 units from A1 to B2. A1 and A2 are written so far (8 units,
+  67 lessons).
 - **Drills** are in-depth lexical practice, with many examples each:
   - **Articles:** shown a noun, answer der/die/das. Plurals take die.
   - **Prefix verbs → meaning:** shown a verb such as *umbringen*, type its
