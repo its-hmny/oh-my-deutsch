@@ -63,6 +63,7 @@ src/
     mod.rs                 # `Drill` enum (persisted ids)
     check.rs               # answer checking: `check_form`, `check_meaning`
     session.rs             # `Session`: the queue of items for one practice run
+    setup.rs               # `Catalog`, `Facet`, `Setup`: what a session draws from, saved per drill
   store/
     mod.rs                 # SQLite progress DB + Leitner SRS + chat history, a gpui `Global`
     stats.rs               # read-only queries behind Progress
@@ -79,7 +80,8 @@ src/
     kit.rs                 # building blocks shared by drills and chat (kbd, judgement, details)
     lessons.rs             # Lessons pane (placeholder)
     drills/
-      mod.rs               # `DrillsPane`: drill list with stats, opens a drill
+      mod.rs               # `DrillsPane`: drill list with stats, setup screen, open drill
+      setup.rs             # `SetupView`: the setup screen, generic over a drill's `Catalog`
       articles.rs          # Articles drill view
       prefix_verbs.rs      # Prefix verbs drill view
       irregular_verbs.rs   # Irregular verbs drill view
@@ -154,7 +156,7 @@ Shared rules for every drill file:
 Top-level array `nouns`, model `content::Noun`.
 
 ```toml
-{ word = "Junge", article = "der", plural = "Jungen", en = "boy", level = "A1", hint = "ends in -e but masculine" },
+{ word = "Junge", article = "der", plural = "Jungen", en = "boy", topic = "people", level = "A1", hint = "ends in -e but masculine", rule = "-e (masculine)" },
 ```
 
 | Field | Type | Notes |
@@ -163,6 +165,7 @@ Top-level array `nouns`, model `content::Noun`.
 | `article` | `der` \| `die` \| `das` | Article of the singular (`content::Article`). |
 | `plural` | string, optional | Plural without article; its article is always `die`. Omit if there's no plural in common use. |
 | `en` | string | English gloss. |
+| `topic` | string | One of `content::TOPICS` (13 topics following the lesson units' domains: people, things, time, leisure, food, home, body, work, travel, nature, feelings, education, society). The setup screen filters by it; a test checks every noun has a listed one. |
 | `level` | `A1`–`B2` | |
 | `hint` | string, optional | Only where a gender rule applies, e.g. "ends in -e but masculine". |
 | `rule` | string, with `hint` | Short, stable name of the rule, e.g. "-ung" or "compounds". Progress groups nouns by it. Required exactly when `hint` is set (a test checks). |
@@ -264,7 +267,8 @@ How each drill uses them:
 ### Sessions (`practice/session.rs`)
 
 `Session::new(drill, keys, &store, size)` builds the queue for one run from the
-drill's item keys. `DEFAULT_SIZE` is 20. Items are ordered:
+drill's item keys that match its setup (see below); `size` is the setup's
+length. `pool()` returns those keys, for counts over the selection. Items are ordered:
 
 1. due items, most overdue first;
 2. never-seen items, in random order;
@@ -283,6 +287,35 @@ and `correct` count the session's results.
 
 `put_first(key)` moves an item to the front, adding it if it wasn't drawn. The
 chat's "Practise in drill" uses it through `DrillsPane::open_with_item`.
+
+### Setups (`practice/setup.rs`)
+
+Every drill starts from a setup screen; the design is in
+[design/drill-setup.md](design/drill-setup.md).
+
+- A drill declares a **`Catalog`**: its items as `CatalogItem { key, level,
+  facets }` and its filters as `Facet { id, label, options, multiple }`. Each
+  item lists its option id per facet, e.g. `("topic", "food")`. Each drill view
+  module exports `catalog()`, and `Drill::catalog()` in `ui/drills/mod.rs`
+  dispatches to them.
+- The learner's choice is a **`Setup { max_level, length, choices }`**: a
+  maximum level (`B2` means all), a length from `LENGTHS` (10, 20, 40) and the
+  selected option ids per facet (missing or empty means all).
+  `setup.keys(&catalog)` gives the matching keys, and `describe` the one-line
+  summary on the drill list.
+- `setup::load` returns the drill's saved setup, with unknown facets or options
+  dropped, or the default: up to `lesson_level` (the highest level among the
+  lessons with a run, or A1), everything else open. `setup::save` stores it as
+  JSON in `drill_setups`. `setup::counts` counts seen, mastered and due over a
+  set of keys, for the list, the setup screen and the session summary.
+- Items outside the setup aren't queued; their Leitner state is untouched.
+  Progress ignores setups and always reports the whole drill.
+
+**Adding a drill** (e.g. Vocabulary): write its `catalog()` (levels, plus any
+facets; reuse `content::TOPICS` for a topic facet), add its arm to `Drill::catalog`
+and `OpenDrill` in `ui/drills/mod.rs`, and give its view `new(setup, window, cx)`
+that builds sessions from `setup.keys(&catalog())` and `setup.length`. The setup
+screen, the remembered choice and the counts then come for free.
 
 ## Progress and spaced repetition (`store`)
 
@@ -326,6 +359,10 @@ chat, with the Claude Code session ids used to resume it), `chat_turns` (every
 message, in order, with the Tutor's feedback JSON on learner messages) and
 `chat_issues` (one row per mistake, for recurring-mistake queries). See
 [design/chat.md](design/chat.md#tables) for the columns and methods.
+
+Migration 3 adds `drill_setups(drill, setup)`: each drill's last setup as JSON
+(owned by `practice::setup`), read and written with `Store::drill_setup` and
+`Store::set_drill_setup`.
 
 **Leitner boxes.** `Store::record_attempt(drill, item, &attempt)` logs the
 attempt and updates the box in one transaction (`record(drill, item, correct,
@@ -387,8 +424,8 @@ stay in the database.
   (`ui/articles`, `ui/prefix-verbs`, `ui/irregular-verbs`). A drill thread edits
   only its own file, `src/ui/drills/<drill>.rs`, or a submodule
   `src/ui/drills/<drill>/` if it outgrows one file.
-- A drill view exposes `new(window, cx)` and a `Render` impl, which is what
-  `DrillsPane` expects, and builds its screens from `ui/drills/kit.rs` so all
+- A drill view module exposes `catalog()` and a view with `new(setup, window, cx)`
+  and a `Render` impl, which is what `DrillsPane` expects, and builds its screens from `ui/drills/kit.rs` so all
   drills share one layout and key map.
 - If a drill thread needs a change to a shared module, it asks the owner rather
   than making or redesigning it itself.

@@ -24,6 +24,10 @@ The app has four sections:
     with "I was right".
   - **Irregular verbs:** shown the infinitive, type the Präteritum (er/sie/es)
     and the Partizip II.
+  - Each drill opens on a **setup screen**: pick the level (it starts at the
+    level of your lessons), the drill's own filters (noun topics, separable
+    or inseparable verbs) and the session length, then press Enter. The
+    choice is remembered per drill.
 - **Conversation** is a chat in German with Claude: free chat, a topic, a
   role-play, or the topic of the day. Every message you write is checked, with
   mistakes underlined and explained. It needs the
@@ -113,7 +117,7 @@ src/
   main.rs                  # bootstrap: open the progress DB, load content, open the window
   app.rs                   # root view: sidebar navigation + active pane
   content/                 # serde models for content/*.toml, embedded at compile time
-  practice/                # drill ids, answer checking, session queue
+  practice/                # drill ids, answer checking, session queue, drill setups
   store/                   # SQLite progress + Leitner spaced repetition
   stats/                   # Progress numbers derived from the store and content
   chat/                    # conversation engine: drives the `claude` CLI
@@ -122,7 +126,8 @@ src/
     kit.rs                 # building blocks shared by drills and chat
     lessons/               # Lessons pane: units, reader, exercises
     drills/
-      mod.rs               # Drills pane: list with stats, opens a drill
+      mod.rs               # Drills pane: list with stats, setup screen, opens a drill
+      setup.rs             # the setup screen shown before every drill
       kit.rs               # shared drill layout: header, hint, verdict, details card, summary
       <drill>.rs           # one view per drill
     chat/                  # Conversation pane: start screen, past chats, open chat
