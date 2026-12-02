@@ -100,9 +100,10 @@ noted as `(was L#)`.
 2. G: Adjektivdeklination 1: after *der/die/das* (was L17)
 3. G: Adjektivdeklination 2: after *ein/kein/mein* (was L17)
 4. G: Adjektivdeklination 3: without an article (was L17)
-5. V: Freundschaft, Liebe & Familie feiern
-6. G: Verben mit Präpositionen: *warten auf, denken an*; *da-/wo-*words
-7. C: Meinungen äußern: agreeing & disagreeing
+5. V: Freundschaft, Liebe & Feste: relationships, family status, celebrations
+6. G: N-Deklination: weak nouns, *der Kollege → den Kollegen, Herrn Klein*
+7. G: Verben mit Präpositionen: *warten auf, denken an*; *da-/wo-*words
+8. C: Meinungen äußern: agreeing & disagreeing
 
 ### 10 · Medien & Bildung (media and education)
 1. V: Schule, Studium & Ausbildung
