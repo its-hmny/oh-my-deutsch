@@ -148,7 +148,7 @@ For some medicines you need a **Rezept** from the doctor; others are
 ### Ordne: Put the words in order
 1. gegen / Sie / etwas / haben / Kopfschmerzen → Haben Sie etwas gegen Kopfschmerzen?
 2. ein Rezept / brauche / ich → Brauche ich ein Rezept? | Ich brauche ein Rezept.
-3. die Tabletten / Sie / täglich / nehmen / zweimal → Nehmen Sie die Tabletten zweimal täglich! | Nehmen Sie zweimal täglich die Tabletten!
+3. die Tabletten / Sie / täglich / nehmen / zweimal → Nehmen Sie die Tabletten zweimal täglich! | Nehmen Sie zweimal täglich die Tabletten! | Sie nehmen die Tabletten zweimal täglich. | Sie nehmen zweimal täglich die Tabletten.
 
 ### Übersetze: Translate into German
 1. I have a cold. → Ich bin erkältet. | Ich habe eine Erkältung.

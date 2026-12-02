@@ -111,7 +111,7 @@ Here the person in the Dativ is the object, and the subject is a person:
 ### Lücke: Singular or plural? Fill in the verb
 1. Die Schuhe ___ mir. (gefallen) → gefallen
 2. Der Rock ___ dir gut. (stehen) → steht
-3. Die Jeans ___ mir nicht. (passen) → passt
+3. Die Hose ___ mir nicht. (passen) → passt
 4. Die Kartoffeln ___ den Kindern. (schmecken) → schmecken
 5. Die Mäntel ___ meiner Mutter. (gehören) → gehören
 6. Der Pullover ___ ihr sehr. (gefallen) → gefällt
@@ -128,7 +128,7 @@ Here the person in the Dativ is the object, and the subject is a person:
 3. I like the design: Die Tasche ___ mir. → passt / steht / **gefällt**
 
 ### Übersetze: Translate into German
-1. I like the coat. → Der Mantel gefällt mir.
+1. I like the coat. → Der Mantel gefällt mir. | Mir gefällt der Mantel. | Ich mag den Mantel.
 2. The shoes don't fit me. → Die Schuhe passen mir nicht.
 3. Blue suits you. (du) → Blau steht dir. | Blau steht dir gut.
 4. Can you help me? (Sie) → Können Sie mir helfen?

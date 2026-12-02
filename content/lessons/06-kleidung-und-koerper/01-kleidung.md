@@ -142,4 +142,4 @@ Colours from A1 work here too. Put them **after** the noun with *sein*:
 1. I'm wearing a skirt and a blouse. → Ich trage einen Rock und eine Bluse.
 2. The jacket is too tight. → Die Jacke ist zu eng.
 3. In winter he wears gloves. → Im Winter trägt er Handschuhe. | Er trägt im Winter Handschuhe.
-4. The trousers are dark green. → Die Hose ist dunkelgrün.
+4. The trousers are dark green. (one pair: die Hose) → Die Hose ist dunkelgrün.

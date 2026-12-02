@@ -140,6 +140,6 @@ If the Nebensatz comes first, the main clause **starts with its verb**:
 
 ### Übersetze: Translate into German
 1. I'm taking the train because it's fast. → Ich nehme den Zug, weil er schnell ist. | Ich fahre mit dem Zug, weil er schnell ist.
-2. I know that the bus is late. → Ich weiß, dass der Bus Verspätung hat. | Ich weiß, dass der Bus spät ist.
+2. I know that the bus is late. → Ich weiß, dass der Bus Verspätung hat. | Ich weiß, dass der Bus zu spät kommt.
 3. She walks although it's raining. → Sie geht zu Fuß, obwohl es regnet.
 4. Because the train isn't running, we're taking the bus. → Weil der Zug nicht fährt, nehmen wir den Bus. | Weil der Zug nicht fährt, fahren wir mit dem Bus.

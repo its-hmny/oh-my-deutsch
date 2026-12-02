@@ -150,6 +150,6 @@ Use *sein* + adjective, without endings: *Ihre Haare **sind** blond.*
 
 ### Übersetze: Translate into German
 1. My back is cold. → Mein Rücken ist kalt.
-2. Her hair is long. → Ihre Haare sind lang.
+2. Her hair is long. → Ihre Haare sind lang. | Ihr Haar ist lang.
 3. He has a beard. → Er hat einen Bart.
 4. His eyes are brown. → Seine Augen sind braun.

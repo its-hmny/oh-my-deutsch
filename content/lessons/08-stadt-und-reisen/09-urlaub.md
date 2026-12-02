@@ -139,8 +139,8 @@ Use the **Perfekt** for what you did, and **war / hatte** for how it was:
 
 ### Lücke: Perfekt or war/hatte? Fill in the verb
 1. Wir ___ nach Spanien geflogen. → sind
-2. Das Hotel ___ sehr schön. → war
-3. Wir ___ ein Zimmer mit Balkon. → hatten
+2. Das Hotel ___ sehr schön. (Präteritum von sein) → war
+3. Wir ___ ein Zimmer mit Balkon. (Präteritum von haben) → hatten
 4. Ich ___ viele Fotos gemacht. → habe
 5. ___ du schon mal in Österreich? → Warst
 

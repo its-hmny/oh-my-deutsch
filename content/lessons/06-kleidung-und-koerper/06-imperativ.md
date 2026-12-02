@@ -19,7 +19,7 @@ The Imperativ has a form for each way of saying "you":
 
 | Form | How to make it |
 |------|----------------|
-| du | du-form **minus -st**, no *du*: *du kommst → **Komm**!* |
+| du | du-form **minus -st** (just **-t** after *s* or *ß*: *du liest → **Lies**!*), no *du*: *du kommst → **Komm**!* |
 | ihr | the normal ihr-form, no *ihr*: *ihr kommt → **Kommt**!* |
 | Sie | verb first, then *Sie*: ***Kommen Sie**!* |
 

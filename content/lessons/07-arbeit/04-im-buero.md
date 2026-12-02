@@ -125,7 +125,7 @@ summary = "People, things and routines at work: colleagues, meetings, the printe
 5. Ich habe dir eine E-Mail ___. (schicken) → geschickt
 
 ### Lesen: Read the text and answer
-> Mein Arbeitstag fängt um acht Uhr an. Zuerst lese ich meine E-Mails. Um
+> Ich heiße Sara. Mein Arbeitstag fängt um acht Uhr an. Zuerst lese ich meine E-Mails. Um
 > zehn haben wir eine Besprechung mit der Chefin. Mittags esse ich mit meinen
 > Kollegen in der Kantine. Gestern habe ich lange gearbeitet und zwei
 > Überstunden gemacht. Aber heute mache ich um fünf Feierabend!
@@ -137,5 +137,5 @@ summary = "People, things and routines at work: colleagues, meetings, the printe
 
 ### Übersetze: Translate into German
 1. The printer is broken. → Der Drucker ist kaputt.
-2. My colleague is on holiday. (woman) → Meine Kollegin hat Urlaub.
+2. My colleague is on holiday. (woman) → Meine Kollegin hat Urlaub. | Meine Kollegin ist im Urlaub.
 3. We have a meeting at nine o'clock. → Wir haben um neun Uhr eine Besprechung. | Um neun Uhr haben wir eine Besprechung.

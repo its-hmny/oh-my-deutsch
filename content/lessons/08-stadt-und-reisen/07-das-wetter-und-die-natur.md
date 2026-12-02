@@ -150,7 +150,7 @@ windig, der Nebel → neblig*.
 2. Es ___ (Schnee) → schneit
 3. Die Sonne ___ (Sonne) → scheint
 4. Es ist ___ (Wind) → windig
-5. Es ist ___ (Wolke) → bewölkt
+5. Es ist ___ (Wolke) → bewölkt | wolkig
 
 ### Lesen: Read the weather report and answer
 > **Das Wetter morgen:** Im Norden ist es bewölkt und windig, am Nachmittag
@@ -165,6 +165,6 @@ windig, der Nebel → neblig*.
 ### Übersetze: Translate into German
 1. It's snowing. → Es schneit.
 2. It's 20 degrees. → Es sind 20 Grad. | Es sind zwanzig Grad.
-3. We're going to the sea. → Wir fahren ans Meer.
+3. We're going to the sea. → Wir fahren ans Meer. | Wir fahren an die See. | Wir fahren an das Meer.
 4. My grandma lives in the countryside. → Meine Oma wohnt auf dem Land. | Meine Großmutter wohnt auf dem Land.
 5. Today it's warmer than yesterday. → Heute ist es wärmer als gestern.

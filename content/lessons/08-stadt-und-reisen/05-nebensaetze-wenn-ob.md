@@ -121,13 +121,13 @@ English *if* and *when* each have two German translations:
 > **Tourist:** Entschuldigung, können Sie mir sagen, wo die Haltestelle ist?
 > **Frau:** Gleich da vorne, an der Ampel.
 > **Tourist:** Wissen Sie auch, ob der Bus zum Hauptbahnhof fährt?
-> **Frau:** Ja, die Linie 5. Wenn Sie zum Hauptbahnhof wollen, steigen Sie am Rathaus um.
+> **Frau:** Ja. Wenn Sie zum Hauptbahnhof wollen, nehmen Sie die Linie 5. Sie fährt direkt.
 > **Tourist:** Und wissen Sie, wann der Bus kommt?
 > **Frau:** Nein, das weiß ich leider nicht.
 
 1. Die Haltestelle ist an der Ampel. → richtig
 2. Der Bus fährt nicht zum Hauptbahnhof. → falsch
-3. Wo steigt der Tourist um? → **am Rathaus** / an der Ampel / am Hauptbahnhof
+3. Welche Linie fährt zum Hauptbahnhof? → **die Linie 5** / die Linie 3 / die Linie 7
 4. Die Frau weiß, wann der Bus kommt. → falsch
 
 ### Übersetze: Translate into German

@@ -154,7 +154,7 @@ You pay per **Nacht** or per **Übernachtung**.
 4. nicht / die Heizung / funktioniert → Die Heizung funktioniert nicht.
 
 ### Übersetze: Translate into German
-1. A return ticket to Berlin, please. → Einmal nach Berlin hin und zurück, bitte. | Eine Fahrkarte nach Berlin hin und zurück, bitte. | Hin und zurück nach Berlin, bitte.
+1. A return ticket to Berlin, please. → Einmal nach Berlin hin und zurück, bitte. | Eine Fahrkarte nach Berlin hin und zurück, bitte. | Hin und zurück nach Berlin, bitte. | Einmal hin und zurück nach Berlin, bitte. | Eine Fahrkarte hin und zurück nach Berlin, bitte.
 2. I've booked a double room. → Ich habe ein Doppelzimmer reserviert. | Ich habe ein Doppelzimmer gebucht.
 3. The shower isn't working. → Die Dusche funktioniert nicht. | Die Dusche geht nicht.
 4. Can you tell me when the train leaves? (Sie) → Können Sie mir sagen, wann der Zug abfährt? | Können Sie mir sagen, wann der Zug fährt?

@@ -140,9 +140,9 @@ More symptoms:
 5. Wo ___ es weh? → tut
 
 ### Umformen: Say it with wehtun
-1. Ich habe Kopfschmerzen. (wehtun) → Mir tut der Kopf weh.
-2. Er hat Rückenschmerzen. (wehtun) → Ihm tut der Rücken weh.
-3. Sie hat Halsschmerzen. (wehtun) → Ihr tut der Hals weh.
+1. Ich habe Kopfschmerzen. (wehtun) → Mir tut der Kopf weh. | Der Kopf tut mir weh.
+2. Er hat Rückenschmerzen. (wehtun) → Ihm tut der Rücken weh. | Der Rücken tut ihm weh.
+3. Sie hat Halsschmerzen. (wehtun) → Ihr tut der Hals weh. | Der Hals tut ihr weh.
 
 ### Lesen: Read the dialogue and answer
 > **Praxis:** Praxis Dr. Weber, guten Tag.
@@ -161,6 +161,6 @@ More symptoms:
 
 ### Übersetze: Translate into German
 1. I'd like to make an appointment. → Ich möchte einen Termin machen.
-2. My back hurts. → Mir tut der Rücken weh. | Ich habe Rückenschmerzen.
+2. My back hurts. → Mir tut der Rücken weh. | Ich habe Rückenschmerzen. | Mein Rücken tut weh. | Der Rücken tut mir weh.
 3. I have a temperature. → Ich habe Fieber.
 4. You have to stay in bed. (Sie) → Sie müssen im Bett bleiben.

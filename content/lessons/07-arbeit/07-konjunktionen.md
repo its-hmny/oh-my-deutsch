@@ -25,7 +25,7 @@ the verb in position 2.
 |------------|---|---|----------|------|
 | Ich bin Koch, | **und** | meine Frau | ist | Ärztin. |
 | Ich arbeite heute, | **aber** | morgen | habe | ich frei. |
-| Kommst du mit, | **oder** | bleibst | du | im Büro? |
+| Wir gehen essen, | **oder** | wir | bleiben | im Büro. |
 | Ich mache Überstunden, | **denn** | wir | haben | viel Arbeit. |
 | Er ist nicht Lehrer, | **sondern** | er | ist | Anwalt. |
 
@@ -100,7 +100,7 @@ Both mean "but". **sondern** comes only after a negation (*nicht, kein*) and
 5. Die Chefin kommt nicht heute, ___ am Montag. → aber / **sondern**
 
 ### Lücke: Fill in und, oder, aber, denn or sondern
-1. Ich trinke Kaffee ___ meine Kollegin trinkt Tee. → und
+1. Ich trinke Kaffee ___ meine Kollegin trinkt Tee. → und | aber
 2. Kommst du mit ___ bleibst du hier? → oder
 3. Ich arbeite heute nicht, ___ ich bin krank. → denn
 4. Die Arbeit ist interessant, ___ ich verdiene nicht viel. → aber
@@ -119,5 +119,5 @@ Both mean "but". **sondern** comes only after a negation (*nicht, kein*) and
 ### Übersetze: Translate into German
 1. I'm tired, but I'm happy. → Ich bin müde, aber ich bin glücklich. | Ich bin müde, aber glücklich.
 2. The meeting isn't today but tomorrow. → Die Besprechung ist nicht heute, sondern morgen.
-3. I'm staying at home, because I'm ill. → Ich bleibe zu Hause, denn ich bin krank.
+3. I'm staying at home, because I'm ill. (denn) → Ich bleibe zu Hause, denn ich bin krank.
 4. Are you coming along or are you staying here? (du) → Kommst du mit oder bleibst du hier?

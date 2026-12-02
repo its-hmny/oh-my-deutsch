@@ -120,7 +120,7 @@ Remember the Dativ plural **-n**: *drei Jahre → seit drei Jahre**n***.
 
 ### Lücke: Fill in the preposition and article
 1. Ich komme gerade ___ Arbeit. (from the) → von der
-2. Das Kino ist ___ Bank. (opposite the) → gegenüber der
+2. Das Kino ist ___ Bank. (opposite the) → gegenüber der | gegenüber von der
 3. Wir wohnen ___ Jahr in Hamburg. (for a) → seit einem
 4. Am Sonntag essen wir ___ Eltern. (at my) → bei meinen
 5. Ich fahre ___ Freundin. (to my) → zu meiner
