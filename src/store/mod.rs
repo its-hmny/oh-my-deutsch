@@ -213,6 +213,11 @@ const MIGRATIONS: &[&str] = &[
          at             INTEGER NOT NULL
      );
      CREATE INDEX IF NOT EXISTS chat_issues_by_turn ON chat_issues (turn_id);",
+    // 3: each drill's last setup (filters and session length), as JSON.
+    "CREATE TABLE drill_setups (
+         drill  TEXT NOT NULL PRIMARY KEY,
+         setup  TEXT NOT NULL
+     );",
 ];
 
 /// The Leitner box after an answer: up one when correct (new items start in box 1), else back to 1.
@@ -561,6 +566,24 @@ impl Store {
         stmt.query_map(params![since, limit as i64], |row| Ok((row.get(0)?, row.get(1)?)))?.collect()
     }
 
+    /// The setup `drill` last started with, as saved by [`Self::set_drill_setup`].
+    pub fn drill_setup(&self, drill: Drill) -> Result<Option<String>> {
+        self.conn
+            .query_row("SELECT setup FROM drill_setups WHERE drill = ?1", params![drill.as_str()], |row| row.get(0))
+            .optional()
+    }
+
+    /// Remembers `drill`'s setup, an opaque JSON string owned by `practice::setup`.
+    pub fn set_drill_setup(&mut self, drill: Drill, setup: &str) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO drill_setups (drill, setup) VALUES (?1, ?2)
+             ON CONFLICT (drill) DO UPDATE SET setup = excluded.setup",
+            params![drill.as_str(), setup],
+        )?;
+        self.revision += 1;
+        Ok(())
+    }
+
     pub fn stats(&self, drill: Drill) -> Result<DrillStats> {
         let (attempts, correct) = self.conn.query_row(
             "SELECT COUNT(*), COALESCE(SUM(correct), 0) FROM attempts WHERE drill = ?1",
@@ -651,6 +674,16 @@ mod tests {
         // Reopening applies nothing twice.
         let conn = std::mem::replace(&mut store.conn, Connection::open_in_memory().unwrap());
         Store::init(conn).unwrap();
+    }
+
+    #[test]
+    fn drill_setups() {
+        let mut store = Store::open_in_memory().unwrap();
+        assert_eq!(store.drill_setup(Drill::Articles).unwrap(), None);
+        store.set_drill_setup(Drill::Articles, "{\"a\":1}").unwrap();
+        store.set_drill_setup(Drill::Articles, "{\"a\":2}").unwrap();
+        assert_eq!(store.drill_setup(Drill::Articles).unwrap().as_deref(), Some("{\"a\":2}"));
+        assert_eq!(store.drill_setup(Drill::PrefixVerbs).unwrap(), None);
     }
 
     #[test]
