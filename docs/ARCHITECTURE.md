@@ -20,6 +20,11 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
   3. **Irregular verbs.** Shown the infinitive, type the Präteritum (er/sie/es)
      and the Partizip II. The data also stores the auxiliary and the present
      tense 3rd-person form for future drills; these aren't drilled yet.
+  4. **Vocabulary**, as two drills with separate progress: **English → German**
+     (shown the lesson's English gloss, type the German word; a noun's article
+     is optional but checked if typed) and **German → English** (type the
+     meaning, fuzzy-matched). The words come from the lessons' `## Wortschatz`
+     tables. The design is in [design/vocabulary.md](design/vocabulary.md).
 - **Conversation** is a chat in German with Claude, through the Claude Code
   CLI. A Partner replies and keeps the conversation going; a Tutor checks every
   learner message, underlines the mistakes and explains them. The design is in
@@ -59,9 +64,11 @@ src/
   main.rs                  # bootstrap: open the Store, parse content, open the window
   app.rs                   # root view: sidebar navigation + active pane
   content/mod.rs           # serde models + embedded TOML, `content::get()`
+  content/lessons.rs       # markdown lessons and their exercises
+  content/vocabulary.rs    # the vocabulary drills' words, from the lessons' Wortschatz tables
   practice/
     mod.rs                 # `Drill` enum (persisted ids)
-    check.rs               # answer checking: `check_form`, `check_meaning`
+    check.rs               # answer checking: `check_form`, `check_word`, `check_meaning`
     session.rs             # `Session`: the queue of items for one practice run
     setup.rs               # `Catalog`, `Facet`, `Setup`: what a session draws from, saved per drill
   store/
@@ -85,6 +92,7 @@ src/
       articles.rs          # Articles drill view
       prefix_verbs.rs      # Prefix verbs drill view
       irregular_verbs.rs   # Irregular verbs drill view
+      vocabulary.rs        # Vocabulary drill view, both directions
     chat/
       mod.rs               # `ChatPane`: start screen and past chats
       conversation.rs      # `ConversationView`: one open chat and its Feedback panel
@@ -99,7 +107,7 @@ src/
 | --- | --- |
 | `main.rs` | Starts GPUI Kit, sets the `Store` global, calls `content::get()` once so a malformed content file fails at launch, opens the window. |
 | `app.rs` | Root view. Owns the sidebar (with the embedded `assets/logo-128.png` in its header), the active `Section` and the `DrillsPane` entity, and follows the OS light/dark appearance. |
-| `content` | One serde struct per TOML schema below. The files are embedded with `include_str!` and parsed once into a `OnceLock`; `content::get()` returns `&'static Content` with `nouns`, `prefix_verbs` and `irregular_verbs`. No UI and no progress. |
+| `content` | One serde struct per TOML schema below. The files are embedded with `include_str!` and parsed once into a `OnceLock`; `content::get()` returns `&'static Content` with `nouns`, `prefix_verbs`, `irregular_verbs`, the lesson `units` and the `vocabulary` read from them. No UI and no progress. |
 | `practice` | Logic shared by every drill, with no GPUI and no SQL: the `Drill` ids, answer checking and the session queue. |
 | `chat` | The conversation engine, with no GPUI and no SQL, so the planned voice feature can reuse it: two `claude -p` stream-json processes per chat (Partner and Tutor), their prompts, and the Tutor's feedback. Results arrive as `ChatEvent`s on a channel. |
 | `store` | The progress database: records attempts, sessions and lesson runs, updates Leitner boxes, and reports item states, per-drill stats and the raw rows Progress needs. |
@@ -220,6 +228,32 @@ Not designed yet. The plan is to split `Syllabus/` into one note per lesson with
 its exercises next to it. The format will be defined in the shared modules
 before any lesson UI is built.
 
+### Vocabulary (`content/vocabulary.rs`)
+
+There is no word file: `vocabulary::from_lessons` reads every table under a
+lesson's `## Wortschatz` heading into `content::vocabulary::Word`s at load time,
+and a row that breaks the rules fails at launch (and in `cargo test`) with the
+row quoted. The row rules are in
+[content/lessons/README.md](../content/lessons/README.md#wortschatz-rows); in short:
+
+- The first column is the German answer. A trailing `(…)` or `+ Dativ` is a
+  note; `(oder …)` lists alternatives; `a / b | x / y` is two words.
+- `Artikel` and `Plural` columns make it a noun (`Word::articles`, usually one;
+  *der/die Deutsche* has two). `(nur Plural)` marks a plural-only noun.
+- The `English` cell splits at `,`/`;` into accepted `meanings`, parentheses
+  dropped; the whole cell is kept in `glosses` as the English → German prompt.
+- Other columns (e.g. `Gegenteil`) go to `extra`.
+- Rows with `…`, or ending in `?`, `.` or `!`, are not drilled.
+
+`Word::key`, the German answer, identifies the item in the progress database.
+A word in several lessons is one `Word`: meanings, glosses and lessons are
+merged, its `level` is the lowest lesson level, and its `topics` are the
+lessons' front-matter `topic`s, or the noun's `topic` in `nouns.toml` if it's
+listed there. `part` (noun, verb if the main meaning starts with "to ",
+otherwise other) feeds the setup's Words facet and Progress.
+`content::tests::vocabulary_agrees_with_nouns` checks articles and plurals
+against `nouns.toml`. `Content::word(key)` is indexed.
+
 ### `content/chat/`
 
 `topics.toml` (array `topics`, model `content::Topic`) and `scenarios.toml`
@@ -233,8 +267,9 @@ checks both.
 
 ### Drill ids
 
-`practice::Drill` is `Articles`, `PrefixVerbs` or `IrregularVerbs`.
-`Drill::as_str()` returns `articles`, `prefix_verbs` or `irregular_verbs`.
+`practice::Drill` is `Articles`, `PrefixVerbs`, `IrregularVerbs`,
+`VocabularyEnDe` or `VocabularyDeEn`. `Drill::as_str()` returns `articles`,
+`prefix_verbs`, `irregular_verbs`, `vocabulary_en_de` or `vocabulary_de_en`.
 These strings are stored in the database, so **never rename them**. Display
 titles and icons live in `ui/drills/mod.rs`.
 
@@ -254,6 +289,11 @@ Both functions return a `Verdict`: `Correct`, `Close { expected }` or `Wrong`.
   the closest meaning within a Levenshtein typo budget is `Close { expected }`:
   0 edits for up to 3 characters, 1 for 4–7, and 2 for longer meanings.
   Anything else is `Wrong`.
+- **`check_word(answer, articles, accepted)`** checks a German word with
+  `check_form`, after an optional leading `der`/`die`/`das` when `articles`
+  (the noun's) isn't empty. The article must then be one of them. It returns a
+  `WordCheck { verdict, wrong_article }`; `wrong_article` is set only when the
+  word itself was right.
 
 How each drill uses them:
 
@@ -263,6 +303,9 @@ How each drill uses them:
   if both are.
 - Prefix verbs: `check_meaning` against `meanings`. On `Wrong`, the view offers
   **I was right**, which records the item as correct.
+- Vocabulary: English → German uses `check_word` against the word and its
+  alternatives; German → English uses `check_meaning` against `meanings`. Both
+  offer **I was right**.
 
 ### Sessions (`practice/session.rs`)
 

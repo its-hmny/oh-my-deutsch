@@ -19,9 +19,9 @@ the drill grows with the course.
 | Articles (EN → DE) | **Optional, but checked if typed.** `Hund` and `der Hund` are right; `die Hund` is wrong. The Articles drill already tests articles. The details card always shows the article and plural. |
 | Typing German | `check_form` rules: case-insensitive, `ae`/`oe`/`ue`/`ss` accepted, otherwise exact. No typo budget, because *Mantel* for *Mäntel* must be wrong. "I was right" (⌘Enter) covers a real slip. |
 | Typing English | `check_meaning`, as in Prefix verbs: typo budget, a leading "to" and filler words ignored. |
-| Accepted answers | English: every meaning in the row's English cell. German: the word plus any ` \| ` alternatives in its cell. |
+| Accepted answers | English: every meaning in the row's English cell. German: the word plus any alternatives written `(oder …)` in its cell. |
 | Scope | The **shared setup screen** (`docs/design/drill-setup.md`), not a selector of the drill's own. Level and Length are built in; the drill declares two facets: **Topic** (the 13 `content::TOPICS`, any number) and **Words** (All / Nouns / Verbs / Other, one of them). |
-| Hint (⌘E) | The first letter of the answer, with the article for nouns: `der H…`, `f…`, `to d…`, followed by the row's note if it has one. |
+| Hint (⌘E) | The first letter of the answer, with the article for nouns: `der H…`, `f…`, `to d…`. The note isn't in the hint: its German forms would give the answer away. |
 | Progress | One tab per direction, with the standard drill blocks plus accuracy by part of speech (nouns, verbs, other). |
 | Menu bar | *Vocabulary Drill (EN → DE)* on ⇧⌘4 and *Vocabulary Drill (DE → EN)* on ⇧⌘5. |
 
@@ -44,19 +44,21 @@ The header row names the columns:
 
 ### The German cell
 
-- **The answer comes first.** Alternatives are separated by ` | `, e.g.
-  `Fahrrad | Rad`, `gern | gerne`.
+- **The answer comes first.** Alternatives go in a trailing `(oder …)`, e.g.
+  `gern (oder gerne)`, `dieser (oder diese, dieses)`. (` | ` would split the
+  markdown table cell.)
 - **A trailing parenthesis is a note.** It isn't part of the answer, and it's
-  shown in the hint and the details. `tragen (du trägst, er trägt)` drills
+  shown in the details. `tragen (du trägst, er trägt)` drills
   `tragen`, with the note "du trägst, er trägt". `helfen (+ Dativ)` drills
   `helfen`, with the note "+ Dativ". A trailing `+ Dativ`/`+ Akkusativ`
   without parentheses is a note too.
 - **Pairs split.** `hell / dunkel | bright / dark` becomes two words when both
   cells have the same number of ` / ` parts. Lesson tables can then keep their
   readable opposite pairs.
-- **Rows with `…` or `?` aren't drilled.** These are gapped phrases and
-  questions such as `von … bis` or `Was kostet …?`. The lesson still shows
-  them.
+- **Rows with `…`, or ending in `?`, `.` or `!`, aren't drilled.** These are
+  gapped phrases and sentences such as `von … bis` or `Was kostet …?`. Nor are
+  rows with no English outside parentheses (`mal, doch | (softening words)`),
+  or tables without an `English` column. The lesson still shows them.
 - Anything else that isn't one answer is an error. That includes comma lists,
   like `oft, manchmal, selten, nie`, and unmatched slashes. `cargo test`
   reports the row, and it gets fixed in the lesson, usually by splitting it
@@ -90,16 +92,17 @@ article and, where both have one, the same plural.
 - A word listed in several lessons is one item. It belongs to all of those
   lessons and units, and its meanings are the union of the rows' meanings,
   starting with the first lesson's. Its level is the lowest of those lessons'
-  levels. If two rows give a noun different articles, the test fails.
+  levels. A noun with two genders, such as *der/die Deutsche* or *der/die
+  Azubi*, has one row per article, and both articles are accepted.
 - **Part of speech**, for the Words facet and Progress: a noun if it came from
   a noun table, a verb if its main meaning starts with "to ", otherwise *other*.
 
 ### Topics
 
 Each lesson's front matter gets an optional `topic`, one of `content::TOPICS`
-(the noun topics of the drill setup). A test checks every lesson with a
-Wortschatz table has one, except lessons whose words aren't thematic (the
-alphabet lesson), which leave it out. A word's topics are:
+(the noun topics of the drill setup). The 39 vocabulary and conversation
+lessons have one, except the two numbers lessons, which fit no topic; grammar
+lessons don't. An unknown topic fails at load. A word's topics are:
 
 - the `topic` of the noun in `nouns.toml`, if the noun is listed there (tagged
   by hand, so the most precise);
@@ -110,15 +113,16 @@ is selected. A word without a topic only appears when no topic is selected.
 
 ### Cleanup pass
 
-The tables were written for reading. With the B1 units, the tables hold about 1,600 rows, and a few hundred need a look,
-and most of them already fit the rules above (notes in parentheses, pairs). The
-rest get edited by hand in the lessons, keeping each table as readable as it
-is now. Examples:
+The tables were written for reading. With the B1 units they hold about 1,600
+rows, giving about 1,400 words. Most rows already fit the rules above (notes in
+parentheses, pairs); about 50 were edited by hand, keeping each table as
+readable as it was. Examples:
 
-- `gern(e)` becomes `gern | gerne`;
-- `oft, manchmal, selten, nie` becomes four rows;
-- `im, am | in dem, an dem` isn't vocabulary, so it moves out of the Wortschatz
-  table.
+- `gern(e)` became `gern (oder gerne)`;
+- `oft, manchmal, selten, nie` became `oft / manchmal / selten / nie` with
+  matching English parts;
+- `bar / mit Karte zahlen` became `bar zahlen / mit Karte zahlen`, because
+  each part of a pair must be a whole answer.
 
 `content/lessons/README.md` documents the rules, so new lessons (B1) follow
 them.
@@ -129,11 +133,12 @@ them.
 
 1. If the answer starts with `der`, `die` or `das` and the word is a noun, the
    article must match. A plural-only noun takes `die`. A wrong article makes
-   the answer wrong, and the verdict says so.
+   the answer wrong; if the word itself was right, a line under the verdict
+   says "Wrong article: it's der Hund".
 2. The rest goes through `check_form` against the German answer and its
    alternatives.
 
-This is a new function in `practice/check.rs`, `check_word(answer, article,
+This is a new function in `practice/check.rs`, `check_word(answer, articles,
 accepted)`, with unit tests.
 
 **DE → EN:** `check_meaning` against the meanings.
@@ -159,7 +164,8 @@ verbs:
    - the details card, always shown:
      - a title line with the word, its article and a part-of-speech tag;
      - Plural (nouns);
-     - Meanings (all of them);
+     - Also accepted (the `(oder …)` alternatives), if any;
+     - English: every lesson's English cell for the word;
      - Note, if any;
      - any extra column, e.g. Gegenteil;
      - Lesson: the lesson title(s) it comes from;
@@ -178,28 +184,30 @@ The owner approved making these on this branch. They go in one commit
    `Drill::VocabularyDeEn` (`"vocabulary_de_en"`), added to `ALL`.
 2. **`practice/check.rs`:** `check_word` (the optional article), with tests.
 3. **`content/vocabulary.rs` (new) and `content/mod.rs`:**
-   - `Word` (key, alternatives, article, plural, meanings, English cell, note,
-     extra columns, part of speech, level, lesson ids);
+   - `Word` (key, alternatives, articles, plural, meanings, English glosses,
+     note, extra columns, part of speech, level, lesson ids, topics);
    - parsing of the Wortschatz tables from the loaded lessons;
-   - `Content::vocabulary` and `Content::word(key)`;
+   - `Content::vocabulary`, `Content::word(key)` (indexed) and
+     `Content::lesson(id)`;
    - tests for parsing, the cleanup rules and agreement with `nouns.toml`;
    - `lessons.rs`: an optional `topic` in the front matter, `Lesson::topic`.
 4. **`content/lessons/**` and `content/lessons/README.md`:** the cleanup, the
    table rules and a `topic` per lesson.
 5. **`ui/drills/mod.rs`:** register both drills, with their titles, icon
-   (`BookOpen`), catalogs and `OpenDrill` arms. One view type, created with a
+   (`Globe`), catalogs and `OpenDrill` arms. One view type, created with a
    direction and its `Setup`; `catalog()` gives each word its level, topics and
    part of speech.
 6. **`menu.rs`:** `StartVocabularyEnDe` (⇧⌘4) and `StartVocabularyDeEn` (⇧⌘5).
 7. **`stats/drill.rs`:**
    - `item_count`, `level_of` and `expected` for both drills;
-   - a `Vocabulary { by_part_of_speech }` detail.
+   - a `Vocabulary { by_part, by_topic }` detail: accuracy by word type and by
+     topic.
 
    **`ui/progress`:** the two tabs, which share the Lessons tab's chart color
    (`chart_2`) because their words come from the lessons. The theme has five
    chart colors, and all are in use.
 8. **`examples/screenshots.rs`:** scenes for both directions (hint shown, and
-   feedback after a wrong answer), plus their Progress tabs.
+   feedback after a wrong answer), plus the EN → DE Progress tab.
 9. **`docs/ARCHITECTURE.md` and `README.md`:** the new drill, the word rules
    and the drill ids.
 

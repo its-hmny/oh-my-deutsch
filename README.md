@@ -24,9 +24,13 @@ The app has four sections:
     with "I was right".
   - **Irregular verbs:** shown the infinitive, type the Präteritum (er/sie/es)
     and the Partizip II.
+  - **Vocabulary**, English → German and German → English, with separate
+    progress: about 1,400 words from the lessons' vocabulary tables. Type the
+    German word (the article is optional, but checked if you type it) or the
+    English meaning (close answers accepted).
   - Each drill opens on a **setup screen**: pick the level (it starts at the
-    level of your lessons), the drill's own filters (noun topics, separable
-    or inseparable verbs) and the session length, then press Enter. The
+    level of your lessons), the drill's own filters (topics, separable
+    or inseparable verbs, nouns/verbs/other words) and the session length, then press Enter. The
     choice is remembered per drill.
 - **Conversation** is a chat in German with Claude: free chat, a topic, a
   role-play, or the topic of the day. Every message you write is checked, with
@@ -50,7 +54,6 @@ Everything above is built. Next:
 
 - **Lessons for B2:** the last 2 units of the curriculum. The old notes left
   in [`Syllabus/`](Syllabus/) are deleted as the new units cover them.
-- **Vocabulary drill:** shown a word, type its translation. In progress.
 - **More drills:** plurals, auxiliaries and present-tense forms, verbs with
   prepositions, prepositions and case, adjective endings. See
   [docs/design/drill-ideas.md](docs/design/drill-ideas.md).
@@ -146,6 +149,11 @@ Drill content lives in `content/drills/`:
 | `nouns.toml` | Articles | `nouns` | `word` |
 | `prefix_verbs.toml` | Prefix verbs → meaning | `verbs` | `verb` |
 | `irregular_verbs.toml` | Irregular verbs | `verbs` | `infinitive` |
+
+The vocabulary drills have no file of their own: they read the `## Wortschatz`
+tables of the lessons, so a word added to a lesson is drilled too. Follow the
+[Wortschatz rows](content/lessons/README.md#wortschatz-rows) rules; `cargo test`
+names any row that breaks them. The German word is its key.
 
 To add an entry, add one line to the array. Nouns are grouped by level and
 article and prefix verbs by base verb, under `#` comment headings, so put it in
