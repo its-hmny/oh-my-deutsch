@@ -134,9 +134,9 @@ kommt ein **e** dazu. So kann man es besser sprechen:
 5. Sie ist nervös, weil sie auf die Note wartet. (Präteritum) → Sie war nervös, weil sie auf die Note wartete.
 
 ### Lesen: Read the text and answer
-> Mein Großvater lebte als Kind auf einem Dorf. Die Schule hatte nur einen
+> Mein Großvater lebte als Kind in einem Dorf. Die Schule hatte nur einen
 > Raum, und alle Kinder lernten zusammen. Ein Lehrer unterrichtete alle
-> Fächer. Er war sehr streng: Die Schüler durften nicht lachen und mussten
+> Fächer. Er war sehr streng: Die Schüler durften nicht lachen (laugh) und mussten
 > immer leise arbeiten. Nach der Schule spielte mein Großvater nicht, er
 > arbeitete auf dem Bauernhof von seinen Eltern. Mit vierzehn hörte er mit
 > der Schule auf und machte eine Ausbildung als Tischler.

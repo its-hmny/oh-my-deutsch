@@ -148,7 +148,7 @@ Subjekt **anders**, nimmt man **damit** + Nebensatz (Verb am Ende):
 
 ### Umformen: Join with um … zu (same subject) or damit (different subject), keeping the order
 1. Ich lerne Deutsch. Ich will in Berlin studieren. → Ich lerne Deutsch, um in Berlin zu studieren. | Ich lerne Deutsch, um in Berlin studieren zu können. | Ich lerne Deutsch, damit ich in Berlin studieren kann.
-2. Ich spare Energie. Die Stromrechnung ist dann niedriger. → Ich spare Energie, damit die Stromrechnung niedriger ist. | Ich spare Energie, damit die Stromrechnung dann niedriger ist.
+2. Ich spare Energie. Die Stromrechnung ist dann niedriger. (niedrig = low) → Ich spare Energie, damit die Stromrechnung niedriger ist. | Ich spare Energie, damit die Stromrechnung dann niedriger ist.
 3. Wir trennen den Müll. Man kann ihn recyceln. → Wir trennen den Müll, damit man ihn recyceln kann.
 4. Die Stadt baut Radwege. Die Leute fahren mehr Rad. → Die Stadt baut Radwege, damit die Leute mehr Rad fahren.
 
@@ -156,4 +156,4 @@ Subjekt **anders**, nimmt man **damit** + Nebensatz (Verb am Ende):
 1. It's important to sort the rubbish. → Es ist wichtig, den Müll zu trennen. | Es ist wichtig, Müll zu trennen.
 2. I don't feel like cooking today. → Ich habe heute keine Lust zu kochen. | Ich habe keine Lust, heute zu kochen. | Heute habe ich keine Lust zu kochen.
 3. She cycles to work to save money. → Sie fährt mit dem Rad zur Arbeit, um Geld zu sparen. | Sie fährt mit dem Fahrrad zur Arbeit, um Geld zu sparen. | Sie fährt mit dem Rad zur Arbeit, damit sie Geld spart. | Sie fährt mit dem Fahrrad zur Arbeit, damit sie Geld spart.
-4. He leaves the room without switching off the light. → Er verlässt das Zimmer, ohne das Licht auszuschalten. | Er geht aus dem Zimmer, ohne das Licht auszuschalten. | Er verlässt das Zimmer, ohne das Licht auszumachen. | Er geht aus dem Zimmer, ohne das Licht auszumachen.
+4. He leaves the room without switching off the light. → Er verlässt das Zimmer, ohne das Licht auszuschalten. | Er geht aus dem Zimmer, ohne das Licht auszuschalten. | Er verlässt das Zimmer, ohne das Licht auszumachen. | Er geht aus dem Zimmer, ohne das Licht auszumachen. | Er verlässt den Raum, ohne das Licht auszuschalten. | Er verlässt den Raum, ohne das Licht auszumachen.

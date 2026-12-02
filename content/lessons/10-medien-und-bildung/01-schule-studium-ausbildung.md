@@ -48,7 +48,7 @@ Beispiel Medizin oder Informatik.
 | die Vorlesung | Die Vorlesung beginnt um zehn Uhr. |
 | das Seminar | Im Seminar diskutieren wir viel. |
 | das Semester | Ich bin im dritten Semester. |
-| der Abschluss | Nach dem Abschluss möchte sie im Ausland arbeiten. |
+| der Abschluss | Nach dem Abschluss möchte sie im Ausland (abroad) arbeiten. |
 
 > **Tipp:** *der Student* is a weak noun, like *der Kollege*: *Ich kenne
 > **den** Student**en**. Ich helfe **dem** Student**en**.*

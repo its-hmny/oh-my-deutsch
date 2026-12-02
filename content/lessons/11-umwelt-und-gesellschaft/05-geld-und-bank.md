@@ -51,7 +51,7 @@ summary = "Cash and cards, opening an account, withdrawing and transferring mone
 | zurückzahlen | Ich zahle dir das Geld morgen zurück. |
 | wechseln | Kannst du mir 10 Euro wechseln? |
 
-Wer zu viel ausgibt, hat am Ende **Schulden** (debts) und das Konto ist **im
+Wenn man zu viel ausgibt, hat man am Ende **Schulden** (debts) und das Konto ist **im
 Minus**.
 
 ### Am Schalter – at the counter
@@ -161,7 +161,7 @@ Minus**.
 > **Bankberaterin:** Das Konto kostet 4 Euro im Monat. Für Studenten ist es kostenlos.
 > **Herr Petrov:** Ich bin leider kein Student mehr, ich arbeite. Bekomme ich auch eine Kreditkarte?
 > **Bankberaterin:** Sie bekommen eine Bankkarte. Eine Kreditkarte kostet 30 Euro im Jahr extra.
-> **Herr Petrov:** Dann nehme ich erst mal nur die Bankkarte. Kann ich auch Online-Banking machen?
+> **Herr Petrov:** Dann nehme ich erst mal (for now) nur die Bankkarte. Kann ich auch Online-Banking machen?
 > **Bankberaterin:** Natürlich, mit unserer App. Ihre PIN bekommen Sie in ein paar Tagen per Post.
 
 1. Herr Petrov möchte ein Sparkonto eröffnen. → falsch

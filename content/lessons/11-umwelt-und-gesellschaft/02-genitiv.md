@@ -36,7 +36,7 @@ Der Genitiv zeigt, zu wem oder zu was etwas gehört. Die Frage ist
 
 | Nomen | Genitiv | Regel |
 |-------|---------|-------|
-| der Vater, das Problem | des Vater**s**, des Problem**s** | mehrere Silben: **-s** |
+| der Vater, das Problem | des Vater**s**, des Problem**s** | mehrere Silben (syllables): **-s** |
 | das Haus, der Fluss | des Haus**es**, des Fluss**es** | Ende auf -s, -ß, -x, -z: immer **-es** |
 | der Mann, das Jahr | des Mann**es** / des Mann**s**, des Jahr**es** / des Jahr**s** | eine Silbe: meistens -es, -s geht auch |
 

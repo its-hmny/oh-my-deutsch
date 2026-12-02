@@ -124,7 +124,7 @@ Mit dem Konjunktiv II klingt eine Bitte viel höflicher:
 6. Ist es möglich, das Konto online zu eröffnen? (*Wäre es …?*) → Wäre es möglich, das Konto online zu eröffnen?
 
 ### Umformen: Make a wish with the words in brackets
-1. Ich habe keine Zeit. (*Wenn ich nur …!*) → Wenn ich nur Zeit hätte! | Wenn ich nur mehr Zeit hätte!
+1. Ich habe keine Zeit. (*Wenn ich nur …!*) → Wenn ich nur Zeit hätte! | Wenn ich nur mehr Zeit hätte! | Wenn ich doch nur Zeit hätte! | Wenn ich doch nur mehr Zeit hätte!
 2. Die Luft ist schmutzig. (*Ich wünschte, …*) → Ich wünschte, die Luft wäre sauber. | Ich wünschte, die Luft wäre sauberer. | Ich wünschte, die Luft wäre nicht schmutzig. | Ich wünschte, die Luft wäre nicht so schmutzig.
 3. Ich kann nicht gut kochen. (*Ich wünschte, …*) → Ich wünschte, ich könnte gut kochen. | Ich wünschte, ich könnte besser kochen.
 4. Es gibt hier keinen Bus. (*Ich wünschte, …*) → Ich wünschte, es gäbe hier einen Bus. | Ich wünschte, hier gäbe es einen Bus. | Ich wünschte, es würde hier einen Bus geben.

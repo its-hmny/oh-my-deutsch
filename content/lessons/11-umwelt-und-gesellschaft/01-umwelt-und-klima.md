@@ -24,7 +24,7 @@ Tonne:
 > 25 cents). Bring the **Pfandflasche** back to the supermarket and you get the
 > money back. Pfandflaschen don't go in the Glascontainer!
 
-Noch besser als recyceln: weniger Müll machen. Nimm eine **Stofftasche** mit und
+Noch besser als recyceln: weniger (less) Müll machen. Nimm eine **Stofftasche** mit und
 kauf keine **Plastiktüte**.
 
 ### Energie sparen – saving energy
@@ -73,7 +73,7 @@ kauf keine **Plastiktüte**.
 | Die leeren Flaschen bringe ich zum Glascontainer. | I take the empty bottles to the bottle bank. |
 | Wir sparen Strom, weil er so teuer ist. | We save electricity because it's so expensive. |
 | Ich finde, dass man kein Essen wegwerfen soll. | I think you shouldn't throw food away. |
-| Im Sommer gibt es immer öfter große Hitze. | In summer there's more and more often great heat. |
+| Im Sommer gibt es immer öfter große Hitze. | In summer it gets very hot more and more often. |
 | Meine Schwester fährt ein Elektroauto. | My sister drives an electric car. |
 | Fahrräder sind umweltfreundlicher als Autos. | Bikes are greener than cars. |
 | Viele Leute machen sich Sorgen um das Klima. | Many people are worried about the climate. |

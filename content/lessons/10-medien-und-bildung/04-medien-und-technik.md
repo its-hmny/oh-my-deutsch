@@ -194,7 +194,7 @@ Mit den Ausdrücken aus Einheit 9 sagst du deine Meinung:
 > **Paul:** Ich weiß nicht genau. Vielleicht vier? Ich höre Podcasts, chatte mit Freunden und sehe Videos.
 > **Lena:** Vier Stunden! Ich finde, das ist zu viel.
 > **Paul:** Vielleicht. Aber ich lese auch die Nachrichten in einer App, nicht in der Zeitung.
-> **Lena:** Da hast du recht, das ist praktisch. Aber meiner Meinung nach sind die sozialen Medien oft stressig. Ich habe letzten Monat meine Chat-App gelöscht.
+> **Lena:** Da hast du recht, das ist praktisch. Aber meiner Meinung nach sind die sozialen Medien oft stressig (stressful). Ich habe letzten Monat meine Chat-App gelöscht.
 
 1. Paul ist etwa vier Stunden pro Tag am Handy. → richtig
 2. Paul liest die Nachrichten in der Zeitung. → falsch
@@ -203,6 +203,6 @@ Mit den Ausdrücken aus Einheit 9 sagst du deine Meinung:
 
 ### Übersetze: Translate into German
 1. My battery is empty. → Mein Akku ist leer. | Der Akku ist leer.
-2. I watch the news every evening. → Ich sehe jeden Abend die Nachrichten. | Jeden Abend sehe ich die Nachrichten. | Ich sehe mir jeden Abend die Nachrichten an. | Ich schaue jeden Abend die Nachrichten. | Jeden Abend schaue ich die Nachrichten.
+2. I watch the news every evening. → Ich sehe jeden Abend die Nachrichten. | Jeden Abend sehe ich die Nachrichten. | Ich sehe mir jeden Abend die Nachrichten an. | Ich schaue jeden Abend die Nachrichten. | Jeden Abend schaue ich die Nachrichten. | Ich sehe jeden Abend Nachrichten. | Ich schaue jeden Abend Nachrichten.
 3. In my opinion social media are dangerous for children. (start with *Meiner Meinung nach*) → Meiner Meinung nach sind soziale Medien für Kinder gefährlich. | Meiner Meinung nach sind die sozialen Medien für Kinder gefährlich. | Meiner Meinung nach sind soziale Medien gefährlich für Kinder. | Meiner Meinung nach sind die sozialen Medien gefährlich für Kinder.
 4. Can you send me the link? (du) → Kannst du mir den Link schicken? | Kannst du mir den Link senden?

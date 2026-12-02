@@ -10,7 +10,7 @@ summary = "Unreal situations and advice: würde + infinitive, hätte and wäre, 
 ### Real oder irreal?
 
 Mit dem **Konjunktiv II** spricht man über Dinge, die **nicht real** sind:
-Wünsche, Ideen, Träume. Im Englischen sagt man *would* oder *if I were*.
+Wünsche, Ideen, Träume (dreams). Im Englischen sagt man *would* oder *if I were*.
 
 | Real (Indikativ) | Irreal (Konjunktiv II) |
 |------------------|------------------------|
