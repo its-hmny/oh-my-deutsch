@@ -52,6 +52,24 @@ impl Article {
     }
 }
 
+/// Vocabulary topics, following the lesson units' domains: `(id, what it covers)`.
+/// Every noun has one; see `docs/design/drill-setup.md`.
+pub const TOPICS: [(&str, &str); 13] = [
+    ("people", "family, friends, people"),
+    ("things", "everyday objects, colours"),
+    ("time", "days, months, seasons, the clock"),
+    ("leisure", "hobbies, free time, sport"),
+    ("food", "food, drink, cooking"),
+    ("home", "house, rooms, furniture"),
+    ("body", "clothes, the body, health"),
+    ("work", "jobs, the office, careers"),
+    ("travel", "the city, transport, holidays"),
+    ("nature", "weather, animals, the environment"),
+    ("feelings", "feelings, character, relationships"),
+    ("education", "school, studies, media, technology"),
+    ("society", "money, politics, culture, science"),
+];
+
 /// An entry of `content/drills/nouns.toml`.
 #[derive(Clone, Debug, Deserialize)]
 pub struct Noun {
@@ -59,6 +77,8 @@ pub struct Noun {
     pub article: Article,
     pub plural: Option<String>,
     pub en: String,
+    /// One of [`TOPICS`].
+    pub topic: String,
     pub level: Level,
     pub hint: Option<String>,
     /// Short, stable name of the gender rule in `hint`, e.g. `"-ung"`; groups nouns in Progress.
@@ -264,6 +284,18 @@ mod tests {
                 verb.ablaut.is_some(),
                 "{}: strong verbs, and only they, have an ablaut",
                 verb.infinitive
+            );
+        }
+    }
+
+    #[test]
+    fn noun_topics_are_listed() {
+        for noun in &super::get().nouns {
+            assert!(
+                super::TOPICS.iter().any(|(id, _)| *id == noun.topic),
+                "{}: unknown topic {}",
+                noun.word,
+                noun.topic
             );
         }
     }
