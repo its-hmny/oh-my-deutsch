@@ -44,8 +44,13 @@ the design of each larger feature.
 
 Everything above is built. Next:
 
-- **Lessons for A2 to B2:** the remaining 9 units of the curriculum. The old
-  notes in [`Syllabus/`](Syllabus/) are deleted as the new units cover them.
+- **Lessons for B1 and B2:** the remaining 5 units of the curriculum (B1 in
+  progress). The old notes in [`Syllabus/`](Syllabus/) are deleted as the new
+  units cover them.
+- **Vocabulary drill:** shown a word, type its translation. In progress.
+- **More drills:** plurals, auxiliaries and present-tense forms, verbs with
+  prepositions, prepositions and case, adjective endings. See
+  [docs/design/drill-ideas.md](docs/design/drill-ideas.md).
 - **Voice conversation:** talking instead of typing, with open-source speech
   recognition and text-to-speech. Being designed.
 
