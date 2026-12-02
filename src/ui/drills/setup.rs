@@ -50,12 +50,14 @@ impl SetupView {
     }
 
     fn render_levels(&self, cx: &mut Context<Self>) -> AnyElement {
-        let labels = ["A1", "Up to A2", "Up to B1", "All"];
         let group = ButtonGroup::new("setup-level")
             .outline()
             .small()
-            .children(Level::ALL.into_iter().zip(labels).map(|(level, label)| {
-                Button::new(level.as_str()).label(label).tab_stop(false).selected(self.setup.max_level == level)
+            .children(Level::ALL.map(|level| {
+                Button::new(level.as_str())
+                    .label(level.as_str())
+                    .tab_stop(false)
+                    .selected(self.setup.max_level == level)
             }))
             .on_click(cx.listener(|this, clicked: &Vec<usize>, _, cx| {
                 if let Some(level) = clicked.first().and_then(|&ix| Level::ALL.get(ix)) {
@@ -64,11 +66,12 @@ impl SetupView {
                 }
             }));
         let lessons = setup::lesson_level(cx.global::<Store>());
-        let note = format!("Your lessons have reached {}.", lessons.as_str());
+        let description =
+            format!("Practise items up to and including this level. Your lessons have reached {}.", lessons.as_str());
         v_flex()
-            .gap_1p5()
+            .gap_2()
+            .child(div().text_sm().text_color(cx.theme().muted_foreground).child(description))
             .child(group)
-            .child(div().text_sm().text_color(cx.theme().muted_foreground).child(note))
             .into_any_element()
     }
 

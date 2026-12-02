@@ -52,22 +52,22 @@ impl Article {
     }
 }
 
-/// Vocabulary topics, following the lesson units' domains: `(id, what it covers)`.
+/// Vocabulary topics, following the lesson units' domains: `(id, label, what it covers)`.
 /// Every noun has one; see `docs/design/drill-setup.md`.
-pub const TOPICS: [(&str, &str); 13] = [
-    ("people", "family, friends, people"),
-    ("things", "everyday objects, colours"),
-    ("time", "days, months, seasons, the clock"),
-    ("leisure", "hobbies, free time, sport"),
-    ("food", "food, drink, cooking"),
-    ("home", "house, rooms, furniture"),
-    ("body", "clothes, the body, health"),
-    ("work", "jobs, the office, careers"),
-    ("travel", "the city, transport, holidays"),
-    ("nature", "weather, animals, the environment"),
-    ("feelings", "feelings, character, relationships"),
-    ("education", "school, studies, media, technology"),
-    ("society", "money, politics, culture, science"),
+pub const TOPICS: [(&str, &str, &str); 13] = [
+    ("people", "People", "family, friends, people"),
+    ("things", "Things", "everyday objects, colours"),
+    ("time", "Time", "days, months, seasons, the clock"),
+    ("leisure", "Leisure", "hobbies, free time, sport"),
+    ("food", "Food", "food, drink, cooking"),
+    ("home", "Home", "house, rooms, furniture"),
+    ("body", "Body", "clothes, the body, health"),
+    ("work", "Work", "jobs, the office, careers"),
+    ("travel", "Travel", "the city, transport, holidays"),
+    ("nature", "Nature", "weather, animals, the environment"),
+    ("feelings", "Feelings", "feelings, character, relationships"),
+    ("education", "Education", "school, studies, media, technology"),
+    ("society", "Society", "money, politics, culture, science"),
 ];
 
 /// An entry of `content/drills/nouns.toml`.
@@ -292,7 +292,7 @@ mod tests {
     fn noun_topics_are_listed() {
         for noun in &super::get().nouns {
             assert!(
-                super::TOPICS.iter().any(|(id, _)| *id == noun.topic),
+                super::TOPICS.iter().any(|(id, ..)| *id == noun.topic),
                 "{}: unknown topic {}",
                 noun.word,
                 noun.topic

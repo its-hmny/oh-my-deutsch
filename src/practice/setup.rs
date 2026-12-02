@@ -52,7 +52,7 @@ pub struct Catalog {
 /// The learner's choice for one drill.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Setup {
-    /// Items up to and including this level; `B2` means all levels.
+    /// Items up to and including this level; `B2` is every item.
     pub max_level: Level,
     pub length: usize,
     /// Selected option ids by facet id. A facet that's missing or empty matches everything.
@@ -105,7 +105,7 @@ impl Setup {
 
     /// One line for the drill list, e.g. "Up to A2 · food, home · 20 per session".
     pub fn describe(&self, catalog: &Catalog) -> String {
-        let mut parts = vec![level_label(self.max_level).to_string()];
+        let mut parts = vec![level_label(self.max_level)];
         for facet in &catalog.facets {
             let selected: Vec<&str> = facet
                 .options
@@ -138,14 +138,9 @@ impl Setup {
     }
 }
 
-/// "A1 only", "Up to A2", …, "All levels": the label of a maximum level.
-pub fn level_label(level: Level) -> &'static str {
-    match level {
-        Level::A1 => "A1 only",
-        Level::A2 => "Up to A2",
-        Level::B1 => "Up to B1",
-        Level::B2 => "All levels",
-    }
+/// "Up to A2": the label of a maximum level.
+pub fn level_label(level: Level) -> String {
+    format!("Up to {}", level.as_str())
 }
 
 /// The level of the lessons the learner has got to: the highest level among the lessons

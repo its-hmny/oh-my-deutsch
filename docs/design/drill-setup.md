@@ -14,7 +14,8 @@ Enter.
 
 ```
 ‹ All drills   Prefix verbs → meaning
-  Level        [A1] [≤A2] [≤B1] [All]
+  Level        Practise items up to and including this level. …
+               [A1] [A2] [B1] [B2]
   Verbs        (•) All  ( ) Separable  ( ) Inseparable
   Length       [10] [20] [40]
   62 verbs match · 5 due                 [ Start ⏎ ]
@@ -35,7 +36,7 @@ These go on every drill:
 
 | Filter | Values | Default |
 | --- | --- | --- |
-| Level | `A1`, `≤A2`, `≤B1`, `All`, a maximum level | the highest level of the lessons you've started (A1 if none) |
+| Level | `A1`, `A2`, `B1`, `B2`, a maximum level ("Up to A2"), explained above the buttons | the highest level of the lessons you've started (A1 if none) |
 | Length | 10, 20, 40 | 20 |
 
 These are specific to one drill:

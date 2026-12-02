@@ -51,7 +51,7 @@ fn choose_action(article: Article) -> Box<dyn Action> {
 /// The drill's items for its setup: every noun, with its topic.
 pub(super) fn catalog() -> Catalog {
     let content = content::get();
-    let topics = content::TOPICS.iter().map(|&(id, _)| FacetOption { id, label: id }).collect();
+    let topics = content::TOPICS.iter().map(|&(id, label, _)| FacetOption { id, label }).collect();
     Catalog {
         items: content
             .nouns
