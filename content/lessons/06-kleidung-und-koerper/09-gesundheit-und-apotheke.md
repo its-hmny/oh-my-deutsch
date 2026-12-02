@@ -2,6 +2,7 @@
 title = "Gesundheit & Apotheke – At the pharmacy"
 level = "A2"
 kind = "vocabulary"
+topic = "body"
 summary = "Colds and small problems, medicines, and how often to take them."
 +++
 
@@ -105,7 +106,7 @@ For some medicines you need a **Rezept** from the doctor; others are
 | gesund | healthy |
 | rezeptfrei | without a prescription |
 | täglich | daily, a day |
-| einmal, zweimal, dreimal | once, twice, three times |
+| einmal / zweimal / dreimal | once / twice / three times |
 | etwas gegen … | something for … |
 | vor dem Essen / nach dem Essen | before meals / after meals |
 | vom Arzt | from the doctor |

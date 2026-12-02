@@ -2,6 +2,7 @@
 title = "Die Uhrzeit – Telling the Time"
 level = "A1"
 kind = "vocabulary"
+topic = "time"
 summary = "Asking and telling the time, formally and informally, and the parts of the day."
 +++
 

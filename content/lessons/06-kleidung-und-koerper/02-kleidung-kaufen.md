@@ -2,6 +2,7 @@
 title = "Kleidung kaufen – Buying clothes"
 level = "A2"
 kind = "conversation"
+topic = "body"
 summary = "Ask for a size and a colour, try something on, and pay in a clothes shop."
 +++
 
@@ -96,9 +97,9 @@ summary = "Ask for a size and a colour, try something on, and pay in a clothes s
 | umtauschen | to exchange |
 | Das gefällt mir. | I like it. |
 | Passt es? | Does it fit? |
-| eine Nummer größer / kleiner | one size bigger / smaller |
+| eine Nummer größer / eine Nummer kleiner | one size bigger / one size smaller |
 | in Blau, in Schwarz … | in blue, in black … |
-| bar / mit Karte zahlen | to pay in cash / by card |
+| bar zahlen / mit Karte zahlen | to pay in cash / to pay by card |
 | reduziert | reduced |
 | dort hinten | over there at the back |
 

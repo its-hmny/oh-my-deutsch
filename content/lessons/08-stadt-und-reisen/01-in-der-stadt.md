@@ -2,6 +2,7 @@
 title = "In der Stadt – Buildings and directions"
 level = "A2"
 kind = "vocabulary"
+topic = "travel"
 summary = "Places in town, asking the way, giving directions, and ordinal numbers for streets and floors."
 +++
 

@@ -2,6 +2,7 @@
 title = "Wochentage, Monate, Jahreszeiten – Days, Months, Seasons"
 level = "A1"
 kind = "vocabulary"
+topic = "time"
 summary = "The days of the week, the months and the four seasons, all masculine."
 +++
 

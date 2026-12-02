@@ -2,6 +2,7 @@
 title = "Der Körper – The body"
 level = "A2"
 kind = "vocabulary"
+topic = "body"
 summary = "Parts of the body with their articles and plurals, and how to describe people."
 +++
 

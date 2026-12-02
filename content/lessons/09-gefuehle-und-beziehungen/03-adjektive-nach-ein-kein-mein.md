@@ -75,8 +75,8 @@ The possessives and *kein* take exactly the same endings as *ein*:
 | Wort | English |
 |------|---------|
 | fröhlich | cheerful |
-| gute Laune / schlechte Laune haben | to be in a good / bad mood |
-| der beste Freund, die beste Freundin | best friend |
+| gute Laune haben / schlechte Laune haben | to be in a good mood / to be in a bad mood |
+| der beste Freund / die beste Freundin | best friend (male) / best friend (female) |
 
 > **Tipp:** *der Mensch* is a weak noun: *den Menschen, dem Menschen*. In
 > this lesson it only appears in the Nominativ. Weak nouns get their own

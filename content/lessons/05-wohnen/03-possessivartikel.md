@@ -68,8 +68,8 @@ Learn *Wem gehört …?* ("Who does … belong to?") as a fixed question for now
 
 | Wort | English |
 |------|---------|
-| mein, dein, sein, ihr | my, your, his/its, her |
-| unser, euer, ihr, Ihr | our, your (pl.), their, your (formal) |
+| mein / dein / sein / ihr | my / your / his, its / her |
+| unser / euer / ihr / Ihr | our / your (pl.) / their / your (formal) |
 | Wem gehört …? | Who does … belong to? |
 
 ## Übungen

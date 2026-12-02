@@ -90,7 +90,7 @@ Präposition steht danach nur ein Nomen im Genitiv:
 | wegen (+ Gen.) | because of |
 | trotz (+ Gen.) | despite, in spite of |
 | während (+ Gen.) | during |
-| statt, anstatt (+ Gen.) | instead of |
+| statt (oder anstatt) (+ Gen.) | instead of |
 
 ## Übungen
 

@@ -98,7 +98,7 @@ ich reich wäre.*
 
 | Wort | English |
 |------|---------|
-| würde, hätte, wäre | would, would have, would be |
+| würde / hätte / wäre | would / would have / would be |
 | es gäbe | there would be |
 | ich wüsste | I would know |
 | An deiner Stelle … | If I were you … |

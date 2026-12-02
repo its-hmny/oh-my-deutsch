@@ -2,6 +2,7 @@
 title = "Farben & Adjektive – Colours and simple adjectives"
 level = "A1"
 kind = "vocabulary"
+topic = "things"
 summary = "Colours and common adjectives after sein, with sehr and nicht."
 +++
 

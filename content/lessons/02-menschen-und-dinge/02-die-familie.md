@@ -2,6 +2,7 @@
 title = "Die Familie – The family"
 level = "A1"
 kind = "vocabulary"
+topic = "people"
 summary = "Family members with their articles, and how to say \"my\" and \"your\"."
 +++
 

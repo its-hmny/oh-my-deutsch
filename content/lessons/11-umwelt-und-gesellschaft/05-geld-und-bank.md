@@ -2,6 +2,7 @@
 title = "Geld & Bank – Money and banking"
 level = "B1"
 kind = "vocabulary"
+topic = "society"
 summary = "Cash and cards, opening an account, withdrawing and transferring money, saving and spending."
 +++
 

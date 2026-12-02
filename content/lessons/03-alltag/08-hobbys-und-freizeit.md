@@ -2,6 +2,7 @@
 title = "Hobbys & Freizeit – Hobbies and Free Time"
 level = "A1"
 kind = "vocabulary"
+topic = "leisure"
 summary = "Free-time activities, and how to say what you like, prefer and like most with gern, lieber, am liebsten."
 +++
 
@@ -100,7 +101,7 @@ To say you like doing something, put **gern** after the verb. No new verb needed
 
 | Wort          | English             |
 |---------------|---------------------|
-| gern(e)       | gladly; *verb* + gern = to like doing |
+| gern (oder gerne) | gladly; *verb* + gern = to like doing |
 | lieber        | rather; prefer      |
 | am liebsten   | most of all         |
 

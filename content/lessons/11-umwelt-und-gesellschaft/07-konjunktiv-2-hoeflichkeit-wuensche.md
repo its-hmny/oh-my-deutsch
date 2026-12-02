@@ -90,7 +90,7 @@ Mit dem Konjunktiv II klingt eine Bitte viel höflicher:
 
 | Wort | English |
 |------|---------|
-| könnte, müsste, dürfte, sollte | could, would have to, might/may, should |
+| könnte / müsste / dürfte / sollte | could / would have to / might, may / should |
 | höflich | polite |
 | Ich wünschte, … | I wish … |
 | Wenn … nur …! | If only …! |

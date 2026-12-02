@@ -2,6 +2,7 @@
 title = "Meinungen äußern – Giving your opinion"
 level = "B1"
 kind = "conversation"
+topic = "society"
 summary = "Ask for an opinion, give your own, and agree or disagree politely."
 +++
 
@@ -83,12 +84,12 @@ summary = "Ask for an opinion, give your own, and agree or disagree politely."
 | halten von + Dat. (du hältst, er hält) | to think of |
 | meiner Meinung nach | in my opinion |
 | der Meinung sein, dass … | to be of the opinion that |
-| deiner / Ihrer Meinung sein | to agree with you |
+| deiner Meinung sein (oder Ihrer Meinung sein) | to agree with you |
 | anderer Meinung sein | to disagree |
 | recht haben | to be right |
 | Das stimmt. | That's true. |
-| dafür / dagegen sein | to be for / against it |
-| für / gegen + Akk. sein | to be for / against |
+| dafür sein / dagegen sein | to be for it / to be against it |
+| für etwas sein / gegen etwas sein (+ Akk.) | to be for sth / to be against sth |
 | einerseits … andererseits | on the one hand … on the other hand |
 | zustimmen (+ Dat.) / widersprechen (+ Dat.) | to agree / to disagree |
 | gefährlich | dangerous |

@@ -2,6 +2,7 @@
 title = "Lebensmittel – Food"
 level = "A1"
 kind = "vocabulary"
+topic = "food"
 summary = "Everyday food – bread, fruit, vegetables, meat – with their articles and plurals."
 +++
 

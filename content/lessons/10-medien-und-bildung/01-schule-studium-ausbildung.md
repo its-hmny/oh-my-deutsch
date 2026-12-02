@@ -2,6 +2,7 @@
 title = "Schule, Studium & Ausbildung – School, university and training"
 level = "B1"
 kind = "vocabulary"
+topic = "education"
 summary = "School subjects and grades, university life, vocational training, and the verbs for learning and exams."
 +++
 
@@ -158,7 +159,7 @@ in der Ausbildung heißt **der/die Azubi** (Auszubildende).
 | diskutieren | to discuss |
 | sich vorbereiten auf (+ Akk) | to prepare for |
 | sich anmelden für (+ Akk) | to sign up for, to register for |
-| eine Prüfung machen / schreiben | to take an exam |
+| eine Prüfung machen (oder eine Prüfung schreiben) | to take an exam |
 | bestehen (hat bestanden) | to pass (an exam) |
 | durchfallen (fällt durch, ist durchgefallen) | to fail (an exam) |
 | eine Ausbildung machen (als) | to train (as) |

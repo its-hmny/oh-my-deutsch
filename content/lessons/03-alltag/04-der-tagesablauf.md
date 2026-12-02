@@ -2,6 +2,7 @@
 title = "Der Tagesablauf – Daily Routine"
 level = "A1"
 kind = "vocabulary"
+topic = "time"
 summary = "Verbs for an ordinary day, and zuerst, dann, danach to put it in order."
 +++
 

@@ -2,6 +2,7 @@
 title = "Sich vorstellen – Introducing yourself"
 level = "A1"
 kind = "conversation"
+topic = "people"
 summary = "Asking and answering: Wie heißt du? Woher kommst du? Wo wohnst du? Was machst du?"
 +++
 

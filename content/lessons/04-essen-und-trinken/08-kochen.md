@@ -2,6 +2,7 @@
 title = "Kochen – Cooking verbs and kitchen items"
 level = "A1"
 kind = "vocabulary"
+topic = "food"
 summary = "Wash, cut, fry, bake: cooking verbs, kitchen things, and a simple recipe with man."
 +++
 

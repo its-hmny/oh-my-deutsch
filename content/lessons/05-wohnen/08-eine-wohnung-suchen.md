@@ -2,6 +2,7 @@
 title = "Eine Wohnung suchen – Finding a flat"
 level = "A2"
 kind = "conversation"
+topic = "home"
 summary = "Read a flat ad, ask about the rent, and arrange and go to a viewing."
 +++
 
@@ -103,7 +104,7 @@ A room in a WG is a *WG-Zimmer*.
 | etwa | about, roughly |
 | Die Wohnung gefällt mir. | I like the flat. |
 | Ich überlege es mir. | I'll think about it. |
-| hundert, tausend | hundred, thousand |
+| hundert / tausend | hundred / thousand |
 
 ## Übungen
 

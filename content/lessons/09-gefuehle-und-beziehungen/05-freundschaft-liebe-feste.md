@@ -2,6 +2,7 @@
 title = "Freundschaft, Liebe & Feste – Friends, love and celebrations"
 level = "B1"
 kind = "vocabulary"
+topic = "feelings"
 summary = "Talking about friends and partners, the stages of a relationship, and how families celebrate."
 +++
 

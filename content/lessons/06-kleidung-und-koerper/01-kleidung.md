@@ -2,6 +2,7 @@
 title = "Kleidung – Clothes"
 level = "A2"
 kind = "vocabulary"
+topic = "body"
 summary = "Everyday clothes with their articles and plurals, and how to say what you wear."
 +++
 

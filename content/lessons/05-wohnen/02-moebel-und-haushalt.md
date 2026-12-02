@@ -2,6 +2,7 @@
 title = "Möbel & Haushalt – Furniture and household"
 level = "A2"
 kind = "vocabulary"
+topic = "home"
 summary = "Furniture and household appliances, room by room, and what you still need."
 +++
 

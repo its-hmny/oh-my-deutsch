@@ -2,6 +2,7 @@
 title = "Im Büro – At the workplace"
 level = "A2"
 kind = "vocabulary"
+topic = "work"
 summary = "People, things and routines at work: colleagues, meetings, the printer, overtime and the end of the working day."
 +++
 

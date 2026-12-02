@@ -2,6 +2,7 @@
 title = "Hausarbeit – Household chores"
 level = "A2"
 kind = "vocabulary"
+topic = "home"
 summary = "Cleaning, washing, tidying: who does which chore, and how often."
 +++
 
@@ -94,10 +95,10 @@ Bad, Tom bringt den Müll raus.* (*diese Woche* = this week)
 
 | Wort | English |
 |------|---------|
-| jeden Tag, täglich | every day |
+| täglich (oder jeden Tag) | every day, daily |
 | jede Woche | every week |
-| einmal, zweimal pro Woche | once, twice a week |
-| oft, manchmal, selten, nie | often, sometimes, rarely, never |
+| einmal pro Woche / zweimal pro Woche | once a week / twice a week |
+| oft / manchmal / selten / nie | often / sometimes / rarely / never |
 | diese Woche | this week |
 
 ## Übungen

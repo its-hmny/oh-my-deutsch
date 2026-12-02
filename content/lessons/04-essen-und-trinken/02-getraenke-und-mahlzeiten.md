@@ -2,6 +2,7 @@
 title = "Getränke & Mahlzeiten – Drinks and meals"
 level = "A1"
 kind = "vocabulary"
+topic = "food"
 summary = "Drinks, the three meals of the day, and saying you're hungry or thirsty."
 +++
 

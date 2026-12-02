@@ -68,11 +68,11 @@ German prefers a precise verb to *sein*:
 
 | Wort | English |
 |------|---------|
-| in, an, auf | in; on, at; on (top of) |
-| unter, über | under; above, over |
-| vor, hinter | in front of; behind |
-| neben, zwischen | next to; between |
-| im, am | in dem, an dem |
+| in / an / auf | in / on, at / on (top of) |
+| unter / über | under / above, over |
+| vor / hinter | in front of / behind |
+| neben / zwischen | next to / between |
+| im / am | in the (= in dem) / at the, on the (= an dem) |
 
 | Verb | English |
 |------|---------|

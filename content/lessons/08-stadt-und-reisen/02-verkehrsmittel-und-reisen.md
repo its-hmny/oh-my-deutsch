@@ -2,6 +2,7 @@
 title = "Verkehrsmittel & Reisen – Getting around"
 level = "A2"
 kind = "vocabulary"
+topic = "travel"
 summary = "Buses, trains and planes: how you travel, tickets, stops and changing trains."
 +++
 

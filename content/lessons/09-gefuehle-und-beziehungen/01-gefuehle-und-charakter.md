@@ -2,6 +2,7 @@
 title = "Gefühle & Charakter – Feelings and character"
 level = "B1"
 kind = "vocabulary"
+topic = "feelings"
 summary = "How you feel and what people are like: feeling words, character adjectives and their opposites."
 +++
 

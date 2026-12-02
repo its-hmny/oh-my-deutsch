@@ -66,7 +66,7 @@ liegen, hängen* have none.
 | Wort | English |
 |------|---------|
 | wohin | where (to) |
-| ins, ans | in das, an das |
+| ins / ans | into the (= in das) / to the, onto the (= an das) |
 
 | Verb | English |
 |------|---------|

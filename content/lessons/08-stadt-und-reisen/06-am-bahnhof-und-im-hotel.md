@@ -2,6 +2,7 @@
 title = "Am Bahnhof & im Hotel – At the station and the hotel"
 level = "A2"
 kind = "conversation"
+topic = "travel"
 summary = "Buy a train ticket, find your platform, deal with delays, check into a hotel and make a complaint."
 +++
 

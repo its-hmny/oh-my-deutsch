@@ -2,6 +2,7 @@
 title = "Medien & Technik – Media and technology"
 level = "B1"
 kind = "vocabulary"
+topic = "education"
 summary = "Devices, the internet, apps and files, newspapers, TV and radio, and how to talk about the pros and cons of media."
 +++
 

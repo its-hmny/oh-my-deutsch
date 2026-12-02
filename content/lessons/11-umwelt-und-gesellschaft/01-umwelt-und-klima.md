@@ -2,6 +2,7 @@
 title = "Umwelt & Klima – Environment and climate"
 level = "B1"
 kind = "vocabulary"
+topic = "nature"
 summary = "Sorting rubbish, saving energy, talking about the climate and choosing green transport."
 +++
 

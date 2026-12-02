@@ -2,6 +2,7 @@
 title = "Das Wetter & die Natur – Weather and nature"
 level = "A2"
 kind = "vocabulary"
+topic = "nature"
 summary = "Talk about the weather and temperatures, and name the landscape: mountains, lakes, forests and rivers."
 +++
 
@@ -121,7 +122,7 @@ windig, der Nebel → neblig*.
 
 | Wort | English |
 |------|---------|
-| sonnig, windig, neblig | sunny, windy, foggy |
+| sonnig / windig / neblig | sunny / windy / foggy |
 | bewölkt | cloudy |
 | heiß / kühl | hot / cool |
 | schlecht | bad |

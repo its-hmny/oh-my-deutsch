@@ -2,6 +2,7 @@
 title = "Länder, Sprachen & Nationalitäten – Countries, languages and nationalities"
 level = "A1"
 kind = "vocabulary"
+topic = "people"
 summary = "Saying where you are from, what nationality you are and which languages you speak."
 +++
 
@@ -80,7 +81,7 @@ then the article changes after *aus*:
 | Schweiz | die | – | Switzerland |
 | Türkei | die | – | Turkey |
 | USA | die | (plural only) | USA |
-| Deutsche | der | Deutschen | German (man); *ein Deutscher* |
+| Deutsche | der | Deutschen | German (man; *ein Deutscher*) |
 | Deutsche | die | Deutschen | German (woman) |
 | Österreicher | der | Österreicher | Austrian (man) |
 | Österreicherin | die | Österreicherinnen | Austrian (woman) |

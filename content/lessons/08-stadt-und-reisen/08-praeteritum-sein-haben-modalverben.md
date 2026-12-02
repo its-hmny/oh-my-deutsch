@@ -89,9 +89,9 @@ den Berg **sehen**.*
 
 | Wort | English |
 |------|---------|
-| war, hatte | was, had |
-| konnte, musste, durfte | could, had to, was allowed to |
-| wollte, sollte, mochte | wanted to, was supposed to, liked |
+| war / hatte | was / had |
+| konnte / musste / durfte | could / had to / was allowed to |
+| wollte / sollte / mochte | wanted to / was supposed to / liked |
 | es gab | there was, there were (past of *es gibt*; learn it as a phrase) |
 | mit Blick aufs Meer | with a sea view |
 | Glück haben | to be lucky |

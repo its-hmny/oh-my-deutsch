@@ -2,6 +2,7 @@
 title = "Urlaub – Holidays"
 level = "A2"
 kind = "vocabulary"
+topic = "travel"
 summary = "Kinds of holiday, where to stay, planning a trip, and telling someone about your last holiday."
 +++
 

@@ -2,6 +2,7 @@
 title = "Das Haus & die Zimmer – Rooms of a home"
 level = "A2"
 kind = "vocabulary"
+topic = "home"
 summary = "The rooms of a flat or house, what they are like, and how to describe your home."
 +++
 

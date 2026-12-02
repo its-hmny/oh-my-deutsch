@@ -19,6 +19,7 @@ The file has three parts:
 title = "Lebensmittel – Food"
 level = "A1"                      # A1 | A2 | B1 | B2
 kind = "vocabulary"               # grammar | vocabulary | conversation
+topic = "food"                    # optional: the Wortschatz words' topic, see below
 summary = "Everyday food and drinks, with their articles."
 +++
 ```
@@ -37,7 +38,40 @@ Any markdown works. These conventions keep lessons consistent:
   its article (`Äpfel`); if it equals the singular, repeat it (`Sommer`). Countries without an article stay out of noun tables.
   For plural-only nouns, write `die`
   and `(nur Plural)` in the plural column; for nouns without a plural, write `–`.
+  The Wortschatz tables feed the vocabulary drills; see [Wortschatz rows](#wortschatz-rows).
 - `> **Tipp:**` blockquotes for rules of thumb and common traps.
+
+## Wortschatz rows
+
+The vocabulary drills (`src/content/vocabulary.rs`) read every table under
+`## Wortschatz`, up to the next `##` heading, so its rows must be checkable
+answers. `cargo test` lists every row that breaks these rules.
+
+- **One word per row.** The first column is the German answer, exactly as the
+  learner types it (`tragen`, `zu Mittag essen`, `sich anziehen`). No comma lists.
+- **Notes** go in a trailing parenthesis, or after a trailing `+`: `tragen (du
+  trägst, er trägt)`, `helfen (+ Dativ)`, `gefallen (es gefällt) + Dativ`. They
+  are shown, not typed.
+- **Alternatives** go in a trailing `(oder …)`: `gern (oder gerne)`,
+  `dieser (oder diese, dieses)`. Any of them is accepted.
+- **Pairs and short series** are written `hell / dunkel | bright / dark`, with as
+  many ` / ` parts in the English cell; each part becomes its own word. Repeat
+  shared words in every part (`bar zahlen / mit Karte zahlen`).
+- **English meanings** are separated by `,` or `;`; each is an accepted answer, the
+  first is the main one. Parentheses give context and aren't typed: `(woolly) hat,
+  cap`. The whole cell is shown as the English → German prompt, so make it
+  unambiguous.
+- **Not drilled:** rows with `…` or ending in `?`, `.` or `!` (gapped phrases and
+  sentences), rows with no English outside parentheses, and tables without an
+  `English` column.
+- A word in several lessons is one item; a noun with two genders (*der/die
+  Deutsche*) takes one row per article. Nouns also in `content/drills/nouns.toml`
+  must agree with it on article and plural (a test checks).
+- **Topic.** Vocabulary and conversation lessons set `topic` in the front matter
+  to one of the noun topics in `content::TOPICS` (`people`, `things`, `time`,
+  `leisure`, `food`, `home`, `body`, `work`, `travel`, `nature`, `feelings`,
+  `education`, `society`). The drill setup filters by it; a noun listed in
+  `nouns.toml` uses its topic there instead.
 
 ## Exercises
 

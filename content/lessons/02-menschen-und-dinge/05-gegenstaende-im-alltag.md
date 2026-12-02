@@ -2,6 +2,7 @@
 title = "Gegenstände im Alltag – Everyday objects"
 level = "A1"
 kind = "vocabulary"
+topic = "things"
 summary = "Things in your bag and on your desk, how to ask what something is, and what it costs."
 +++
 

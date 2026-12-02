@@ -85,9 +85,9 @@ lila Kleid*.
 
 | Wort | English |
 |------|---------|
-| dieser, diese, dieses | this |
-| jeder, jede, jedes | every, each |
-| welcher, welche, welches | which |
+| dieser (oder diese, dieses) | this |
+| jeder (oder jede, jedes) | every, each |
+| welcher (oder welche, welches) | which |
 | weinen | to cry |
 | die Wahrheit sagen | to tell the truth |
 

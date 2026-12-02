@@ -87,9 +87,9 @@ Jeans. Am **liebsten** trage ich Kleider.*
 |------|---------|
 | als | than |
 | so … wie | as … as |
-| besser, am besten | better, best |
-| mehr, am meisten | more, most |
-| hoch, höher, am höchsten | high, higher, highest |
+| besser / am besten | better / best |
+| mehr / am meisten | more / most |
+| hoch / höher / am höchsten | high / higher / highest |
 
 ## Übungen
 

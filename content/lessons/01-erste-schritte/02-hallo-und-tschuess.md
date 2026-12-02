@@ -2,6 +2,7 @@
 title = "Hallo & Tschüss – Greetings and goodbyes"
 level = "A1"
 kind = "conversation"
+topic = "people"
 summary = "Saying hello and goodbye, asking how someone is, and choosing between du and Sie."
 +++
 

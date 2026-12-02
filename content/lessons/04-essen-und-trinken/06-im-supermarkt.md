@@ -2,6 +2,7 @@
 title = "Im Supermarkt – Quantities, packaging and prices"
 level = "A1"
 kind = "vocabulary"
+topic = "food"
 summary = "A bottle of water, a kilo of apples: quantities without 'of', and asking what things cost."
 +++
 

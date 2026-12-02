@@ -2,6 +2,7 @@
 title = "Beim Arzt – At the doctor's"
 level = "A2"
 kind = "conversation"
+topic = "body"
 summary = "Make an appointment, say what hurts, and understand the doctor."
 +++
 

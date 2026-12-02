@@ -2,6 +2,7 @@
 title = "Im Café & im Restaurant – Ordering and paying"
 level = "A1"
 kind = "conversation"
+topic = "food"
 summary = "Get a table, order food and drinks, and pay the bill."
 +++
 

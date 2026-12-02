@@ -93,13 +93,13 @@ Remember the Dativ plural **-n**: *drei Jahre → seit drei Jahre**n***.
 |------|---------|
 | aus | out of, from |
 | außer | except |
-| bei / beim | at (someone's place) |
+| bei (oder beim) | at (someone's place) |
 | gegenüber | opposite |
 | mit | with, by |
 | nach | to (places); after |
 | seit | since, for |
-| von / vom | from, of |
-| zu / zum / zur | to |
+| von (oder vom) | from, of |
+| zu (oder zum, zur) | to |
 | gerade | just, right now |
 
 ## Übungen

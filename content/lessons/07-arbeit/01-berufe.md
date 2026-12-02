@@ -2,6 +2,7 @@
 title = "Berufe – Jobs and professions"
 level = "A2"
 kind = "vocabulary"
+topic = "work"
 summary = "Common jobs in their masculine and -in forms, and how to say what you do and where you work."
 +++
 
