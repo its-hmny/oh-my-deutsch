@@ -42,4 +42,18 @@ topics = [
 # ── A2 · Stadt & Reisen ──
 { key = "meine-stadt", title = "Meine Stadt", level = "A2", lesson = "08-stadt-und-reisen/01-in-der-stadt", opener = "Frag, in welcher Stadt die Person wohnt und was es dort gibt." },
 { key = "reisen", title = "Reisen & Urlaub", level = "A2", lesson = "08-stadt-und-reisen/09-urlaub", opener = "Frag nach dem letzten Urlaub der Person." },
+
+# ── B1 · Gefühle & Beziehungen ──
+{ key = "gefuehle", title = "Wie geht's dir wirklich?", level = "B1", lesson = "09-gefuehle-und-beziehungen/01-gefuehle-und-charakter", opener = "Frag, wie sich die Person heute fühlt und warum." },
+{ key = "freundschaft", title = "Freundschaft & Liebe", level = "B1", lesson = "09-gefuehle-und-beziehungen/05-freundschaft-liebe-feste", opener = "Frag, wie die Person ihren besten Freund oder ihre beste Freundin kennengelernt hat." },
+{ key = "feste", title = "Feste feiern", level = "B1", lesson = "09-gefuehle-und-beziehungen/05-freundschaft-liebe-feste", opener = "Frag, wie die Person ihren Geburtstag oder Weihnachten feiert." },
+
+# ── B1 · Medien & Bildung ──
+{ key = "schulzeit", title = "Meine Schulzeit", level = "B1", lesson = "10-medien-und-bildung/03-praeteritum-unregelmaessig", opener = "Frag, wie die Schulzeit der Person war und welche Fächer sie mochte." },
+{ key = "medien", title = "Handy & soziale Medien", level = "B1", lesson = "10-medien-und-bildung/04-medien-und-technik", opener = "Frag, wie viele Stunden die Person am Tag am Handy ist und was sie dort macht." },
+
+# ── B1 · Umwelt & Gesellschaft ──
+{ key = "umwelt", title = "Umwelt im Alltag", level = "B1", lesson = "11-umwelt-und-gesellschaft/01-umwelt-und-klima", opener = "Frag, was die Person im Alltag für die Umwelt tut." },
+{ key = "geld", title = "Geld & Sparen", level = "B1", lesson = "11-umwelt-und-gesellschaft/05-geld-und-bank", opener = "Frag, wofür die Person gern Geld ausgibt und wofür sie spart." },
+{ key = "was-waere-wenn", title = "Was wäre, wenn …?", level = "B1", lesson = "11-umwelt-und-gesellschaft/06-konjunktiv-2-wuerde-haette-waere", opener = "Frag, was die Person machen würde, wenn sie ein Jahr lang nicht arbeiten müsste." },
 ]
