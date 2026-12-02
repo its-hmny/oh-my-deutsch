@@ -5,13 +5,13 @@ use std::collections::{HashMap, VecDeque};
 use super::Drill;
 use crate::store::{self, Attempt, Store};
 
-pub const DEFAULT_SIZE: usize = 20;
-
 /// Wrong answers come back after this many other items (or at the end, if fewer remain).
 const RETRY_GAP: usize = 3;
 
 pub struct Session {
     drill: Drill,
+    /// The keys the session was drawn from, e.g. the drill's items that match its setup.
+    pool: Vec<String>,
     queue: VecDeque<String>,
     /// Keys answered wrong at least once, in the order they were first missed.
     missed: Vec<String>,
@@ -36,8 +36,9 @@ impl Session {
         let states: HashMap<String, store::ItemState> = store.item_states(drill)?.into_iter().collect();
         let now = store.now();
 
+        let pool: Vec<String> = keys.into_iter().collect();
         let (mut due, mut unseen, mut rest) = (Vec::new(), Vec::new(), Vec::new());
-        for key in keys {
+        for key in pool.iter().cloned() {
             match states.get(&key) {
                 Some(state) if state.due_at <= now => due.push((state.due_at, key)),
                 Some(state) => rest.push((state.leitner_box, state.due_at, key)),
@@ -57,6 +58,7 @@ impl Session {
             .collect();
         Ok(Self {
             drill,
+            pool,
             queue,
             missed: Vec::new(),
             answered: 0,
@@ -76,6 +78,11 @@ impl Session {
 
     pub fn drill(&self) -> Drill {
         self.drill
+    }
+
+    /// The keys the session was drawn from.
+    pub fn pool(&self) -> &[String] {
+        &self.pool
     }
 
     /// Key of the item to show, or `None` once the session is over.

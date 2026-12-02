@@ -17,10 +17,36 @@ use super::{NewSession, RevealHint};
 use crate::content::{self, PrefixVerb};
 use crate::practice::Drill;
 use crate::practice::check::{self, Verdict};
-use crate::practice::session::{DEFAULT_SIZE, Session};
+use crate::practice::session::Session;
+use crate::practice::setup::{Catalog, CatalogItem, Facet, FacetOption, Setup};
 use crate::store::{Attempt, Store};
 
 const CONTEXT: &str = "PrefixVerbsDrill";
+
+/// The drill's items for its setup: every verb, separable or not.
+pub(super) fn catalog() -> Catalog {
+    let separability = |separable| if separable { "separable" } else { "inseparable" };
+    Catalog {
+        items: content::get()
+            .prefix_verbs
+            .iter()
+            .map(|verb| CatalogItem {
+                key: verb.verb.clone(),
+                level: verb.level,
+                facets: vec![("separable", separability(verb.separable))],
+            })
+            .collect(),
+        facets: vec![Facet {
+            id: "separable",
+            label: "Verbs",
+            options: vec![
+                FacetOption { id: "separable", label: "Separable" },
+                FacetOption { id: "inseparable", label: "Inseparable" },
+            ],
+            multiple: false,
+        }],
+    }
+}
 
 fn find_verb(key: &str) -> Option<&'static PrefixVerb> {
     content::get().prefix_verb(key)
@@ -32,6 +58,7 @@ enum Phase {
 }
 
 pub struct PrefixVerbsDrill {
+    setup: Setup,
     input: Entity<InputState>,
     focus_handle: FocusHandle,
     session: Option<Session>,
@@ -41,7 +68,8 @@ pub struct PrefixVerbsDrill {
 }
 
 impl PrefixVerbsDrill {
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    /// A drill drawing its sessions from the items that match `setup`.
+    pub fn new(setup: Setup, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let input = cx.new(|cx| InputState::new(window, cx).placeholder("Type the English meaning…"));
         let input_subscription = cx.subscribe_in(&input, window, |this, _, event, window, cx| {
             if let InputEvent::PressEnter { secondary, .. } = event {
@@ -50,6 +78,7 @@ impl PrefixVerbsDrill {
         });
 
         let mut this = Self {
+            setup,
             input,
             focus_handle: cx.focus_handle(),
             session: None,
@@ -62,8 +91,8 @@ impl PrefixVerbsDrill {
     }
 
     fn start_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let keys = content::get().prefix_verbs.iter().map(|verb| verb.verb.clone());
-        match Session::new(Drill::PrefixVerbs, keys, cx.global::<Store>(), DEFAULT_SIZE) {
+        let keys = self.setup.keys(&catalog());
+        match Session::new(Drill::PrefixVerbs, keys, cx.global::<Store>(), self.setup.length) {
             Ok(mut session) => {
                 if let Some(key) = super::take_pinned(Drill::PrefixVerbs, cx) {
                     session.put_first(&key);

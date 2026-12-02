@@ -1,14 +1,17 @@
-//! Drills section: a list of drills with progress, and the open drill's view.
+//! Drills section: a list of drills with progress, each drill's setup screen,
+//! and the open drill's view.
 //!
-//! Each drill lives in its own submodule and exposes a view entity with
-//! `new(window, cx)`. Drills read content via `crate::content::get()` and
-//! progress via the `Store` global, and build their screens from [`kit`] so
-//! they all share one layout and key map.
+//! Each drill lives in its own submodule and exposes a `catalog()` (its items
+//! and filters, for [`setup`]) and a view entity with `new(setup, window, cx)`.
+//! Drills read content via `crate::content::get()` and progress via the `Store`
+//! global, and build their screens from [`kit`] so they all share one layout
+//! and key map.
 
 mod articles;
 mod irregular_verbs;
 mod kit;
 mod prefix_verbs;
+mod setup;
 
 use gpui_kit::component::{
     ActiveTheme as _, IconName, Sizable as _,
@@ -20,14 +23,21 @@ use gpui_kit::*;
 
 use super::page;
 use crate::practice::Drill;
+use crate::practice::setup::{self as drill_setup, Catalog, Setup};
 use crate::store::Store;
 
 // Shared by every drill; each handles them on its root element. Bindings in a
 // drill's own context, or a focused input's Enter, take precedence.
-actions!(drills, [RevealHint, NewSession]);
+actions!(drills, [RevealHint, NewSession, ChangeSetup]);
 
 /// Key context wrapping the open drill.
 const CONTEXT: &str = "Drill";
+
+/// `drill`'s items and filters, for `examples/screenshots.rs`.
+#[cfg(feature = "screenshots")]
+pub fn catalog(drill: Drill) -> Catalog {
+    drill.catalog()
+}
 
 impl Drill {
     pub fn title(self) -> &'static str {
@@ -46,12 +56,12 @@ impl Drill {
         }
     }
 
-    fn item_count(self) -> usize {
-        let content = crate::content::get();
+    /// The drill's items and filters, for its setup.
+    fn catalog(self) -> Catalog {
         match self {
-            Drill::Articles => content.nouns.len(),
-            Drill::PrefixVerbs => content.prefix_verbs.len(),
-            Drill::IrregularVerbs => content.irregular_verbs.len(),
+            Drill::Articles => articles::catalog(),
+            Drill::PrefixVerbs => prefix_verbs::catalog(),
+            Drill::IrregularVerbs => irregular_verbs::catalog(),
         }
     }
 }
@@ -64,21 +74,15 @@ enum OpenDrill {
 }
 
 impl OpenDrill {
-    fn new(drill: Drill, window: &mut Window, cx: &mut App) -> Self {
+    fn new(drill: Drill, setup: Setup, window: &mut Window, cx: &mut App) -> Self {
         match drill {
-            Drill::Articles => Self::Articles(cx.new(|cx| articles::ArticlesDrill::new(window, cx))),
-            Drill::PrefixVerbs => Self::PrefixVerbs(cx.new(|cx| prefix_verbs::PrefixVerbsDrill::new(window, cx))),
-            Drill::IrregularVerbs => {
-                Self::IrregularVerbs(cx.new(|cx| irregular_verbs::IrregularVerbsDrill::new(window, cx)))
+            Drill::Articles => Self::Articles(cx.new(|cx| articles::ArticlesDrill::new(setup, window, cx))),
+            Drill::PrefixVerbs => {
+                Self::PrefixVerbs(cx.new(|cx| prefix_verbs::PrefixVerbsDrill::new(setup, window, cx)))
             }
-        }
-    }
-
-    fn drill(&self) -> Drill {
-        match self {
-            Self::Articles(_) => Drill::Articles,
-            Self::PrefixVerbs(_) => Drill::PrefixVerbs,
-            Self::IrregularVerbs(_) => Drill::IrregularVerbs,
+            Drill::IrregularVerbs => {
+                Self::IrregularVerbs(cx.new(|cx| irregular_verbs::IrregularVerbsDrill::new(setup, window, cx)))
+            }
         }
     }
 
@@ -116,8 +120,14 @@ pub fn init(cx: &mut App) {
     articles::init(cx);
 }
 
+/// What the pane shows for the selected drill.
+enum Screen {
+    Setup { view: Entity<setup::SetupView>, _subscription: Subscription },
+    Drill(OpenDrill),
+}
+
 pub struct DrillsPane {
-    open: Option<OpenDrill>,
+    open: Option<(Drill, Screen)>,
 }
 
 impl DrillsPane {
@@ -125,17 +135,36 @@ impl DrillsPane {
         Self { open: None }
     }
 
-    /// Opens `drill` with a new session.
+    /// Shows `drill`'s setup screen, from which the learner starts a session.
     pub fn open(&mut self, drill: Drill, window: &mut Window, cx: &mut Context<Self>) {
-        self.open = Some(OpenDrill::new(drill, window, cx));
+        let view = cx.new(|cx| setup::SetupView::new(drill, drill.catalog(), window, cx));
+        let subscription = cx.subscribe_in(&view, window, move |this, _, setup::StartDrill(setup), window, cx| {
+            this.start(drill, setup.clone(), window, cx);
+        });
+        self.open = Some((drill, Screen::Setup { view, _subscription: subscription }));
         cx.notify();
     }
 
-    /// Opens `drill` with the item `key` first in its session.
+    /// Opens `drill` with its saved setup, skipping the setup screen, and the item `key` first in its session.
     pub fn open_with_item(&mut self, drill: Drill, key: String, window: &mut Window, cx: &mut Context<Self>) {
         cx.set_global(PinnedItem(Some((drill, key))));
-        self.open = Some(OpenDrill::new(drill, window, cx));
+        let setup = drill_setup::load(cx.global::<Store>(), drill, &drill.catalog());
+        self.open = Some((drill, Screen::Drill(OpenDrill::new(drill, setup, window, cx))));
         cx.notify();
+    }
+
+    /// Remembers `setup` for `drill` and starts a session with it.
+    fn start(&mut self, drill: Drill, setup: Setup, window: &mut Window, cx: &mut Context<Self>) {
+        // A failed save only loses the remembered choice; the session still starts.
+        let _ = drill_setup::save(cx.global_mut::<Store>(), drill, &setup);
+        self.open = Some((drill, Screen::Drill(OpenDrill::new(drill, setup, window, cx))));
+        cx.notify();
+    }
+
+    fn change_setup(&mut self, _: &ChangeSetup, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((drill, Screen::Drill(_))) = self.open {
+            self.open(drill, window, cx);
+        }
     }
 
     fn render_list(&self, cx: &mut Context<Self>) -> Div {
@@ -143,14 +172,18 @@ impl DrillsPane {
         let entries: Vec<_> = Drill::ALL
             .into_iter()
             .map(|drill| {
-                let stats = store.stats(drill).unwrap_or_default();
+                let catalog = drill.catalog();
+                let setup = drill_setup::load(store, drill, &catalog);
+                let counts = drill_setup::counts(store, drill, &setup.keys(&catalog)).unwrap_or_default();
                 let summary = format!(
-                    "{} items · {} seen · {} mastered · {} due",
-                    drill.item_count(),
-                    stats.seen,
-                    stats.mastered,
-                    stats.due
+                    "{} of {} items · {} seen · {} mastered · {} due",
+                    counts.items,
+                    catalog.items.len(),
+                    counts.seen,
+                    counts.mastered,
+                    counts.due
                 );
+                let muted = cx.theme().muted_foreground;
                 h_flex()
                     .gap_3()
                     .child(drill.icon())
@@ -159,7 +192,8 @@ impl DrillsPane {
                             .flex_1()
                             .min_w_0()
                             .child(div().font_weight(FontWeight::MEDIUM).child(drill.title()))
-                            .child(div().text_sm().text_color(cx.theme().muted_foreground).child(summary)),
+                            .child(div().text_sm().text_color(muted).child(setup.describe(&catalog)))
+                            .child(div().text_sm().text_color(muted).child(summary)),
                     )
                     .child(
                         Button::new(drill.as_str())
@@ -178,12 +212,17 @@ impl DrillsPane {
 
 impl Render for DrillsPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let Some(open) = &self.open else {
+        let Some((drill, screen)) = &self.open else {
             return self.render_list(cx);
+        };
+        let view: AnyView = match screen {
+            Screen::Setup { view, .. } => view.clone().into(),
+            Screen::Drill(open) => open.view(),
         };
 
         v_flex()
             .size_full()
+            .on_action(cx.listener(Self::change_setup))
             .child(
                 h_flex()
                     .px_4()
@@ -202,8 +241,8 @@ impl Render for DrillsPane {
                                 cx.notify();
                             })),
                     )
-                    .child(div().text_sm().text_color(cx.theme().muted_foreground).child(open.drill().title())),
+                    .child(div().text_sm().text_color(cx.theme().muted_foreground).child(drill.title())),
             )
-            .child(div().flex_1().min_h_0().overflow_hidden().key_context(CONTEXT).child(open.view()))
+            .child(div().flex_1().min_h_0().overflow_hidden().key_context(CONTEXT).child(view))
     }
 }

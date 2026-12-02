@@ -123,7 +123,7 @@ impl OhMyDeutsch {
         cx.notify();
     }
 
-    /// Starts a new session of `drill` in the Drills section.
+    /// Opens `drill`'s setup screen in the Drills section; Enter there starts the session.
     pub fn start_drill(&mut self, drill: Drill, window: &mut Window, cx: &mut Context<Self>) {
         self.section = Section::Drills;
         self.drills.update(cx, |drills, cx| drills.open(drill, window, cx));

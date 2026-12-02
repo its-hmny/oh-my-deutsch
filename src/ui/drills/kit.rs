@@ -21,9 +21,11 @@ use gpui_kit::*;
 
 pub use crate::ui::kit::{detail, details, kbd};
 
+use super::ChangeSetup;
 use crate::content::Level;
 use crate::practice::Drill;
 use crate::practice::session::Session;
+use crate::practice::setup;
 use crate::store::Store;
 
 /// Width of the drill column.
@@ -168,8 +170,11 @@ pub fn summary(
         ),
         None => "Nothing to practise right now.".to_string(),
     };
-    let stats = cx.global::<Store>().stats(drill).unwrap_or_default();
-    let overall = format!("Overall: {} seen · {} mastered · {} due", stats.seen, stats.mastered, stats.due);
+    let counts = setup::counts(cx.global::<Store>(), drill, session.pool()).unwrap_or_default();
+    let overall = format!(
+        "Your selection: {} items · {} seen · {} mastered · {} due",
+        counts.items, counts.seen, counts.mastered, counts.due
+    );
 
     let review: AnyElement = if review.is_empty() {
         div().text_sm().text_color(muted).child("No mistakes this session.").into_any_element()
@@ -198,14 +203,25 @@ pub fn summary(
         )
         .child(GroupBox::new().title("To review").child(review))
         .child(
-            h_flex().justify_end().child(
-                Button::new("new-session")
-                    .primary()
-                    .tab_stop(false)
-                    .icon(IconName::RotateCw)
-                    .label("New session")
-                    .child(kbd("enter"))
-                    .on_click(on_new_session),
-            ),
+            h_flex()
+                .gap_2()
+                .justify_end()
+                .child(
+                    Button::new("change-setup")
+                        .outline()
+                        .tab_stop(false)
+                        .icon(IconName::Settings2)
+                        .label("Change setup")
+                        .on_click(|_, window, cx| window.dispatch_action(Box::new(ChangeSetup), cx)),
+                )
+                .child(
+                    Button::new("new-session")
+                        .primary()
+                        .tab_stop(false)
+                        .icon(IconName::RotateCw)
+                        .label("New session")
+                        .child(kbd("enter"))
+                        .on_click(on_new_session),
+                ),
         )
 }

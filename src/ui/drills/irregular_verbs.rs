@@ -19,7 +19,8 @@ use super::{NewSession, RevealHint};
 use crate::content::{self, Auxiliary, IrregularVerb};
 use crate::practice::Drill;
 use crate::practice::check::check_form;
-use crate::practice::session::{DEFAULT_SIZE, Session};
+use crate::practice::session::Session;
+use crate::practice::setup::{Catalog, CatalogItem, Setup};
 use crate::store::{Attempt, Parts, Store};
 
 const CONTEXT: &str = "IrregularVerbsDrill";
@@ -37,7 +38,18 @@ enum Phase {
     },
 }
 
+/// The drill's items for its setup: every verb, by level only.
+pub(super) fn catalog() -> Catalog {
+    let items = content::get()
+        .irregular_verbs
+        .iter()
+        .map(|verb| CatalogItem { key: verb.infinitive.clone(), level: verb.level, facets: Vec::new() })
+        .collect();
+    Catalog { items, facets: Vec::new() }
+}
+
 pub struct IrregularVerbsDrill {
+    setup: Setup,
     focus_handle: FocusHandle,
     session: Option<Session>,
     phase: Phase,
@@ -48,7 +60,8 @@ pub struct IrregularVerbsDrill {
 }
 
 impl IrregularVerbsDrill {
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    /// A drill drawing its sessions from the items that match `setup`.
+    pub fn new(setup: Setup, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let praeteritum = cx.new(|cx| InputState::new(window, cx));
         let partizip2 = cx.new(|cx| InputState::new(window, cx));
         let _subscriptions = [
@@ -65,6 +78,7 @@ impl IrregularVerbsDrill {
         ];
 
         let mut this = Self {
+            setup,
             focus_handle: cx.focus_handle(),
             session: None,
             phase: Phase::Answering { hint_shown: false },
@@ -78,8 +92,8 @@ impl IrregularVerbsDrill {
     }
 
     fn start_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let keys = content::get().irregular_verbs.iter().map(|verb| verb.infinitive.clone());
-        match Session::new(Drill::IrregularVerbs, keys, cx.global::<Store>(), DEFAULT_SIZE) {
+        let keys = self.setup.keys(&catalog());
+        match Session::new(Drill::IrregularVerbs, keys, cx.global::<Store>(), self.setup.length) {
             Ok(mut session) => {
                 if let Some(key) = super::take_pinned(Drill::IrregularVerbs, cx) {
                     session.put_first(&key);

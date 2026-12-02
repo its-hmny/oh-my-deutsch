@@ -87,10 +87,24 @@ fn scenes() -> Vec<Vec<Step>> {
             }),
             Shot("conversation"),
         ],
-        // Drills: the list, then each drill with its hint revealed and after a wrong answer.
+        // Drills: the list, a setup screen with a remembered choice, then each drill (started
+        // from its setup with Enter) with its hint revealed and after a wrong answer.
         vec![Do(|root, _, cx| show(root, Section::Drills, cx)), Shot("drills")],
         vec![
+            Do(|root, window, cx| {
+                let catalog = ui::drills::catalog(Drill::Articles);
+                let mut setup = practice::setup::Setup::new(content::Level::A2);
+                for topic in ["food", "home"] {
+                    setup.choose(&catalog.facets[0], Some(topic));
+                }
+                practice::setup::save(cx.global_mut::<store::Store>(), Drill::Articles, &setup).expect("save setup");
+                open_drill(root, Drill::Articles, window, cx);
+            }),
+            Shot("drill-setup"),
+        ],
+        vec![
             Do(|root, window, cx| open_drill(root, Drill::Articles, window, cx)),
+            Key("enter"),
             Key("cmd-e"),
             Shot("drill-articles"),
             Key("1"),
@@ -98,6 +112,7 @@ fn scenes() -> Vec<Vec<Step>> {
         ],
         vec![
             Do(|root, window, cx| open_drill(root, Drill::PrefixVerbs, window, cx)),
+            Key("enter"),
             Key("cmd-e"),
             Shot("drill-prefix-verbs"),
             Type("to go"),
@@ -106,6 +121,7 @@ fn scenes() -> Vec<Vec<Step>> {
         ],
         vec![
             Do(|root, window, cx| open_drill(root, Drill::IrregularVerbs, window, cx)),
+            Key("enter"),
             Key("cmd-e"),
             Shot("drill-irregular-verbs"),
             Type("ging"),

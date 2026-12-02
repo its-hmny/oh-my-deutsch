@@ -19,7 +19,8 @@ use super::kit::{self, Outcome};
 use super::{NewSession, RevealHint};
 use crate::content::{self, Article, Noun};
 use crate::practice::Drill;
-use crate::practice::session::{DEFAULT_SIZE, Session};
+use crate::practice::session::Session;
+use crate::practice::setup::{Catalog, CatalogItem, Facet, FacetOption, Setup};
 use crate::store::{Attempt, Store};
 
 actions!(articles_drill, [ChooseDer, ChooseDie, ChooseDas, Continue]);
@@ -47,6 +48,24 @@ fn choose_action(article: Article) -> Box<dyn Action> {
     }
 }
 
+/// The drill's items for its setup: every noun, with its topic.
+pub(super) fn catalog() -> Catalog {
+    let content = content::get();
+    let topics = content::TOPICS.iter().map(|&(id, _)| FacetOption { id, label: id }).collect();
+    Catalog {
+        items: content
+            .nouns
+            .iter()
+            .map(|noun| CatalogItem {
+                key: noun.word.clone(),
+                level: noun.level,
+                facets: vec![("topic", noun.topic.as_str())],
+            })
+            .collect(),
+        facets: vec![Facet { id: "topic", label: "Topics", options: topics, multiple: true }],
+    }
+}
+
 fn noun(word: &str) -> &'static Noun {
     content::get().noun(word).expect("session keys come from the noun list")
 }
@@ -63,6 +82,7 @@ enum Phase {
 }
 
 pub struct ArticlesDrill {
+    setup: Setup,
     focus_handle: FocusHandle,
     session: Option<Session>,
     phase: Phase,
@@ -70,17 +90,19 @@ pub struct ArticlesDrill {
 }
 
 impl ArticlesDrill {
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    /// A drill drawing its sessions from the items that match `setup`.
+    pub fn new(setup: Setup, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window, cx);
-        let mut this = Self { focus_handle, session: None, phase: Phase::Answering { hint_shown: false }, error: None };
+        let mut this =
+            Self { setup, focus_handle, session: None, phase: Phase::Answering { hint_shown: false }, error: None };
         this.start_session(cx);
         this
     }
 
     fn start_session(&mut self, cx: &mut Context<Self>) {
-        let keys = content::get().nouns.iter().map(|noun| noun.word.clone());
-        match Session::new(Drill::Articles, keys, cx.global::<Store>(), DEFAULT_SIZE) {
+        let keys = self.setup.keys(&catalog());
+        match Session::new(Drill::Articles, keys, cx.global::<Store>(), self.setup.length) {
             Ok(mut session) => {
                 if let Some(key) = super::take_pinned(Drill::Articles, cx) {
                     session.put_first(&key);
