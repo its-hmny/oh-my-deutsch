@@ -130,6 +130,24 @@ fn scenes() -> Vec<Vec<Step>> {
             Key("enter"),
             Shot("drill-irregular-verbs-feedback"),
         ],
+        vec![
+            Do(|root, window, cx| open_drill(root, Drill::VocabularyEnDe, window, cx)),
+            Key("enter"),
+            Key("cmd-e"),
+            Shot("drill-vocabulary-en-de"),
+            Type("die Haus"),
+            Key("enter"),
+            Shot("drill-vocabulary-en-de-feedback"),
+        ],
+        vec![
+            Do(|root, window, cx| open_drill(root, Drill::VocabularyDeEn, window, cx)),
+            Key("enter"),
+            Key("cmd-e"),
+            Shot("drill-vocabulary-de-en"),
+            Type("to go"),
+            Key("enter"),
+            Shot("drill-vocabulary-de-en-feedback"),
+        ],
         // Progress, over six weeks of made-up practice.
         vec![Do(|root, window, cx| show_progress(root, window, Tab::Overview, cx)), Shot("progress-overview")],
         vec![
@@ -143,6 +161,10 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![
             Do(|root, window, cx| show_progress(root, window, Tab::Drill(Drill::IrregularVerbs), cx)),
             Shot("progress-irregular-verbs"),
+        ],
+        vec![
+            Do(|root, window, cx| show_progress(root, window, Tab::Drill(Drill::VocabularyEnDe), cx)),
+            Shot("progress-vocabulary-en-de"),
         ],
         vec![Do(|root, window, cx| show_progress(root, window, Tab::Lessons, cx)), Shot("progress-lessons")],
     ]
@@ -179,6 +201,9 @@ fn seed_history(store: &mut store::Store) {
                 Drill::PrefixVerbs => content.prefix_verbs.iter().take(90).map(|v| v.verb.clone()).collect(),
                 Drill::IrregularVerbs => {
                     content.irregular_verbs.iter().take(120).map(|v| v.infinitive.clone()).collect()
+                }
+                Drill::VocabularyEnDe | Drill::VocabularyDeEn => {
+                    content.vocabulary.iter().take(400).map(|w| w.key.clone()).collect()
                 }
             };
             let session = store.start_session(drill.as_str(), at).expect("session");
@@ -255,6 +280,14 @@ fn demo_answer(drill: Drill, key: &str, correct: bool) -> (String, Option<store:
                 format!("{}te", verb.infinitive.trim_end_matches("en"))
             };
             (format!("{praeteritum} | {}", verb.partizip2), Some(parts))
+        }
+        Drill::VocabularyEnDe => {
+            let word = content.word(key).expect("demo key");
+            ((if correct { word.key.as_str() } else { "Haus" }).to_string(), None)
+        }
+        Drill::VocabularyDeEn => {
+            let word = content.word(key).expect("demo key");
+            ((if correct { word.meanings[0].as_str() } else { "house" }).to_string(), None)
         }
     }
 }
