@@ -1,7 +1,9 @@
 # Drill ideas
 
-A backlog of drills to add after the current three (Articles, Prefix verbs,
-Irregular verbs) and the Vocabulary drill being built. None is designed yet.
+A backlog of drills to add after the current ones (Articles, Prefix verbs,
+Irregular verbs, and Vocabulary in both directions). None is designed yet.
+Every new drill declares its items and filters as a `Catalog` for the shared
+setup screen (see [drill-setup.md](drill-setup.md)).
 When one is picked up, it gets its own design doc next to this one and is
 removed from this list.
 
