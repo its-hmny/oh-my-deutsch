@@ -3,7 +3,9 @@
 //! The files are parsed once on first access; call [`get`] anywhere.
 
 pub mod lessons;
+pub mod vocabulary;
 
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
@@ -185,6 +187,10 @@ pub struct Content {
     pub nouns: Vec<Noun>,
     pub prefix_verbs: Vec<PrefixVerb>,
     pub irregular_verbs: Vec<IrregularVerb>,
+    /// The vocabulary drills' words, from the lessons' Wortschatz tables.
+    pub vocabulary: Vec<vocabulary::Word>,
+    /// Position of each word in `vocabulary`, by key; Progress looks words up per attempt.
+    word_index: HashMap<String, usize>,
     /// Syllabus lessons, grouped into units.
     pub units: Vec<lessons::Unit>,
     /// Chat topics.
@@ -207,6 +213,16 @@ impl Content {
     /// The irregular verb whose `infinitive` is `infinitive` (the irregular verbs drill's item key).
     pub fn irregular_verb(&self, infinitive: &str) -> Option<&IrregularVerb> {
         self.irregular_verbs.iter().find(|verb| verb.infinitive == infinitive)
+    }
+
+    /// The vocabulary word whose `key` is `key` (the vocabulary drills' item key).
+    pub fn word(&self, key: &str) -> Option<&vocabulary::Word> {
+        self.word_index.get(key).map(|&ix| &self.vocabulary[ix])
+    }
+
+    /// The lesson whose id is `id`.
+    pub fn lesson(&self, id: &str) -> Option<&lessons::Lesson> {
+        self.units.iter().flat_map(|unit| &unit.lessons).find(|lesson| lesson.id == id)
     }
 
     pub fn topic(&self, key: &str) -> Option<&Topic> {
@@ -246,11 +262,17 @@ pub fn get() -> &'static Content {
         let topics: Topics = parse("chat/topics.toml", include_str!("../../content/chat/topics.toml"));
         let scenarios: Scenarios = parse("chat/scenarios.toml", include_str!("../../content/chat/scenarios.toml"));
 
+        let units = lessons::load().unwrap_or_else(|err| panic!("invalid lesson: {err}"));
+        let vocabulary = vocabulary::from_lessons(&units, &nouns.nouns)
+            .unwrap_or_else(|err| panic!("invalid Wortschatz table:\n{err}"));
+
         Content {
             nouns: nouns.nouns,
             prefix_verbs: prefix.verbs,
             irregular_verbs: irregular.verbs,
-            units: lessons::load().unwrap_or_else(|err| panic!("invalid lesson: {err}")),
+            word_index: vocabulary.iter().enumerate().map(|(ix, word)| (word.key.clone(), ix)).collect(),
+            vocabulary,
+            units,
             topics: topics.topics,
             scenarios: scenarios.scenarios,
         }
@@ -298,6 +320,30 @@ mod tests {
                 noun.topic
             );
         }
+    }
+
+    #[test]
+    fn vocabulary_agrees_with_nouns() {
+        let content = super::get();
+        assert!(content.vocabulary.len() > 1000);
+        let mut problems = Vec::new();
+        for word in content.vocabulary.iter().filter(|word| !word.articles.is_empty()) {
+            let Some(noun) = content.noun(&word.key) else { continue };
+            if !word.articles.contains(&noun.article) {
+                problems.push(format!(
+                    "{}: {:?} in the lessons, {} in nouns.toml",
+                    word.key,
+                    word.articles,
+                    noun.article.as_str()
+                ));
+            }
+            if let (Some(lesson), Some(toml)) = (&word.plural, &noun.plural)
+                && lesson != toml
+            {
+                problems.push(format!("{}: plural {lesson} in the lessons, {toml} in nouns.toml", word.key));
+            }
+        }
+        assert!(problems.is_empty(), "{}", problems.join("\n"));
     }
 
     #[test]

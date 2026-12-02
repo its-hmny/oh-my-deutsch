@@ -27,6 +27,8 @@ actions!(
         StartArticles,
         StartPrefixVerbs,
         StartIrregularVerbs,
+        StartVocabularyEnDe,
+        StartVocabularyDeEn,
     ]
 );
 
@@ -50,6 +52,12 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
     on_root::<StartIrregularVerbs>(window, root, cx, |root, window, cx| {
         root.start_drill(Drill::IrregularVerbs, window, cx)
     });
+    on_root::<StartVocabularyEnDe>(window, root, cx, |root, window, cx| {
+        root.start_drill(Drill::VocabularyEnDe, window, cx)
+    });
+    on_root::<StartVocabularyDeEn>(window, root, cx, |root, window, cx| {
+        root.start_drill(Drill::VocabularyDeEn, window, cx)
+    });
     cx.on_window_closed(|cx, _| {
         if cx.windows().is_empty() {
             cx.quit();
@@ -70,6 +78,8 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
         KeyBinding::new("shift-cmd-1", StartArticles, None),
         KeyBinding::new("shift-cmd-2", StartPrefixVerbs, None),
         KeyBinding::new("shift-cmd-3", StartIrregularVerbs, None),
+        KeyBinding::new("shift-cmd-4", StartVocabularyEnDe, None),
+        KeyBinding::new("shift-cmd-5", StartVocabularyDeEn, None),
     ]);
     cx.set_menus([
         Menu::new("Oh My Deutsch").items([
@@ -99,6 +109,8 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
             MenuItem::action("Articles Drill", StartArticles),
             MenuItem::action("Prefix Verbs Drill", StartPrefixVerbs),
             MenuItem::action("Irregular Verbs Drill", StartIrregularVerbs),
+            MenuItem::action("Vocabulary Drill (EN → DE)", StartVocabularyEnDe),
+            MenuItem::action("Vocabulary Drill (DE → EN)", StartVocabularyDeEn),
         ]),
         Menu::new("Window").items([MenuItem::action("Minimize", Minimize), MenuItem::action("Zoom", Zoom)]),
     ]);

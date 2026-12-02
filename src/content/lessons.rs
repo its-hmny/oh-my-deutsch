@@ -49,6 +49,8 @@ pub struct Lesson {
     pub title: String,
     pub level: Level,
     pub kind: LessonKind,
+    /// The vocabulary topic of its Wortschatz words, one of [`super::TOPICS`]' ids.
+    pub topic: Option<String>,
     pub summary: String,
     /// Markdown shown to the learner (everything before `## Übungen`).
     pub body: String,
@@ -191,6 +193,7 @@ struct FrontMatter {
     title: String,
     level: Level,
     kind: LessonKind,
+    topic: Option<String>,
     summary: String,
 }
 
@@ -210,6 +213,7 @@ fn parse_lesson(id: String, source: &str) -> Result<Lesson, String> {
         title: meta.title,
         level: meta.level,
         kind: meta.kind,
+        topic: meta.topic,
         summary: meta.summary,
         body: body.trim().to_string(),
         exercises: parse_exercises(exercises)?,

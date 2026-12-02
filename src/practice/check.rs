@@ -30,6 +30,36 @@ pub fn check_form<'a>(answer: &str, accepted: impl IntoIterator<Item = &'a str>)
     }
 }
 
+/// Result of [`check_word`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WordCheck {
+    pub verdict: Verdict,
+    /// The word was right, but its article isn't one of the noun's.
+    pub wrong_article: bool,
+}
+
+/// Checks a German word, as [`check_form`] does, with an optional article in front.
+///
+/// For a noun (`articles` not empty), `Hund` and `der Hund` are both right, but
+/// `die Hund` is wrong. For other words a leading article is part of the answer.
+pub fn check_word<'a>(answer: &str, articles: &[&str], accepted: impl IntoIterator<Item = &'a str>) -> WordCheck {
+    let trimmed = answer.trim();
+    let (article, rest) = match trimmed.split_once(char::is_whitespace) {
+        Some((first, rest))
+            if !articles.is_empty() && ["der", "die", "das"].contains(&first.to_lowercase().as_str()) =>
+        {
+            (Some(first.to_lowercase()), rest)
+        }
+        _ => (None, trimmed),
+    };
+    let article_ok = article.is_none_or(|article| articles.contains(&article.as_str()));
+    match check_form(rest, accepted) {
+        Verdict::Correct if article_ok => WordCheck { verdict: Verdict::Correct, wrong_article: false },
+        Verdict::Correct => WordCheck { verdict: Verdict::Wrong, wrong_article: true },
+        _ => WordCheck { verdict: Verdict::Wrong, wrong_article: false },
+    }
+}
+
 /// Checks an English meaning against the accepted meanings, tolerating typos.
 ///
 /// A leading "to", punctuation, parentheses and filler words like
@@ -138,6 +168,25 @@ mod tests {
         assert_eq!(check_form("sendete", ["sandte", "sendete"]), Verdict::Correct);
         assert_eq!(check_form("gang", ["ging"]), Verdict::Wrong);
         assert_eq!(check_form("", ["ging"]), Verdict::Wrong);
+    }
+
+    #[test]
+    fn words() {
+        let check =
+            |answer, articles: &[&str], accepted: &[&str]| check_word(answer, articles, accepted.iter().copied());
+        let right = WordCheck { verdict: Verdict::Correct, wrong_article: false };
+        assert_eq!(check("Hund", &["der"], &["Hund"]), right);
+        assert_eq!(check("der  hund", &["der"], &["Hund"]), right);
+        assert_eq!(check("Die Deutsche", &["der", "die"], &["Deutsche"]), right);
+        assert_eq!(check("die Hund", &["der"], &["Hund"]), WordCheck { verdict: Verdict::Wrong, wrong_article: true });
+        assert_eq!(
+            check("der Katze", &["die"], &["Hund"]),
+            WordCheck { verdict: Verdict::Wrong, wrong_article: false }
+        );
+        assert_eq!(check("Muetze", &["die"], &["Mütze"]), right);
+        assert_eq!(check("der beste Freund", &[], &["der beste Freund"]), right);
+        assert_eq!(check("gerne", &[], &["gern", "gerne"]), right);
+        assert_eq!(check("der", &["der"], &["Hund"]).verdict, Verdict::Wrong);
     }
 
     #[test]

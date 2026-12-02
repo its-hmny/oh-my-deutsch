@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 
 use super::{Bucket, Category, Period, Range, Tally, weakest_first};
+use crate::content::vocabulary::PartOfSpeech;
 use crate::content::{self, Article, Auxiliary, Level, VerbKind};
 use crate::practice::Drill;
 use crate::store::{self, AttemptRow, MAX_BOX, Result, Store};
@@ -60,6 +61,12 @@ pub enum Detail {
         inseparable: Tally,
         families: Vec<Family>,
     },
+    Vocabulary {
+        /// Nouns, verbs, other words.
+        by_part: Vec<Category>,
+        /// By topic, weakest first.
+        by_topic: Vec<Category>,
+    },
     IrregularVerbs {
         /// Präteritum, Partizip II, auxiliary (when typed).
         parts: Vec<Category>,
@@ -82,6 +89,7 @@ pub fn item_count(drill: Drill) -> usize {
         Drill::Articles => content.nouns.len(),
         Drill::PrefixVerbs => content.prefix_verbs.len(),
         Drill::IrregularVerbs => content.irregular_verbs.len(),
+        Drill::VocabularyEnDe | Drill::VocabularyDeEn => content.vocabulary.len(),
     }
 }
 
@@ -125,6 +133,7 @@ pub fn report(store: &Store, drill: Drill, range: Range) -> Result<DrillReport> 
             Drill::Articles => articles(&attempts),
             Drill::PrefixVerbs => prefix_verbs(&attempts),
             Drill::IrregularVerbs => irregular_verbs(&attempts),
+            Drill::VocabularyEnDe | Drill::VocabularyDeEn => vocabulary(&attempts),
         },
     })
 }
@@ -196,6 +205,7 @@ fn level_of(drill: Drill, item: &str) -> Option<Level> {
         Drill::Articles => content.noun(item).map(|noun| noun.level),
         Drill::PrefixVerbs => content.prefix_verb(item).map(|verb| verb.level),
         Drill::IrregularVerbs => content.irregular_verb(item).map(|verb| verb.level),
+        Drill::VocabularyEnDe | Drill::VocabularyDeEn => content.word(item).map(|word| word.level),
     }
 }
 
@@ -213,6 +223,8 @@ fn expected(drill: Drill, item: &str) -> String {
             };
             format!("{}, {auxiliary} {}", verb.praeteritum, verb.partizip2)
         }),
+        Drill::VocabularyEnDe => content.word(item).map(|word| word.german()),
+        Drill::VocabularyDeEn => content.word(item).and_then(|word| word.meanings.first().cloned()),
     }
     .unwrap_or_default()
 }
@@ -296,6 +308,26 @@ fn prefix_verbs(attempts: &[&AttemptRow]) -> Detail {
         })
         .collect();
     Detail::PrefixVerbs { by_prefix, separable, inseparable, families }
+}
+
+fn vocabulary(attempts: &[&AttemptRow]) -> Detail {
+    let content = content::get();
+    let mut by_part: Vec<Category> = PartOfSpeech::ALL.iter().map(|part| Category::new(part.label())).collect();
+    for row in attempts.iter().filter(|row| row.first_try) {
+        if let Some(word) = content.word(&row.item) {
+            let ix = PartOfSpeech::ALL.iter().position(|p| *p == word.part).expect("every part is listed");
+            by_part[ix].tally.add(row.correct);
+        }
+    }
+
+    // A word's first topic; words without one aren't grouped.
+    let topics = content.vocabulary.iter().filter_map(|word| {
+        let topic = word.topics.first()?;
+        let (_, label, _) = content::TOPICS.iter().find(|(id, ..)| id == topic)?;
+        Some((word.key.as_str(), label.to_string()))
+    });
+    let by_topic = grouped(attempts, topics, MIN_GROUP_ITEMS, |_| true);
+    Detail::Vocabulary { by_part, by_topic }
 }
 
 fn irregular_verbs(attempts: &[&AttemptRow]) -> Detail {

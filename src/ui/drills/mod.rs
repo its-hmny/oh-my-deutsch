@@ -12,6 +12,7 @@ mod irregular_verbs;
 mod kit;
 mod prefix_verbs;
 mod setup;
+mod vocabulary;
 
 use gpui_kit::component::{
     ActiveTheme as _, IconName, Sizable as _,
@@ -45,6 +46,8 @@ impl Drill {
             Drill::Articles => "Articles (der/die/das)",
             Drill::PrefixVerbs => "Prefix verbs → meaning",
             Drill::IrregularVerbs => "Irregular verbs (Präteritum / Partizip II)",
+            Drill::VocabularyEnDe => "Vocabulary: English → German",
+            Drill::VocabularyDeEn => "Vocabulary: German → English",
         }
     }
 
@@ -53,6 +56,7 @@ impl Drill {
             Drill::Articles => IconName::CaseSensitive,
             Drill::PrefixVerbs => IconName::Replace,
             Drill::IrregularVerbs => IconName::RefreshCw,
+            Drill::VocabularyEnDe | Drill::VocabularyDeEn => IconName::Globe,
         }
     }
 
@@ -62,6 +66,7 @@ impl Drill {
             Drill::Articles => articles::catalog(),
             Drill::PrefixVerbs => prefix_verbs::catalog(),
             Drill::IrregularVerbs => irregular_verbs::catalog(),
+            Drill::VocabularyEnDe | Drill::VocabularyDeEn => vocabulary::catalog(),
         }
     }
 }
@@ -71,6 +76,7 @@ enum OpenDrill {
     Articles(Entity<articles::ArticlesDrill>),
     PrefixVerbs(Entity<prefix_verbs::PrefixVerbsDrill>),
     IrregularVerbs(Entity<irregular_verbs::IrregularVerbsDrill>),
+    Vocabulary(Entity<vocabulary::VocabularyDrill>),
 }
 
 impl OpenDrill {
@@ -83,6 +89,9 @@ impl OpenDrill {
             Drill::IrregularVerbs => {
                 Self::IrregularVerbs(cx.new(|cx| irregular_verbs::IrregularVerbsDrill::new(setup, window, cx)))
             }
+            Drill::VocabularyEnDe | Drill::VocabularyDeEn => {
+                Self::Vocabulary(cx.new(|cx| vocabulary::VocabularyDrill::new(drill, setup, window, cx)))
+            }
         }
     }
 
@@ -91,6 +100,7 @@ impl OpenDrill {
             Self::Articles(view) => view.clone().into(),
             Self::PrefixVerbs(view) => view.clone().into(),
             Self::IrregularVerbs(view) => view.clone().into(),
+            Self::Vocabulary(view) => view.clone().into(),
         }
     }
 }

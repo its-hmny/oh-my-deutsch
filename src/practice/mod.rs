@@ -11,16 +11,23 @@ pub enum Drill {
     Articles,
     PrefixVerbs,
     IrregularVerbs,
+    /// Vocabulary, English → German: type the German word.
+    VocabularyEnDe,
+    /// Vocabulary, German → English: type the English meaning.
+    VocabularyDeEn,
 }
 
 impl Drill {
-    pub const ALL: [Drill; 3] = [Drill::Articles, Drill::PrefixVerbs, Drill::IrregularVerbs];
+    pub const ALL: [Drill; 5] =
+        [Drill::Articles, Drill::PrefixVerbs, Drill::IrregularVerbs, Drill::VocabularyEnDe, Drill::VocabularyDeEn];
 
     pub fn as_str(self) -> &'static str {
         match self {
             Drill::Articles => "articles",
             Drill::PrefixVerbs => "prefix_verbs",
             Drill::IrregularVerbs => "irregular_verbs",
+            Drill::VocabularyEnDe => "vocabulary_en_de",
+            Drill::VocabularyDeEn => "vocabulary_de_en",
         }
     }
 

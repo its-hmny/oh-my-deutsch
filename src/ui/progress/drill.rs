@@ -162,6 +162,15 @@ fn detail(detail: &Detail, color: Hsla, cx: &App) -> Vec<Div> {
                 ),
             ]
         }
+        Detail::Vocabulary { by_part, by_topic } => vec![super::widgets::columns(
+            section("Accuracy by word type", Some(first_tries()), accuracy_bars("by-part", by_part, color, cx), cx),
+            section(
+                "Accuracy by topic",
+                Some("Topics of the lessons the words come from, weakest first.".to_string()),
+                accuracy_bars("by-topic", by_topic, color, cx),
+                cx,
+            ),
+        )],
         Detail::IrregularVerbs { parts, by_kind, by_ablaut } => vec![
             super::widgets::columns(
                 section(

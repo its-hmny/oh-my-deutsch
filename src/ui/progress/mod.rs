@@ -32,12 +32,14 @@ pub enum Tab {
 }
 
 impl Tab {
-    const ALL: [Tab; 5] = [
+    const ALL: [Tab; 7] = [
         Tab::Overview,
         Tab::Lessons,
         Tab::Drill(Drill::Articles),
         Tab::Drill(Drill::PrefixVerbs),
         Tab::Drill(Drill::IrregularVerbs),
+        Tab::Drill(Drill::VocabularyEnDe),
+        Tab::Drill(Drill::VocabularyDeEn),
     ];
 
     fn label(self) -> &'static str {
@@ -55,6 +57,8 @@ impl Tab {
             Tab::Drill(Drill::Articles) => "progress-articles",
             Tab::Drill(Drill::PrefixVerbs) => "progress-prefix-verbs",
             Tab::Drill(Drill::IrregularVerbs) => "progress-irregular-verbs",
+            Tab::Drill(Drill::VocabularyEnDe) => "progress-vocabulary-en-de",
+            Tab::Drill(Drill::VocabularyDeEn) => "progress-vocabulary-de-en",
             Tab::Lessons => "progress-lessons",
         }
     }
@@ -65,7 +69,8 @@ impl Tab {
         let theme = cx.theme();
         match self {
             Tab::Overview => theme.chart_1,
-            Tab::Lessons => theme.chart_2,
+            // The vocabulary drills' words come from the lessons, and the theme has five chart colors.
+            Tab::Lessons | Tab::Drill(Drill::VocabularyEnDe | Drill::VocabularyDeEn) => theme.chart_2,
             Tab::Drill(Drill::Articles) => theme.chart_3,
             Tab::Drill(Drill::PrefixVerbs) => theme.chart_4,
             Tab::Drill(Drill::IrregularVerbs) => theme.chart_5,
@@ -78,6 +83,8 @@ fn drill_label(drill: Drill) -> &'static str {
         Drill::Articles => "Articles",
         Drill::PrefixVerbs => "Prefix verbs",
         Drill::IrregularVerbs => "Irregular verbs",
+        Drill::VocabularyEnDe => "Vocab EN → DE",
+        Drill::VocabularyDeEn => "Vocab DE → EN",
     }
 }
 
