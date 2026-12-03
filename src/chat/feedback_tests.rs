@@ -50,3 +50,10 @@ fn parses_tutor_output() {
 
     assert!(parse_tutor_output(json!({ "kind": "feedback" })).is_err());
 }
+
+#[test]
+fn located_feedback_keeps_a_span_list_per_issue() {
+    let feedback = Feedback { corrected: String::new(), natural: None, issues: vec![issue("ein"), issue("Tee")] };
+    let located = Located::new("Ich möchte ein Kaffee.", feedback);
+    assert_eq!(located.spans, vec![vec![12..15], vec![]]);
+}

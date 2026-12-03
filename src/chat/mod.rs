@@ -25,7 +25,7 @@ use async_channel::{Receiver, Sender};
 
 use crate::content::{self, Level, Scenario, Topic};
 use cli::{ClaudeProcess, Output};
-pub use feedback::{Category, Feedback, Help, Issue, Severity, Verdict};
+pub use feedback::{Category, Feedback, Help, Issue, Located, Severity, Verdict};
 use feedback::{TutorOutput, parse_tutor_output};
 use protocol::{Delta, Message, StreamEvent};
 

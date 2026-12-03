@@ -8,24 +8,10 @@ use std::rc::Rc;
 use gpui_kit::component::{ActiveTheme as _, IconName, Sizable as _, h_flex, tag::Tag, tooltip::Tooltip, v_flex};
 use gpui_kit::*;
 
-use crate::chat::{Category, Feedback, Issue, Severity, Verdict, feedback};
+use crate::chat::{Category, Feedback, Issue, Located, Severity, Verdict};
 use crate::content;
 use crate::practice::Drill;
 use crate::ui::kit;
-
-/// Feedback plus where each issue sits in the learner's text.
-pub struct Located {
-    pub feedback: Feedback,
-    /// Byte ranges per issue, from [`feedback::locate`].
-    pub spans: Vec<Vec<Range<usize>>>,
-}
-
-impl Located {
-    pub fn new(text: &str, feedback: Feedback) -> Self {
-        let spans = feedback::locate(text, &feedback.issues);
-        Self { feedback, spans }
-    }
-}
 
 fn severity_color(severity: Severity, cx: &App) -> Hsla {
     match severity {

@@ -34,11 +34,11 @@ use gpui_kit::*;
 
 use super::{VoiceSettings, installed_voices, models_root};
 use crate::chat::{
-    ChatConfig, ChatError, ChatEvent, Conversation, Feedback, Mode, Role, SessionIds, Speaker, Status, TurnId,
+    ChatConfig, ChatError, ChatEvent, Conversation, Feedback, Located, Mode, Role, SessionIds, Speaker, Status, TurnId,
 };
 use crate::content::Level;
 use crate::store::{self, ChatIssue, Store};
-use crate::ui::chat::feedback::{self, Located};
+use crate::ui::chat::feedback;
 use crate::ui::chat::{ChatSettings, ConversationEvent, Opening, goal, rate_limit_text};
 use crate::ui::kit;
 use crate::voice::models::Model;

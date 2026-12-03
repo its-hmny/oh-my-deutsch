@@ -248,6 +248,20 @@ pub fn parse_tutor_output(value: Value) -> Result<TutorOutput, String> {
     }
 }
 
+/// Feedback plus where each issue sits in the learner's text.
+pub struct Located {
+    pub feedback: Feedback,
+    /// Byte ranges per issue, from [`locate`].
+    pub spans: Vec<Vec<Range<usize>>>,
+}
+
+impl Located {
+    pub fn new(text: &str, feedback: Feedback) -> Self {
+        let spans = locate(text, &feedback.issues);
+        Self { feedback, spans }
+    }
+}
+
 /// Finds where each issue sits in the learner's `text`, as byte ranges, one list per issue.
 ///
 /// The model is unreliable with offsets, so the issue's `original` is searched

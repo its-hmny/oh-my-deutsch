@@ -24,9 +24,9 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::ChatSettings;
-use super::feedback::{self, Located};
+use super::feedback;
 use crate::chat::{
-    ChatConfig, ChatError, ChatEvent, Conversation, Help, Mode, Role, SessionIds, Speaker, Status, TurnId,
+    ChatConfig, ChatError, ChatEvent, Conversation, Help, Located, Mode, Role, SessionIds, Speaker, Status, TurnId,
 };
 use crate::content::Level;
 use crate::practice::Drill;
