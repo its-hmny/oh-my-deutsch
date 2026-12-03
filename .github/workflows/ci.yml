@@ -1,0 +1,23 @@
+# Formatting, lints and unit tests (including the content checks) on every push and PR.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    # GPUI's macOS backend is the only one this app targets.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      # The screenshots example only builds with its feature; keep it compiling.
+      - run: cargo clippy --example screenshots --features screenshots -- -D warnings
+      - run: cargo test

@@ -73,7 +73,8 @@ src/
   content/vocabulary.rs    # the vocabulary drills' words, from the lessons' Wortschatz tables
   practice/
     mod.rs                 # `Drill` enum (persisted ids)
-    check.rs               # answer checking: `check_form`, `check_word`, `check_meaning`
+    check.rs               # answer checking: `check_form`, `check_word`, `check_partizip2`, `check_meaning`
+    lesson.rs              # lesson exercise checking and `Run`: a run's answers, matching board and score
     session.rs             # `Session`: the queue of items for one practice run
     setup.rs               # `Catalog`, `Facet`, `Setup`: what a session draws from, saved per drill
   store/
@@ -100,7 +101,7 @@ src/
     lessons/
       mod.rs               # `LessonsPane`: units, then a unit's lessons
       lesson.rs            # `LessonView`: the reader, one exercise group per page, the summary
-      exercise.rs          # a run through a lesson's exercises and its answers
+      exercise.rs          # a `practice::lesson::Run` with the text inputs of its typed items
     drills/
       mod.rs               # `DrillsPane`: drill list with stats, setup screen, open drill
       setup.rs             # `SetupView`: the setup screen, generic over a drill's `Catalog`
@@ -331,13 +332,17 @@ Both functions return a `Verdict`: `Correct`, `Close { expected }` or `Wrong`.
   (the noun's) isn't empty. The article must then be one of them. It returns a
   `WordCheck { verdict, wrong_article }`; `wrong_article` is set only when the
   word itself was right.
+- **`check_partizip2(answer, auxiliary, accepted)`** checks a Partizip II with
+  `check_form`, after an optional leading `hat`/`ist`. It returns whether the
+  participle is right and, if an auxiliary was typed, whether it matches the
+  verb's (`hat`/`ist` both match a verb that takes either).
 
 How each drill uses them:
 
 - Articles: `check_form` against the noun's `article`.
-- Irregular verbs: `check_form` on the Präteritum and on the Partizip II
-  separately, each against its main and `alt_*` forms. The item is correct only
-  if both are.
+- Irregular verbs: `check_form` on the Präteritum and `check_partizip2` on the
+  Partizip II, each against its main and `alt_*` forms. The item is correct
+  only if both are, and a typed auxiliary is right.
 - Prefix verbs: `check_meaning` against `meanings`. On `Wrong`, the view offers
   **I was right**, which records the item as correct.
 - Vocabulary: English → German uses `check_word` against the word and its
@@ -489,14 +494,19 @@ stay in the database.
   generics until an abstraction has a second user.
 - For UI work, follow the GPUI Kit Coding and Design Guides (the `gpui-kit`,
   `gpui-kit-design-guides` and `gpui-kit-field-notes` skills).
-- Run `cargo fmt`, `cargo clippy` and `cargo build` before committing; all three
-  must be clean.
+- Run `cargo fmt`, `cargo clippy --all-targets` and `cargo test` before
+  committing; all three must be clean.
 - After any visible UI change, run `cargo screenshots` and commit the updated
   `docs/screenshots/` in the same change, so they never go stale. A new screen
   gets a scene in `examples/screenshots.rs`; drive it through the views'
   `#[cfg(feature = "screenshots")]` navigation hooks, not by clicking coordinates.
-- Small, cheap unit tests are welcome where logic lives (`content`, `practice`,
-  `store`). Don't write UI tests or benchmarks.
+- Keep logic that decides an outcome (checking, scoring, scheduling, what comes
+  next) out of `ui/`, in `content`, `practice`, `store` or `stats`, and give it
+  small, cheap unit tests. A view only holds UI state (inputs, focus) around it.
+  Don't write UI tests or benchmarks; `cargo screenshots` covers how screens look.
+- Tests live in a sibling file: `foo.rs` ends with `#[cfg(test)] mod tests;`
+  and the tests go in `foo/tests.rs` (`tests.rs` next to a `mod.rs`), so they
+  can still reach private items.
 
 ### Ownership and workflow
 
