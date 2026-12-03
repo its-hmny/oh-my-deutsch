@@ -243,17 +243,19 @@ src/chat/            # the engine: no GPUI views, no SQL
   protocol.rs        # serde types for the stream-json messages we use
   prompts.rs         # Partner and Tutor system prompts, the Tutor JSON schema
   feedback.rs        # Feedback, Issue, Category, Help; locating issue spans in the text
+  transcript.rs      # Transcript: a chat's messages, applying events, saving them to the Store
 src/ui/kit.rs        # shared with the drills: kbd, judgement, details, detail
 src/ui/chat/         # GPUI views
   mod.rs             # ChatPane: start screen, history, unavailable state; ChatSettings
-  conversation.rs    # ConversationView: chat column, composer, Feedback panel, help box
+  kit.rs             # shared with VoiceView: event pump, title row, alerts, retry lines
+  conversation/      # ConversationView: chat column, composer, Feedback panel, help box
   feedback.rs        # underlined learner text, verdicts, issue cards, drill links
 ```
 
 Dependency direction follows the rest of the app: `ui → chat`, `ui → store`,
-`chat → content` (topics and scenarios). `chat` never imports `ui` or `store`.
-The view persists what the engine reports, the same way drill views drive
-`Store`.
+`chat → content` (topics and scenarios). `chat` never imports `ui`; only
+`chat::transcript` imports `store`, to persist what the engine reports, the
+same way `practice::session` drives the `Store` for drill views.
 
 ### Crates
 

@@ -87,7 +87,8 @@ src/
     cli.rs                 # finding and spawning `claude`, reading its output
     protocol.rs            # stream-json message types
     prompts.rs             # Partner and Tutor prompts, the Tutor's JSON schema
-    feedback.rs            # `Feedback`, `Issue`, `Category`; locating issues in the text
+    feedback.rs            # `Feedback`, `Issue`, `Category`; locating issues in the text (`Located`)
+    transcript.rs          # `Transcript`: one chat's messages and engine, saved to the `Store` as events arrive
   voice/                   # speech engine: models, STT, TTS, playback, no GPUI views, no SQL
     mod.rs                 # timing log, round-trip sentences and tests
     models.rs              # model manifest, download + SHA-256 check + unpack, removal
@@ -110,12 +111,24 @@ src/
       irregular_verbs.rs   # Irregular verbs drill view
       vocabulary.rs        # Vocabulary drill view, both directions
     chat/
-      mod.rs               # `ChatPane`: start screen and past chats
-      conversation.rs      # `ConversationView`: one open chat and its Feedback panel
+      mod.rs               # `ChatPane`: start screen and past chats, `Opening`, `ConversationEvent`
+      start.rs             # the start screen's new-chat form and Recent list
+      kit.rs               # shared by both chat views: event pump, scroller sync, title row, alerts, retry lines
       feedback.rs          # underlined text, verdicts, issue cards, drill links
+      conversation/
+        mod.rs             # `ConversationView`: one open chat, its header, composer and help answers
+        messages.rs        # the message rows
+        panel.rs           # the Feedback panel and "Wie sagt man…?"
     voice/
       mod.rs               # `VoiceSettings`, `VoiceSetup`: the model download card
-      session.rs           # `VoiceView`: one open voice chat, its footer and Corrections panel
+      session/
+        mod.rs             # `VoiceView`: one open voice chat, its engine events and layout
+        turn.rs            # feeding keys, clicks and speech to the turn `Phase`, performing its effects
+        playback.rs        # loading the models, speaking replies, replays
+        header.rs          # title row, Corrections toggle, pace / voice / hide text
+        rows.rs            # the turn rows
+        footer.rs          # the footer for each phase, review, microphone errors
+        corrections.rs     # the Corrections panel
     progress/
       mod.rs               # `ProgressPane`: tabs, range selector, cached report
       widgets.rs           # figures, sections, charts and tables shared by the tabs
@@ -128,18 +141,19 @@ src/
 | `app.rs` | Root view. Owns the sidebar (with the embedded `assets/logo-128.png` in its header), the active `Section` and the `DrillsPane` entity, and follows the OS light/dark appearance. |
 | `content` | One serde struct per TOML schema below. The files are embedded with `include_str!` and parsed once into a `OnceLock`; `content::get()` returns `&'static Content` with `nouns`, `prefix_verbs`, `irregular_verbs`, the lesson `units` and the `vocabulary` read from them. No UI and no progress. |
 | `practice` | Logic shared by every drill, with no GPUI and no SQL: the `Drill` ids, answer checking and the session queue. |
-| `chat` | The conversation engine, with no GPUI and no SQL, shared by Conversation and Voice: two `claude -p` stream-json processes per chat (Partner and Tutor), their prompts, and the Tutor's feedback. Results arrive as `ChatEvent`s on a channel. |
+| `chat` | The conversation engine, with no GPUI and no SQL, shared by Conversation and Voice: two `claude -p` stream-json processes per chat (Partner and Tutor), their prompts, and the Tutor's feedback. Results arrive as `ChatEvent`s on a channel. `chat::transcript` keeps one chat's messages for both views: it starts or resumes the engine, applies its events and saves every message to the `Store`, as `practice::session` does for drills. |
 | `voice` | The speech engine, with no GPUI views and no SQL: the model manifest and installer, speech-to-text, text-to-speech, playback and the turn state machine. It implements GPUI Kit's `SpeechRecognizer` trait, so the UI records through GPUI Kit's `SpeechState`. |
 | `store` | The progress database: records attempts, sessions and lesson runs, updates Leitner boxes, and reports item states, per-drill stats and the raw rows Progress needs. |
 | `stats` | Turns store rows and content into what a Progress tab shows: time buckets, streak, accuracy by category, the Leitner replay. No GPUI and no SQL. |
 | `ui` | GPUI views only. A drill view reads `content::get()`, checks answers with `practice::check`, and drives a `practice::session::Session` against the `Store` global. No answer checking or SQL in UI code. |
 
 Dependency direction: `ui → practice → store`, `ui → stats → store`,
-`ui → content`, `ui → chat → content`, `ui → voice`. `content`, `practice`,
-`stats`, `store`, `chat` and `voice` never import from `ui` (apart from `store`
-using `gpui_kit::Global` and `voice::stt` implementing GPUI Kit's speech traits).
-The chat and voice views save what the engine reports to the `Store`, as drill
-views do.
+`ui → content`, `ui → chat → content`, `ui → chat → store`, `ui → voice`.
+`content`, `practice`, `stats`, `store`, `chat` and `voice` never import from
+`ui` (apart from `store` using `gpui_kit::Global` and `voice::stt` implementing
+GPUI Kit's speech traits). The chat and voice views each own a
+`chat::transcript::Transcript`, which saves what the engine reports to the
+`Store`, as a drill view's `Session` does.
 
 ### Dependencies
 

@@ -94,3 +94,10 @@ fn topic_of_the_day_is_stable_and_within_level() {
         assert_eq!(level, Level::A1);
     }
 }
+
+#[test]
+fn only_role_plays_have_a_goal() {
+    let scenario = content::get().scenario("cafe").unwrap();
+    assert_eq!(Mode::RolePlay(scenario).goal(), Some(scenario.learner_goal.as_str()));
+    assert_eq!(Mode::Free.goal(), None);
+}

@@ -15,6 +15,7 @@ pub mod cli;
 pub mod feedback;
 pub mod prompts;
 mod protocol;
+pub mod transcript;
 
 use std::collections::VecDeque;
 use std::fmt;
@@ -71,6 +72,14 @@ impl Mode {
             Mode::Free => "Freies Gespräch",
             Mode::Topic(topic) => &topic.title,
             Mode::RolePlay(scenario) => &scenario.title,
+        }
+    }
+
+    /// What the learner sets out to do, for a role-play.
+    pub fn goal(self) -> Option<&'static str> {
+        match self {
+            Mode::RolePlay(scenario) => Some(&scenario.learner_goal),
+            _ => None,
         }
     }
 

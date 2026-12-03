@@ -11,13 +11,13 @@
 
 mod conversation;
 pub mod feedback;
+pub mod kit;
 mod start;
 
 use gpui_kit::component::{ActiveTheme as _, WindowExt as _, alert::Alert, button::ButtonVariant, v_flex};
 use gpui_kit::*;
 
 use self::conversation::ConversationView;
-pub use self::conversation::{ConversationEvent, Opening, goal, rate_limit_text};
 use super::voice::{VoiceSetup, VoiceView};
 use crate::chat::{self, Category, ChatConfig, Mode};
 use crate::content::{self, Level};
@@ -45,6 +45,22 @@ pub fn init(cx: &mut App) {
     cx.set_global(ChatSettings::default());
     cx.bind_keys([KeyBinding::new("enter", StartChat, Some(CONTEXT))]);
     conversation::init(cx);
+}
+
+/// What an open chat, typed or spoken, asks the pane to do.
+pub enum ConversationEvent {
+    /// Back to the start screen.
+    Close,
+    OpenDrill {
+        drill: Drill,
+        key: String,
+    },
+}
+
+/// What to open.
+pub enum Opening {
+    New { config: ChatConfig, of_the_day: bool },
+    Resume(ConversationSummary),
 }
 
 pub enum ChatPaneEvent {
