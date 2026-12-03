@@ -23,7 +23,7 @@ use gpui_kit::*;
 
 use crate::content::{
     self,
-    lessons::{Lesson, LessonKind, Unit},
+    lessons::{Lesson, LessonKind, Unit, next_lesson},
 };
 use crate::store::{LessonProgress, Store};
 use lesson::LessonEvent;
@@ -91,10 +91,10 @@ impl LessonsPane {
 
     fn open_lesson(&mut self, unit: usize, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         let lesson = &content::get().units[unit].lessons[index];
-        let has_next = next_lesson(unit, index).is_some();
+        let has_next = next_lesson(&content::get().units, unit, index).is_some();
         let view = cx.new(|cx| LessonView::new(lesson, has_next, window, cx));
         let subscription = cx.subscribe_in(&view, window, move |this, _, event, window, cx| match event {
-            LessonEvent::OpenNext => match next_lesson(unit, index) {
+            LessonEvent::OpenNext => match next_lesson(&content::get().units, unit, index) {
                 Some((unit, index)) => this.open_lesson(unit, index, window, cx),
                 None => this.show(Screen::Unit(unit), cx),
             },
@@ -200,15 +200,6 @@ impl LessonsPane {
             .child(scroll_page(SharedString::from(format!("unit-{}", unit.id)), body))
             .into_any_element()
     }
-}
-
-/// The lesson after `(unit, index)`, crossing into the next unit.
-fn next_lesson(unit: usize, index: usize) -> Option<(usize, usize)> {
-    let units = &content::get().units;
-    if index + 1 < units[unit].lessons.len() {
-        return Some((unit, index + 1));
-    }
-    (unit + 1..units.len()).find(|&next| !units[next].lessons.is_empty()).map(|next| (next, 0))
 }
 
 fn lesson_row(lesson: &Lesson, progress: Option<&LessonProgress>, cx: &App) -> Stateful<Div> {

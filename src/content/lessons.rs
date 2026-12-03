@@ -147,6 +147,15 @@ pub enum Item {
     },
 }
 
+/// The lesson after lesson `index` of unit `unit`, as `(unit, index)`,
+/// crossing into the next unit that has lessons.
+pub fn next_lesson(units: &[Unit], unit: usize, index: usize) -> Option<(usize, usize)> {
+    if index + 1 < units[unit].lessons.len() {
+        return Some((unit, index + 1));
+    }
+    (unit + 1..units.len()).find(|&next| !units[next].lessons.is_empty()).map(|next| (next, 0))
+}
+
 /// Loads every lesson, grouped into units in directory order.
 pub fn load() -> Result<Vec<Unit>, String> {
     let unit_titles = LESSONS_DIR
@@ -384,6 +393,17 @@ Some **markdown**.
         assert!(parse_lesson("u/l".into(), &bad).unwrap_err().contains("bold"));
         let bad = SAMPLE.replace("### Zuordnen", "### Matching");
         assert!(parse_lesson("u/l".into(), &bad).unwrap_err().contains("unknown exercise type"));
+    }
+
+    #[test]
+    fn next_lesson_crosses_into_the_next_unit_with_lessons() {
+        let lesson = parse_lesson("u/l".into(), SAMPLE).unwrap();
+        let unit =
+            |lessons: usize| Unit { id: String::new(), title: String::new(), lessons: vec![lesson.clone(); lessons] };
+        let units = [unit(2), unit(0), unit(1)];
+        assert_eq!(next_lesson(&units, 0, 0), Some((0, 1)));
+        assert_eq!(next_lesson(&units, 0, 1), Some((2, 0)), "skips the empty unit");
+        assert_eq!(next_lesson(&units, 2, 0), None);
     }
 
     #[test]

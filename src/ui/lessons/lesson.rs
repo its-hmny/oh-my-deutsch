@@ -120,9 +120,9 @@ impl LessonView {
     /// An open choice item takes no focus, so a field further down doesn't scroll it away.
     fn focus_next_open(&self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(run) = &self.run else { return };
-        match run.group().items.iter().find(|item| !item.is_answered()) {
-            Some(item) => {
-                if let Some(input) = &item.input {
+        match run.group().items.iter().position(|item| !item.is_answered()) {
+            Some(i) => {
+                if let Some(input) = run.input(run.current, i) {
                     input.update(cx, |state, cx| state.focus(window, cx));
                 }
             }
@@ -294,7 +294,7 @@ impl LessonView {
                             .disabled(!complete)
                             .track_focus(&self.next_focus)
                             .on_click(cx.listener(move |this, _, window, cx| {
-                                let last = this.run.as_ref().is_some_and(Run::is_last_group);
+                                let last = this.run.as_ref().is_some_and(|run| run.is_last_group());
                                 if last {
                                     this.finish(cx);
                                 } else {
@@ -315,7 +315,7 @@ impl LessonView {
         let number = div().w_6().flex_none().text_color(cx.theme().muted_foreground).child(format!("{}.", i + 1));
         match run_item.item {
             Item::Typed { prompt, hint, accepted } => {
-                let input = run_item.input.as_ref().expect("typed items have an input");
+                let input = self.run.as_ref().and_then(|run| run.input(g, i)).expect("typed items have an input");
                 let answered = run_item.is_answered();
                 let conjugation = group.group.kind == ExerciseKind::Konjugiere;
                 let field = h_flex()

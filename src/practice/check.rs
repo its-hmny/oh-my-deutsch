@@ -1,5 +1,7 @@
 //! Answer checking for typed answers.
 
+use crate::content::Auxiliary;
+
 /// Outcome of checking a typed answer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Verdict {
@@ -58,6 +60,30 @@ pub fn check_word<'a>(answer: &str, articles: &[&str], accepted: impl IntoIterat
         Verdict::Correct => WordCheck { verdict: Verdict::Wrong, wrong_article: true },
         _ => WordCheck { verdict: Verdict::Wrong, wrong_article: false },
     }
+}
+
+/// Checks a Partizip II answer: whether the participle is one of `accepted`,
+/// and whether the auxiliary is right, if one was given. The auxiliary is
+/// optional ("gegangen" or "ist gegangen"), but if given it must be the right one.
+pub fn check_partizip2<'a>(
+    answer: &str,
+    auxiliary: Auxiliary,
+    accepted: impl IntoIterator<Item = &'a str>,
+) -> (bool, Option<bool>) {
+    let answer = answer.trim();
+    let (auxiliary_ok, participle) = match answer.split_once(char::is_whitespace) {
+        Some((first, rest)) if matches!(first.to_lowercase().as_str(), "hat" | "ist") => {
+            let first = first.to_lowercase();
+            let ok = match auxiliary {
+                Auxiliary::Haben => first == "hat",
+                Auxiliary::Sein => first == "ist",
+                Auxiliary::Both => true,
+            };
+            (Some(ok), rest)
+        }
+        _ => (None, answer),
+    };
+    (check_form(participle, accepted).is_correct(), auxiliary_ok)
 }
 
 /// Checks an English meaning against the accepted meanings, tolerating typos.
@@ -157,59 +183,4 @@ fn normalize_meaning(s: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn forms() {
-        assert_eq!(check_form("Ging", ["ging"]), Verdict::Correct);
-        assert_eq!(check_form("ass", ["aß"]), Verdict::Correct);
-        assert_eq!(check_form("fing  an", ["fing an"]), Verdict::Correct);
-        assert_eq!(check_form("sendete", ["sandte", "sendete"]), Verdict::Correct);
-        assert_eq!(check_form("gang", ["ging"]), Verdict::Wrong);
-        assert_eq!(check_form("", ["ging"]), Verdict::Wrong);
-    }
-
-    #[test]
-    fn words() {
-        let check =
-            |answer, articles: &[&str], accepted: &[&str]| check_word(answer, articles, accepted.iter().copied());
-        let right = WordCheck { verdict: Verdict::Correct, wrong_article: false };
-        assert_eq!(check("Hund", &["der"], &["Hund"]), right);
-        assert_eq!(check("der  hund", &["der"], &["Hund"]), right);
-        assert_eq!(check("Die Deutsche", &["der", "die"], &["Deutsche"]), right);
-        assert_eq!(check("die Hund", &["der"], &["Hund"]), WordCheck { verdict: Verdict::Wrong, wrong_article: true });
-        assert_eq!(
-            check("der Katze", &["die"], &["Hund"]),
-            WordCheck { verdict: Verdict::Wrong, wrong_article: false }
-        );
-        assert_eq!(check("Muetze", &["die"], &["Mütze"]), right);
-        assert_eq!(check("der beste Freund", &[], &["der beste Freund"]), right);
-        assert_eq!(check("gerne", &[], &["gern", "gerne"]), right);
-        assert_eq!(check("der", &["der"], &["Hund"]).verdict, Verdict::Wrong);
-    }
-
-    #[test]
-    fn sentences() {
-        let accepted = ["Morgens trinkt sie Tee.", "Sie trinkt morgens Tee."];
-        assert_eq!(check_sentence("sie trinkt morgens tee", accepted, false), Verdict::Correct);
-        assert_eq!(check_sentence("Trinkt sie morgens Tee?", accepted, false), Verdict::Wrong);
-        assert_eq!(check_sentence("komme bin", ["komme, bin"], false), Verdict::Correct);
-        assert_eq!(
-            check_sentence("Ich möchte einen Kafee, bitte", ["Ich möchte einen Kaffee, bitte."], true),
-            Verdict::Close { expected: "Ich möchte einen Kaffee, bitte.".into() }
-        );
-        assert_eq!(check_sentence("Ich möchte einen Kafee", ["Ich möchte einen Kaffee."], false), Verdict::Wrong);
-    }
-
-    #[test]
-    fn meanings() {
-        let accepted = ["to kill", "to murder"];
-        assert_eq!(check_meaning("kill", accepted), Verdict::Correct);
-        assert_eq!(check_meaning("To Murder!", accepted), Verdict::Correct);
-        assert_eq!(check_meaning("murdr", accepted), Verdict::Close { expected: "to murder".into() });
-        assert_eq!(check_meaning("to teach", accepted), Verdict::Wrong);
-        assert_eq!(check_meaning("look after", ["to look after (someone)"]), Verdict::Correct);
-        assert_eq!(check_meaning("", accepted), Verdict::Wrong);
-    }
-}
+mod tests;

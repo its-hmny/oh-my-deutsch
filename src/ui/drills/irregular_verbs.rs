@@ -18,7 +18,7 @@ use super::kit::{self, Outcome};
 use super::{NewSession, RevealHint};
 use crate::content::{self, Auxiliary, IrregularVerb};
 use crate::practice::Drill;
-use crate::practice::check::check_form;
+use crate::practice::check::{check_form, check_partizip2};
 use crate::practice::session::Session;
 use crate::practice::setup::{Catalog, CatalogItem, Setup};
 use crate::store::{Attempt, Parts, Store};
@@ -145,7 +145,8 @@ impl IrregularVerbsDrill {
     fn check(&mut self, cx: &mut Context<Self>) {
         let (Some(verb), &Phase::Answering { hint_shown }) = (self.current_verb(), &self.phase) else { return };
         let praeteritum = check_form(&self.praeteritum.read(cx).value(), verb.praeteritum_forms()).is_correct();
-        let (participle, auxiliary) = check_partizip2(verb, &self.partizip2.read(cx).value());
+        let (participle, auxiliary) =
+            check_partizip2(&self.partizip2.read(cx).value(), verb.auxiliary, verb.partizip2_forms());
         self.phase = Phase::Feedback {
             praeteritum,
             partizip2: participle && auxiliary != Some(false),
@@ -304,24 +305,4 @@ fn auxiliary(auxiliary: Auxiliary) -> &'static str {
         Auxiliary::Sein => "ist",
         Auxiliary::Both => "hat/ist",
     }
-}
-
-/// Checks a Partizip II answer: whether the participle is right, and whether
-/// the auxiliary is, if one was given. The auxiliary is optional ("gegangen" or
-/// "ist gegangen"), but if given it must be the right one.
-fn check_partizip2(verb: &IrregularVerb, answer: &str) -> (bool, Option<bool>) {
-    let answer = answer.trim();
-    let (auxiliary_ok, participle) = match answer.split_once(char::is_whitespace) {
-        Some((first, rest)) if matches!(first.to_lowercase().as_str(), "hat" | "ist") => {
-            let first = first.to_lowercase();
-            let ok = match verb.auxiliary {
-                Auxiliary::Haben => first == "hat",
-                Auxiliary::Sein => first == "ist",
-                Auxiliary::Both => true,
-            };
-            (Some(ok), rest)
-        }
-        _ => (None, answer),
-    };
-    (check_form(participle, verb.partizip2_forms()).is_correct(), auxiliary_ok)
 }
