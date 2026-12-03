@@ -18,7 +18,7 @@ the drill grows with the course.
 | Source | **Derived from the lessons' `## Wortschatz` tables** at load time. There is no separate word file. Each word knows its lessons, units and level. |
 | Articles (EN → DE) | **Optional, but checked if typed.** `Hund` and `der Hund` are right; `die Hund` is wrong. The Articles drill already tests articles. The details card always shows the article and plural. |
 | Typing German | `check_form` rules: case-insensitive, `ae`/`oe`/`ue`/`ss` accepted, otherwise exact. No typo budget, because *Mantel* for *Mäntel* must be wrong. "I was right" (⌘Enter) covers a real slip. |
-| Typing English | `check_meaning`, as in Prefix verbs: typo budget, a leading "to" and filler words ignored. |
+| Typing English | `check_meaning`, as in Prefix verbs: a leading "to" and filler words ignored, otherwise exact. "I was right" covers a slip. |
 | Accepted answers | English: every meaning in the row's English cell. German: the word plus any alternatives written `(oder …)` in its cell. |
 | Scope | The **shared setup screen** (`docs/design/drill-setup.md`), not a selector of the drill's own. Level and Length are built in; the drill declares two facets: **Topic** (the 13 `content::TOPICS`, any number) and **Words** (All / Nouns / Verbs / Other, one of them). |
 | Hint (⌘E) | The first letter of the answer, with the article for nouns: `der H…`, `f…`, `to d…`. The note isn't in the hint: its German forms would give the answer away. |

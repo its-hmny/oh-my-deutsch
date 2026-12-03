@@ -10,15 +10,6 @@
 use super::check::{Verdict, check_sentence};
 use crate::content::lessons::{ExerciseGroup, ExerciseKind, Item, Lesson};
 
-/// Checks a typed answer of an exercise group of the given kind.
-///
-/// Translations tolerate small typos; everything else must match exactly
-/// (ignoring case, punctuation, and ae/oe/ue/ss for umlauts and ß).
-pub fn check_typed(kind: ExerciseKind, answer: &str, accepted: &[String]) -> Verdict {
-    let tolerate_typos = kind == ExerciseKind::Uebersetze;
-    check_sentence(answer, accepted.iter().map(String::as_str), tolerate_typos)
-}
-
 /// The number of `___` gaps in a typed item's prompt.
 pub fn gap_count(item: &Item) -> usize {
     match item {
@@ -162,9 +153,10 @@ impl<'a> Run<'a> {
 
     /// Checks `text` as the answer of typed item `i` of group `g`; returns whether it was checked.
     ///
-    /// Blank answers and items that were already answered aren't checked.
+    /// Answers must match exactly, ignoring case, punctuation, and ae/oe/ue/ss
+    /// for umlauts and ß. Blank answers and items that were already answered
+    /// aren't checked.
     pub fn check_typed(&mut self, g: usize, i: usize, text: &str) -> bool {
-        let kind = self.groups[g].group.kind;
         let item = &mut self.groups[g].items[i];
         let (Answer::Open, Item::Typed { accepted, .. }) = (&item.answer, item.item) else {
             return false;
@@ -172,7 +164,7 @@ impl<'a> Run<'a> {
         if text.trim().is_empty() {
             return false;
         }
-        let verdict = check_typed(kind, text, accepted);
+        let verdict = check_sentence(text, accepted.iter().map(String::as_str));
         item.answer = Answer::Typed { verdict, overridden: false };
         true
     }

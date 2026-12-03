@@ -3,19 +3,19 @@
 use crate::content::Auxiliary;
 
 /// Outcome of checking a typed answer.
-#[derive(Clone, Debug, PartialEq, Eq)]
+///
+/// There is no typo tolerance: a near miss is often a different word ("einen"
+/// for "keinen", "house" for "mouse"), so it's `Wrong`, and the views offer
+/// "I was right" for a real slip.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Verdict {
     Correct,
-    /// Counts as correct, but contains a typo; `expected` is the answer it matched.
-    Close {
-        expected: String,
-    },
     Wrong,
 }
 
 impl Verdict {
-    pub fn is_correct(&self) -> bool {
-        !matches!(self, Verdict::Wrong)
+    pub fn is_correct(self) -> bool {
+        self == Verdict::Correct
     }
 }
 
@@ -24,12 +24,7 @@ impl Verdict {
 /// Case and surrounding whitespace are ignored, and umlauts/ß may be typed as
 /// ae/oe/ue/ss. Spelling must otherwise be exact: `gang` for `ging` is wrong.
 pub fn check_form<'a>(answer: &str, accepted: impl IntoIterator<Item = &'a str>) -> Verdict {
-    let answer = fold_german(answer);
-    if !answer.is_empty() && accepted.into_iter().any(|form| fold_german(form) == answer) {
-        Verdict::Correct
-    } else {
-        Verdict::Wrong
-    }
+    matches_any(&fold_german(answer), accepted.into_iter().map(fold_german))
 }
 
 /// Result of [`check_word`].
@@ -86,76 +81,31 @@ pub fn check_partizip2<'a>(
     (check_form(participle, accepted).is_correct(), auxiliary_ok)
 }
 
-/// Checks an English meaning against the accepted meanings, tolerating typos.
+/// Checks an English meaning against the accepted meanings.
 ///
 /// A leading "to", punctuation, parentheses and filler words like
 /// "something"/"sb" are ignored on both sides.
 pub fn check_meaning<'a>(answer: &str, accepted: impl IntoIterator<Item = &'a str>) -> Verdict {
     let answer = normalize_meaning(answer);
-    if answer.is_empty() {
-        return Verdict::Wrong;
-    }
-
-    let mut best: Option<(usize, &str)> = None;
-    for meaning in accepted {
-        let candidate = normalize_meaning(meaning);
-        if candidate == answer {
-            return Verdict::Correct;
-        }
-        let distance = strsim::levenshtein(&candidate, &answer);
-        if distance <= typo_budget(&candidate) && best.is_none_or(|(d, _)| distance < d) {
-            best = Some((distance, meaning));
-        }
-    }
-
-    match best {
-        Some((_, expected)) => Verdict::Close { expected: expected.to_string() },
-        None => Verdict::Wrong,
-    }
+    matches_any(&answer, accepted.into_iter().map(normalize_meaning))
 }
 
 /// Checks a German sentence (or a list of gap answers) against the accepted ones.
 ///
-/// Like [`check_form`], plus punctuation is ignored. With `tolerate_typos`, a
-/// small edit distance (about one per ten letters) still counts, as [`Verdict::Close`].
-pub fn check_sentence<'a>(answer: &str, accepted: impl IntoIterator<Item = &'a str>, tolerate_typos: bool) -> Verdict {
+/// Like [`check_form`], plus punctuation is ignored.
+pub fn check_sentence<'a>(answer: &str, accepted: impl IntoIterator<Item = &'a str>) -> Verdict {
     let answer = normalize_sentence(answer);
-    if answer.is_empty() {
-        return Verdict::Wrong;
-    }
+    matches_any(&answer, accepted.into_iter().map(normalize_sentence))
+}
 
-    let mut best: Option<(usize, &str)> = None;
-    for sentence in accepted {
-        let candidate = normalize_sentence(sentence);
-        if candidate == answer {
-            return Verdict::Correct;
-        }
-        if tolerate_typos {
-            let distance = strsim::levenshtein(&candidate, &answer);
-            let budget = (candidate.chars().count() / 10).clamp(1, 4);
-            if distance <= budget && best.is_none_or(|(d, _)| distance < d) {
-                best = Some((distance, sentence));
-            }
-        }
-    }
-
-    match best {
-        Some((_, expected)) => Verdict::Close { expected: expected.to_string() },
-        None => Verdict::Wrong,
-    }
+/// `Correct` if the normalized `answer` isn't empty and equals one of `accepted`.
+fn matches_any(answer: &str, mut accepted: impl Iterator<Item = String>) -> Verdict {
+    if !answer.is_empty() && accepted.any(|candidate| candidate == answer) { Verdict::Correct } else { Verdict::Wrong }
 }
 
 fn normalize_sentence(s: &str) -> String {
     let cleaned: String = s.chars().map(|c| if c.is_alphanumeric() { c } else { ' ' }).collect();
     fold_german(&cleaned)
-}
-
-fn typo_budget(word: &str) -> usize {
-    match word.chars().count() {
-        0..=3 => 0,
-        4..=7 => 1,
-        _ => 2,
-    }
 }
 
 fn fold_german(s: &str) -> String {

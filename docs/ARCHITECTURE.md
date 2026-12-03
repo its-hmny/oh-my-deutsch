@@ -149,7 +149,6 @@ views do.
 | `serde`, `toml` | Parsing content. |
 | `rusqlite` (`bundled`) | Progress database, with SQLite compiled in. |
 | `dirs` | Finding the platform data directory. |
-| `strsim` | Levenshtein distance for meaning typos. |
 | `fastrand` | Shuffling unseen items in a session. |
 | `serde_json` | The Claude Code CLI's stream-json protocol, and chat feedback stored in the database. |
 | `async-channel` | Delivering chat engine events from its reader threads to the UI. |
@@ -313,20 +312,19 @@ titles and icons live in `ui/drills/mod.rs`.
 
 ### Answer checking (`practice/check.rs`)
 
-Both functions return a `Verdict`: `Correct`, `Close { expected }` or `Wrong`.
-`Verdict::is_correct()` is true for `Correct` and `Close`.
+The checks return a `Verdict`: `Correct` or `Wrong`. There is no typo
+tolerance: a near miss is often another word (*einen* for *keinen*, "house" for
+*mouse*), so it's `Wrong`, and every typed check offers **I was right** for a
+real slip.
 
 - **`check_form(answer, accepted)`** checks German forms: articles, Präteritum,
   Partizip II. It ignores case and surrounding or repeated whitespace, and lets
   `ä`/`ö`/`ü`/`ß` be typed as `ae`/`oe`/`ue`/`ss`. Spelling must otherwise be
-  exact. It never returns `Close`.
+  exact.
 - **`check_meaning(answer, accepted)`** checks English meanings. On both sides
   it lowercases, turns punctuation and parentheses into spaces, drops filler
   words (`something`, `someone`, `somebody`, `sth`, `sb`, `oneself`, `one's`,
-  `a`, `an`, `the`) and a leading `to`. An exact match is `Correct`. Otherwise
-  the closest meaning within a Levenshtein typo budget is `Close { expected }`:
-  0 edits for up to 3 characters, 1 for 4–7, and 2 for longer meanings.
-  Anything else is `Wrong`.
+  `a`, `an`, `the`) and a leading `to`, then needs an exact match.
 - **`check_word(answer, articles, accepted)`** checks a German word with
   `check_form`, after an optional leading `der`/`die`/`das` when `articles`
   (the noun's) isn't empty. The article must then be one of them. It returns a

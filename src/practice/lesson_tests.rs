@@ -26,19 +26,6 @@ fn prompts(run: &Run) -> Vec<Vec<String>> {
 }
 
 #[test]
-fn only_translations_tolerate_typos() {
-    let accepted = ["Ich möchte einen Kaffee.".to_string()];
-    assert_eq!(
-        check_typed(ExerciseKind::Uebersetze, "Ich möchte einen Kafee", &accepted),
-        Verdict::Close { expected: "Ich möchte einen Kaffee.".into() }
-    );
-    for kind in [ExerciseKind::Luecke, ExerciseKind::Ordne, ExerciseKind::Umformen, ExerciseKind::Konjugiere] {
-        assert_eq!(check_typed(kind, "Ich möchte einen Kafee", &accepted), Verdict::Wrong, "{kind:?}");
-        assert_eq!(check_typed(kind, "ich moechte einen kaffee", &accepted), Verdict::Correct, "{kind:?}");
-    }
-}
-
-#[test]
 fn counts_gaps() {
     assert_eq!(gap_count(&typed("Ich ___ aus Rom und ___ Italiener.", &[])), 2);
     assert_eq!(gap_count(&typed("Du ___ Deutsch.", &[])), 1);
@@ -65,13 +52,14 @@ fn typed_answers_get_one_attempt() {
 }
 
 #[test]
-fn close_answers_count_as_correct() {
+fn translations_must_match_exactly() {
     let groups =
-        [group(ExerciseKind::Uebersetze, vec![typed("I would like a coffee.", &["Ich möchte einen Kaffee."])])];
+        [group(ExerciseKind::Uebersetze, vec![typed("I would like a coffee.", &["Ich möchte einen Kaffee."]); 2])];
     let mut run = run(&groups);
-    run.check_typed(0, 0, "Ich möchte einen Kafee");
-    assert!(matches!(run.groups[0].items[0].answer, Answer::Typed { verdict: Verdict::Close { .. }, .. }));
-    assert!(run.groups[0].items[0].is_correct());
+    run.check_typed(0, 0, "ich moechte einen kaffee");
+    run.check_typed(0, 1, "Ich möchte einen Kafee");
+    assert_eq!(run.groups[0].items[0].answer, Answer::Typed { verdict: Verdict::Correct, overridden: false });
+    assert_eq!(run.groups[0].items[1].answer, Answer::Typed { verdict: Verdict::Wrong, overridden: false });
 }
 
 #[test]

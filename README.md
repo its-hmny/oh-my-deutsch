@@ -20,8 +20,8 @@ The app has five sections:
 - **Drills** are in-depth lexical practice, with many examples each:
   - **Articles:** shown a noun, answer der/die/das. Plurals take die.
   - **Prefix verbs → meaning:** shown a verb such as *umbringen*, type its
-    English meaning. Close answers are accepted, and you can override a miss
-    with "I was right".
+    English meaning. Answers must match exactly, and you can override a miss
+    (a typo, or a meaning that's missing) with "I was right".
   - **Irregular verbs:** shown the infinitive, type the Präteritum (er/sie/es)
     and the Partizip II.
   - **Vocabulary**, English → German and German → English, with separate
@@ -189,8 +189,8 @@ the matching group. Irregular verbs are a single alphabetical list.
 Everything UI-related comes from the single `gpui-kit` crate, pinned to an
 exact version. It re-exports GPUI (`use gpui_kit::*;`), so you don't need a
 separate `gpui` git dependency. Besides it the app uses `serde` and `toml`
-(content), `rusqlite` with bundled SQLite and `dirs` (progress), `strsim`
-(typo tolerance) and `fastrand` (shuffling). Voice adds `sherpa-onnx` and
+(content), `rusqlite` with bundled SQLite and `dirs` (progress) and `fastrand`
+(shuffling). Voice adds `sherpa-onnx` and
 `piper-phonemize` (speech models), `cpal` (playback), and `ureq` and `sha2`
 (model downloads). `Cargo.lock` is committed so
 builds stay reproducible.

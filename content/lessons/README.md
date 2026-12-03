@@ -83,7 +83,7 @@ question, written as `prompt → answer`.
 |-------------|---------------------------------------------------|-------------------------------------------|
 | `Lücke`     | `1. Ich ___ müde. → bin`                          | exact, case/umlaut-tolerant               |
 | `Auswahl`   | `1. ___ Mädchen spielt. → der / die / **das**`    | pick one option; the **bold** one is right |
-| `Übersetze` | `1. I am tired. → Ich bin müde. \| Ich bin erschöpft.` | punctuation-tolerant, small typos OK, "I was right" override |
+| `Übersetze` | `1. I am tired. → Ich bin müde. \| Ich bin erschöpft.` | punctuation-tolerant, otherwise exact, "I was right" override |
 | `Ordne`     | `1. müde / bin / ich → Ich bin müde.`             | word order, punctuation-tolerant          |
 | `Umformen`  | `1. Ich esse Brot. (Perfekt) → Ich habe Brot gegessen.` | like `Ordne`; the `(instruction)` says how to rewrite it |
 | `Konjugiere`| `1. ich → bin`, one item per person               | like `Lücke`; shown as a conjugation table |

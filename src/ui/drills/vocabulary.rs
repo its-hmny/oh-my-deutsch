@@ -215,7 +215,6 @@ impl VocabularyDrill {
         };
         let outcome = match verdict {
             Verdict::Correct => Outcome::Correct,
-            Verdict::Close { expected } => Outcome::Close { answer: answer.clone(), expected },
             Verdict::Wrong => Outcome::Wrong,
         };
         self.input.update(cx, |input, cx| input.set_readonly(true, cx));

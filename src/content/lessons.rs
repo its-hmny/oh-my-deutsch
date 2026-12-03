@@ -70,7 +70,7 @@ pub enum ExerciseKind {
     Luecke,
     /// Multiple choice. Items are [`Item::Choice`].
     Auswahl,
-    /// Translate into German. Items are [`Item::Typed`], typos tolerated.
+    /// Translate into German. Items are [`Item::Typed`].
     Uebersetze,
     /// Put the words in order. Items are [`Item::Typed`].
     Ordne,

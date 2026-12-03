@@ -384,11 +384,6 @@ impl LessonView {
         let theme = cx.theme();
         Some(match verdict {
             Verdict::Correct => status(IconName::CircleCheck, theme.success, "Correct"),
-            Verdict::Close { expected } => status(
-                IconName::CircleCheck,
-                theme.warning,
-                format!("Almost: accepted with a typo, expected “{expected}”"),
-            ),
             Verdict::Wrong if *overridden => status(IconName::CircleCheck, theme.success, "Counted as correct"),
             Verdict::Wrong => status(IconName::CircleX, theme.danger, "Wrong").child(
                 Button::new(SharedString::from(format!("override-{g}-{i}")))

@@ -104,17 +104,12 @@ pub fn hint(
 /// How an answer was judged.
 pub enum Outcome {
     Correct,
-    /// Accepted with a typo.
-    Close {
-        answer: String,
-        expected: String,
-    },
     Wrong,
 }
 
 impl Outcome {
     pub fn is_correct(&self) -> bool {
-        !matches!(self, Outcome::Wrong)
+        matches!(self, Outcome::Correct)
     }
 }
 
@@ -123,15 +118,9 @@ pub fn verdict(outcome: &Outcome, cx: &App) -> Div {
     let theme = cx.theme();
     let (icon, color, title) = match outcome {
         Outcome::Correct => (IconName::CircleCheck, theme.success, "Correct"),
-        Outcome::Close { .. } => (IconName::CircleCheck, theme.warning, "Almost: accepted with a typo"),
         Outcome::Wrong => (IconName::CircleX, theme.danger, "Wrong"),
     };
-    v_flex().gap_1().child(crate::ui::kit::judgement(icon, color, title)).children(match outcome {
-        Outcome::Close { answer, expected } => {
-            Some(div().text_sm().child(format!("You typed “{answer}”, expected “{expected}”.")))
-        }
-        _ => None,
-    })
+    v_flex().gap_1().child(crate::ui::kit::judgement(icon, color, title))
 }
 
 /// "I was right" (⌘Enter, only when `on_override` is given) and "Next" (Enter), right-aligned.
