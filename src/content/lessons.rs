@@ -328,4 +328,5 @@ fn split_hint(prompt: &str) -> (String, Option<String>) {
 }
 
 #[cfg(test)]
+#[path = "lessons_tests.rs"]
 mod tests;

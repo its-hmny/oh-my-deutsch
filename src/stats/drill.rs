@@ -363,4 +363,5 @@ fn irregular_verbs(attempts: &[&AttemptRow]) -> Detail {
 }
 
 #[cfg(test)]
+#[path = "drill_tests.rs"]
 mod tests;

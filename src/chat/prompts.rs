@@ -195,4 +195,5 @@ pub fn help_request(english: &str) -> String {
 }
 
 #[cfg(test)]
+#[path = "prompts_tests.rs"]
 mod tests;

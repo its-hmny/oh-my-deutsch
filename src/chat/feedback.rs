@@ -300,4 +300,5 @@ fn find_unclaimed(text: &str, needle: &str, from: usize, claimed: &[Range<usize>
 }
 
 #[cfg(test)]
+#[path = "feedback_tests.rs"]
 mod tests;

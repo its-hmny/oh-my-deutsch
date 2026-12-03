@@ -224,4 +224,5 @@ fn same_right(a: &Item, b: &Item) -> bool {
 }
 
 #[cfg(test)]
+#[path = "lesson_tests.rs"]
 mod tests;

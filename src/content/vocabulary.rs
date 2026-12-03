@@ -367,4 +367,5 @@ fn strip_emphasis(cell: &str) -> String {
 }
 
 #[cfg(test)]
+#[path = "vocabulary_tests.rs"]
 mod tests;

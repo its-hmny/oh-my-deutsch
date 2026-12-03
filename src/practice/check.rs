@@ -183,4 +183,5 @@ fn normalize_meaning(s: &str) -> String {
 }
 
 #[cfg(test)]
+#[path = "check_tests.rs"]
 mod tests;

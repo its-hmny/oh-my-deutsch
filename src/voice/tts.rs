@@ -154,4 +154,5 @@ fn is_emoji(c: char) -> bool {
 }
 
 #[cfg(test)]
+#[path = "tts_tests.rs"]
 mod tests;

@@ -268,4 +268,5 @@ pub fn megabytes(bytes: u64) -> String {
 }
 
 #[cfg(test)]
+#[path = "models_tests.rs"]
 mod tests;

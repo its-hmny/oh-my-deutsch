@@ -102,4 +102,5 @@ pub fn interrupt(request_id: &str) -> String {
 }
 
 #[cfg(test)]
+#[path = "protocol_tests.rs"]
 mod tests;

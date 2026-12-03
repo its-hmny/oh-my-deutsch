@@ -126,4 +126,5 @@ pub fn report(store: &Store, range: Range) -> Result<LessonsReport> {
 }
 
 #[cfg(test)]
+#[path = "lessons_tests.rs"]
 mod tests;

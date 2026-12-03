@@ -105,4 +105,5 @@ impl Phase {
 }
 
 #[cfg(test)]
+#[path = "turn_tests.rs"]
 mod tests;

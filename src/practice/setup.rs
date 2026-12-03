@@ -194,4 +194,5 @@ pub fn counts(store: &Store, drill: Drill, keys: &[String]) -> store::Result<Cou
 }
 
 #[cfg(test)]
+#[path = "setup_tests.rs"]
 mod tests;

@@ -168,4 +168,5 @@ fn capitalise(word: &str) -> String {
 }
 
 #[cfg(test)]
+#[path = "feedback_tests.rs"]
 mod tests;

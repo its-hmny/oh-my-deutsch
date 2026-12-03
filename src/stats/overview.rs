@@ -145,4 +145,5 @@ fn practice_seconds(
 }
 
 #[cfg(test)]
+#[path = "overview_tests.rs"]
 mod tests;

@@ -504,9 +504,10 @@ stay in the database.
   next) out of `ui/`, in `content`, `practice`, `store` or `stats`, and give it
   small, cheap unit tests. A view only holds UI state (inputs, focus) around it.
   Don't write UI tests or benchmarks; `cargo screenshots` covers how screens look.
-- Tests live in a sibling file: `foo.rs` ends with `#[cfg(test)] mod tests;`
-  and the tests go in `foo/tests.rs` (`tests.rs` next to a `mod.rs`), so they
-  can still reach private items.
+- Tests live in a sibling file: `foo.rs` ends with `#[cfg(test)]`,
+  `#[path = "foo_tests.rs"] mod tests;` and the tests go in `foo_tests.rs`
+  next to it (a `mod.rs` uses a plain `mod tests;` and `tests.rs`). As a child
+  module, they can still reach private items.
 
 ### Ownership and workflow
 
