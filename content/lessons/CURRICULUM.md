@@ -140,3 +140,27 @@ noted as `(was L#)`.
 4. V: Kunst, Kultur & Literatur
 5. G: Komplexe Präpositionen: *angesichts, aufgrund, hinsichtlich …* (was L26)
 6. G: Stil: Nominalstil vs. Verbalstil (was L26)
+
+## C1 (proposal, not scheduled)
+
+Not decided yet: whether to write these is up to the owner once B2 is done.
+By C1 the core grammar is in place, so these units are shorter and lean on
+reading, register and style. Most practice at this level happens in
+Conversation and Voice, which would need a C1 level too: the partner speaks
+at C1 and the Tutor corrects style and register as well as errors.
+
+### 14 · Sprache & Stil (language and style)
+1. G: Erweiterte Partizipialattribute: *die von der Regierung beschlossene Reform*
+2. G: Passiversatz: *ist zu lösen, lässt sich lösen, lösbar*
+3. G: Subjektive Modalverben: *Er soll reich sein. Sie muss es gewusst haben.*
+4. G: Modalpartikeln: *doch, ja, halt, eben, wohl, mal*
+5. V: Redewendungen & feste Ausdrücke: idioms
+6. C: Register: formal vs. colloquial, *Sie* in writing, emails and letters
+
+### 15 · Argumentieren & Wissen (argument and knowledge)
+1. G: Zweiteilige Konnektoren: *je … desto, sowohl … als auch, weder … noch, zwar … aber*
+2. G: Konjunktiv II der Vergangenheit: *hätte gemacht, wäre gekommen*
+3. G: Indirekte Rede im Zusammenhang: Konjunktiv I and II across a whole report
+4. V: Wirtschaft & Gesellschaft: economy, statistics, describing trends
+5. C: Erörtern & präsentieren: structuring an argument, a short talk
+6. V: Lesen: authentic-style texts (news, essays) with a glossary
