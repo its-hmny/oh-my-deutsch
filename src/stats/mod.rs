@@ -243,6 +243,12 @@ fn day_label(day: i64) -> String {
     format!("{} {d}", MONTHS[month as usize - 1])
 }
 
+/// `"December 3, 2026"`.
+pub fn date_label(day: i64) -> String {
+    let (year, month, d) = civil(day);
+    format!("{} {d}, {year}", MONTH_NAMES[month as usize - 1])
+}
+
 fn weekday(day: i64) -> &'static str {
     // 1970-01-01 was a Thursday.
     ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"][day.rem_euclid(7) as usize]

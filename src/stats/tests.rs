@@ -10,6 +10,7 @@ fn calendar() {
     assert_eq!(civil(TODAY + 1), (2026, 12, 1));
     assert_eq!(weekday(TODAY), "Mon");
     assert_eq!(day_label(TODAY), "Nov 30");
+    assert_eq!(date_label(TODAY + 3), "December 3, 2026");
     assert_eq!(days_ago(TODAY, TODAY - 1), "yesterday");
     assert_eq!(days_ago(TODAY, TODAY - 34), "34 days ago");
 }

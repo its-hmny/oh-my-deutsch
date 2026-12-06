@@ -58,14 +58,50 @@ impl Section {
 /// Root view: a sidebar on the left, the active section's pane on the right.
 pub struct OhMyDeutsch {
     section: Section,
+    panes: Panes,
+    _appearance_subscription: Subscription,
+}
+
+/// One pane per section, built from the `Store`; rebuilt after a restore.
+struct Panes {
     lessons: Entity<LessonsPane>,
     drills: Entity<DrillsPane>,
     chat: Entity<ChatPane>,
     /// The Voice section: the chat pane in spoken mode.
     voice: Entity<ChatPane>,
     progress: Entity<ProgressPane>,
-    _appearance_subscription: Subscription,
     _chat_subscriptions: [Subscription; 2],
+}
+
+impl Panes {
+    fn new(window: &mut Window, cx: &mut Context<OhMyDeutsch>) -> Self {
+        let chat = cx.new(|cx| ChatPane::new(false, window, cx));
+        let voice = cx.new(|cx| ChatPane::new(true, window, cx));
+        // "Practise in drill" on a chat correction opens that drill.
+        let open_drill = |this: &mut OhMyDeutsch,
+                          event: &ChatPaneEvent,
+                          window: &mut Window,
+                          cx: &mut Context<OhMyDeutsch>| match event {
+            ChatPaneEvent::OpenDrill { drill, key } => {
+                this.section = Section::Drills;
+                this.panes.drills.update(cx, |drills, cx| drills.open_with_item(*drill, key.clone(), window, cx));
+                cx.notify();
+            }
+        };
+        let chat_subscriptions = [
+            cx.subscribe_in(&chat, window, move |this, _, event, window, cx| open_drill(this, event, window, cx)),
+            cx.subscribe_in(&voice, window, move |this, _, event, window, cx| open_drill(this, event, window, cx)),
+        ];
+
+        Self {
+            lessons: cx.new(|cx| LessonsPane::new(window, cx)),
+            drills: cx.new(|cx| DrillsPane::new(window, cx)),
+            chat,
+            voice,
+            progress: cx.new(|cx| ProgressPane::new(window, cx)),
+            _chat_subscriptions: chat_subscriptions,
+        }
+    }
 }
 
 impl OhMyDeutsch {
@@ -77,32 +113,19 @@ impl OhMyDeutsch {
             window.refresh();
         });
 
-        let chat = cx.new(|cx| ChatPane::new(false, window, cx));
-        let voice = cx.new(|cx| ChatPane::new(true, window, cx));
-        // "Practise in drill" on a chat correction opens that drill.
-        let open_drill =
-            |this: &mut Self, event: &ChatPaneEvent, window: &mut Window, cx: &mut Context<Self>| match event {
-                ChatPaneEvent::OpenDrill { drill, key } => {
-                    this.section = Section::Drills;
-                    this.drills.update(cx, |drills, cx| drills.open_with_item(*drill, key.clone(), window, cx));
-                    cx.notify();
-                }
-            };
-        let chat_subscriptions = [
-            cx.subscribe_in(&chat, window, move |this, _, event, window, cx| open_drill(this, event, window, cx)),
-            cx.subscribe_in(&voice, window, move |this, _, event, window, cx| open_drill(this, event, window, cx)),
-        ];
-
         Self {
             section: Section::Lessons,
-            lessons: cx.new(|cx| LessonsPane::new(window, cx)),
-            drills: cx.new(|cx| DrillsPane::new(window, cx)),
-            chat,
-            voice,
-            progress: cx.new(|cx| ProgressPane::new(window, cx)),
+            panes: Panes::new(window, cx),
             _appearance_subscription: appearance_subscription,
-            _chat_subscriptions: chat_subscriptions,
         }
+    }
+
+    /// Rebuilds every pane from the `Store` and shows Lessons, after the data
+    /// was replaced. An open drill session or chat closes with its pane.
+    pub fn reload(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.panes = Panes::new(window, cx);
+        self.section = Section::Lessons;
+        cx.notify();
     }
 
     /// Navigation hooks for `examples/screenshots.rs`.
@@ -114,30 +137,30 @@ impl OhMyDeutsch {
 
     #[cfg(feature = "screenshots")]
     pub fn panes(&self) -> (Entity<LessonsPane>, Entity<DrillsPane>) {
-        (self.lessons.clone(), self.drills.clone())
+        (self.panes.lessons.clone(), self.panes.drills.clone())
     }
 
     #[cfg(feature = "screenshots")]
     pub fn progress(&self) -> Entity<ProgressPane> {
-        self.progress.clone()
+        self.panes.progress.clone()
     }
 
     #[cfg(feature = "screenshots")]
     pub fn chat(&self) -> Entity<ChatPane> {
-        self.chat.clone()
+        self.panes.chat.clone()
     }
 
     #[cfg(feature = "screenshots")]
     pub fn voice(&self) -> Entity<ChatPane> {
-        self.voice.clone()
+        self.panes.voice.clone()
     }
 
     /// Shows `section`, as its sidebar item does.
     pub fn select(&mut self, section: Section, window: &mut Window, cx: &mut Context<Self>) {
         self.section = section;
         match section {
-            Section::Conversation => self.chat.update(cx, |chat, cx| chat.focus(window, cx)),
-            Section::Voice => self.voice.update(cx, |voice, cx| voice.focus(window, cx)),
+            Section::Conversation => self.panes.chat.update(cx, |chat, cx| chat.focus(window, cx)),
+            Section::Voice => self.panes.voice.update(cx, |voice, cx| voice.focus(window, cx)),
             _ => {}
         }
         cx.notify();
@@ -146,7 +169,7 @@ impl OhMyDeutsch {
     /// Opens `drill`'s setup screen in the Drills section; Enter there starts the session.
     pub fn start_drill(&mut self, drill: Drill, window: &mut Window, cx: &mut Context<Self>) {
         self.section = Section::Drills;
-        self.drills.update(cx, |drills, cx| drills.open(drill, window, cx));
+        self.panes.drills.update(cx, |drills, cx| drills.open(drill, window, cx));
         cx.notify();
     }
 
@@ -174,11 +197,11 @@ impl Render for OhMyDeutsch {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let collapsed = window.viewport_size().width < COLLAPSE_SIDEBAR_BELOW;
         let pane = match self.section {
-            Section::Lessons => self.lessons.clone().into_any_element(),
-            Section::Drills => self.drills.clone().into_any_element(),
-            Section::Conversation => self.chat.clone().into_any_element(),
-            Section::Voice => self.voice.clone().into_any_element(),
-            Section::Progress => self.progress.clone().into_any_element(),
+            Section::Lessons => self.panes.lessons.clone().into_any_element(),
+            Section::Drills => self.panes.drills.clone().into_any_element(),
+            Section::Conversation => self.panes.chat.clone().into_any_element(),
+            Section::Voice => self.panes.voice.clone().into_any_element(),
+            Section::Progress => self.panes.progress.clone().into_any_element(),
         };
 
         h_flex()

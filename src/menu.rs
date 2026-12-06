@@ -10,6 +10,7 @@ use gpui_kit::*;
 
 use crate::app::{OhMyDeutsch, Section};
 use crate::practice::Drill;
+use crate::ui::backup;
 use crate::ui::kit::secondary;
 
 actions!(
@@ -32,6 +33,8 @@ actions!(
         StartIrregularVerbs,
         StartVocabularyEnDe,
         StartVocabularyDeEn,
+        BackUpNow,
+        RestoreFromBackup,
     ]
 );
 
@@ -63,6 +66,8 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
     on_root::<StartVocabularyDeEn>(window, root, cx, |root, window, cx| {
         root.start_drill(Drill::VocabularyDeEn, window, cx)
     });
+    on_root::<BackUpNow>(window, root, cx, |_, window, cx| backup::back_up(window, cx));
+    on_root::<RestoreFromBackup>(window, root, cx, |_, window, cx| backup::restore(window, cx));
     cx.on_window_closed(|cx, _| {
         if cx.windows().is_empty() {
             cx.quit();
@@ -101,6 +106,10 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
             MenuItem::action("Show All", ShowAll),
             MenuItem::separator(),
             MenuItem::action("Quit Oh My Deutsch", Quit),
+        ]),
+        Menu::new("File").items([
+            MenuItem::action("Back Up Now…", BackUpNow),
+            MenuItem::action("Restore from Backup…", RestoreFromBackup),
         ]),
         // The focused text field handles these; the OS actions keep the
         // platform's own Edit items (dictation, emoji) alongside them.

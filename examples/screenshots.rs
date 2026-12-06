@@ -188,6 +188,22 @@ fn scenes() -> Vec<Vec<Step>> {
             Shot("progress-vocabulary-en-de"),
         ],
         vec![Do(|root, window, cx| show_progress(root, window, Tab::Lessons, cx)), Shot("progress-lessons")],
+        // File > Restore from Backup…: the confirmation, then the result.
+        vec![
+            Do(|root, window, cx| {
+                let dir = std::env::temp_dir().join("oh-my-deutsch-screenshots");
+                let _ = std::fs::remove_dir_all(&dir);
+                std::fs::create_dir_all(&dir).expect("create the temp dir");
+                let backup = dir.join("Oh My Deutsch 2026-11-30.db");
+                let store = cx.global_mut::<store::Store>();
+                seed_history(store);
+                store.back_up_to(&backup).expect("back up");
+                ui::backup::open_confirmation(root.downgrade(), backup, dir.join("backups"), window, cx);
+            }),
+            Shot("restore-confirm"),
+            Key("enter"),
+            Shot("restore-done"),
+        ],
     ]
 }
 
