@@ -56,13 +56,13 @@ formale Briefe und Nachrichten:
 | in Frage (oder infrage) **kommen** | möglich sein | Ein Umzug kommt für mich nicht in Frage. |
 | Bescheid **geben** / **sagen** | informieren | Gib mir bitte Bescheid, wenn du ankommst. |
 
-> **Merke:** Das Verb wird konjugiert, das Nomen steht **am Ende** (wie ein
-> Präfix): *Ich **stelle** Ihnen das Material morgen **zur Verfügung**.* Im
+> **Merke:** Das Verb wird konjugiert, das Nomen steht **am Satzende** (vor
+> Partizip oder Infinitiv), wie ein trennbares Präfix: *Ich **stelle** Ihnen das Material morgen **zur Verfügung**.* Im
 > Perfekt: *Er **hat** einen Fehler **begangen**.*
 
 ### Verneinung: kein oder nicht?
 
-| Nomen mit Artikel → **kein** | Nomen mit Präposition → **nicht** |
+| Nomen ohne Präposition → **kein** | Nomen mit Präposition → **nicht** |
 |------------------------------|-----------------------------------|
 | Wir haben **keine** Entscheidung getroffen. | Das kommt **nicht** in Frage. |
 | Sie hat **keine** Frage gestellt. | Ich stehe morgen **nicht** zur Verfügung. |
@@ -126,23 +126,20 @@ formale Briefe und Nachrichten:
 4. einen Vorschlag machen = vorschlagen
 5. einen Antrag stellen = beantragen
 6. Hilfe leisten = helfen
-7. zum Ausdruck bringen = ausdrücken
 
 ### Auswahl: Choose the right verb
 1. eine Entscheidung ___ → machen / **treffen** / stellen
 2. eine Frage ___ → **stellen** / treffen / leisten
-3. Verantwortung ___ → stellen / **übernehmen** / bringen
-4. Das Gesetz ___ im Januar in Kraft. → kommt / **tritt** / steht
-5. Ich ___ Ihnen gern zur Verfügung. → **stehe** / stelle / nehme
-6. Viele Bürger nehmen die Beratung in ___. → Kraft / Frage / **Anspruch**
+3. Das Gesetz ___ im Januar in Kraft. → kommt / **tritt** / steht
+4. Ich ___ Ihnen gern zur Verfügung. → **stehe** / stelle / nehme
+5. Viele Bürger nehmen die Beratung in ___. → Kraft / Frage / **Anspruch**
 
 ### Lücke: Fill in the missing noun
 1. Wir müssen heute eine ___ treffen. → Entscheidung
 2. Die Opposition übt ___ an dem neuen Gesetz. → Kritik
 3. Für Fragen stehe ich Ihnen gern zur ___. → Verfügung
 4. Bitte nimm ___ auf deine kleine Schwester. → Rücksicht
-5. Das Wetter spielt keine große ___. → Rolle
-6. Ein Job im Ausland kommt für mich nicht in ___. → Frage
+5. Ein Job im Ausland kommt für mich nicht in ___. → Frage
 
 ### Umformen: Rewrite with a Nomen-Verb-Verbindung (keep the tense)
 1. Die Regierung entscheidet morgen. (eine Entscheidung) → Die Regierung trifft morgen eine Entscheidung.

@@ -139,7 +139,7 @@ Im Nebensatz steht das konjugierte Verb ganz am Ende:
 
 ### Übersetze: Translate into German (use the passive)
 1. The car has been repaired. → Das Auto ist repariert worden. | Der Wagen ist repariert worden.
-2. The invoice has to be paid. → Die Rechnung muss bezahlt werden.
-3. Smoking is not allowed here. → Hier darf nicht geraucht werden. | Rauchen ist hier nicht erlaubt. | Hier ist Rauchen nicht erlaubt.
+2. The invoice has to be paid. → Die Rechnung muss bezahlt werden. | Die Rechnung muss gezahlt werden.
+3. Smoking is not allowed here. → Hier darf nicht geraucht werden. | Rauchen ist hier nicht erlaubt. | Hier ist Rauchen nicht erlaubt. | Rauchen ist hier verboten. | Hier ist Rauchen verboten.
 4. The museum is closed on Mondays. → Das Museum ist montags geschlossen. | Montags ist das Museum geschlossen. | Das Museum ist am Montag geschlossen.
 5. I haven't been invited. → Ich bin nicht eingeladen worden. | Ich wurde nicht eingeladen.

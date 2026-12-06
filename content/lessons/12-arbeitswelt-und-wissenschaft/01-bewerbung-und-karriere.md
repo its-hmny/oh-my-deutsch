@@ -66,7 +66,7 @@ Typische Sätze im Anschreiben:
 | Was sind Ihre Stärken und Schwächen? | Ich bin sehr zuverlässig. Manchmal bin ich zu ungeduldig. |
 | Wo sehen Sie sich in fünf Jahren? | Ich möchte gern mehr Verantwortung übernehmen. |
 | Was sind Ihre Gehaltsvorstellungen? | Ich stelle mir etwa 55.000 Euro im Jahr vor. |
-| Wann könnten Sie anfangen? | Ab dem 1. Juni. Meine Kündigungsfrist ist drei Monate. |
+| Wann könnten Sie anfangen? | Ab dem 1. Juni. Meine Kündigungsfrist beträgt drei Monate. |
 
 > **Tipp:** The salary in Germany is usually given **brutto** (before tax)
 > and **pro Jahr**. What you get after tax is **netto**.
@@ -172,7 +172,7 @@ Typische Sätze im Anschreiben:
 1. Die Stelle ist nicht befristet, sie ist ___. → **unbefristet** / belastbar / selbstständig
 2. Er arbeitet nur 20 Stunden pro Woche, also in ___. → Vollzeit / **Teilzeit** / Probezeit
 3. Im ___ erklärt man, warum man die Stelle möchte. → Lebenslauf / **Anschreiben** / Gehalt
-4. Ich bewerbe mich ___ die Stelle als Ingenieurin. → bei / für / **um**
+4. Ich bewerbe mich ___ die Stelle als Ingenieurin. → bei / mit / **um**
 5. Sie hat eine neue Stelle gefunden und ___ jetzt. → entlässt / **kündigt** / befördert
 
 ### Lücke: Fill in the gap
@@ -181,7 +181,6 @@ Typische Sätze im Anschreiben:
 3. Die Firma ___ dieses Jahr zwanzig neue Mitarbeiter ___. (einstellen) → stellt, ein
 4. Nach drei Jahren wollte sie mehr ___ übernehmen. (responsibility) → Verantwortung
 5. Er bekommt 4.000 Euro ___, aber nur 2.600 Euro netto. (gross) → brutto
-6. Im Vorstellungsgespräch hat man mich nach meinen Stärken und ___ gefragt. (weaknesses) → Schwächen
 
 ### Lesen: Read the dialogue and answer
 > **Frau Berger:** Guten Tag, Herr Aydin, schön, dass Sie da sind. Warum haben Sie sich bei uns beworben?
@@ -191,7 +190,7 @@ Typische Sätze im Anschreiben:
 > **Frau Berger:** Die Stelle ist zuerst auf zwei Jahre befristet. Ist das ein Problem für Sie?
 > **Herr Aydin:** Nein, das ist kein Problem. Darf ich fragen, ob Homeoffice möglich ist?
 > **Frau Berger:** Ja, zwei Tage pro Woche. Und wann könnten Sie anfangen?
-> **Herr Aydin:** Meine Kündigungsfrist ist drei Monate, also ab dem 1. Juli.
+> **Herr Aydin:** Meine Kündigungsfrist beträgt drei Monate, also ab dem 1. Juli.
 
 1. Herr Aydin arbeitet seit vier Jahren als Programmierer. → richtig
 2. Warum möchte Herr Aydin die Stelle wechseln? → Er verdient zu wenig. / **Er möchte mehr Verantwortung.** / Er möchte nur im Homeoffice arbeiten.
@@ -203,4 +202,4 @@ Typische Sätze im Anschreiben:
 1. I have applied for the job. → Ich habe mich um die Stelle beworben. | Ich habe mich für die Stelle beworben. | Ich habe mich auf die Stelle beworben.
 2. Tomorrow I have a job interview. → Morgen habe ich ein Vorstellungsgespräch. | Ich habe morgen ein Vorstellungsgespräch.
 3. She works part-time. → Sie arbeitet in Teilzeit. | Sie arbeitet Teilzeit.
-4. Please send us your CV. (Sie) → Bitte schicken Sie uns Ihren Lebenslauf. | Schicken Sie uns bitte Ihren Lebenslauf. | Bitte senden Sie uns Ihren Lebenslauf. | Senden Sie uns bitte Ihren Lebenslauf. | Schicken Sie uns bitte Ihren Lebenslauf!
+4. Please send us your CV. (Sie) → Bitte schicken Sie uns Ihren Lebenslauf. | Schicken Sie uns bitte Ihren Lebenslauf. | Bitte senden Sie uns Ihren Lebenslauf. | Senden Sie uns bitte Ihren Lebenslauf.

@@ -49,7 +49,7 @@ diese Wörter:
 | Wort | English |
 |------|---------|
 | die Schlagzeile | headline |
-| die Meldung | (short) news item, report |
+| die Meldung | (short) news item |
 | der Bericht | report |
 | die Pressekonferenz | press conference |
 | der Sprecher / die Sprecherin | spokesperson |
@@ -68,8 +68,9 @@ Mit diesen Verben berichten Journalisten, was Politiker sagen:
 | kritisieren | Viele Bürger kritisieren die hohen Preise. |
 | warnen vor (+ Dat.) | Experten warnen vor einer neuen Krise. |
 
-> **Tipp:** *sei, habe, würden* in these sentences are the **Konjunktiv I**,
-> the form of reported speech. It comes in the next lesson.
+> **Tipp:** *sei* and *habe* in these sentences are the **Konjunktiv I**, the
+> form of reported speech. *würden* is the Konjunktiv II, used when the
+> Konjunktiv I would look like the indicative. Both come in the next lesson.
 
 ### Politisch aktiv sein
 
@@ -128,7 +129,7 @@ Mit diesen Verben berichten Journalisten, was Politiker sagen:
 | Reform | die | Reformen | reform |
 | Skandal | der | Skandale | scandal |
 | Schlagzeile | die | Schlagzeilen | headline |
-| Meldung | die | Meldungen | (short) news item, report |
+| Meldung | die | Meldungen | (short) news item |
 | Bericht | der | Berichte | report |
 | Pressekonferenz | die | Pressekonferenzen | press conference |
 | Demonstration | die | Demonstrationen | demonstration, protest |
@@ -163,22 +164,20 @@ Mit diesen Verben berichten Journalisten, was Politiker sagen:
 4. die Steuer = tax
 5. die Schlagzeile = headline
 6. zurücktreten = to resign
-7. fordern = to demand
 
 ### Auswahl: Choose the right word
 1. Der Bundestag ___ die Gesetze. → wählt / **beschließt** / tritt zurück
 2. Zwei Parteien bilden zusammen eine ___. → Opposition / **Koalition** / Schlagzeile
-3. Die Partei mit den meisten Stimmen hat die ___. → **Mehrheit** / Wahlbeteiligung / Krise
-4. Die Parteien, die nicht in der Regierung sind, sind die ___. → Koalition / **Opposition** / Minister
+3. Eine Partei mit mehr als 50 Prozent der Stimmen hat die ___. → **Mehrheit** / Wahlbeteiligung / Krise
+4. Die Parteien, die nicht in der Regierung sind, bilden die ___. → Koalition / **Opposition** / Minister
 5. Nach dem Skandal ist der Minister ___. → abgestimmt / gewählt / **zurückgetreten**
 
 ### Lücke: Fill in the gap
 1. Ab 18 darf man in Deutschland ___. (vote) → wählen
 2. Die Opposition ___ neue Wahlen. (fordern) → fordert
-3. Experten ___ vor einer Krise. (warnen) → warnen
-4. Sie ___ sich seit Jahren für die Umwelt ___. (sich einsetzen) → setzt, ein
-5. Tausende Menschen haben gegen das Gesetz ___. (demonstrieren) → demonstriert
-6. In der Schweiz ___ die Bürger oft über Gesetze ___. (abstimmen) → stimmen, ab
+3. Sie ___ sich seit Jahren für die Umwelt ___. (sich einsetzen) → setzt, ein
+4. Tausende Menschen haben gegen das Gesetz ___. (demonstrieren) → demonstriert
+5. In der Schweiz ___ die Bürger oft über Gesetze ___. (abstimmen) → stimmen, ab
 
 ### Lesen: Read the news item and answer
 > **Neue Regierung in Niedersachsen**

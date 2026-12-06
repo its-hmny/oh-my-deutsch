@@ -66,5 +66,5 @@ topics = [
 # ── B2 · Politik & Kultur ──
 { key = "nachrichten", title = "Die Nachrichten der Woche", level = "B2", lesson = "13-politik-und-kultur/02-konjunktiv-1", opener = "Frag, welche Nachricht die Person diese Woche interessiert hat, und lass sie berichten, was gesagt wurde." },
 { key = "politik", title = "Politik & Gesellschaft", level = "B2", lesson = "13-politik-und-kultur/01-politik-und-nachrichten", opener = "Frag, welches politische Thema der Person gerade wichtig ist und warum." },
-{ key = "kultur", title = "Bücher, Filme & Ausstellungen", level = "B2", lesson = "13-politik-und-kultur/04-kunst-kultur-literatur", opener = "Frag nach dem letzten Buch, Film oder der letzten Ausstellung, die die Person beeindruckt hat." },
+{ key = "kultur", title = "Bücher, Filme & Ausstellungen", level = "B2", lesson = "13-politik-und-kultur/04-kunst-kultur-literatur", opener = "Frag, welches Buch, welcher Film oder welche Ausstellung die Person zuletzt beeindruckt hat." },
 ]

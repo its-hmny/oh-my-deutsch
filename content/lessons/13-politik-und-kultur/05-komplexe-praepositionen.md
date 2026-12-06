@@ -118,16 +118,16 @@ Mehr dazu in der nächsten Lektion.
 1. ___ des starken Regens fällt das Konzert aus. → **Aufgrund** / Innerhalb / Anlässlich
 2. ___ seines Geburtstags gab es eine Feier. → Infolge / **Anlässlich** / Zwecks
 3. Sie bekommen ___ einer Woche eine Antwort. → **innerhalb** / angesichts / dank
-4. ___ deiner Hilfe habe ich die Prüfung bestanden. → Infolge / Gemäß / **Dank**
+4. ___ deiner Hilfe habe ich die Prüfung bestanden. → Innerhalb / Gemäß / **Dank**
 5. ___ der hohen Preise kaufen viele Leute weniger. → **Angesichts** / Außerhalb / Mithilfe
 6. ___ dem Wetterbericht wird es morgen kalt. → Aufgrund / **Laut** / Innerhalb
 
 ### Lücke: Fill in the article (Genitiv or Dativ)
-1. Aufgrund ___ Streiks fahren keine Züge. → des
+1. Aufgrund ___ Streiks fahren keine Züge. → des | eines
 2. Infolge ___ Unfalls gab es einen Stau. (ein) → eines
-3. Angesichts ___ Krise müssen wir sparen. → der
+3. Angesichts ___ Krise müssen wir sparen. → der | einer
 4. Außerhalb ___ Öffnungszeiten ist niemand im Büro. → der
-5. Laut ___ Bericht steigen die Preise. → dem
+5. Laut ___ Bericht steigen die Preise. → dem | einem
 6. Hinsichtlich ___ Kosten haben wir noch Fragen. → der
 
 ### Umformen: Replace the clause with a preposition (start with the word given)
@@ -135,10 +135,10 @@ Mehr dazu in der nächsten Lektion.
 2. Weil es einen Unfall gab, gab es einen Stau. (*Infolge*) → Infolge eines Unfalls gab es einen Stau. | Infolge des Unfalls gab es einen Stau.
 3. Weil die Preise hoch sind, sparen viele Leute. (*Angesichts*) → Angesichts der hohen Preise sparen viele Leute.
 4. Weil du mir geholfen hast, habe ich es geschafft. (*Dank*) → Dank deiner Hilfe habe ich es geschafft.
-5. Sie bekommen in zwei Wochen eine Antwort. (*Innerhalb von*) → Innerhalb von zwei Wochen bekommen Sie eine Antwort.
+5. Weil das Wetter gut war, kamen viele Besucher. (*Dank*) → Dank des guten Wetters kamen viele Besucher. | Dank dem guten Wetter kamen viele Besucher.
 
 ### Übersetze: Translate into German
 1. Due to the strike there are no trains. (start with *Aufgrund*) → Aufgrund des Streiks gibt es keine Züge. | Aufgrund des Streiks fahren keine Züge. | Aufgrund des Streikes gibt es keine Züge. | Aufgrund des Streikes fahren keine Züge.
 2. Please pay within 14 days. (Sie) → Bitte zahlen Sie innerhalb von 14 Tagen. | Bitte bezahlen Sie innerhalb von 14 Tagen. | Zahlen Sie bitte innerhalb von 14 Tagen. | Bezahlen Sie bitte innerhalb von 14 Tagen. | Bitte zahlen Sie innerhalb von vierzehn Tagen. | Bitte bezahlen Sie innerhalb von vierzehn Tagen.
-3. Thanks to your help I passed the exam. (du) → Dank deiner Hilfe habe ich die Prüfung bestanden.
+3. Thanks to your help I passed the exam. (du) → Dank deiner Hilfe habe ich die Prüfung bestanden. | Dank deiner Hilfe bestand ich die Prüfung.
 4. According to the report, rents are rising. (start with *Laut*) → Laut dem Bericht steigen die Mieten. | Laut des Berichts steigen die Mieten. | Laut Bericht steigen die Mieten.

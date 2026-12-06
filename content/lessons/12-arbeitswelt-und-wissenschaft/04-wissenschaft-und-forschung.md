@@ -34,7 +34,7 @@ neuen Medikamenten oder **untersuchen** das Klima.
 | 6. die Ergebnisse **veröffentlichen** | Die Studie erscheint in einer Fachzeitschrift. |
 
 > **Tipp:** *forschen* is the general activity (*Sie forscht seit zehn Jahren
-> an Krebs* – cancer), *untersuchen* means to look at something closely, also
+> zu Krebs* – cancer), *untersuchen* means to look at something closely, also
 > at the doctor's: *Der Arzt untersucht den Patienten.*
 
 ### Über Studien sprechen
@@ -58,11 +58,11 @@ So berichtet man über Ergebnisse:
 ### Erfindungen und Entdeckungen
 
 Man **erfindet** etwas Neues (eine Maschine, ein Gerät) und **entdeckt** etwas,
-das es schon gibt (ein Land, ein Planet, ein Virus):
+das es schon gibt (ein Land, einen Planeten, ein Virus):
 
 | Was? | Wer? Wann? |
 |------|-----------|
-| Der **Buchdruck** (printing) wurde von Johannes Gutenberg erfunden. | um 1450 |
+| Der **Buchdruck** mit beweglichen Lettern (printing with movable type) wurde von Johannes Gutenberg erfunden. | um 1450 |
 | Die **Röntgenstrahlen** (X-rays) wurden von Wilhelm Conrad Röntgen entdeckt. | 1895 |
 | Das erste **Auto** mit Benzinmotor wurde von Carl Benz gebaut. | 1885/86 |
 | Die **Relativitätstheorie** wurde von Albert Einstein entwickelt. | 1905/1915 |
@@ -74,7 +74,7 @@ das es schon gibt (ein Land, ein Planet, ein Virus):
 
 | German | English |
 |--------|---------|
-| Meine Schwester forscht an der Uni Heidelberg an Krebs. | My sister does cancer research at Heidelberg University. |
+| Meine Schwester arbeitet an der Uni Heidelberg in der Krebsforschung. | My sister does cancer research at Heidelberg University. |
 | Die Wissenschaftler haben ein neues Medikament entwickelt. | The scientists have developed a new drug. |
 | An der Studie haben 2.000 Personen teilgenommen. | 2,000 people took part in the study. |
 | Laut einer Umfrage sind 60 Prozent der Deutschen für mehr Radwege. | According to a survey, 60 percent of Germans are in favour of more cycle paths. |
@@ -149,7 +149,6 @@ das es schon gibt (ein Land, ein Planet, ein Virus):
 4. die Erfindung = invention
 5. der Beweis = proof
 6. veröffentlichen = to publish
-7. messen = to measure
 
 ### Auswahl: erfinden or entdecken? Choose the right verb
 1. Gutenberg hat den Buchdruck ___. → **erfunden** / entdeckt
@@ -160,11 +159,10 @@ das es schon gibt (ein Land, ein Planet, ein Virus):
 
 ### Lücke: Fill in the gap
 1. Sie ___ seit Jahren an einem neuen Medikament. (forschen) → forscht
-2. Der Arzt hat mich gründlich ___. (examine) → untersucht
-3. ___ einer Umfrage fahren 40 Prozent der Leute mit dem Rad zur Arbeit. (according to) → Laut
-4. An der Studie haben 300 Personen ___. (take part) → teilgenommen
-5. Die Uhr ___, wie lange man schläft. (messen) → misst
-6. Die Ergebnisse wurden in einer Fachzeitschrift ___. (publish) → veröffentlicht
+2. ___ einer Umfrage fahren 40 Prozent der Leute mit dem Rad zur Arbeit. (according to) → Laut
+3. An der Studie haben 300 Personen ___. (take part) → teilgenommen
+4. Die Uhr ___, wie lange man schläft. (messen) → misst
+5. Die Ergebnisse wurden in einer Fachzeitschrift ___. (publish) → veröffentlicht
 
 ### Lesen: Read the text and answer
 > **Weniger Schlaf durch das Handy?**

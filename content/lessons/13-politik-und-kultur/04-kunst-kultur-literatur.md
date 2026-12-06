@@ -162,7 +162,6 @@ So spricht man über den Inhalt (content) eines Buches oder Films:
 4. der Roman = novel
 5. das Gedicht = poem
 6. die Handlung = plot
-7. ausverkauft = sold out
 
 ### Auswahl: Choose the right word
 1. Ein langer Text mit einer erfundenen Geschichte ist ein ___. → Gedicht / **Roman** / Gemälde
@@ -177,7 +176,6 @@ So spricht man über den Inhalt (content) eines Buches oder Films:
 3. Das Konzert ist leider ___, es gibt keine Karten mehr. (sold out) → ausverkauft
 4. Die Geschichte ___ im 19. Jahrhundert in Hamburg. (is set) → spielt
 5. Der Film hat mich sehr ___. (beeindrucken) → beeindruckt
-6. Am Ende hat das Publikum lange ___. (klatschen) → geklatscht
 
 ### Lesen: Read the dialogue and answer
 > **Lea:** Und, wie war das Theater gestern?

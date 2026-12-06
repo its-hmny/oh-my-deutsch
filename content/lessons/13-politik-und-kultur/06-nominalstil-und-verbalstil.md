@@ -25,8 +25,8 @@ lesen.
 |---------|------|-------|
 | **-ung** (die) | entwickeln, verbessern, erhöhen | die Entwicklung, die Verbesserung, die Erhöhung |
 | Infinitiv (das) | lesen, rauchen, warten | das Lesen, das Rauchen, das Warten |
-| Verbstamm (oft der) | steigen, beginnen, besuchen | der Anstieg, der Beginn, der Besuch |
-| andere | ankommen, abfahren, untersuchen | die Ankunft, die Abfahrt, die Untersuchung |
+| Verbstamm (oft der) | (an)steigen, beginnen, besuchen | der Anstieg, der Beginn, der Besuch |
+| andere | ankommen, abfahren, fliegen | die Ankunft, die Abfahrt, der Flug |
 
 Das **Subjekt** oder das **Objekt** des Verbs wird zum **Genitiv**:
 
@@ -62,8 +62,8 @@ In formalen Texten ersetzt man einfache Wörter oft durch diese:
 | also | **folglich**, **daher** | consequently, therefore |
 | viele | **zahlreiche**, **etliche** | numerous, quite a few |
 
-Diese Wörter stehen auf Position 1 oder im Mittelfeld. Auf Position 1 kommt
-direkt danach das Verb:
+Die Adverbien (alle außer *zahlreiche* und *etliche*) stehen auf Position 1
+oder im Mittelfeld. Auf Position 1 kommt direkt danach das Verb:
 
 - *Die Wohnung ist hell. **Darüber hinaus** liegt sie zentral.*
 - *Die Wohnung ist zentral. Sie ist **allerdings** sehr teuer.*
@@ -80,7 +80,7 @@ direkt danach das Verb:
 | Bei schlechtem Wetter fällt das Fest aus. | If the weather is bad, the party is cancelled. |
 | Zur Verbesserung der Luft fahren mehr Busse. | To improve the air, more buses are running. |
 | Trotz zahlreicher Proteste wurde das Gesetz beschlossen. | Despite numerous protests, the law was passed. |
-| Das Projekt ist teuer. Zudem dauert es sehr lange. | The project is expensive. Moreover, it takes very long. |
+| Das Projekt ist teuer. Zudem dauert es sehr lange. | The project is expensive. Moreover, it takes a very long time. |
 | Die Idee ist gut, jedoch fehlt das Geld. | The idea is good; however, there's no money. |
 | Die Nachfrage ist gestiegen. Folglich sind die Preise höher. | Demand has risen. Consequently, prices are higher. |
 | Durch regelmäßiges Lesen verbessert man seinen Wortschatz. | By reading regularly you improve your vocabulary. |
@@ -91,7 +91,7 @@ direkt danach das Verb:
 |------|---------|--------|---------|
 | Anstieg | der | Anstiege | rise, increase |
 | Rückgang | der | Rückgänge | fall, decrease |
-| Erhöhung | die | Erhöhungen | increase, raise |
+| Erhöhung | die | Erhöhungen | raise (made by someone) |
 | Verbesserung | die | Verbesserungen | improvement |
 | Beschluss | der | Beschlüsse | decision, resolution |
 | Ankunft | die | Ankünfte | arrival |
@@ -104,10 +104,10 @@ direkt danach das Verb:
 | Wort | English |
 |------|---------|
 | zudem | moreover, in addition |
-| darüber hinaus | furthermore, beyond that |
+| darüber hinaus | beyond that, over and above that |
 | des Weiteren | furthermore |
 | jedoch | however |
-| allerdings | however, though |
+| allerdings | though, admittedly |
 | folglich | consequently |
 | daher | therefore |
 | zahlreiche | numerous |
@@ -138,10 +138,10 @@ direkt danach das Verb:
 5. Als der Zug ankam, regnete es. (*Bei*) → Bei der Ankunft des Zuges regnete es.
 
 ### Umformen: Rewrite in Verbalstil (start with the word given)
-1. Nach dem Beschluss des Gesetzes gab es Proteste. (*Nachdem das Gesetz*) → Nachdem das Gesetz beschlossen worden war, gab es Proteste. | Nachdem das Gesetz beschlossen wurde, gab es Proteste.
+1. Nach dem Beschluss des Gesetzes gab es Proteste. (*Nachdem das Gesetz*) → Nachdem das Gesetz beschlossen worden war, gab es Proteste.
 2. Trotz des schlechten Wetters sind wir gewandert. (*Obwohl*) → Obwohl das Wetter schlecht war, sind wir gewandert.
-3. Bei Regen bleiben wir zu Hause. (*Wenn*) → Wenn es regnet, bleiben wir zu Hause.
-4. Wegen der Verspätung des Zuges kam sie zu spät. (*Weil*) → Weil der Zug Verspätung hatte, kam sie zu spät. | Weil der Zug sich verspätet hatte, kam sie zu spät. | Weil der Zug zu spät kam, kam sie zu spät.
+3. Bei Regen bleiben wir zu Hause. (*Wenn*) → Wenn es regnet, bleiben wir zu Hause. | Wenn es regnet, bleiben wir zuhause.
+4. Wegen der Verspätung des Zuges kam sie zu spät. (*Weil*) → Weil der Zug Verspätung hatte, kam sie zu spät. | Weil der Zug sich verspätet hatte, kam sie zu spät. | Weil der Zug zu spät kam, kam sie zu spät. | Weil der Zug verspätet war, kam sie zu spät. | Weil sich der Zug verspätet hatte, kam sie zu spät.
 
 ### Übersetze: Translate into German
 1. However, the project is very expensive. (start with *Allerdings*) → Allerdings ist das Projekt sehr teuer.

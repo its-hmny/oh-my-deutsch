@@ -71,7 +71,7 @@ Wenn man trotzdem sagen will, **wer** etwas macht, nimmt man **von** + Dativ:
 
 ### Man → Passiv
 
-Ein Aktiv-Satz mit **man** wird im Passiv ohne *von*:
+Bei einem Aktivsatz mit **man** steht im Passiv kein *von*:
 
 | Aktiv mit *man* | Passiv |
 |-----------------|--------|
@@ -99,7 +99,7 @@ Im Nebensatz steht **werden** ganz am Ende, nach dem Partizip:
 | Der Brief wird morgen verschickt. | The letter will be sent tomorrow. |
 | Das Rathaus wurde im 16. Jahrhundert gebaut. | The town hall was built in the 16th century. |
 | Die Mitarbeiter wurden von der Chefin informiert. | The staff were informed by the boss. |
-| Das Telefon wurde 1876 erfunden. | The telephone was invented in 1876. |
+| Der Dieselmotor wurde von Rudolf Diesel erfunden. | The diesel engine was invented by Rudolf Diesel. |
 | Wann wird die Post gebracht? | When is the post delivered? |
 | Ich hoffe, dass ich zum Vorstellungsgespräch eingeladen werde. | I hope that I'll be invited to the interview. |
 
@@ -136,14 +136,13 @@ Im Nebensatz steht **werden** ganz am Ende, nach dem Partizip:
 ### Lücke: Fill in the passive (Präsens)
 1. Das Auto ___ heute ___. (reparieren) → wird, repariert
 2. Die Briefe ___ morgen ___. (verschicken) → werden, verschickt
-3. Hier ___ Deutsch und Englisch ___. (sprechen) → wird, gesprochen
+3. Hier ___ Deutsch und Englisch ___. (sprechen) → wird, gesprochen | werden, gesprochen
 4. Du ___ um acht Uhr ___. (abholen) → wirst, abgeholt
 5. In der Kantine ___ jeden Tag frisch ___. (kochen) → wird, gekocht
-6. Die neuen Mitarbeiter ___ am Montag ___. (einstellen) → werden, eingestellt
 
 ### Lücke: Fill in the passive (Präteritum)
 1. Das Haus ___ 1950 ___. (bauen) → wurde, gebaut
-2. Das Telefon ___ 1876 ___. (erfinden) → wurde, erfunden
+2. Der Dieselmotor ___ von Rudolf Diesel ___. (erfinden) → wurde, erfunden
 3. Wir ___ nicht ___. (fragen) → wurden, gefragt
 4. Die Bewerber ___ zum Gespräch ___. (einladen) → wurden, eingeladen
 5. Die alte Brücke ___ im Krieg ___. (zerstören) → wurde, zerstört
@@ -154,10 +153,9 @@ Im Nebensatz steht **werden** ganz am Ende, nach dem Partizip:
 3. Die Chefin informiert die Mitarbeiter. (with *von*) → Die Mitarbeiter werden von der Chefin informiert.
 4. Man trennte den Müll. → Der Müll wurde getrennt.
 5. Der Arzt operierte den Patienten. (with *von*) → Der Patient wurde von dem Arzt operiert. | Der Patient wurde vom Arzt operiert.
-6. Die Firma entließ 200 Mitarbeiter. (with *von*) → 200 Mitarbeiter wurden von der Firma entlassen. | Von der Firma wurden 200 Mitarbeiter entlassen.
 
 ### Übersetze: Translate into German (use the passive)
 1. The car is being repaired. → Das Auto wird repariert. | Der Wagen wird repariert.
-2. The house was built in 1990. → Das Haus wurde 1990 gebaut. | Das Haus wurde im Jahr 1990 gebaut.
+2. The house was built in 1990. → Das Haus wurde 1990 gebaut. | Das Haus wurde im Jahr 1990 gebaut. | Das Haus ist 1990 gebaut worden.
 3. German is spoken here. → Hier wird Deutsch gesprochen.
 4. The letter was written by my boss. (*der Chef*) → Der Brief wurde von meinem Chef geschrieben.

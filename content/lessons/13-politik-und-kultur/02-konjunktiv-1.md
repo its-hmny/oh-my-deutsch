@@ -18,7 +18,7 @@ Zeitungen und offiziellen Texten.
 |--------------|-------------------------------|
 | Der Politiker sagt: „Die Steuern **sind** zu hoch.“ | Der Politiker sagt, die Steuern **seien** zu hoch. |
 | Die Frau sagt: „Ich **habe** kein Geld.“ | Die Frau behauptet, sie **habe** kein Geld. |
-| Die Ministerin sagt: „Wir **können** das schaffen.“ | Die Ministerin sagt, man **könne** das schaffen. |
+| Die Ministerin sagt: „Ich **kann** das schaffen.“ | Die Ministerin sagt, sie **könne** das schaffen. |
 
 > **Merke:** In der indirekten Rede ändern sich die **Pronomen**: *„Ich bin
 > müde“, sagt Anna.* → *Anna sagt, **sie** sei müde.*
@@ -26,8 +26,8 @@ Zeitungen und offiziellen Texten.
 ### Die Formen
 
 Man nimmt den **Infinitiv-Stamm** und die Endungen **-e, -est, -e, -en, -et,
--en**. Am wichtigsten ist die **er/sie/es-Form**: Sie endet immer auf **-e**
-und ist nie gleich wie der Indikativ.
+-en**. Am wichtigsten ist die **er/sie/es-Form**: Sie endet (außer bei *sein*:
+*er sei*) immer auf **-e** und ist nie identisch mit dem Indikativ.
 
 | Infinitiv | Indikativ | Konjunktiv I (er/sie/es) |
 |-----------|-----------|--------------------------|
@@ -53,13 +53,13 @@ und ist nie gleich wie der Indikativ.
 
 ### Konjunktiv I = Indikativ? Dann Konjunktiv II!
 
-Bei vielen Formen (*ich, wir, sie*) ist der Konjunktiv I gleich wie der
+Bei vielen Formen (*ich, wir, sie*) ist der Konjunktiv I identisch mit dem
 Indikativ. Dann nimmt man den **Konjunktiv II** (*hätte, wäre, würde …*):
 
 | Indikativ | Konjunktiv I | Man sagt |
 |-----------|--------------|----------|
 | sie **haben** | sie haben ✗ (= Indikativ) | Sie sagen, sie **hätten** keine Zeit. |
-| wir **kommen** | wir kommen ✗ (= Indikativ) | Sie sagten, wir **würden** zu spät kommen. |
+| wir **kommen** | wir kommen ✗ (= Indikativ) | Sie sagten, wir **kämen** zu spät (oder: wir **würden** zu spät **kommen**). |
 | er **hat** | er **habe** ✓ | Er sagt, er **habe** keine Zeit. |
 
 ### Vergangenheit, Zukunft, Fragen, Bitten
@@ -135,7 +135,7 @@ Indikativ. Dann nimmt man den **Konjunktiv II** (*hätte, wäre, würde …*):
 5. Er behauptet, er ___ nichts davon. (wissen) → wisse
 6. Die Forscher sagen, es ___ noch keine Ergebnisse. (geben) → gebe
 
-### Auswahl: Konjunktiv I or Konjunktiv II?
+### Auswahl: Choose the form for formal reported speech (Konjunktiv I; Konjunktiv II only where the Konjunktiv I looks like the Indikativ)
 1. Die Bürger sagen, sie ___ keine Zeit. → haben / **hätten** / habe
 2. Die Ärztin sagt, der Patient ___ wieder gesund. → **sei** / ist / wäre
 3. Die Studenten meinen, sie ___ zu viel lernen. → müssen / **müssten** / müsse

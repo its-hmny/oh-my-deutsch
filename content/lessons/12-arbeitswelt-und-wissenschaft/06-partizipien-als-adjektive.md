@@ -54,8 +54,8 @@ und Fachtexte:
 | die Zahl, **die steigt** | die **steigende** Zahl |
 
 > **Tipp:** The Partizip II of a *haben* verb works as an adjective only with
-> a passive meaning: *das gekochte Ei* (the egg has been boiled). With a *sein*
-> verb such as *ankommen* it means finished: *der angekommene Zug* (the train
+> a passive meaning: *das gekochte Ei* (the egg has been boiled). With *sein* verbs
+> of change (place or state) such as *ankommen* it means finished: *der angekommene Zug* (the train
 > has arrived). So *der gelachte Mann* is impossible: only *der lachende Mann*.
 
 ### Lange Partizip-Attribute
@@ -140,7 +140,6 @@ In Fachtexten steht vor dem Partizip oft noch mehr Information. Alles steht
 5. die Studie, die 2024 veröffentlicht wurde → die 2024 veröffentlichte Studie
 
 ### Übersetze: Translate into German
-1. the sleeping dog → der schlafende Hund
-2. We bought a used car. → Wir haben einen gebrauchten Wagen gekauft. | Wir haben ein gebrauchtes Auto gekauft. | Wir kauften einen gebrauchten Wagen. | Wir kauften ein gebrauchtes Auto.
-3. The rising prices are a problem. → Die steigenden Preise sind ein Problem.
-4. That was an exciting film. → Das war ein spannender Film.
+1. We bought a used car. → Wir haben einen gebrauchten Wagen gekauft. | Wir haben ein gebrauchtes Auto gekauft. | Wir kauften einen gebrauchten Wagen. | Wir kauften ein gebrauchtes Auto.
+2. The rising prices are a problem. → Die steigenden Preise sind ein Problem.
+3. That was an exciting film. → Das war ein spannender Film. | Es war ein spannender Film.

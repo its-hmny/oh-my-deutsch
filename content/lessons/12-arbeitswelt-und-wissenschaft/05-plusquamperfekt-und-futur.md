@@ -116,7 +116,7 @@ Im Alltag drückt es oft eine **Vermutung über die Vergangenheit** aus:
 
 | Wort | English |
 |------|---------|
-| wohl | probably (with a guess) |
+| wohl | presumably, I suppose (with a guess) |
 | wahrscheinlich | probably |
 | bis Ende des Jahres | by the end of the year |
 
@@ -140,7 +140,7 @@ Im Alltag drückt es oft eine **Vermutung über die Vergangenheit** aus:
 ### Umformen: Rewrite in the Futur I
 1. Ich rufe dich morgen an. → Ich werde dich morgen anrufen.
 2. Wir ziehen nächstes Jahr um. → Wir werden nächstes Jahr umziehen.
-3. Das schaffst du! → Das wirst du schaffen!
+3. Das schaffst du! → Das wirst du schaffen! | Du wirst das schaffen!
 4. Die Firma stellt neue Mitarbeiter ein. → Die Firma wird neue Mitarbeiter einstellen.
 5. Ihr seht das Ergebnis bald. → Ihr werdet das Ergebnis bald sehen.
 
@@ -152,6 +152,6 @@ Im Alltag drückt es oft eine **Vermutung über die Vergangenheit** aus:
 
 ### Übersetze: Translate into German
 1. When I arrived, the film had already started. → Als ich ankam, hatte der Film schon begonnen. | Als ich ankam, hatte der Film schon angefangen. | Als ich ankam, hatte der Film bereits begonnen. | Als ich ankam, hatte der Film bereits angefangen.
-2. After she had quit, she travelled to Asia. → Nachdem sie gekündigt hatte, reiste sie nach Asien. | Nachdem sie gekündigt hatte, ist sie nach Asien gereist. | Nachdem sie gekündigt hatte, fuhr sie nach Asien. | Nachdem sie gekündigt hatte, flog sie nach Asien.
+2. After she had quit, she travelled to Asia. → Nachdem sie gekündigt hatte, reiste sie nach Asien. | Nachdem sie gekündigt hatte, ist sie nach Asien gereist. | Nachdem sie gekündigt hatte, fuhr sie nach Asien. | Nachdem sie gekündigt hatte, flog sie nach Asien. | Nachdem sie gekündigt hatte, ist sie nach Asien gefahren. | Nachdem sie gekündigt hatte, ist sie nach Asien geflogen.
 3. I will call you tomorrow. (Futur I, du) → Ich werde dich morgen anrufen. | Morgen werde ich dich anrufen.
 4. By Friday we will have finished the project. → Bis Freitag werden wir das Projekt abgeschlossen haben. | Bis Freitag werden wir das Projekt beendet haben. | Wir werden das Projekt bis Freitag abgeschlossen haben. | Wir werden das Projekt bis Freitag beendet haben.
