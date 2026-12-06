@@ -99,7 +99,7 @@ die E-Mail geschrieben?*
 | finden | to find |
 | schreiben | to write |
 | denken | to think |
-| mit (+ Dativ) | with |
+| mit (+ Dativ) | with, by |
 
 > **Tipp:** *mit dem Chef* is Dativ. Learn *mit + person* as a phrase; Unit 08
 > explains *mit* and the other Dativ prepositions.

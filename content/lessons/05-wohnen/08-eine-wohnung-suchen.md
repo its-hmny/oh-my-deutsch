@@ -30,6 +30,9 @@ Ads are short and full of abbreviations:
 > *achthundertfünfzig* (850), *tausend* (1000). As in 21–100, the parts are
 > written as one word.
 
+> **Tipp:** *Ab 1. März* = from the first of March (*1.* = *ersten*).
+> Ordinal numbers come in Unit 08.
+
 ### Asking about the flat
 
 | You (Mieter) | Landlord (Vermieter) |

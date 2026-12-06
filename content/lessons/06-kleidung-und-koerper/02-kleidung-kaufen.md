@@ -79,11 +79,11 @@ summary = "Ask for a size and a colour, try something on, and pay in a clothes s
 | Kaufhaus | das | Kaufhäuser | department store |
 | Verkäufer | der | Verkäufer | shop assistant |
 | Verkäuferin | die | Verkäuferinnen | shop assistant (woman) |
-| Kunde | der | Kunden | customer |
-| Kundin | die | Kundinnen | customer (woman) |
+| Kunde | der | Kunden | customer, client |
+| Kundin | die | Kundinnen | customer, client (woman) |
 | Größe | die | Größen | size |
 | Schuhgröße | die | Schuhgrößen | shoe size |
-| Nummer | die | Nummern | number; size |
+| Nummer | die | Nummern | number (phone, house); size (clothes, shoes) |
 | Umkleidekabine | die | Umkleidekabinen | fitting room |
 | Karte | die | Karten | card |
 | Tüte | die | Tüten | (shopping) bag |

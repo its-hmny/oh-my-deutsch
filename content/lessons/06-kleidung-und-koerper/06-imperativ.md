@@ -84,7 +84,7 @@ Add **bitte**, **mal** or **doch** to sound softer:
 | Verb / word | English |
 |-------------|---------|
 | anziehen (er zieht an) | to put on (clothes) |
-| mitnehmen (du nimmst mit) | to take with you |
+| mitnehmen (du nimmst mit) | to take with you, to take along |
 | leise | quiet(ly) |
 | langsam | slow(ly) |
 | vorsichtig | careful(ly) |

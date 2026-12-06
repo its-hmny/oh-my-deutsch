@@ -95,11 +95,12 @@ Bad, Tom bringt den Müll raus.* (*diese Woche* = this week)
 
 | Wort | English |
 |------|---------|
-| täglich (oder jeden Tag) | every day, daily |
+| täglich (oder jeden Tag) | daily, every day |
 | jede Woche | every week |
 | einmal pro Woche / zweimal pro Woche | once a week / twice a week |
 | oft / manchmal / selten / nie | often / sometimes / rarely / never |
 | diese Woche | this week |
+| alle | everyone, all |
 
 ## Übungen
 
@@ -115,7 +116,7 @@ Bad, Tom bringt den Müll raus.* (*diese Woche* = this week)
 1. Ich ___ die Küche auf. (aufräumen) → räume
 2. Bringst du den Müll ___? → raus
 3. Lena ___ heute das Bad. (putzen) → putzt
-4. Er wäscht nach dem Essen ___. → ab
+4. Er wäscht nach dem Essen ___. (nach dem Essen = after the meal) → ab
 5. Wir müssen noch die Wäsche ___. (aufhängen) → aufhängen
 
 ### Auswahl: How often?

@@ -2,7 +2,7 @@
 title = "Nebensätze 1 – weil, dass, obwohl"
 level = "A2"
 kind = "grammar"
-summary = "Giving reasons and reporting with weil, dass and obwohl: the verb goes to the end."
+summary = "Giving reasons and reporting with weil, dass and obwohl: the verb goes to the end. Plus deshalb and trotzdem."
 +++
 
 ## Explanation
@@ -73,6 +73,21 @@ If the Nebensatz comes first, the main clause **starts with its verb**:
 | Weil es spät ist, | **nehme** ich ein Taxi. |
 | Obwohl der Zug Verspätung hat, | **kommen** wir pünktlich an. |
 
+### deshalb and trotzdem – position 1
+
+*deshalb* (that's why, so) and *trotzdem* (anyway, nevertheless) are not
+conjunctions like *weil* and *obwohl*. They take **position 1** themselves, so
+the **verb comes right after them** – nothing goes to the end:
+
+| weil / obwohl (verb at the end) | deshalb / trotzdem (verb in position 2) |
+|---------------------------------|------------------------------------------|
+| Ich nehme ein Taxi, weil es spät **ist**. | Es ist spät, deshalb **nehme** ich ein Taxi. |
+| Ich gehe zu Fuß, obwohl es **regnet**. | Es regnet, trotzdem **gehe** ich zu Fuß. |
+
+> **Tipp:** *weil* gives the reason, *deshalb* the result. *obwohl* gives the
+> problem, *trotzdem* what happens anyway. Both can also stand after the verb:
+> *Ich gehe **trotzdem** zu Fuß.*
+
 ## Beispiele
 
 | German | English |
@@ -85,6 +100,7 @@ If the Nebensatz comes first, the main clause **starts with its verb**:
 | Weil ich den Zug verpasst habe, komme ich spät. | Because I missed the train, I'm late. |
 | Obwohl es teuer ist, nehmen wir ein Taxi. | Although it's expensive, we're taking a taxi. |
 | Ich glaube, dass wir am Hauptbahnhof aussteigen müssen. | I think we have to get off at the central station. |
+| Der Zug hat Verspätung, deshalb komme ich spät. | The train is late, so I'll be late. |
 
 ## Wortschatz
 
@@ -102,10 +118,13 @@ If the Nebensatz comes first, the main clause **starts with its verb**:
 | pünktlich | on time |
 | zu (sein) | closed |
 | Verspätung haben | to be late (train, bus) |
+| gleich | soon, in a moment |
+| deshalb | that's why, so, therefore |
+| trotzdem | anyway, nevertheless |
 
 | Verb | English |
 |------|---------|
-| glauben | to believe, to think |
+| glauben | to believe, to think (so) |
 | wissen (ich weiß, du weißt, er weiß) | to know (a fact) |
 | finden | to think (opinion); to find |
 | hoffen | to hope |
@@ -132,6 +151,8 @@ If the Nebensatz comes first, the main clause **starts with its verb**:
 3. Wir steigen in Köln um. Er sagt das. (dass) → Er sagt, dass wir in Köln umsteigen.
 4. Ich komme spät. Ich habe den Zug verpasst. (weil) → Ich komme spät, weil ich den Zug verpasst habe.
 5. Das Museum ist zu. Ich weiß das. (dass) → Ich weiß, dass das Museum zu ist.
+6. Es regnet. Ich nehme den Bus. (deshalb) → Es regnet, deshalb nehme ich den Bus. | Es regnet. Deshalb nehme ich den Bus. | Es regnet, ich nehme deshalb den Bus.
+7. Es ist kalt. Wir gehen zu Fuß. (trotzdem) → Es ist kalt, trotzdem gehen wir zu Fuß. | Es ist kalt. Trotzdem gehen wir zu Fuß. | Es ist kalt, wir gehen trotzdem zu Fuß. | Es ist kalt, aber wir gehen trotzdem zu Fuß.
 
 ### Umformen: Start with the Nebensatz
 1. Ich nehme ein Taxi, weil es spät ist. (start with *Weil*) → Weil es spät ist, nehme ich ein Taxi.

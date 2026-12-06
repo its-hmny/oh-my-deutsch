@@ -88,7 +88,7 @@ Perfekt they take **sein**: *Ich bin in Köln umgestiegen.*
 | Hauptbahnhof | der | Hauptbahnhöfe | central station |
 | Haltestelle | die | Haltestellen | stop (bus, tram) |
 | Fahrkarte | die | Fahrkarten | ticket |
-| Ticket | das | Tickets | ticket |
+| Ticket | das | Tickets | ticket (colloquial) |
 | Fahrplan | der | Fahrpläne | timetable |
 | Fahrt | die | Fahrten | journey, ride |
 | Reise | die | Reisen | trip, journey |
@@ -101,7 +101,7 @@ Perfekt they take **sein**: *Ich bin in Köln umgestiegen.*
 | warten | to wait |
 | einsteigen (er steigt ein) | to get on |
 | aussteigen (er steigt aus) | to get off |
-| umsteigen (er steigt um) | to change |
+| umsteigen (er steigt um) | to change (trains, buses) |
 | abfahren (er fährt ab) | to leave, to depart |
 | ankommen (er kommt an) | to arrive |
 | dauern | to take (time), to last |
@@ -112,7 +112,7 @@ Perfekt they take **sein**: *Ich bin in Köln umgestiegen.*
 | gestern | yesterday |
 | alle zehn Minuten | every ten minutes |
 | gleich da vorne | just up ahead |
-| schwer / leicht | heavy / light |
+| schwer / leicht | heavy / light (not heavy) |
 
 ## Übungen
 

@@ -86,16 +86,16 @@ For some medicines you need a **Rezept** from the doctor; others are
 | Apotheke | die | Apotheken | pharmacy, chemist's |
 | Apotheker | der | Apotheker | pharmacist |
 | Apothekerin | die | Apothekerinnen | pharmacist (woman) |
-| Erkältung | die | Erkältungen | cold |
+| Erkältung | die | Erkältungen | cold (illness) |
 | Husten | der | – | cough |
-| Schnupfen | der | – | runny nose, cold |
+| Schnupfen | der | – | runny nose, (head) cold |
 | Grippe | die | – | flu |
 | Medikament | das | Medikamente | medicine, medication |
-| Tablette | die | Tabletten | tablet, pill |
+| Tablette | die | Tabletten | pill, tablet (medicine) |
 | Tropfen | der | Tropfen | drop |
 | Hustensaft | der | Hustensäfte | cough syrup |
 | Nasenspray | das | Nasensprays | nasal spray |
-| Salbe | die | Salben | ointment, cream |
+| Salbe | die | Salben | ointment, cream (for the skin) |
 | Pflaster | das | Pflaster | plaster, band-aid |
 | Haut | die | Häute | skin |
 | Rezept | das | Rezepte | prescription (also: recipe) |
@@ -105,7 +105,7 @@ For some medicines you need a **Rezept** from the doctor; others are
 | erkältet | having a cold |
 | gesund | healthy |
 | rezeptfrei | without a prescription |
-| täglich | daily, a day |
+| täglich | daily, every day |
 | einmal / zweimal / dreimal | once / twice / three times |
 | etwas gegen … | something for … |
 | vor dem Essen / nach dem Essen | before meals / after meals |

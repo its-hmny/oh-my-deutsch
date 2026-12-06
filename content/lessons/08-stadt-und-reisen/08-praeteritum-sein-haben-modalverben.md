@@ -96,7 +96,7 @@ den Berg **sehen**.*
 | mit Blick aufs Meer | with a sea view |
 | Glück haben | to be lucky |
 | als Kind | as a child |
-| super | great |
+| super | super, great |
 
 ## Übungen
 

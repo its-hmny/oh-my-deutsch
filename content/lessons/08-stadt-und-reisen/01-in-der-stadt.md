@@ -123,7 +123,7 @@ For now, two patterns are enough:
 |------|---------|
 | geradeaus | straight on |
 | weit / nah | far / near, close |
-| ganz | quite, very |
+| ganz | quite, very (colloquial) |
 | bis zur / bis zum … | as far as … |
 | erste, zweite, dritte … | first, second, third … |
 

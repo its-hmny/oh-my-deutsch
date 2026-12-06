@@ -61,8 +61,8 @@ prefixes are never stressed, the stress is on the verb stem:
 | **EIN**kaufen | ver**KAU**fen |
 | **MIT**kommen | be**SU**chen |
 
-The separable prefixes you know are **ab-, an-, auf-, aus-, ein-, mit-, vor-,
-zu-** and *fern-*. They are often also words on their own (*mit, auf, an*).
+The separable prefixes you know are **ab-, an-, auf-, aus-, ein-, mit-, um-,
+zu-, raus-, weh-** and *fern-*. They are often also words on their own (*mit, auf, an*).
 The inseparable ones are never words on their own.
 
 > **Tipp:** *vorstellen* (to introduce) and *abholen* (to pick up) are

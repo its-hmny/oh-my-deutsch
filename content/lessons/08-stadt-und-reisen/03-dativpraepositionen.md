@@ -97,10 +97,10 @@ Remember the Dativ plural **-n**: *drei Jahre → seit drei Jahre**n***.
 | gegenüber | opposite |
 | mit | with, by |
 | nach | to (places); after |
-| seit | since, for |
+| seit | since, for (time) |
 | von (oder vom) | from, of |
 | zu (oder zum, zur) | to |
-| gerade | just, right now |
+| gerade | right now, at the moment, just |
 
 ## Übungen
 

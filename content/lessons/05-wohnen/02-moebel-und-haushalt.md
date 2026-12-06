@@ -88,7 +88,7 @@ The last word decides the article: **der** Schrank → **der** Kleiderschrank,
 | noch | still, yet |
 | noch kein | not … yet, no … yet |
 | schon | already |
-| zu (+ adjective) | too |
+| zu (+ adjective) | too (zu groß = too big) |
 | für | for |
 
 ## Übungen

@@ -13,7 +13,7 @@ summary = "Kinds of holiday, where to stay, planning a trip, and telling someone
 | Wort | Meaning |
 |------|---------|
 | **der Urlaub** | time off work, a holiday: *Ich habe zwei Wochen Urlaub.* |
-| **die Ferien** | school or university holidays (only plural): *Die Kinder haben Ferien.* |
+| **die Ferien** | school or university holidays (nur Plural): *Die Kinder haben Ferien.* |
 
 > **Tipp:** *Urlaub machen* = to go on holiday: *Wir machen Urlaub in
 > Spanien.* *im Urlaub sein* = to be on holiday.
@@ -81,7 +81,7 @@ Use the **Perfekt** for what you did, and **war / hatte** for how it was:
 
 | Wort | Artikel | Plural | English |
 |------|---------|--------|---------|
-| Urlaub | der | Urlaube | holiday, time off |
+| Urlaub | der | Urlaube | holiday, leave, time off |
 | Ferien | die | (nur Plural) | holidays (school, university) |
 | Strand | der | Strände | beach |
 | Strandurlaub | der | Strandurlaube | beach holiday |
@@ -109,16 +109,16 @@ Use the **Perfekt** for what you did, and **war / hatte** for how it was:
 | sich erholen | to relax, to recover |
 | besichtigen | to visit, to see (sights) |
 | sich sonnen | to sunbathe |
-| baden | to swim, to bathe |
+| baden | to bathe, to swim (in a lake, the sea) |
 | erzählen | to tell (a story) |
 | schreiben (geschrieben) | to write |
 
 | Wort | English |
 |------|---------|
-| toll | great |
+| toll | great, brilliant |
 | typisch | typical |
 | direkt am … | right by the … |
-| schon mal | ever |
+| schon mal | ever (colloquial) |
 | Bis bald! | See you soon! |
 
 ## Übungen

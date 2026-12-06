@@ -40,7 +40,7 @@ er-form:
 | German | English |
 |--------|---------|
 | Man **muss** den Müll trennen. | You have to sort the rubbish. |
-| Man **darf** nach 22 Uhr keine laute Musik hören. | You mustn't play loud music after 10 pm. |
+| Man **darf** nach 22 Uhr nicht laut Musik hören. | You mustn't play loud music after 10 pm. |
 | Man **darf** im Garten grillen. | You're allowed to barbecue in the garden. |
 
 ### The trap: *nicht müssen* ≠ *nicht dürfen*
@@ -87,7 +87,7 @@ help: ***Soll** ich das Fenster aufmachen?* – Shall I open the window?
 | müssen | must, to have to |
 | dürfen | may, to be allowed to |
 | sollen | should, to be supposed to |
-| man | one, you, people (general) |
+| man | one, you (people in general) |
 | rauchen | to smoke |
 | putzen | to clean |
 | trennen | to separate, to sort |

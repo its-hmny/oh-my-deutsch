@@ -78,18 +78,18 @@ summary = "People, things and routines at work: colleagues, meetings, the printe
 | Arbeitsplatz | der | Arbeitsplätze | workplace, job |
 | Arbeitstag | der | Arbeitstage | working day |
 | Besprechung | die | Besprechungen | meeting |
-| Meeting | das | Meetings | meeting |
+| Meeting | das | Meetings | meeting (colloquial, from English) |
 | Drucker | der | Drucker | printer |
 | Kopierer | der | Kopierer | photocopier |
 | Bildschirm | der | Bildschirme | screen |
 | Tastatur | die | Tastaturen | keyboard |
 | Maus | die | Mäuse | mouse |
 | Papier | das | Papiere | paper |
-| Ordner | der | Ordner | folder, file |
+| Ordner | der | Ordner | folder, file (binder) |
 | Kalender | der | Kalender | calendar, diary |
 | Überstunden | die | (nur Plural) | overtime |
 | Feierabend | der | Feierabende | end of the working day |
-| Urlaub | der | Urlaube | holiday, leave |
+| Urlaub | der | Urlaube | holiday, leave, time off |
 
 | Verb / Wort | English |
 |-------------|---------|

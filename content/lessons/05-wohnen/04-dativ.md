@@ -87,7 +87,7 @@ person usually comes first:
 |------|---------|
 | geben (du gibst, er gibt) | to give |
 | zeigen | to show |
-| schenken | to give as a present |
+| schenken | to give (as a present) |
 | bringen | to bring |
 | erklären | to explain |
 | helfen (+ Dativ) | to help |

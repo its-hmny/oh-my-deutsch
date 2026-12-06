@@ -118,14 +118,14 @@ windig, der Nebel → neblig*.
 | schneien (es schneit) | to snow |
 | scheinen | to shine |
 | donnern / blitzen | to thunder / to flash (lightning) |
-| mitnehmen (er nimmt mit) | to take along |
+| mitnehmen (er nimmt mit) | to take with you, to take along |
 
 | Wort | English |
 |------|---------|
 | sonnig / windig / neblig | sunny / windy / foggy |
 | bewölkt | cloudy |
 | heiß / kühl | hot / cool |
-| schlecht | bad |
+| schlecht | bad, badly |
 | auf dem Land | in the countryside |
 | bis zu … | up to … |
 

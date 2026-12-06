@@ -85,15 +85,16 @@ English *if* and *when* each have two German translations:
 
 | Wort | English |
 |------|---------|
-| wenn | if, when, whenever |
+| wenn | if, when, whenever (conjunction) |
 | ob | whether, if |
 | offen | open |
+| direkt | direct |
 | Weißt du, …? / Wissen Sie, …? | Do you know …? |
 | Können Sie mir sagen, …? | Can you tell me …? |
 
 | Verb | English |
 |------|---------|
-| halten (er hält) | to stop |
+| halten (er hält) | to stop (bus, train) |
 
 ## Übungen
 

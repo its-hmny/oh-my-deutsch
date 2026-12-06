@@ -86,7 +86,7 @@ You pay per **Nacht** or per **Übernachtung**.
 | Durchsage | die | Durchsagen | announcement |
 | Fahrgast | der | Fahrgäste | passenger |
 | ICE | der | ICEs | high-speed train |
-| Rezeption | die | Rezeptionen | reception |
+| Rezeption | die | Rezeptionen | reception (hotel) |
 | Einzelzimmer | das | Einzelzimmer | single room |
 | Doppelzimmer | das | Doppelzimmer | double room |
 | Übernachtung | die | Übernachtungen | overnight stay |
@@ -100,19 +100,18 @@ You pay per **Nacht** or per **Übernachtung**.
 
 | Verb / phrase | English |
 |---------------|---------|
-| einfach / hin und zurück | single / return |
-| direkt | direct |
+| einfach / hin und zurück | single (ticket) / return (ticket) |
 | ausfallen (er fällt aus) | to be cancelled |
 | erreichen | to reach, to make (a train) |
-| reservieren | to book, to reserve |
+| reservieren | to reserve, to book (a table, a room) |
 | auschecken | to check out |
 | funktionieren | to work (machines) |
 | reparieren | to repair |
-| wechseln | to change |
+| wechseln | to change, to swap (money, places) |
 | schicken | to send |
 | jemand (jemanden) | someone |
 | inklusive | included |
-| genau | exactly |
+| genau | exactly, precise |
 | etwas | something |
 | Herzlich willkommen! | Welcome! |
 | gegen acht | around eight |

@@ -89,7 +89,7 @@ article, so they are all *das*:
 | Treppe | die | Treppen | stairs, staircase |
 | Dach | das | Dächer | roof |
 | Wand | die | Wände | wall (inside) |
-| Boden | der | Böden | floor |
+| Boden | der | Böden | floor (ground) |
 
 | Wort | English |
 |------|---------|

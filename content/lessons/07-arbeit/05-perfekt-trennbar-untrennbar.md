@@ -84,7 +84,7 @@ All verbs ending in **-ieren** add only **-t**:
 |------|---------|
 | bezahlen | to pay (for) |
 | verkaufen | to sell |
-| bekommen | to get, receive |
+| bekommen | to get, to receive |
 | vergessen (er vergisst) | to forget |
 | telefonieren | to talk on the phone |
 | reparieren | to repair |

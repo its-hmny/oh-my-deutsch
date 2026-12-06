@@ -81,7 +81,7 @@ Most *sein* verbs are irregular (**-en**). Only a few end in **-t**.
 | fliegen | to fly |
 | reisen | to travel |
 | sterben (er stirbt) | to die |
-| bleiben | to stay, remain |
+| bleiben | to stay, to remain |
 | passieren | to happen |
 | aufwachen | to wake up |
 | einschlafen (er schläft ein) | to fall asleep |
@@ -89,7 +89,7 @@ Most *sein* verbs are irregular (**-en**). Only a few end in **-t**.
 | Wort | English |
 |------|---------|
 | zu Fuß | on foot |
-| schon einmal | ever, before |
+| schon einmal | ever (before now) |
 
 ## Übungen
 

@@ -83,7 +83,7 @@ spell with names, so letters aren't confused on the phone:
 | Anruferin | die | Anruferinnen | caller (woman) |
 | Nachricht | die | Nachrichten | message |
 | Moment | der | Momente | moment |
-| Apparat | der | Apparate | phone, device |
+| Apparat | der | Apparate | device, phone (am Apparat = speaking) |
 
 | Verb / phrase | English |
 |---------------|---------|
@@ -95,7 +95,7 @@ spell with names, so letters aren't confused on the phone:
 | eine Nachricht hinterlassen | to leave a message |
 | ausrichten (ich richte es aus) | to pass on (a message) |
 | buchstabieren | to spell |
-| gerade | right now, at the moment |
+| gerade | right now, at the moment, just |
 | später | later |
 | noch einmal | again, once more |
 | Auf Wiederhören! | Goodbye! (on the phone) |

@@ -102,15 +102,15 @@ More symptoms:
 | Bauchschmerzen | die | (nur Plural) | stomach ache |
 | Halsschmerzen | die | (nur Plural) | sore throat |
 | Rückenschmerzen | die | (nur Plural) | backache |
-| Fieber | das | – | fever, temperature |
+| Fieber | das | – | fever, temperature (illness) |
 
 | Verb / phrase | English |
 |---------------|---------|
 | wehtun (es tut weh) + Dativ | to hurt |
 | Was fehlt Ihnen? | What's wrong (with you)? |
 | Mir ist schlecht. | I feel sick. |
-| untersuchen | to examine |
-| bleiben | to stay |
+| untersuchen | to examine, to investigate |
+| bleiben | to stay, to remain |
 | warten | to wait |
 | krankschreiben (er schreibt krank) | to give a sick note |
 | zum Arzt gehen | to go to the doctor's |

@@ -86,7 +86,7 @@ Both mean "but". **sondern** comes only after a negation (*nicht, kein*) and
 | und | and |
 | oder | or |
 | aber | but |
-| denn | because, since |
+| denn | because, since (verb in position 2) |
 | sondern | but (rather), instead (after a negation) |
 | verdienen | to earn |
 
