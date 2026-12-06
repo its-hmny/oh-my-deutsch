@@ -133,4 +133,4 @@ English *if* and *when* each have two German translations:
 ### Übersetze: Translate into German
 1. Do you know where the station is? (du) → Weißt du, wo der Bahnhof ist?
 2. I don't know if the bus is coming. → Ich weiß nicht, ob der Bus kommt.
-3. If it rains, I take the bus. → Wenn es regnet, nehme ich den Bus. | Wenn es regnet, fahre ich mit dem Bus.
+3. If it rains, I take the bus. → Wenn es regnet, nehme ich den Bus. | Wenn es regnet, fahre ich mit dem Bus. | Ich nehme den Bus, wenn es regnet. | Ich fahre mit dem Bus, wenn es regnet.

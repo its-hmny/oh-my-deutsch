@@ -154,5 +154,5 @@ For some medicines you need a **Rezept** from the doctor; others are
 ### Übersetze: Translate into German
 1. I have a cold. → Ich bin erkältet. | Ich habe eine Erkältung.
 2. Do you have something for a cough? (Sie) → Haben Sie etwas gegen Husten?
-3. Take one tablet a day. (Sie) → Nehmen Sie eine Tablette täglich. | Nehmen Sie täglich eine Tablette. | Nehmen Sie einmal täglich eine Tablette.
+3. Take one tablet a day. (Sie) → Nehmen Sie eine Tablette täglich. | Nehmen Sie täglich eine Tablette. | Nehmen Sie einmal täglich eine Tablette. | Nehmen Sie eine Tablette pro Tag. | Nehmen Sie eine Tablette am Tag. | Nehmen Sie pro Tag eine Tablette.
 4. Get well soon! → Gute Besserung!

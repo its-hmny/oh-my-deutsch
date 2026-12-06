@@ -137,5 +137,5 @@ die E-Mail geschrieben?*
 ### Übersetze: Translate into German
 1. I worked yesterday. → Ich habe gestern gearbeitet. | Gestern habe ich gearbeitet.
 2. What did you do today? (du) → Was hast du heute gemacht?
-3. We ate in the canteen. → Wir haben in der Kantine gegessen.
+3. We ate in the canteen. → Wir haben in der Kantine gegessen. | In der Kantine haben wir gegessen.
 4. Did you read the e-mail? (du) → Hast du die E-Mail gelesen?

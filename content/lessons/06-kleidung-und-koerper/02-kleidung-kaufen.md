@@ -139,7 +139,7 @@ summary = "Ask for a size and a colour, try something on, and pay in a clothes s
 ### Ordne: Put the words in order
 1. anprobieren / ich / das Kleid / kann → Kann ich das Kleid anprobieren?
 2. Sie / die Hose / auch / haben / in Schwarz → Haben Sie die Hose auch in Schwarz?
-3. mit Karte / ich / zahlen / möchte → Ich möchte mit Karte zahlen.
+3. mit Karte / ich / zahlen / möchte → Ich möchte mit Karte zahlen. | Mit Karte möchte ich zahlen.
 
 ### Übersetze: Translate into German
 1. I'm looking for a coat. → Ich suche einen Mantel.

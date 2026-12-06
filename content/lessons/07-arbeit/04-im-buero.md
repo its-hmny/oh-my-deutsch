@@ -18,7 +18,7 @@ summary = "People, things and routines at work: colleagues, meetings, the printe
 | der Kunde | die Kundin | customer, client |
 
 > **Tipp:** *der Kollege* and *der Kunde* add **-n** in every case except the
-> Nominativ: *Ich frage **den Kollegen**. Ich helfe **dem Kunden**.*
+> Nominativ singular: *Ich frage **den Kollegen**. Ich helfe **dem Kunden**.*
 
 ### Die Dinge – the things on and around your desk
 
@@ -134,7 +134,7 @@ summary = "People, things and routines at work: colleagues, meetings, the printe
 1. Zuerst hat sie eine Besprechung. → falsch
 2. Mit wem isst sie mittags? → mit der Chefin / **mit den Kollegen** / mit dem Kunden
 3. Gestern hat sie Überstunden gemacht. → richtig
-4. Wann macht sie heute Feierabend? → um fünf | um fünf Uhr | um 5
+4. Wann macht sie heute Feierabend? → um fünf | um fünf Uhr | um 5 | um 5 Uhr | um 17 Uhr | fünf
 
 ### Übersetze: Translate into German
 1. The printer is broken. → Der Drucker ist kaputt.

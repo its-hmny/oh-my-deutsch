@@ -37,7 +37,7 @@ Clothes are objects, so after *tragen* they are in the **Akkusativ**:
 > Jeans.* The plural is also *Jeans*. *Die Hose* works the same way: one
 > pair of trousers = **eine** Hose.
 
-> **Merke:** Viele Kleidungsstücke kommen im Paar: **die Schuhe, die Socken,
+> **Merke:** Viele Kleidungsstücke gibt es als Paar: **die Schuhe, die Socken,
 > die Handschuhe, die Stiefel**. Learn these in the plural.
 
 ### Wie ist die Kleidung? – describing clothes

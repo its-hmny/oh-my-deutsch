@@ -133,6 +133,6 @@ The inseparable ones are never words on their own.
 4. Sie holt die Kinder ab. (Perfekt) → Sie hat die Kinder abgeholt.
 
 ### Übersetze: Translate into German
-1. I don't understand that. → Ich verstehe das nicht.
+1. I don't understand that. → Ich verstehe das nicht. | Das verstehe ich nicht.
 2. I overslept. → Ich habe verschlafen.
 3. Can you recommend a restaurant? (Sie) → Können Sie ein Restaurant empfehlen? | Können Sie mir ein Restaurant empfehlen?

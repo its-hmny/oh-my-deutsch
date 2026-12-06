@@ -95,7 +95,7 @@ Both mean "but". **sondern** comes only after a negation (*nicht, kein*) and
 ### Auswahl: aber or sondern?
 1. Ich bin nicht Ärztin, ___ Krankenpflegerin. → aber / **sondern**
 2. Das Büro ist klein, ___ sehr hell. → **aber** / sondern
-3. Wir haben kein Meeting, ___ eine Besprechung. → aber / **sondern**
+3. Ich habe heute keine Besprechung, ___ einen Termin. → aber / **sondern**
 4. Er hat kein Auto, ___ er fährt gern Fahrrad. → **aber** / sondern
 5. Die Chefin kommt nicht heute, ___ am Montag. → aber / **sondern**
 
@@ -108,7 +108,7 @@ Both mean "but". **sondern** comes only after a negation (*nicht, kein*) and
 
 ### Ordne: Put the words in order
 1. ich / nach Hause / gehe / denn / müde / bin / ich → Ich gehe nach Hause, denn ich bin müde.
-2. ich / heute / arbeite / aber / morgen / habe / ich / frei → Ich arbeite heute, aber morgen habe ich frei. | Heute arbeite ich, aber morgen habe ich frei. | Ich arbeite heute, aber ich habe morgen frei.
+2. ich / heute / arbeite / aber / morgen / habe / ich / frei → Ich arbeite heute, aber morgen habe ich frei. | Heute arbeite ich, aber morgen habe ich frei. | Ich arbeite heute, aber ich habe morgen frei. | Heute arbeite ich, aber ich habe morgen frei.
 3. telefonierst / du / oder / du / schreibst / eine E-Mail → Telefonierst du oder schreibst du eine E-Mail?
 
 ### Umformen: Join the two sentences

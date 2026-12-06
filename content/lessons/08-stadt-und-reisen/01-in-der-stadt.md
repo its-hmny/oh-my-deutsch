@@ -169,4 +169,4 @@ For now, two patterns are enough:
 1. Go straight on. (Sie) → Gehen Sie geradeaus.
 2. Turn left at the traffic light. (Sie) → Biegen Sie an der Ampel links ab.
 3. Where is the post office? → Wo ist die Post?
-4. The flat is on the second floor. → Die Wohnung ist im zweiten Stock.
+4. The flat is on the second floor. → Die Wohnung ist im zweiten Stock. | Die Wohnung ist im 2. Stock.

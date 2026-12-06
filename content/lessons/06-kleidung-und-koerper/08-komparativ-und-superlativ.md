@@ -122,4 +122,4 @@ Jeans. Am **liebsten** trage ich Kleider.*
 1. My sister is taller than me. → Meine Schwester ist größer als ich.
 2. The coat is as expensive as the suit. → Der Mantel ist so teuer wie der Anzug.
 3. The boots are the warmest. → Die Stiefel sind am wärmsten.
-4. Which jacket do you like best? (du) → Welche Jacke gefällt dir am besten?
+4. Which jacket do you like best? (du) → Welche Jacke gefällt dir am besten? | Welche Jacke magst du am liebsten?

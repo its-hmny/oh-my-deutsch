@@ -140,7 +140,7 @@ spell with names, so letters aren't confused on the phone:
 5. Um wie viel Uhr ist der Termin jetzt? → um zehn | um zehn Uhr | um 10 | um 10 Uhr
 
 ### Ordne: Put the words in order
-1. Frau Kraus / bitte / sprechen / kann / ich → Kann ich bitte Frau Kraus sprechen?
+1. Frau Kraus / bitte / sprechen / kann / ich → Kann ich bitte Frau Kraus sprechen? | Kann ich Frau Kraus bitte sprechen?
 2. Zeit / am Dienstag / Sie / hätten → Hätten Sie am Dienstag Zeit?
 3. mich / zurückrufen / Sie / können → Können Sie mich zurückrufen?
 

@@ -121,7 +121,7 @@ help: ***Soll** ich das Fenster aufmachen?* – Shall I open the window?
 3. Shall I open the window? → **Soll ich das Fenster aufmachen?** / Darf ich das Fenster aufmachen?
 
 ### Ordne: Put the words in order
-1. muss / die Küche / ich / aufräumen → Ich muss die Küche aufräumen.
+1. muss / die Küche / ich / aufräumen → Ich muss die Küche aufräumen. | Die Küche muss ich aufräumen.
 2. man / hier / darf / nicht / rauchen → Hier darf man nicht rauchen. | Man darf hier nicht rauchen.
 3. früh / wir / aufstehen / müssen / morgen → Morgen müssen wir früh aufstehen. | Wir müssen morgen früh aufstehen.
 

@@ -88,7 +88,7 @@ Learn *Wem gehört …?* ("Who does … belong to?") as a fixed question for now
 4. Wo sind ___ Möbel? (dein) → deine
 5. Herr Klein, ist das ___ Fahrrad? (Ihr) → Ihr
 6. Die Kinder suchen ___ Katze. (ihr) → ihre
-7. Habt ihr ___ Schlüssel? (euer) → euren
+7. Habt ihr ___ Schlüssel? (euer) → euren | eure
 
 ### Umformen: Rewrite with the possessive
 1. Das ist ein Sofa. (ich) → Das ist mein Sofa.

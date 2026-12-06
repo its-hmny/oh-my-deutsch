@@ -26,7 +26,7 @@ Some forms also get an **umlaut**:
 |------|------|---------|
 | der **A**rzt | die **Ä**rzt**in** | doctor |
 | der K**o**ch | die K**ö**ch**in** | cook, chef |
-| der **A**nwalt | die **A**nwält**in** | lawyer |
+| der Anw**a**lt | die Anw**ä**lt**in** | lawyer |
 
 And a few jobs ending in **-mann** change to **-frau**: *der Kaufmann – die
 Kauffrau* (businessman / businesswoman), plural *Kaufleute*.
@@ -157,4 +157,4 @@ student.) – *Ich bin **Rentner** / **Rentnerin**.* (I'm retired.) – *Ich bin
 1. I'm a teacher. (woman) → Ich bin Lehrerin.
 2. My brother is a doctor. → Mein Bruder ist Arzt.
 3. She works as a nurse. → Sie arbeitet als Krankenpflegerin.
-4. What do you do? (Sie) → Was sind Sie von Beruf?
+4. What do you do? (Sie) → Was sind Sie von Beruf? | Als was arbeiten Sie?

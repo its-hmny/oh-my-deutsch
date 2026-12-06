@@ -31,7 +31,7 @@ Use *es gibt* and *brauchen* with the Akkusativ, so *der* becomes *einen* /
 | German | English |
 |--------|---------|
 | Es gibt ein Sofa und einen Sessel. | There's a sofa and an armchair. |
-| Es gibt noch keinen Schrank. | There's no wardrobe yet. |
+| Es gibt noch keinen Schrank. | There's no cupboard yet. |
 | Wir brauchen noch einen Teppich. | We still need a rug. |
 | Das Bett ist schon da. | The bed is already here. |
 

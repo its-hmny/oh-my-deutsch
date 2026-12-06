@@ -132,7 +132,7 @@ article, so they are all *das*:
 1. Die Wohnung hat zwei Zimmer. → falsch
 2. Die Küche ist → groß / **hell** / dunkel
 3. Es gibt einen Garten. → falsch
-4. Was gibt es? → einen Balkon | ein Balkon | Balkon
+4. Was gibt es? → einen Balkon | ein Balkon | Balkon | Es gibt einen Balkon.
 5. Das Schlafzimmer ist laut. → falsch
 
 ### Übersetze: Translate into German

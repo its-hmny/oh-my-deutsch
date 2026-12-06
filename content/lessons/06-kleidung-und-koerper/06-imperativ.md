@@ -118,7 +118,7 @@ Add **bitte**, **mal** or **doch** to sound softer:
 3. mit / einen Schal / nimm → Nimm einen Schal mit!
 
 ### Übersetze: Translate into German
-1. Put on your shoes! (du) → Zieh deine Schuhe an! | Zieh die Schuhe an! | Ziehe deine Schuhe an!
+1. Put on your shoes! (du) → Zieh deine Schuhe an! | Zieh die Schuhe an! | Ziehe deine Schuhe an! | Ziehe die Schuhe an!
 2. Stay at home! (Sie) → Bleiben Sie zu Hause!
 3. Please take out the rubbish! (ihr) → Bringt bitte den Müll raus! | Bitte bringt den Müll raus! | Bringt den Müll bitte raus!
 4. Don't eat so fast! (du) → Iss nicht so schnell!

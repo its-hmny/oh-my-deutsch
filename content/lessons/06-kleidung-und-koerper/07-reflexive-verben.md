@@ -131,7 +131,7 @@ Ich ziehe **mir** eine Jacke an.*
 3. Ihr zieht euch an. (Imperativ) → Zieht euch an!
 
 ### Übersetze: Translate into German
-1. I don't feel well. → Ich fühle mich nicht gut.
+1. I don't feel well. → Ich fühle mich nicht gut. | Mir geht es nicht gut. | Es geht mir nicht gut.
 2. He's getting dressed. → Er zieht sich an.
 3. We have to hurry. → Wir müssen uns beeilen.
 4. I'm washing my hands. → Ich wasche mir die Hände.

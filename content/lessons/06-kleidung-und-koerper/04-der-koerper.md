@@ -80,7 +80,7 @@ Use *sein* + adjective, without endings: *Ihre Haare **sind** blond.*
 | Meine Füße sind kalt. | My feet are cold. |
 | Im Winter trage ich eine Mütze auf dem Kopf. | In winter I wear a hat on my head. |
 | Seine Augen sind blau und seine Haare sind blond. | His eyes are blue and his hair is blond. |
-| Ich putze jeden Tag die Zähne. | I brush my teeth every day. |
+| Ich putze mir jeden Tag die Zähne. | I brush my teeth every day. |
 | Der Schal ist warm am Hals. | The scarf is warm on the neck. |
 | Meine Tochter ist schon groß, sie ist sehr schlank. | My daughter is already tall, she's very slim. |
 | Mein Opa hat einen Bart. | My grandpa has a beard. |
@@ -140,7 +140,7 @@ Use *sein* + adjective, without endings: *Ihre Haare **sind** blond.*
 1. Ich habe zwei ___. (die Hand) → Hände
 2. Wir haben zehn ___. (der Finger) → Finger
 3. Meine ___ sind kalt. (der Fuß) → Füße
-4. Das Kind putzt die ___. (der Zahn) → Zähne
+4. Das Baby hat schon zwei ___. (der Zahn) → Zähne
 5. Ich habe zwei ___ und zwei Ohren. (das Auge) → Augen
 
 ### Lücke: Where do you wear it?

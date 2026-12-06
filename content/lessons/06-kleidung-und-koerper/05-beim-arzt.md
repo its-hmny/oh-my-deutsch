@@ -157,7 +157,7 @@ More symptoms:
 
 1. Herr Klein hat Bauchschmerzen. → falsch
 2. Seit wann hat er Fieber? → **seit gestern** / seit Montag / seit Freitag
-3. Wann ist der Termin? → um halb zwölf | um 11:30 | halb zwölf
+3. Wann ist der Termin? → um halb zwölf | um 11:30 | halb zwölf | 11:30 | um 11:30 Uhr
 4. Herr Klein hat seine Versichertenkarte dabei. → richtig
 
 ### Übersetze: Translate into German

@@ -22,8 +22,8 @@ The same nine prepositions take the **Akkusativ** when they answer **Wohin?**
 > **Merke:** Wo? → Dativ (*dem, der, dem, den*). Wohin? → Akkusativ (*den,
 > die, das, die*).
 
-Only masculine and plural look different from the Nominativ, so most of the
-work is *der → den* and *das → das*: **in das → ins**, **an das → ans**.
+Only the masculine changes (*der → den*); *die, das, die* stay the same.
+Short forms: **in das → ins**, **an das → ans**.
 
 ### Verb pairs: put vs. be
 

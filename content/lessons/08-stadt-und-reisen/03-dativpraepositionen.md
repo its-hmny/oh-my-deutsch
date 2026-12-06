@@ -132,6 +132,6 @@ Remember the Dativ plural **-n**: *drei Jahre → seit drei Jahre**n***.
 
 ### Übersetze: Translate into German
 1. I'm going home. → Ich gehe nach Hause. | Ich fahre nach Hause.
-2. She has been waiting for twenty minutes. → Sie wartet seit zwanzig Minuten.
+2. She has been waiting for twenty minutes. → Sie wartet seit zwanzig Minuten. | Sie wartet schon seit zwanzig Minuten. | Sie wartet schon zwanzig Minuten.
 3. We're going to the station by bus. → Wir fahren mit dem Bus zum Bahnhof. | Wir fahren zum Bahnhof mit dem Bus.
 4. Everyone except me is going. → Alle außer mir gehen. | Alle außer mir fahren. | Alle außer mir kommen.

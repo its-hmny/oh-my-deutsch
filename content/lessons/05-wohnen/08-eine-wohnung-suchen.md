@@ -135,7 +135,7 @@ A room in a WG is a *WG-Zimmer*.
 ### Ordne: Put the words in order
 1. hoch / die Miete / wie / ist → Wie hoch ist die Miete?
 2. ansehen / ich / wann / die Wohnung / kann → Wann kann ich die Wohnung ansehen?
-3. mir / die Wohnung / gefällt → Die Wohnung gefällt mir.
+3. mir / die Wohnung / gefällt → Die Wohnung gefällt mir. | Mir gefällt die Wohnung.
 
 ### Übersetze: Translate into German
 1. Is the flat still available? → Ist die Wohnung noch frei?
