@@ -64,8 +64,8 @@ Minus**.
 | Ich hätte gern 50 Euro in Münzen. | Gern. Hier, bitte. |
 | Meine Karte ist weg. | Wir sperren die Karte sofort. |
 
-> **Tipp:** *Ich hätte gern …* is a polite way to say *Ich möchte …*. Learn
-> it as a fixed phrase for now; you'll see why it looks like that in lesson 6.
+> **Tipp:** You know *Ich hätte gern …* from the café (Unit 04): it's a polite
+> way to say *Ich möchte …*. You'll see why it looks like that in lesson 6.
 
 ## Beispiele
 
@@ -117,18 +117,18 @@ Minus**.
 | überweisen (hat überwiesen) | to transfer |
 | verdienen | to earn |
 | ausgeben (gibt aus, hat ausgegeben) | to spend |
-| leihen (hat geliehen) | to lend; *sich etwas leihen* = to borrow |
+| leihen (hat geliehen) | to lend |
+| sich etwas leihen (hat sich geliehen) | to borrow |
 | zurückzahlen | to pay back |
-| wechseln | to change (money) |
+| wechseln | to change, to swap (money, places) |
 | sperren | to block |
 
 | Wort | English |
 |------|---------|
 | bar | in cash |
-| kostenlos | free of charge |
+| kostenlos | free (of charge) |
 | im Minus | overdrawn |
 | per Post | by post |
-| Ich hätte gern … | I'd like … |
 
 ## Übungen
 

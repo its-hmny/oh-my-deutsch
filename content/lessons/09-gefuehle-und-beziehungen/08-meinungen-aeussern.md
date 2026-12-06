@@ -74,18 +74,17 @@ summary = "Ask for an opinion, give your own, and agree or disagree politely."
 | Wort | Artikel | Plural | English |
 |------|---------|--------|---------|
 | Meinung | die | Meinungen | opinion |
-| Idee | die | Ideen | idea |
 | Ehrlichkeit | die | – | honesty |
 | Eifersucht | die | – | jealousy |
 
 | Ausdruck | English |
 |----------|---------|
-| meinen | to think, to mean |
+| meinen | to mean, to think (an opinion) |
 | halten von + Dat. (du hältst, er hält) | to think of |
 | meiner Meinung nach | in my opinion |
 | der Meinung sein, dass … | to be of the opinion that |
 | deiner Meinung sein (oder Ihrer Meinung sein) | to agree with you |
-| anderer Meinung sein | to disagree |
+| anderer Meinung sein | to disagree (to be of another opinion) |
 | recht haben | to be right |
 | Das stimmt. | That's true. |
 | dafür sein / dagegen sein | to be for it / to be against it |

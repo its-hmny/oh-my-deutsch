@@ -94,11 +94,11 @@ Zu einem Fest **lädt** man Gäste **ein**. Die Gäste **bringen** Geschenke
 | Ehefrau | die | Ehefrauen | wife |
 | Hochzeit | die | Hochzeiten | wedding |
 | Fest | das | Feste | celebration, festival |
-| Feier | die | Feiern | party, celebration |
+| Feier | die | Feiern | celebration, party (formal) |
 | Party | die | Partys | party |
 | Einladung | die | Einladungen | invitation |
-| Gast | der | Gäste | guest |
-| Geschenk | das | Geschenke | present |
+| Gast | der | Gäste | guest, customer |
+| Geschenk | das | Geschenke | present, gift |
 | Weihnachten | das | Weihnachten | Christmas |
 | Ostern | das | Ostern | Easter |
 | Silvester | das | Silvester | New Year's Eve |
@@ -126,6 +126,7 @@ Zu einem Fest **lädt** man Gäste **ein**. Die Gäste **bringen** Geschenke
 | verheiratet | married |
 | getrennt | separated |
 | geschieden | divorced |
+| sofort | immediately, straight away |
 | Alles Gute (zum Geburtstag)! | All the best / Happy birthday! |
 | Frohe Weihnachten! / Frohe Ostern! | Merry Christmas! / Happy Easter! |
 | Guten Rutsch! | Happy New Year! (said before 1 January) |
@@ -155,13 +156,13 @@ Zu einem Fest **lädt** man Gäste **ein**. Die Gäste **bringen** Geschenke
 5. Ich ___ meine Freunde zum Essen ___. (einladen) → habe, eingeladen
 
 ### Lesen: Read the text and answer
-> Anna und Jonas haben sich vor fünf Jahren an der Uni kennengelernt. Zuerst
+> Anna und Jonas haben sich vor fünf Jahren an der Universität kennengelernt. Zuerst
 > waren sie nur gute Freunde. Ein Jahr später haben sie sich verliebt, und
 > nach drei Jahren sind sie zusammengezogen. Sie streiten sich manchmal, aber
 > sie sind sehr glücklich. Letzten Sommer haben sie sich verlobt. Im Juni
 > feiern sie ihre Hochzeit, und sie laden fast hundert Gäste ein.
 
-1. Anna und Jonas haben sich an der Uni kennengelernt. → richtig
+1. Anna und Jonas haben sich an der Universität kennengelernt. → richtig
 2. Sie haben sich sofort verliebt. → falsch
 3. Sie wohnen zusammen. → richtig
 4. Anna und Jonas sind verheiratet. → falsch

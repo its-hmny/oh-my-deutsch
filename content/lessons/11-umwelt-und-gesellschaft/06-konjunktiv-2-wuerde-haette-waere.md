@@ -95,6 +95,7 @@ ich reich wäre.*
 | Konjunktiv | der | Konjunktive | subjunctive |
 | Stelle | die | Stellen | place, position |
 | Ratschlag | der | Ratschläge | piece of advice |
+| Leben | das | Leben | life |
 
 | Wort | English |
 |------|---------|
@@ -107,7 +108,7 @@ ich reich wäre.*
 | reparieren lassen | to have something repaired |
 | prüfen | to check |
 | reich | rich |
-| auf dem Land | in the country(side) |
+| auf dem Land | in the countryside |
 
 ## Übungen
 

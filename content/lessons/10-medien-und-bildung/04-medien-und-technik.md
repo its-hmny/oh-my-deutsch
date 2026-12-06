@@ -117,7 +117,7 @@ Mit den Ausdrücken aus Einheit 9 sagst du deine Meinung:
 | Kopfhörer | der | Kopfhörer | headphones |
 | Internet | das | – | internet |
 | Website | die | Websites | website |
-| Webseite | die | Webseiten | website, web page |
+| Webseite | die | Webseiten | web page (also: website) |
 | App | die | Apps | app |
 | Datei | die | Dateien | file |
 | Link | der | Links | link |
@@ -156,7 +156,7 @@ Mit den Ausdrücken aus Einheit 9 sagst du deine Meinung:
 | aufladen (lädt auf, hat aufgeladen) | to charge |
 | herunterladen (lädt herunter, hat heruntergeladen) | to download |
 | hochladen (lädt hoch, hat hochgeladen) | to upload |
-| speichern | to save |
+| speichern | to save (a file) |
 | löschen | to delete |
 | sich anmelden / sich abmelden | to log in / to log out |
 | klicken auf (+ Akk) | to click on |

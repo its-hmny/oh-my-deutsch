@@ -43,7 +43,7 @@ Mit dem Konjunktiv II klingt eine Bitte viel höflicher:
 | Haben Sie kurz Zeit? | **Hätten** Sie kurz Zeit? |
 | Ist es möglich, online zu bezahlen? | **Wäre** es möglich, online zu bezahlen? |
 
-> **Tipp:** Now you see why *Ich hätte gern …* (lesson 5) is so polite: it's
+> **Tipp:** Now you see why *Ich hätte gern …* (Unit 04, lesson 5) is so polite: it's
 > the Konjunktiv II of *haben*. *Ich möchte …* and *Ich würde gern …* are
 > polite too.
 
@@ -90,8 +90,9 @@ Mit dem Konjunktiv II klingt eine Bitte viel höflicher:
 
 | Wort | English |
 |------|---------|
-| könnte / müsste / dürfte / sollte | could / would have to / might, may / should |
+| könnte / müsste / dürfte / sollte | could (would be able to) / would have to / might, may / should |
 | höflich | polite |
+| möglich | possible |
 | Ich wünschte, … | I wish … |
 | Wenn … nur …! | If only …! |
 | runterdrehen | to turn down |

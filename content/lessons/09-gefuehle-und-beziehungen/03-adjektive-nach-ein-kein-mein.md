@@ -71,6 +71,7 @@ The possessives and *kein* take exactly the same endings as *ein*:
 | Mensch | der | Menschen | person, human being |
 | Laune | die | Launen | mood |
 | Problem | das | Probleme | problem |
+| Idee | die | Ideen | idea |
 
 | Wort | English |
 |------|---------|

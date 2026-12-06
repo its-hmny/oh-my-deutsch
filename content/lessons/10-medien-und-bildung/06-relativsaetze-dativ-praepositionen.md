@@ -91,7 +91,7 @@ Bei Orten kann man **in + Dativ** oder einfach **wo** benutzen:
 
 | Wort | English |
 |------|---------|
-| denen | to whom, with whom … (dative plural relative pronoun) |
+| denen | (dative plural relative pronoun: to whom, with whom) |
 | wo | where (also in relative clauses for places) |
 | an der Uni studieren | to study at university |
 | fair | fair |
@@ -104,7 +104,7 @@ Bei Orten kann man **in + Dativ** oder einfach **wo** benutzen:
 3. Das Kind, ___ das Tablet gehört, weint. → das / **dem** / den
 4. Die Schüler, ___ der Kurs gefällt, lernen viel. → die / den / **denen**
 5. Der Freund, mit ___ ich studiere, kommt aus Spanien. → den / **dem** / der
-6. Die Prüfung, auf ___ ich mich vorbereite, ist schwer. → **die** / der / den
+6. Die Prüfung, auf ___ ich mich vorbereite, ist schwer (difficult). → **die** / der / den
 
 ### Lücke: Fill in the relative pronoun
 1. Das ist die Firma, für ___ ich arbeite. → die

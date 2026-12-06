@@ -96,7 +96,7 @@ Subjekt **anders**, nimmt man **damit** + Nebensatz (Verb am Ende):
 
 | Wort | Artikel | Plural | English |
 |------|---------|--------|---------|
-| Lust | die | – | desire, wish |
+| Lust | die | – | desire, wish (Lust haben = to feel like) |
 | Radweg | der | Radwege | cycle path |
 | Stromrechnung | die | Stromrechnungen | electricity bill |
 | Infinitivsatz | der | Infinitivsätze | infinitive clause |
@@ -105,7 +105,7 @@ Subjekt **anders**, nimmt man **damit** + Nebensatz (Verb am Ende):
 |------|---------|
 | versuchen | to try |
 | vergessen (vergisst, hat vergessen) | to forget |
-| anfangen (fängt an, hat angefangen) | to begin |
+| anfangen (fängt an, hat angefangen) | to begin, to start |
 | aufhören | to stop |
 | vorhaben (hat vor, hat vorgehabt) | to plan, to intend |
 | versprechen (verspricht, hat versprochen) | to promise |

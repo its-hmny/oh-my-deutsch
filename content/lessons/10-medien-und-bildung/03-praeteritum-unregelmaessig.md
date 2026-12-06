@@ -128,6 +128,8 @@ Unterschied ist: **Sprechen** oder **Schreiben**?
 | nennen (nannte, hat genannt) | to name, to call |
 | am Anfang | at the beginning |
 | zuerst | first, at first |
+| schwierig | difficult |
+| wenig | little, not much |
 
 ## Übungen
 

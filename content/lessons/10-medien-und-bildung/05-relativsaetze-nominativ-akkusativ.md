@@ -95,7 +95,7 @@ both sides**:
 |------|---------|
 | benutzen | to use |
 | spannend | exciting |
-| gerade | at the moment, right now |
+| gerade | right now, at the moment, just |
 | schenken | to give (as a present) |
 
 ## Übungen

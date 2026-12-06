@@ -80,7 +80,7 @@ all the time:
 |------|---------|
 | einige | some, a few |
 | ein paar | a couple of, a few |
-| herzlich | warm, heartfelt |
+| herzlich | warm (greetings), heartfelt |
 | wünschen | to wish |
 | Vielen Dank! | Thanks a lot! |
 

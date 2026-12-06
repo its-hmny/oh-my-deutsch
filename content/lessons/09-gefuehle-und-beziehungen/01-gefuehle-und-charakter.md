@@ -114,7 +114,7 @@ Viele Adjektive haben ein Gegenteil mit **un-**:
 | freundlich / unfreundlich | friendly / unfriendly |
 | höflich / unhöflich | polite / rude |
 | ehrlich | honest |
-| geduldig / ungeduldig | patient / impatient |
+| geduldig / ungeduldig | patient (adjective) / impatient |
 | sympathisch | likeable, nice |
 | zuverlässig | reliable |
 | fleißig / faul | hard-working / lazy |

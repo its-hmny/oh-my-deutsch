@@ -112,11 +112,11 @@ in der Ausbildung heißt **der/die Azubi** (Auszubildende).
 | Schüler | der | Schüler | pupil (male) |
 | Schülerin | die | Schülerinnen | pupil (female) |
 | Lehrerin | die | Lehrerinnen | teacher (female) |
-| Klasse | die | Klassen | class; year, grade |
+| Klasse | die | Klassen | class; year, grade (at school) |
 | Stunde | die | Stunden | lesson; hour |
-| Fach | das | Fächer | subject |
+| Fach | das | Fächer | subject (school) |
 | Lieblingsfach | das | Lieblingsfächer | favourite subject |
-| Stundenplan | der | Stundenpläne | timetable |
+| Stundenplan | der | Stundenpläne | timetable (school) |
 | Hausaufgaben | die | (nur Plural) | homework |
 | Note | die | Noten | grade, mark |
 | Zeugnis | das | Zeugnisse | school report |
@@ -127,7 +127,7 @@ in der Ausbildung heißt **der/die Azubi** (Auszubildende).
 | Vorlesung | die | Vorlesungen | lecture |
 | Seminar | das | Seminare | seminar |
 | Semester | das | Semester | semester, term |
-| Abschluss | der | Abschlüsse | degree, qualification |
+| Abschluss | der | Abschlüsse | degree, qualification (school, university) |
 | Ausbildung | die | Ausbildungen | vocational training |
 | Azubi | der | Azubis | trainee, apprentice (male) |
 | Azubi | die | Azubis | trainee, apprentice (female) |
@@ -142,13 +142,13 @@ in der Ausbildung heißt **der/die Azubi** (Auszubildende).
 | Erdkunde | die | – | geography |
 | Kunst | die | Künste | art |
 | Informatik | die | – | computer science |
-| Medizin | die | – | medicine |
+| Medizin | die | – | medicine (the subject) |
 | Elektriker | der | Elektriker | electrician |
 | Mechaniker | der | Mechaniker | mechanic |
+| Jugendliche | die | (nur Plural) | young people, teenagers |
 
 | Wort | English |
 |------|---------|
-| die Jugendlichen | young people, teenagers |
 | in der Praxis | in practice, on the job |
 
 | Verb | English |

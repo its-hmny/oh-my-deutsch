@@ -96,7 +96,7 @@ kommt ein **e** dazu. So kann man es besser sprechen:
 | Grammatik | die | – | grammar |
 | Dorf | das | Dörfer | village |
 | Bauernhof | der | Bauernhöfe | farm |
-| Raum | der | Räume | room |
+| Raum | der | Räume | room (space) |
 | Tischler | der | Tischler | carpenter |
 
 | Wort | English |
@@ -106,6 +106,8 @@ kommt ein **e** dazu. So kann man es besser sprechen:
 | rechnen | to calculate, to do sums |
 | nebenbei | on the side |
 | leise | quiet(ly) |
+| früher | in the past, formerly |
+| leben | to live, to be alive |
 | aufhören mit (+ Dat) | to stop (doing) |
 
 ## Übungen

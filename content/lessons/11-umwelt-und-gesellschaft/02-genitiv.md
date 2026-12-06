@@ -119,7 +119,7 @@ Sprechen benutzt man oft **von + Dativ**:
 | Dach | das | Dächer | roof |
 | Motor | der | Motoren | engine |
 | Lösung | die | Lösungen | solution |
-| Hälfte | die | Hälften | half |
+| Hälfte | die | Hälften | half (noun) |
 | Ende | das | Enden | end |
 | Zukunft | die | – | future |
 

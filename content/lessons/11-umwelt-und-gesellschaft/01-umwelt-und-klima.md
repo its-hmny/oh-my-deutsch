@@ -123,7 +123,7 @@ kauf keine **Plastiktüte**.
 |------|---------|
 | trennen | to separate, to sort |
 | recyceln (hat recycelt) | to recycle |
-| sparen | to save |
+| sparen | to save (money) |
 | verschwenden | to waste |
 | ausschalten / anlassen | to switch off / to leave on |
 | heizen | to heat |
@@ -134,7 +134,7 @@ kauf keine **Plastiktüte**.
 
 | Wort | English |
 |------|---------|
-| umweltfreundlich | environmentally friendly, green |
+| umweltfreundlich | environmentally friendly, green (eco) |
 | umweltschädlich | harmful to the environment |
 | erneuerbar | renewable |
 | leer | empty |

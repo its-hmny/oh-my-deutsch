@@ -99,17 +99,18 @@ Nach **nachdem** ist die Aktion schon **fertig**. Deshalb steht sie oft im
 | Wort | English |
 |------|---------|
 | als | when (once in the past) |
-| wenn | when, whenever; if |
+| wenn | if, when, whenever (conjunction) |
 | während | while |
 | bevor | before |
 | nachdem | after |
 | gleichzeitig | at the same time |
-| fertig | finished, done |
+| fertig | ready, finished, done |
 | zu Ende sein | to be over |
 | immer wieder | again and again |
 | mitschreiben (schreibt mit) | to take notes |
 | feiern | to celebrate |
 | niemand | nobody |
+| selbst | myself, yourself, herself (for emphasis) |
 | aus dem Fenster sehen | to look out of the window |
 
 ## Übungen

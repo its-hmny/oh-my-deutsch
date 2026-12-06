@@ -80,7 +80,7 @@ Präposition steht danach nur ein Nomen im Genitiv:
 |------|---------|--------|---------|
 | Streik | der | Streiks | strike |
 | Stau | der | Staus | traffic jam |
-| Kälte | die | – | cold |
+| Kälte | die | – | the cold, coldness |
 | Krankheit | die | Krankheiten | illness |
 | E-Bike | das | E-Bikes | e-bike |
 | Pause | die | Pausen | break |

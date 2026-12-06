@@ -79,7 +79,7 @@ nach einer **Person**, sagt man **Präposition + wen/wem**:
 | Verb | English |
 |------|---------|
 | warten auf + Akk. | to wait for |
-| denken an + Akk. | to think of / about |
+| denken an + Akk. | to think of, to think about |
 | sich erinnern an + Akk. | to remember |
 | sich freuen auf + Akk. | to look forward to |
 | sich freuen über + Akk. | to be pleased about |
@@ -88,7 +88,7 @@ nach einer **Person**, sagt man **Präposition + wen/wem**:
 | sich kümmern um + Akk. | to look after, to take care of |
 | sprechen über + Akk. | to talk about |
 | sprechen mit + Dat. | to talk to |
-| träumen von + Dat. | to dream of / about |
+| träumen von + Dat. | to dream of, to dream about |
 | Angst haben vor + Dat. | to be afraid of |
 | stolz sein auf + Akk. | to be proud of |
 
