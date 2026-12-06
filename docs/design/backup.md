@@ -29,7 +29,7 @@ it falls back to fresh sessions seeded with the last turns, as
 | --- | --- |
 | Automatic backups | **None** (owner decision). The learner backs up by hand. The only copies the app makes on its own are the safety copies before a restore. |
 | Commands | *Back Up Now…* and *Restore from Backup…*, in a new **File** menu (between the app menu and Edit) and on *Settings › Data*. Progress stays information-only ([stats.md](stats.md)). |
-| Settings | A **Settings** section at the bottom of the sidebar, opened with ⌘, (*Oh My Deutsch › Settings…*), the usual Mac shortcut. It's a pane in the main window, not a separate window (owner decision). Pages: **Data** and **Voice**, built with GPUI Kit's `Settings`. |
+| Settings | A **Settings** section at the bottom of the sidebar, opened with ⌘, (*Oh My Deutsch › Settings…*), the usual Mac shortcut. It's a pane in the main window, not a separate window (owner decision). Two tabs, **Data** and **Voice**, under a *Settings* title like Progress's tabs. |
 | Format | **SQLite only** (owner decision): a backup is a `.db` file, the same format as `progress.db`, and Restore reads it. No JSON or CSV export. |
 | Making a copy | `VACUUM INTO`: a consistent, compacted copy of the live database, never a raw copy of the open file. |
 | Restoring | SQLite's online backup API copies the backup into the open connection (rusqlite's `backup` feature, agreed with the owner). No open file is renamed or overwritten, which Windows forbids. |
@@ -90,9 +90,12 @@ the file is where the learner put it.
 ## Settings
 
 The owner saw a separate Settings window and a Backup tab in Progress as
-previews, and chose a section in the main window. Each page is one untitled
-group: the owner found group headings redundant, both on the page and as
-sub-entries under the page in the settings sidebar.
+previews, and chose a section in the main window. GPUI Kit's `Settings`
+component was tried first; its own search field and page list made a second
+sidebar for only two pages, so the pane is a *Settings* title and two
+underlined tabs instead, like Progress. Each tab is one list of rows (name and
+explanation on the left, the control on the right) with no group headings,
+which the owner found redundant.
 
 **Data** ([screenshot](../screenshots/settings-data-light.png)):
 

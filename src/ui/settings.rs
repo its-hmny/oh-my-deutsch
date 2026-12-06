@@ -6,9 +6,14 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use gpui_kit::component::{
-    ActiveTheme as _, Sizable as _,
+    ActiveTheme as _, Disableable as _, Sizable as _,
     button::{Button, ButtonVariants as _},
-    setting::{SelectIndex, SettingField, SettingGroup, SettingItem, SettingPage, Settings},
+    h_flex,
+    menu::{DropdownMenu as _, PopupMenuItem},
+    scroll::ScrollableElement as _,
+    switch::Switch,
+    tab::{Tab as TabItem, TabBar},
+    v_flex,
 };
 use gpui_kit::*;
 
@@ -25,7 +30,7 @@ pub struct Restored;
 
 pub struct SettingsPane {
     voice_setup: Entity<VoiceSetup>,
-    /// The page shown first: 0 is Data, 1 is Voice.
+    /// The open tab: 0 is Data, 1 is Voice.
     page: usize,
     /// What the Data page shows, for the store revision it was read at.
     data: Option<(u64, Rc<Data>)>,
@@ -89,7 +94,7 @@ impl SettingsPane {
         Self { voice_setup, page: 0, data: None, _setup_subscription: subscription }
     }
 
-    /// Opens the Voice page instead of Data, for `examples/screenshots.rs`.
+    /// Opens the Voice tab, for `examples/screenshots.rs`.
     #[cfg(feature = "screenshots")]
     pub fn show_voice(&mut self, cx: &mut Context<Self>) {
         self.page = 1;
@@ -104,7 +109,7 @@ impl SettingsPane {
         self.data.as_ref().expect("filled above").1.clone()
     }
 
-    fn data_page(&mut self, cx: &mut Context<Self>) -> SettingPage {
+    fn render_data(&mut self, cx: &mut Context<Self>) -> Div {
         let data = self.data(cx);
         let pane = cx.entity().downgrade();
         let on_restored: OnRestored = Rc::new(move |_, cx| {
@@ -112,137 +117,178 @@ impl SettingsPane {
         });
 
         let location = crate::store::data_dir();
-        let progress = SettingItem::new(
+        let progress = row(
             "Your progress",
-            button("show-progress-file", REVEAL, move |_, cx| cx.reveal_path(&location.join("progress.db"))),
-        )
-        .description(format!("{}, kept in {}.", data.contents, voice::tilde(&crate::store::data_dir())));
+            format!("{}, kept in {}.", data.contents, voice::tilde(&location)),
+            button("show-progress-file", REVEAL)
+                .on_click(move |_, _, cx| cx.reveal_path(&location.join("progress.db"))),
+            cx,
+        );
 
         let backed_up = match &data.last_backup {
             Some(last) => format!("Last backup: {last}."),
             None => "No backups yet. Save a copy somewhere safe, like iCloud Drive or a USB stick.".to_string(),
         };
-        let back_up = SettingItem::new("Back up", button("back-up-now", "Back Up Now…", backup_ui::back_up))
-            .description(backed_up);
+        let back_up = row(
+            "Back up",
+            backed_up,
+            button("back-up-now", "Back Up Now…").on_click(|_, window, cx| backup_ui::back_up(window, cx)),
+            cx,
+        );
 
-        let restore = SettingItem::new(
+        let restore = row(
             "Restore",
-            button("restore-from-backup", "Restore from Backup…", {
+            "Replace your progress with a backup. Your current progress is saved first.",
+            button("restore-from-backup", "Restore from Backup…").on_click({
                 let on_restored = on_restored.clone();
-                move |window, cx| backup_ui::restore(on_restored.clone(), window, cx)
+                move |_, window, cx| backup_ui::restore(on_restored.clone(), window, cx)
             }),
-        )
-        .description("Replace your progress with a backup. Your current progress is saved first.");
+            cx,
+        );
 
         let copies = data.copies.iter().enumerate().map(|(ix, copy)| {
-            let data = data.clone();
-            let on_restored = on_restored.clone();
-            SettingItem::new(
+            let (data, on_restored) = (data.clone(), on_restored.clone());
+            let id = copy.path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+            let restore =
+                Button::new(SharedString::from(id)).ghost().small().label("Restore…").on_click(move |_, window, cx| {
+                    let copy = &data.copies[ix];
+                    let safety_dir = backup_ui::backups_dir(cx);
+                    backup_ui::confirm_restore(
+                        copy.path.clone(),
+                        safety_dir,
+                        &copy.info,
+                        on_restored.clone(),
+                        window,
+                        cx,
+                    );
+                });
+            row(
                 format!("Before the restore on {}", copy.made),
-                SettingField::element(move |_: &_, _: &mut Window, _: &mut App| {
-                    let (data, on_restored) = (data.clone(), on_restored.clone());
-                    Button::new(("restore-safety-copy", ix)).ghost().small().label("Restore…").on_click(
-                        move |_, window, cx| {
-                            let copy = &data.copies[ix];
-                            let safety_dir = backup_ui::backups_dir(cx);
-                            backup_ui::confirm_restore(
-                                copy.path.clone(),
-                                safety_dir,
-                                &copy.info,
-                                on_restored.clone(),
-                                window,
-                                cx,
-                            );
-                        },
-                    )
-                }),
+                format!("{}.", capitalized(&backup_ui::counts(&copy.info))),
+                restore,
+                cx,
             )
-            .description(format!("{}.", capitalized(&backup_ui::counts(&copy.info))))
         });
 
-        SettingPage::new("Data")
-            .description("Your progress lives in one file on this computer. Back it up to keep it safe or move it.")
-            .group(SettingGroup::new().items([progress, back_up, restore]).items(copies))
+        v_flex()
+            .gap_6()
+            .child(intro(
+                "Your progress lives in one file on this computer. Back it up to keep it safe or move it.",
+                cx,
+            ))
+            .child(progress)
+            .child(back_up)
+            .child(restore)
+            .children(copies)
     }
 
-    fn voice_page(&self, cx: &App) -> SettingPage {
+    fn render_voice(&self, cx: &mut Context<Self>) -> Div {
+        let settings = cx.global::<VoiceSettings>();
+        let (chosen, pace, hide_text) = (settings.voice, settings.pace, settings.hide_text);
         let installed = installed_voices(cx);
-        let no_voice = installed.is_empty();
-        // With nothing installed the field is disabled, but still names the voice that will play.
-        let voices: Vec<(SharedString, SharedString)> = if no_voice { VOICES.iter().collect() } else { installed }
-            .iter()
-            .map(|voice| (voice.id.into(), voice.title.into()))
-            .collect();
-        let voice_item = SettingItem::new(
+        // The voice that plays: the chosen one, or the first installed if it's gone.
+        let playing = installed.iter().find(|voice| voice.id == chosen).or(installed.first()).map(|voice| voice.id);
+        // With nothing installed the menu is disabled, but still names the voice that will play.
+        let listed = if installed.is_empty() { VOICES.iter().collect() } else { installed.clone() };
+        let voice_options = listed.iter().map(|voice| (voice.id, voice.title)).collect();
+        let voice = row(
             "Voice",
-            SettingField::dropdown(
-                voices,
-                |cx| {
-                    // The voice that plays: the chosen one, or the first installed if it's gone.
-                    let chosen = cx.global::<VoiceSettings>().voice;
-                    let installed = installed_voices(cx);
-                    let playing = installed.iter().find(|voice| voice.id == chosen).or(installed.first());
-                    playing.map_or(chosen, |voice| voice.id).into()
-                },
-                |id, cx| {
-                    if let Some(voice) = installed_voices(cx).into_iter().find(|voice| voice.id == id.as_ref()) {
-                        voice::update_settings(cx, |settings| settings.voice = voice.id);
-                    }
-                },
-            ),
-        )
-        .description(if no_voice {
-            "Download a voice under Speech models first."
-        } else {
-            "Who the Partner speaks with. A chat that's open keeps its voice; switch it there."
-        })
-        .disabled(no_voice);
+            if installed.is_empty() {
+                "Download a voice below first."
+            } else {
+                "Who the Partner speaks with. A chat that's open keeps its voice; switch it there."
+            },
+            dropdown("voice-choice", voice_options, playing.unwrap_or(VOICES[0].id), installed.is_empty(), |id, cx| {
+                if let Some(voice) = VOICES.iter().find(|voice| voice.id == id) {
+                    voice::update_settings(cx, |settings| settings.voice = voice.id);
+                }
+            }),
+            cx,
+        );
 
         // 0.7× is left to a chat's "Slower", which plays one turn two steps down.
-        let paces = Pace::ALL[1..].iter().map(|pace| (pace.label.into(), pace.label.into())).collect();
-        let pace = SettingItem::new(
+        let paces = Pace::ALL[1..].iter().map(|pace| (pace.label, pace.label)).collect();
+        let pace = row(
             "Pace",
-            SettingField::dropdown(
-                paces,
-                |cx| cx.global::<VoiceSettings>().pace.label.into(),
-                |label, cx| {
-                    if let Some(pace) = Pace::ALL.iter().find(|pace| pace.label == label.as_ref()) {
-                        voice::update_settings(cx, |settings| settings.pace = *pace);
-                    }
-                },
-            ),
-        )
-        .description("How fast the Partner speaks.");
+            "How fast the Partner speaks.",
+            dropdown("voice-pace", paces, pace.label, false, |label, cx| {
+                if let Some(pace) = Pace::ALL.iter().find(|pace| pace.label == label) {
+                    voice::update_settings(cx, |settings| settings.pace = *pace);
+                }
+            }),
+            cx,
+        );
 
-        let hide_text = SettingItem::new(
+        let hide_text = row(
             "Hide text",
-            SettingField::switch(
-                |cx| cx.global::<VoiceSettings>().hide_text,
-                |hide, cx| voice::update_settings(cx, |settings| settings.hide_text = hide),
-            ),
-        )
-        .description("Listening practice: show the Partner's words only after they're spoken.");
+            "Listening practice: show the Partner's words only after they're spoken.",
+            Switch::new("voice-hide-text")
+                .checked(hide_text)
+                .on_click(|hide: &bool, _, cx| voice::update_settings(cx, |settings| settings.hide_text = *hide)),
+            cx,
+        );
 
-        let setup = self.voice_setup.clone();
-        let models = SettingItem::render(move |_, _, _| setup.clone());
-
-        SettingPage::new("Voice")
-            .description("How the Partner sounds in a voice chat, and the speech models on this computer.")
-            .group(SettingGroup::new().items([voice_item, pace, hide_text, models]))
+        v_flex()
+            .gap_6()
+            .child(intro("How the Partner sounds in a voice chat, and the speech models on this computer.", cx))
+            .child(voice)
+            .child(pace)
+            .child(hide_text)
+            .child(self.voice_setup.clone())
     }
 }
 
-/// An outline button for a setting's field.
-fn button(
+/// The muted line that opens a tab.
+fn intro(text: &'static str, cx: &App) -> Div {
+    div().text_sm().text_color(cx.theme().muted_foreground).child(text)
+}
+
+/// One setting: its name and an explanation on the left, its control on the right.
+fn row(
+    title: impl Into<SharedString>,
+    description: impl Into<SharedString>,
+    control: impl IntoElement,
+    cx: &App,
+) -> Div {
+    h_flex()
+        .gap_6()
+        .child(
+            v_flex()
+                .flex_1()
+                .min_w_0()
+                .gap_1()
+                .child(div().font_weight(FontWeight::MEDIUM).child(title.into()))
+                .child(div().text_sm().text_color(cx.theme().muted_foreground).child(description.into())),
+        )
+        .child(div().flex_none().child(control))
+}
+
+/// An outline button for a setting's command.
+fn button(id: &'static str, label: &'static str) -> Button {
+    Button::new(id).outline().small().label(label)
+}
+
+/// A button showing `value`'s label, with a menu of `options` (value, label).
+fn dropdown(
     id: &'static str,
-    label: &'static str,
-    on_click: impl Fn(&mut Window, &mut App) + 'static,
-) -> SettingField<SharedString> {
-    let on_click = Rc::new(on_click);
-    SettingField::element(move |_: &_, _: &mut Window, _: &mut App| {
-        let on_click = on_click.clone();
-        Button::new(id).outline().small().label(label).on_click(move |_, window, cx| on_click(window, cx))
-    })
+    options: Vec<(&'static str, &'static str)>,
+    value: &'static str,
+    disabled: bool,
+    on_change: impl Fn(&str, &mut App) + 'static,
+) -> impl IntoElement {
+    let label = options.iter().find(|(option, _)| *option == value).map_or(value, |(_, label)| *label);
+    let on_change = Rc::new(on_change);
+    Button::new(id).outline().small().label(label).dropdown_caret(true).disabled(disabled).dropdown_menu_with_anchor(
+        Anchor::TopRight,
+        move |menu, _, _| {
+            options.iter().fold(menu, |menu, (option, label)| {
+                let (option, on_change) = (*option, on_change.clone());
+                menu.item(
+                    PopupMenuItem::new(*label).checked(option == value).on_click(move |_, _, cx| on_change(option, cx)),
+                )
+            })
+        },
+    )
 }
 
 fn capitalized(text: &str) -> String {
@@ -252,12 +298,33 @@ fn capitalized(text: &str) -> String {
 
 impl Render for SettingsPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pages = [self.data_page(cx), self.voice_page(cx)];
-        div().size_full().bg(cx.theme().background).child(
-            Settings::new("settings")
-                .sidebar_width(px(200.))
-                .default_selected_index(SelectIndex { page_ix: self.page, group_ix: None })
-                .pages(pages),
-        )
+        let body = if self.page == 0 { self.render_data(cx) } else { self.render_voice(cx) };
+        let tabs = TabBar::new("settings-tabs")
+            .underline()
+            .selected_index(self.page)
+            .children(["Data", "Voice"].map(|label| TabItem::new().label(label)))
+            .on_click(cx.listener(|this, ix: &usize, _, cx| {
+                this.page = *ix;
+                cx.notify();
+            }));
+
+        v_flex()
+            .size_full()
+            .child(
+                v_flex()
+                    .px_8()
+                    .pt_8()
+                    .gap_4()
+                    .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child("Settings"))
+                    .child(tabs),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_y_scrollbar()
+                    .id(if self.page == 0 { "settings-data" } else { "settings-voice" })
+                    .child(div().px_8().py_6().max_w(px(760.)).child(body)),
+            )
     }
 }
