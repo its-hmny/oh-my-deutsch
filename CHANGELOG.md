@@ -9,6 +9,11 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+### Added
+
+- Lessons: the B2 units, 12 Arbeitswelt & Wissenschaft and 13 Politik & Kultur,
+  completing the curriculum (101 lessons), with B2 chat topics and scenarios.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added
