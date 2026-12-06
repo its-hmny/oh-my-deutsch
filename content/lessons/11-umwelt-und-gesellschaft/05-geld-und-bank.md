@@ -84,7 +84,7 @@ Minus**.
 
 | Wort | Artikel | Plural | English |
 |------|---------|--------|---------|
-| Geld | das | Gelder | money |
+| Geld | das | – | money |
 | Bargeld | das | – | cash |
 | Münze | die | Münzen | coin |
 | Schein | der | Scheine | (bank)note |

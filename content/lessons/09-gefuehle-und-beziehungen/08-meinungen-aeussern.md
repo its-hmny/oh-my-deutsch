@@ -62,7 +62,7 @@ summary = "Ask for an opinion, give your own, and agree or disagree politely."
 | German | English |
 |--------|---------|
 | Was hältst du davon, wenn wir zusammenziehen? | What do you think about us moving in together? |
-| Ich glaube, dass ein Paar vor der Hochzeit zusammenwohnen soll. | I believe that a couple should live together before the wedding. |
+| Ich finde es gut, wenn ein Paar vor der Hochzeit zusammenzieht. | I think it's good if a couple moves in together before the wedding. |
 | Meiner Meinung nach ist Eifersucht in einer Beziehung normal. | In my opinion jealousy in a relationship is normal. |
 | Da hast du recht, aber das ist nicht so einfach. | You're right, but it's not that simple. |
 | Einerseits ist eine große Feier schön, andererseits ist sie sehr teuer. | On the one hand a big party is nice, on the other hand it's very expensive. |

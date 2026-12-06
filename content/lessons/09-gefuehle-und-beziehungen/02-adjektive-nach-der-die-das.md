@@ -70,7 +70,7 @@ lila Kleid*.
 | Die nervöse Studentin hat morgen eine Prüfung. | The nervous student has an exam tomorrow. |
 | Ich verstehe die enttäuschte Kundin. | I understand the disappointed customer. |
 | Kennst du die schüchterne Frau dort? | Do you know the shy woman over there? |
-| Wir wohnen in dem gelben Haus. | We live in the yellow house. |
+| Wir wohnen im gelben Haus. | We live in the yellow house. |
 | Ich helfe der alten Nachbarin oft. | I often help the old neighbour. |
 | Sie spielt gern mit den lustigen Kindern. | She likes playing with the funny children. |
 | Das ehrliche Kind sagt immer die Wahrheit. | The honest child always tells the truth. |

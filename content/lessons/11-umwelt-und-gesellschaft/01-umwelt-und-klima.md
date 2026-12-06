@@ -59,7 +59,7 @@ kauf keine **Plastiktüte**.
 |------------------|-----------------|
 | zu Fuß gehen | mit dem Auto fahren |
 | mit dem Fahrrad fahren | fliegen |
-| mit dem Bus, der Bahn fahren (öffentliche Verkehrsmittel) | ein großes Auto mit viel Benzin |
+| mit dem Bus oder der Bahn fahren (öffentliche Verkehrsmittel) | ein großes Auto mit viel Benzin |
 | ein Elektroauto (E-Auto) | |
 
 > **Tipp:** *umweltfreundlich* (environmentally friendly) and
@@ -179,10 +179,10 @@ kauf keine **Plastiktüte**.
 2. Wie weit fährt Miriam zur Arbeit? → **acht Kilometer** / zwei Kilometer / zwanzig Kilometer
 3. Was macht Miriam, wenn es schneit? → Sie fährt mit dem Auto. / **Sie nimmt die Straßenbahn.** / Sie bleibt zu Hause.
 4. Jonas trennt zu Hause den Müll. → richtig
-5. Wie fährt Jonas dieses Jahr in den Urlaub? → mit dem Zug | mit der Bahn | Zug | mit dem Zug nach Italien
+5. Wie fährt Jonas dieses Jahr in den Urlaub? → mit dem Zug | mit der Bahn | Zug | mit dem Zug nach Italien | Er fährt mit dem Zug. | Er fährt mit dem Zug nach Italien.
 
 ### Übersetze: Translate into German
 1. We sort our rubbish. → Wir trennen unseren Müll. | Wir trennen den Müll. | Wir sortieren unseren Müll. | Wir sortieren den Müll.
-2. Please switch off the light! (du) → Schalte bitte das Licht aus! | Bitte schalte das Licht aus! | Schalte das Licht bitte aus! | Schalt bitte das Licht aus! | Mach bitte das Licht aus! | Bitte mach das Licht aus! | Mach das Licht bitte aus!
-3. The bike is better for the environment than the car. → Das Fahrrad ist besser für die Umwelt als das Auto. | Das Fahrrad ist umweltfreundlicher als das Auto. | Das Rad ist besser für die Umwelt als das Auto. | Das Rad ist umweltfreundlicher als das Auto.
-4. I think that climate change is a big problem. → Ich finde, dass der Klimawandel ein großes Problem ist. | Ich glaube, dass der Klimawandel ein großes Problem ist. | Ich denke, dass der Klimawandel ein großes Problem ist. | Meiner Meinung nach ist der Klimawandel ein großes Problem.
+2. Please switch off the light! (du) → Schalte bitte das Licht aus! | Bitte schalte das Licht aus! | Schalte das Licht bitte aus! | Schalt bitte das Licht aus! | Mach bitte das Licht aus! | Bitte mach das Licht aus! | Mach das Licht bitte aus! | Schalt das Licht bitte aus! | Bitte schalt das Licht aus!
+3. The bike is better for the environment than the car. → Das Fahrrad ist besser für die Umwelt als das Auto. | Das Fahrrad ist umweltfreundlicher als das Auto. | Das Rad ist besser für die Umwelt als das Auto. | Das Rad ist umweltfreundlicher als das Auto. | Das Fahrrad ist für die Umwelt besser als das Auto. | Das Rad ist für die Umwelt besser als das Auto.
+4. I think that climate change is a big problem. → Ich finde, dass der Klimawandel ein großes Problem ist. | Ich glaube, dass der Klimawandel ein großes Problem ist. | Ich denke, dass der Klimawandel ein großes Problem ist. | Meiner Meinung nach ist der Klimawandel ein großes Problem. | Ich finde, der Klimawandel ist ein großes Problem. | Ich glaube, der Klimawandel ist ein großes Problem. | Ich denke, der Klimawandel ist ein großes Problem.

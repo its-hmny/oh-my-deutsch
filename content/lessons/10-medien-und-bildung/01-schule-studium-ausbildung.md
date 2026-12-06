@@ -140,7 +140,7 @@ in der Ausbildung heißt **der/die Azubi** (Auszubildende).
 | Mathe | die | – | maths |
 | Geschichte | die | – | history |
 | Erdkunde | die | – | geography |
-| Kunst | die | – | art |
+| Kunst | die | Künste | art |
 | Informatik | die | – | computer science |
 | Medizin | die | – | medicine |
 | Elektriker | der | Elektriker | electrician |
@@ -200,10 +200,10 @@ in der Ausbildung heißt **der/die Azubi** (Auszubildende).
 1. Jonas studiert an der Uni. → falsch
 2. Jonas geht zwei Tage pro Woche in die Berufsschule. → richtig
 3. Was studiert Mia? → **Biologie** / Medizin / Informatik
-4. Wie fühlt sich Mia vor der Prüfung? → nervös | Sie ist nervös.
+4. Wie fühlt sich Mia vor der Prüfung? → nervös | Sie ist nervös. | Sie fühlt sich nervös.
 
 ### Übersetze: Translate into German
 1. My favourite subject is history. → Mein Lieblingsfach ist Geschichte. | Geschichte ist mein Lieblingsfach.
-2. She's training as a cook. → Sie macht eine Ausbildung als Köchin. | Sie macht eine Ausbildung zur Köchin. | Sie macht eine Ausbildung als Koch.
+2. She's training as a cook. → Sie macht eine Ausbildung als Köchin. | Sie macht eine Ausbildung zur Köchin. | Sie macht eine Ausbildung als Koch. | Sie macht eine Ausbildung zum Koch.
 3. I passed the exam. → Ich habe die Prüfung bestanden.
 4. I'm preparing for the exam. → Ich bereite mich auf die Prüfung vor.

@@ -130,7 +130,7 @@ Nach **nachdem** ist die Aktion schon **fertig**. Deshalb steht sie oft im
 5. ___ wir den Film gesehen haben, diskutieren wir darüber. → Während / Bevor / **Nachdem**
 
 ### Umformen: Join the sentences with the word in brackets
-1. Ich war Kind. Ich wollte Lehrer werden. (start with *Als*) → Als ich Kind war, wollte ich Lehrer werden. | Als ich ein Kind war, wollte ich Lehrer werden.
+1. Ich war ein Kind. Ich wollte Lehrer werden. (start with *Als*) → Als ich Kind war, wollte ich Lehrer werden. | Als ich ein Kind war, wollte ich Lehrer werden.
 2. Ich frühstücke. Ich lese die Nachrichten. (start with *Während ich frühstücke*) → Während ich frühstücke, lese ich die Nachrichten.
 3. Ich gehe ins Bett. Ich schalte das Handy aus. (start with *Bevor ich ins Bett*) → Bevor ich ins Bett gehe, schalte ich das Handy aus.
 4. Ich habe die Hausaufgaben gemacht. Ich sehe fern. (start with *Nachdem*) → Nachdem ich die Hausaufgaben gemacht habe, sehe ich fern.
@@ -147,10 +147,10 @@ Nach **nachdem** ist die Aktion schon **fertig**. Deshalb steht sie oft im
 1. Die Frau fand die Grundschule langweilig. → falsch
 2. Vor einer Mathearbeit hatte sie Angst. → richtig
 3. Was machte sie oft, während die anderen Kinder rechneten? → **Sie sah aus dem Fenster.** / Sie rechnete auch. / Sie schrieb mit.
-4. Welches Fach unterrichtet sie heute? → Kunst | für Kunst
+4. Welches Fach unterrichtet sie heute? → Kunst | für Kunst | Sie unterrichtet Kunst.
 
 ### Übersetze: Translate into German
-1. When I was a student, I lived in Berlin. (start with *Als*, male, Präteritum) → Als ich Student war, wohnte ich in Berlin. | Als ich Student war, lebte ich in Berlin.
+1. When I was a student, I lived in Berlin. (start with *Als*, male, Präteritum) → Als ich Student war, wohnte ich in Berlin. | Als ich Student war, lebte ich in Berlin. | Als ich ein Student war, wohnte ich in Berlin. | Als ich ein Student war, lebte ich in Berlin.
 2. Before I go to the lecture, I drink a coffee. (start with *Bevor*) → Bevor ich in die Vorlesung gehe, trinke ich einen Kaffee. | Bevor ich zur Vorlesung gehe, trinke ich einen Kaffee. | Bevor ich in die Vorlesung gehe, trinke ich Kaffee. | Bevor ich zur Vorlesung gehe, trinke ich Kaffee.
 3. While she's working, she listens to music. (start with *Während*) → Während sie arbeitet, hört sie Musik.
 4. After I've eaten, I'll call you. (du, start with *Nachdem*) → Nachdem ich gegessen habe, rufe ich dich an.
