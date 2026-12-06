@@ -13,6 +13,13 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 - Lessons: the B2 units, 12 Arbeitswelt & Wissenschaft and 13 Politik & Kultur,
   completing the curriculum (101 lessons), with B2 chat topics and scenarios.
+- Backups: back up and restore your progress from the File menu or Settings → Data.
+  Restoring keeps a copy of the current data first.
+- Settings (⌘,): Data and Voice pages. Voice preferences now survive a restart.
+
+### Changed
+
+- Shortcuts use Ctrl instead of ⌘ on Windows and Linux.
 
 ## [0.1.0] - 2026-12-06
 
