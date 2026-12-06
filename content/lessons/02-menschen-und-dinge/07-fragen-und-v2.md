@@ -99,7 +99,7 @@ To ask a question with the answer *ja* or *nein*, put the verb in
 2. Deutsch / heute / lerne / ich → Heute lerne ich Deutsch. | Ich lerne heute Deutsch.
 3. Bruder / wie / heißt / dein → Wie heißt dein Bruder?
 4. Zeit / du / hast → Hast du Zeit?
-5. in Berlin / jetzt / meine Schwester / wohnt → Jetzt wohnt meine Schwester in Berlin. | Meine Schwester wohnt jetzt in Berlin.
+5. in Berlin / jetzt / meine Schwester / wohnt → Jetzt wohnt meine Schwester in Berlin. | Meine Schwester wohnt jetzt in Berlin. | In Berlin wohnt jetzt meine Schwester.
 
 ### Umformen: Rewrite the sentence
 1. Du kommst aus Italien. (Ja/Nein-Frage) → Kommst du aus Italien?
@@ -111,5 +111,5 @@ To ask a question with the answer *ja* or *nein*, put the verb in
 ### Übersetze: Translate into German
 1. Who is that? → Wer ist das?
 2. Do you live in Berlin? → Wohnst du in Berlin? | Wohnen Sie in Berlin? | Wohnt ihr in Berlin?
-3. Tomorrow I'm working. → Morgen arbeite ich.
+3. Tomorrow I'm working. → Morgen arbeite ich. | Ich arbeite morgen.
 4. How many brothers do you have? → Wie viele Brüder hast du? | Wie viele Brüder haben Sie? | Wie viele Brüder habt ihr?

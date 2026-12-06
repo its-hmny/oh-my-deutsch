@@ -145,7 +145,7 @@ Used in everyday speech, with **nach** (past), **vor** (to), **Viertel** (quarte
 
 ### Übersetze: Translate into German
 1. What time is it? → Wie spät ist es? | Wie viel Uhr ist es?
-2. It's half past five. → Es ist halb sechs.
-3. It's quarter to nine. → Es ist Viertel vor neun.
+2. It's half past five. → Es ist halb sechs. | Es ist fünf Uhr dreißig. | Es ist siebzehn Uhr dreißig.
+3. It's quarter to nine. → Es ist Viertel vor neun. | Es ist acht Uhr fünfundvierzig. | Es ist zwanzig Uhr fünfundvierzig.
 4. The train comes at quarter past seven. → Der Zug kommt um Viertel nach sieben. | Der Zug kommt um sieben Uhr fünfzehn.
 5. In the evening I learn German. → Abends lerne ich Deutsch. | Ich lerne abends Deutsch. | Am Abend lerne ich Deutsch. | Ich lerne am Abend Deutsch.

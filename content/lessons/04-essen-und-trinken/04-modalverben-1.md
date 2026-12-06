@@ -117,7 +117,7 @@ verb is obvious:
 5. nicht / er / kochen / kann → Er kann nicht kochen.
 
 ### Übersetze: Translate into German
-1. I like cheese. → Ich mag Käse.
+1. I like cheese. → Ich mag Käse. | Ich esse gern Käse. | Ich esse gerne Käse.
 2. Would you like a coffee? (du) → Möchtest du einen Kaffee? | Möchtest du einen Kaffee trinken?
 3. We can't bake. → Wir können nicht backen.
 4. She wants to eat a salad. → Sie will einen Salat essen.

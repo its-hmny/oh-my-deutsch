@@ -109,7 +109,7 @@ and the subject moves after it:
 5. Um elf Uhr ___ ich schlafen. (gehen) → gehe
 
 ### Ordne: Put the words in order
-1. dann / ich / dusche → Dann dusche ich.
+1. dann / ich / dusche → Dann dusche ich. | Ich dusche dann.
 2. um sieben Uhr / frühstückt / Anna → Um sieben Uhr frühstückt Anna. | Anna frühstückt um sieben Uhr.
 3. nach Hause / kommt / er / um sechs → Um sechs kommt er nach Hause. | Er kommt um sechs nach Hause.
 4. zu Abend / wir / essen / um acht → Um acht essen wir zu Abend. | Wir essen um acht zu Abend.

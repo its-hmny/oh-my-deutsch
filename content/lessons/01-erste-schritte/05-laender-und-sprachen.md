@@ -133,7 +133,7 @@ Countries without an article: **Deutschland** (Germany), **Österreich**
 ### Übersetze: Translate into German
 1. I come from England. → Ich komme aus England. | Ich bin aus England.
 2. I speak English and a little German. → Ich spreche Englisch und ein bisschen Deutsch.
-3. She is Italian. → Sie ist Italienerin.
+3. She is Italian. → Sie ist Italienerin. | Sie ist italienisch.
 4. He is German. → Er ist Deutscher. | Er ist deutsch.
 5. Anna is from Switzerland. → Anna ist aus der Schweiz. | Anna kommt aus der Schweiz.
 6. Do you speak German? (formal) → Sprechen Sie Deutsch?

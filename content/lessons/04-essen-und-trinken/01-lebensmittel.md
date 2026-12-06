@@ -17,8 +17,8 @@ and you need it for everything that follows in this unit.
 | Group          | Examples                                       |
 |----------------|------------------------------------------------|
 | Brot & Co.     | das Brot, das Brötchen, die Butter, das Müsli  |
-| Milchprodukte  | der Käse, der Joghurt, das Ei                   |
-| Fleisch & Fisch| das Fleisch, die Wurst, das Hähnchen, der Fisch |
+| Milchprodukte  | der Käse, der Joghurt                          |
+| Fleisch, Fisch & Eier | das Fleisch, die Wurst, das Hähnchen, der Fisch, das Ei |
 | Obst           | der Apfel, die Banane, die Orange              |
 | Gemüse         | die Tomate, die Kartoffel, die Karotte, der Salat |
 | Beilagen       | der Reis, die Nudeln                           |
@@ -71,7 +71,7 @@ in English:
 | Brötchen  | das     | Brötchen   | bread roll           |
 | Butter    | die     | –          | butter               |
 | Müsli     | das     | Müslis     | muesli               |
-| Käse      | der     | Käse       | cheese               |
+| Käse      | der     | –          | cheese               |
 | Joghurt   | der     | Joghurts   | yoghurt              |
 | Ei        | das     | Eier       | egg                  |
 | Fleisch   | das     | –          | meat                 |
@@ -131,7 +131,7 @@ in English:
 
 ### Übersetze: Translate into German
 1. The cheese is tasty. → Der Käse ist lecker.
-2. I like eating fish. → Ich esse gern Fisch.
+2. I like eating fish. → Ich esse gern Fisch. | Ich esse gerne Fisch.
 3. Is that an egg? → Ist das ein Ei?
 4. The vegetables are fresh. → Das Gemüse ist frisch.
 5. I have an apple and a banana. → Ich habe einen Apfel und eine Banane.

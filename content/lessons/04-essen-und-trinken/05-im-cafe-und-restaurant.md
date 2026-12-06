@@ -144,6 +144,6 @@ where English writes a decimal point.
 
 ### Ordne: Put the words in order
 1. nehme / ich / Fisch / den → Ich nehme den Fisch. | Den Fisch nehme ich.
-2. gern / einen / hätte / Kaffee / ich → Ich hätte gern einen Kaffee.
+2. gern / einen / hätte / Kaffee / ich → Ich hätte gern einen Kaffee. | Einen Kaffee hätte ich gern.
 3. trinken / Sie / möchten / was → Was möchten Sie trinken?
 4. die Rechnung / bitte / ich / möchte → Ich möchte die Rechnung, bitte. | Ich möchte bitte die Rechnung.

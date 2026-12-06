@@ -121,9 +121,9 @@ the pronoun *ihn*: *Man schneidet **den** Käse und probiert **ihn**.*
 5. Zuerst ___ man die Kartoffeln. (schälen) → schält
 
 ### Ordne: Put the words in order
-1. zuerst / man / die Tomaten / wäscht → Zuerst wäscht man die Tomaten.
-2. dann / schneidet / sie / man → Dann schneidet man sie.
-3. einen Topf / wir / brauchen → Wir brauchen einen Topf.
+1. zuerst / man / die Tomaten / wäscht → Zuerst wäscht man die Tomaten. | Man wäscht zuerst die Tomaten.
+2. dann / schneidet / sie / man → Dann schneidet man sie. | Man schneidet sie dann.
+3. einen Topf / wir / brauchen → Wir brauchen einen Topf. | Einen Topf brauchen wir.
 4. du / die Zwiebeln / schneiden / kannst → Kannst du die Zwiebeln schneiden? | Du kannst die Zwiebeln schneiden.
 
 ### Lesen: Read the recipe and answer

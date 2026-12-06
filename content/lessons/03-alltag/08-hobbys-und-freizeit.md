@@ -127,7 +127,7 @@ To say you like doing something, put **gern** after the verb. No new verb needed
 
 ### Ordne: Put the words in order
 1. gern / ich / koche → Ich koche gern.
-2. gern / Fußball / spielt / Paul → Paul spielt gern Fußball.
+2. gern / Fußball / spielt / Paul → Paul spielt gern Fußball. | Fußball spielt Paul gern.
 3. am liebsten / tanze / ich → Am liebsten tanze ich. | Ich tanze am liebsten.
 4. fern / gern / sieht / er / nicht → Er sieht nicht gern fern.
 5. am Wochenende / wir / gern / wandern → Am Wochenende wandern wir gern. | Wir wandern am Wochenende gern. | Wir wandern gern am Wochenende.

@@ -19,7 +19,7 @@ The endings stay regular, and *ich*, *wir*, *ihr* and *sie/Sie* don't change.
 | ihr        | fahrt          | sprecht          | seht           |
 | sie/Sie    | fahren         | sprechen         | sehen          |
 
-## The three groups
+## The four groups
 
 | Change    | Verb      | du        | er/sie/es | English          |
 |-----------|-----------|-----------|-----------|------------------|

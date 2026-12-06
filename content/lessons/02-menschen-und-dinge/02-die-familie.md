@@ -117,7 +117,7 @@ the plural.
 2. ___ Mutter heißt Sabine. → Meine
 3. ___ Eltern wohnen in Bern. → Meine
 4. Das ist ___ Kind. → mein
-5. Wie heißt ___ Schwester? (your) → deine
+5. Wie heißt ___ Schwester? (your, du) → deine
 
 ### Lesen: Read the text and answer
 > Hallo! Ich heiße Clara und ich bin 28 Jahre alt. Ich wohne in Leipzig.
@@ -129,11 +129,11 @@ the plural.
 1. Clara wohnt in Berlin. → falsch
 2. Der Vater von Clara ist Lehrer. → richtig
 3. Woher kommt die Mutter? → **aus Italien** / aus Deutschland / aus der Türkei
-4. Wie alt ist Felix? → 24 | vierundzwanzig | 24 Jahre alt
+4. Wie alt ist Felix? → 24 | vierundzwanzig | 24 Jahre alt | vierundzwanzig Jahre alt
 5. Clara ist ledig. → falsch
 
 ### Übersetze: Translate into German
 1. That is my sister. → Das ist meine Schwester.
 2. My parents live in Vienna. → Meine Eltern wohnen in Wien.
 3. My brother is 30 years old. → Mein Bruder ist 30 Jahre alt. | Mein Bruder ist dreißig Jahre alt. | Mein Bruder ist 30.
-4. What is your father called? → Wie heißt dein Vater?
+4. What is your father called? (du) → Wie heißt dein Vater?
