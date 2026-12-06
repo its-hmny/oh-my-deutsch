@@ -14,6 +14,7 @@ use crate::practice::Drill;
 actions!(
     oh_my_deutsch,
     [
+        About,
         Quit,
         Hide,
         HideOthers,
@@ -39,6 +40,7 @@ actions!(
 /// from the Dock.
 pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
     cx.on_action(|_: &Quit, cx| cx.quit());
+    on_root::<About>(window, root, cx, |_, window, cx| about(window, cx));
     cx.on_action(|_: &Hide, cx| cx.hide());
     cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
     cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
@@ -86,6 +88,8 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
     ]);
     cx.set_menus([
         Menu::new("Oh My Deutsch").items([
+            MenuItem::action("About Oh My Deutsch", About),
+            MenuItem::separator(),
             MenuItem::action("Hide Oh My Deutsch", Hide),
             MenuItem::action("Hide Others", HideOthers),
             MenuItem::action("Show All", ShowAll),
@@ -118,6 +122,15 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
         ]),
         Menu::new("Window").items([MenuItem::action("Minimize", Minimize), MenuItem::action("Zoom", Zoom)]),
     ]);
+}
+
+/// Shows the app's name and version, which comes from `Cargo.toml` (see
+/// docs/RELEASING.md). GPUI has no standard About panel, so this is a plain
+/// alert: on macOS, a sheet on the main window.
+fn about(window: &mut Window, cx: &mut App) {
+    let version = format!("Version {}", env!("CARGO_PKG_VERSION"));
+    // The answer doesn't matter: OK just closes it.
+    drop(window.prompt(PromptLevel::Info, "Oh My Deutsch", Some(&version), &["OK"], cx));
 }
 
 /// Runs `command` on the root view when action `A` fires.

@@ -113,6 +113,13 @@ cargo bundle --release       # → target/release/bundle/osx/Oh My Deutsch.app
 The bundle carries the text macOS shows when Voice first asks for the
 microphone (`assets/Info.plist.ext`).
 
+### Releases
+
+The version is `version` in `Cargo.toml`, shown under About Oh My Deutsch.
+Releases are `vX.Y.Z` tags cut with `cargo release`; the policy and the steps
+are in [docs/RELEASING.md](docs/RELEASING.md), the changes in
+[CHANGELOG.md](CHANGELOG.md).
+
 ## Layout
 
 ```

@@ -2,6 +2,8 @@
 name = "oh-my-deutsch"
 version = "0.1.0"
 edition = "2024"
+# Never published to crates.io; releases are git tags (docs/RELEASING.md).
+publish = false
 
 [dependencies]
 async-channel = "2.5.0"

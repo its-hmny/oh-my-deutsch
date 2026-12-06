@@ -1,0 +1,21 @@
+# Runs on version tags. For now it only checks that the tag matches Cargo.toml's
+# version; building and publishing packages will be added here later.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Cargo.toml is the single source of truth (docs/RELEASING.md); a tag v1.2.3 must match version 1.2.3.
+      - run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match Cargo.toml's version $version (expected v$version)."
+            exit 1
+          fi
+          echo "Tag $GITHUB_REF_NAME matches Cargo.toml."
