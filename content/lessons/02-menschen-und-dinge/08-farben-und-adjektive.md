@@ -83,16 +83,16 @@ Put *hell-* (light) or *dunkel-* (dark) in front of a colour: *hellblau*
 | lila | purple |
 | bunt | colourful |
 
-| Adjektiv | Gegenteil | English |
-|----------|-----------|---------|
-| groß | klein | big – small |
-| neu | alt | new – old |
-| jung | alt | young – old |
-| lang | kurz | long – short |
-| teuer | billig | expensive – cheap |
-| gut | schlecht | good – bad |
-| schön | hässlich | beautiful – ugly |
-| interessant | langweilig | interesting – boring |
+| Adjektiv | English |
+|----------|---------|
+| groß / klein | big / small |
+| neu / alt | new / old |
+| jung / alt | young / old |
+| lang / kurz | long / short |
+| teuer / billig | expensive / cheap |
+| gut / schlecht | good / bad |
+| schön / hässlich | beautiful / ugly |
+| interessant / langweilig | interesting / boring |
 
 *sehr* = very, *zu* = too, *nicht* = not, *aber* = but
 
