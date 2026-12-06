@@ -20,7 +20,7 @@ topics = [
 
 # ── A1 · Alltag ──
 { key = "tagesablauf", title = "Mein Tagesablauf", level = "A1", lesson = "03-alltag/04-der-tagesablauf", opener = "Frag, wann die Person morgens aufsteht und was sie dann macht." },
-{ key = "wochenende", title = "Das Wochenende", level = "A1", lesson = "03-alltag/01-wochentage-monate-jahreszeiten", opener = "Frag, was die Person am Wochenende gemacht hat oder machen will." },
+{ key = "wochenende", title = "Das Wochenende", level = "A1", lesson = "03-alltag/01-wochentage-monate-jahreszeiten", opener = "Frag, was die Person am Wochenende gern macht oder machen will." },
 { key = "hobbys", title = "Hobbys & Freizeit", level = "A1", lesson = "03-alltag/08-hobbys-und-freizeit", opener = "Frag, was die Person in ihrer Freizeit gern macht." },
 { key = "jahreszeiten-wetter", title = "Jahreszeiten & Wetter", level = "A1", lesson = "03-alltag/01-wochentage-monate-jahreszeiten", opener = "Frag nach der Lieblingsjahreszeit der Person." },
 
