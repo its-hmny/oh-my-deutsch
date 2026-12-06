@@ -16,19 +16,19 @@ topics = [
 
 # ── A1 · Menschen & Dinge ──
 { key = "familie", title = "Meine Familie", level = "A1", lesson = "02-menschen-und-dinge/02-die-familie", opener = "Erzähl mir von deiner Familie!" },
-{ key = "meine-wohnung", title = "Meine Wohnung", level = "A1", lesson = "02-menschen-und-dinge/05-gegenstaende-im-alltag", opener = "Frag, wie die Wohnung der Person aussieht und was in ihrem Zimmer steht." },
 
 # ── A1 · Alltag ──
 { key = "tagesablauf", title = "Mein Tagesablauf", level = "A1", lesson = "03-alltag/04-der-tagesablauf", opener = "Frag, wann die Person morgens aufsteht und was sie dann macht." },
 { key = "wochenende", title = "Das Wochenende", level = "A1", lesson = "03-alltag/01-wochentage-monate-jahreszeiten", opener = "Frag, was die Person am Wochenende gern macht oder machen will." },
 { key = "hobbys", title = "Hobbys & Freizeit", level = "A1", lesson = "03-alltag/08-hobbys-und-freizeit", opener = "Frag, was die Person in ihrer Freizeit gern macht." },
-{ key = "jahreszeiten-wetter", title = "Jahreszeiten & Wetter", level = "A1", lesson = "03-alltag/01-wochentage-monate-jahreszeiten", opener = "Frag nach der Lieblingsjahreszeit der Person." },
+{ key = "jahreszeiten-wetter", title = "Die Jahreszeiten", level = "A1", lesson = "03-alltag/01-wochentage-monate-jahreszeiten", opener = "Frag nach der Lieblingsjahreszeit der Person." },
 
 # ── A1 · Essen & Trinken ──
 { key = "essen", title = "Essen & Trinken", level = "A1", lesson = "04-essen-und-trinken/01-lebensmittel", opener = "Frag, was die Person gern isst und trinkt." },
 { key = "kochen", title = "Kochen", level = "A1", lesson = "04-essen-und-trinken/08-kochen", opener = "Frag, ob die Person gern kocht und was ihr Lieblingsgericht ist." },
 
 # ── A2 · Wohnen ──
+{ key = "meine-wohnung", title = "Meine Wohnung", level = "A2", lesson = "05-wohnen/01-haus-und-zimmer", opener = "Frag, wie die Wohnung der Person aussieht und was in ihrem Zimmer steht." },
 { key = "hausarbeit", title = "Hausarbeit", level = "A2", lesson = "05-wohnen/09-hausarbeit", opener = "Frag, wer bei der Person zu Hause putzt, kocht und aufräumt." },
 
 # ── A2 · Kleidung & Körper ──
@@ -42,6 +42,8 @@ topics = [
 # ── A2 · Stadt & Reisen ──
 { key = "meine-stadt", title = "Meine Stadt", level = "A2", lesson = "08-stadt-und-reisen/01-in-der-stadt", opener = "Frag, in welcher Stadt die Person wohnt und was es dort gibt." },
 { key = "reisen", title = "Reisen & Urlaub", level = "A2", lesson = "08-stadt-und-reisen/09-urlaub", opener = "Frag nach dem letzten Urlaub der Person." },
+{ key = "wetter", title = "Das Wetter", level = "A2", lesson = "08-stadt-und-reisen/07-das-wetter-und-die-natur", opener = "Frag, wie das Wetter heute bei der Person ist und welches Wetter sie mag." },
+{ key = "geburtstage", title = "Geburtstage & Feiertage", level = "A2", lesson = "08-stadt-und-reisen/10-das-datum", opener = "Frag, wann die Person Geburtstag hat und welche Feiertage sie feiert." },
 
 # ── B1 · Gefühle & Beziehungen ──
 { key = "gefuehle", title = "Wie geht's dir wirklich?", level = "B1", lesson = "09-gefuehle-und-beziehungen/01-gefuehle-und-charakter", opener = "Frag, wie sich die Person heute fühlt und warum." },

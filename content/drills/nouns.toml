@@ -50,6 +50,16 @@ nouns = [
   { word = "Arm", article = "der", plural = "Arme", en = "arm", topic = "body", level = "A1" },
   { word = "Brief", article = "der", plural = "Briefe", en = "letter", topic = "things", level = "A1" },
   { word = "Beruf", article = "der", plural = "Berufe", en = "profession", topic = "work", level = "A1" },
+  { word = "Herr", article = "der", plural = "Herren", en = "Mr, gentleman", topic = "people", level = "A1" },
+  { word = "Großvater", article = "der", plural = "Großväter", en = "grandfather", topic = "people", level = "A1", hint = "compound: gender of last part (der Vater)", rule = "compounds" },
+  { word = "Onkel", article = "der", plural = "Onkel", en = "uncle", topic = "people", level = "A1" },
+  { word = "Stift", article = "der", plural = "Stifte", en = "pen", topic = "things", level = "A1" },
+  { word = "Herbst", article = "der", plural = "Herbste", en = "autumn", topic = "time", level = "A1", hint = "seasons → der", rule = "days, months, seasons" },
+  { word = "Film", article = "der", plural = "Filme", en = "film, movie", topic = "leisure", level = "A1" },
+  { word = "Sport", article = "der", en = "sport", topic = "leisure", level = "A1" },
+  { word = "Salat", article = "der", plural = "Salate", en = "salad, lettuce", topic = "food", level = "A1" },
+  { word = "Teller", article = "der", plural = "Teller", en = "plate", topic = "food", level = "A1" },
+  { word = "Kellner", article = "der", plural = "Kellner", en = "waiter", topic = "food", level = "A1" },
 
   # ── A1 · die ──
   { word = "Frau", article = "die", plural = "Frauen", en = "woman", topic = "people", level = "A1" },
@@ -95,6 +105,12 @@ nouns = [
   { word = "Musik", article = "die", en = "music", topic = "leisure", level = "A1", hint = "-ik → die", rule = "-ik" },
   { word = "Lektion", article = "die", plural = "Lektionen", en = "lesson", topic = "education", level = "A1", hint = "-tion → always die", rule = "-tion" },
   { word = "Haustür", article = "die", plural = "Haustüren", en = "front door", topic = "home", level = "A1", hint = "compound: gender of last part (die Tür)", rule = "compounds" },
+  { word = "Zahl", article = "die", plural = "Zahlen", en = "number", topic = "things", level = "A1" },
+  { word = "Freundin", article = "die", plural = "Freundinnen", en = "friend (female)", topic = "people", level = "A1", hint = "-in → always die", rule = "-in" },
+  { word = "Großmutter", article = "die", plural = "Großmütter", en = "grandmother", topic = "people", level = "A1", hint = "compound: gender of last part (die Mutter)", rule = "compounds" },
+  { word = "Tante", article = "die", plural = "Tanten", en = "aunt", topic = "people", level = "A1" },
+  { word = "Brille", article = "die", plural = "Brillen", en = "glasses", topic = "things", level = "A1" },
+  { word = "Minute", article = "die", plural = "Minuten", en = "minute", topic = "time", level = "A1" },
 
   # ── A1 · das ──
   { word = "Haus", article = "das", plural = "Häuser", en = "house", topic = "home", level = "A1" },
@@ -138,6 +154,8 @@ nouns = [
   { word = "Foto", article = "das", plural = "Fotos", en = "photo", topic = "things", level = "A1" },
   { word = "Tier", article = "das", plural = "Tiere", en = "animal", topic = "nature", level = "A1" },
   { word = "Spiel", article = "das", plural = "Spiele", en = "game", topic = "leisure", level = "A1" },
+  { word = "Frühstück", article = "das", plural = "Frühstücke", en = "breakfast", topic = "food", level = "A1", hint = "compound: gender of last part (das Stück)", rule = "compounds" },
+  { word = "Hobby", article = "das", plural = "Hobbys", en = "hobby", topic = "leisure", level = "A1" },
 
   # ── A2 · der ──
   { word = "Kühlschrank", article = "der", plural = "Kühlschränke", en = "fridge", topic = "food", level = "A2", hint = "compound: gender of last part (der Schrank)", rule = "compounds" },
@@ -167,6 +185,16 @@ nouns = [
   { word = "Wald", article = "der", plural = "Wälder", en = "forest", topic = "nature", level = "A2" },
   { word = "Frühling", article = "der", plural = "Frühlinge", en = "spring", topic = "time", level = "A2", hint = "-ling → always der", rule = "-ling" },
   { word = "Liebling", article = "der", plural = "Lieblinge", en = "darling", topic = "people", level = "A2", hint = "-ling → always der", rule = "-ling" },
+  { word = "Mantel", article = "der", plural = "Mäntel", en = "coat", topic = "body", level = "A2" },
+  { word = "Pullover", article = "der", plural = "Pullover", en = "jumper, sweater", topic = "body", level = "A2" },
+  { word = "Mund", article = "der", plural = "Münder", en = "mouth", topic = "body", level = "A2" },
+  { word = "Bauch", article = "der", plural = "Bäuche", en = "belly, stomach", topic = "body", level = "A2" },
+  { word = "Rücken", article = "der", plural = "Rücken", en = "back", topic = "body", level = "A2" },
+  { word = "Kollege", article = "der", plural = "Kollegen", en = "colleague", topic = "work", level = "A2", hint = "ends in -e but masculine", rule = "-e (masculine)" },
+  { word = "Platz", article = "der", plural = "Plätze", en = "square, seat", topic = "travel", level = "A2" },
+  { word = "Weg", article = "der", plural = "Wege", en = "way, path", topic = "travel", level = "A2" },
+  { word = "Baum", article = "der", plural = "Bäume", en = "tree", topic = "nature", level = "A2" },
+  { word = "See", article = "der", plural = "Seen", en = "lake", topic = "nature", level = "A2" },
 
   # ── A2 · die ──
   { word = "Rechnung", article = "die", plural = "Rechnungen", en = "bill", topic = "society", level = "A2", hint = "-ung → always die", rule = "-ung" },
@@ -194,6 +222,11 @@ nouns = [
   { word = "Hochzeit", article = "die", plural = "Hochzeiten", en = "wedding", topic = "people", level = "A2" },
   { word = "Firma", article = "die", plural = "Firmen", en = "company", topic = "work", level = "A2" },
   { word = "Zwiebel", article = "die", plural = "Zwiebeln", en = "onion", topic = "food", level = "A2" },
+  { word = "Kleidung", article = "die", en = "clothes, clothing", topic = "body", level = "A2", hint = "-ung → always die", rule = "-ung" },
+  { word = "E-Mail", article = "die", plural = "E-Mails", en = "e-mail", topic = "work", level = "A2" },
+  { word = "Bank", article = "die", plural = "Banken", en = "bank", topic = "society", level = "A2" },
+  { word = "Fahrkarte", article = "die", plural = "Fahrkarten", en = "ticket", topic = "travel", level = "A2", hint = "compound: gender of last part (die Karte)", rule = "compounds" },
+  { word = "Sonne", article = "die", plural = "Sonnen", en = "sun", topic = "nature", level = "A2" },
 
   # ── A2 · das ──
   { word = "Krankenhaus", article = "das", plural = "Krankenhäuser", en = "hospital", topic = "body", level = "A2", hint = "compound: gender of last part (das Haus)", rule = "compounds" },
@@ -224,6 +257,12 @@ nouns = [
   { word = "Meer", article = "das", plural = "Meere", en = "sea", topic = "nature", level = "A2" },
   { word = "Pferd", article = "das", plural = "Pferde", en = "horse", topic = "nature", level = "A2" },
   { word = "Schwein", article = "das", plural = "Schweine", en = "pig", topic = "nature", level = "A2" },
+  { word = "Wohnzimmer", article = "das", plural = "Wohnzimmer", en = "living room", topic = "home", level = "A2", hint = "compound: gender of last part (das Zimmer)", rule = "compounds" },
+  { word = "Bad", article = "das", plural = "Bäder", en = "bathroom", topic = "home", level = "A2" },
+  { word = "Sofa", article = "das", plural = "Sofas", en = "sofa", topic = "home", level = "A2" },
+  { word = "Haar", article = "das", plural = "Haare", en = "hair", topic = "body", level = "A2" },
+  { word = "Fieber", article = "das", en = "fever, temperature", topic = "body", level = "A2" },
+  { word = "Flugzeug", article = "das", plural = "Flugzeuge", en = "plane", topic = "travel", level = "A2", hint = "compound: gender of last part (das Zeug)", rule = "compounds" },
 
   # ── B1 · der ──
   { word = "Vertrag", article = "der", plural = "Verträge", en = "contract", topic = "work", level = "B1" },
