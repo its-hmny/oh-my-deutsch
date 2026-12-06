@@ -58,3 +58,9 @@ fn categories_sort_weakest_first() {
     let labels: Vec<_> = categories.iter().map(|c| c.label.as_str()).collect();
     assert_eq!(labels, ["weak", "good", "few"]);
 }
+
+#[test]
+fn civil_labels() {
+    assert_eq!(civil_label(2026, 11, 28), "November 28, 2026");
+    assert_eq!(civil_label(2026, 13, 1), "? 1, 2026");
+}

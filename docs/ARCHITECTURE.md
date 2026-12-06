@@ -7,7 +7,7 @@ The [Roadmap](../README.md#roadmap) in the README says what isn't built yet.
 ## Scope
 
 oh-my-deutsch is a personal desktop app for learning German, built in Rust with
-[GPUI Kit](https://gpui-kit.com/). It has five sections:
+[GPUI Kit](https://gpui-kit.com/). It has five sections, plus Settings:
 
 - **Lessons** follow the course syllabus in `Syllabus/` (26 lessons, A1 to
   B2/C1). Each lesson gets a set of practice exercises to do after studying it.
@@ -36,6 +36,9 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
 - **Progress** shows how the learner is doing: an overview, one tab for lessons
   and one per drill, over 7 days, 30 days, 90 days or all time. It only
   shows information. The design is in [design/stats.md](design/stats.md).
+- **Settings** (⌘,, at the bottom of the sidebar) has two pages: **Data**
+  (what's stored, backing up and restoring) and **Voice** (voice, pace, hidden
+  text, the speech models). The design is in [design/backup.md](design/backup.md).
 
 Principles:
 
@@ -99,7 +102,8 @@ src/
     turn.rs                # `Phase`: the push-to-talk state machine, pure
   ui/
     mod.rs                 # shared `page` frame (title + description)
-    backup.rs              # File > Back Up Now… / Restore from Backup…: dialogs, confirmation, result
+    backup.rs              # Back Up Now… / Restore from Backup…: dialogs, confirmation, result
+    settings.rs            # `SettingsPane`: the Data and Voice pages
     kit.rs                 # building blocks shared by drills and chat (kbd, judgement, details)
     lessons/
       mod.rs               # `LessonsPane`: units, then a unit's lessons
@@ -466,6 +470,11 @@ Migration 3 adds `drill_setups(drill, setup)`: each drill's last setup as JSON
 Migration 4 adds `conversations.spoken`, set on voice chats, so Conversation and
 Voice each list only their own chats.
 
+Migration 5 adds `settings(key, value)`, read and written with
+`Store::setting`, `set_setting` and `remove_setting`: `voice` holds the voice
+preferences as JSON (owned by `ui::voice`) and `last_backup` the time and path
+of the last *Back Up Now…*.
+
 **Leitner boxes.** `Store::record_attempt(drill, item, &attempt)` logs the
 attempt and updates the box in one transaction (`record(drill, item, correct,
 answer)` is the shorthand tests use). `store::next_box` holds the rule, which
@@ -500,12 +509,13 @@ Queries:
 Entries removed from a content file are simply never queued again; their rows
 stay in the database.
 
-**Backup** (`store/backup.rs`). *File > Back Up Now…* writes a copy with
-`VACUUM INTO`; *Restore from Backup…* checks a file with `backup::inspect`
+**Backup** (`store/backup.rs`). *Back Up Now…* (in the File menu and on
+*Settings › Data*) writes a copy with `VACUUM INTO`; *Restore from Backup…* checks a file with `backup::inspect`
 (an SQLite file with the progress tables, intact, `user_version` no newer
 than `MIGRATIONS`), copies the current data to `backups/before-restore-….db`
 next to `progress.db`, copies the backup into the open connection with
-SQLite's backup API, and migrates it. The root view then rebuilds every pane.
+SQLite's backup API, and migrates it, keeping `last_backup`. The root view then
+rebuilds every pane. *Settings › Data* lists the safety copies, each restorable.
 There are no automatic backups. See [design/backup.md](design/backup.md).
 
 ## Conventions

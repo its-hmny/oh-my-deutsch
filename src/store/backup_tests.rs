@@ -173,3 +173,51 @@ fn backup_file_name_uses_the_store_clock() {
     // Noon UTC is the 5th, 6th or 7th in any time zone.
     assert!(["05", "06", "07"].iter().any(|day| name == format!("Oh My Deutsch 2026-12-{day}.db")), "{name}");
 }
+
+#[test]
+fn the_last_backup_is_remembered_and_survives_a_restore() {
+    let dir = TempDir::new();
+    let path = dir.join("Oh My Deutsch 2026-12-06.db");
+    let mut store = store_with("Hund");
+    assert_eq!(store.last_backup().unwrap(), None);
+    store.back_up_to(&path).unwrap();
+    store.record_backup(&path).unwrap();
+    let last = LastBackup { at: store.now(), path: path.clone() };
+    assert_eq!(store.last_backup().unwrap().as_ref(), Some(&last));
+
+    // The backup was made before it was recorded, so it doesn't know about itself.
+    store.restore_from(&path, &dir.join("backups")).unwrap();
+    assert_eq!(store.last_backup().unwrap(), Some(last));
+}
+
+#[test]
+fn the_summary_counts_the_live_data() {
+    let info = store_with("Hund").summary().unwrap();
+    assert_eq!((info.schema as usize, info.answers, info.lesson_runs, info.chats), (MIGRATIONS.len(), 1, 1, 1));
+}
+
+#[test]
+fn safety_copies_are_listed_newest_first() {
+    let dir = TempDir::new();
+    for name in [
+        "before-restore-2026-12-06-091200.db",
+        "before-restore-2026-12-06-091200-2.db",
+        "before-restore-2026-11-28-184000.db",
+        "Oh My Deutsch 2026-12-06.db",
+        "before-restore-garbage.db",
+    ] {
+        std::fs::write(dir.join(name), "").unwrap();
+    }
+    let copies = safety_copies(&dir.0);
+    let names: Vec<_> = copies.iter().map(|copy| copy.path.file_name().unwrap().to_str().unwrap()).collect();
+    assert_eq!(
+        names,
+        [
+            "before-restore-2026-12-06-091200-2.db",
+            "before-restore-2026-12-06-091200.db",
+            "before-restore-2026-11-28-184000.db"
+        ]
+    );
+    assert_eq!(copies[2].made, (2026, 11, 28, "18:40".to_string()));
+    assert!(safety_copies(&dir.join("missing")).is_empty());
+}

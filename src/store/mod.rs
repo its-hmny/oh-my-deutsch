@@ -222,6 +222,11 @@ const MIGRATIONS: &[&str] = &[
      );",
     // 4: voice chats, listed apart from text chats.
     "ALTER TABLE conversations ADD COLUMN spoken INTEGER NOT NULL DEFAULT 0;",
+    // 5: app settings (voice preferences, the last backup), as text per key.
+    "CREATE TABLE settings (
+         key    TEXT NOT NULL PRIMARY KEY,
+         value  TEXT NOT NULL
+     );",
 ];
 
 /// The Leitner box after an answer: up one when correct (new items start in box 1), else back to 1.
@@ -595,6 +600,26 @@ impl Store {
         Ok(())
     }
 
+    /// A setting saved with [`Self::set_setting`], e.g. the voice preferences as JSON.
+    pub fn setting(&self, key: &str) -> Result<Option<String>> {
+        self.conn.query_row("SELECT value FROM settings WHERE key = ?1", [key], |row| row.get(0)).optional()
+    }
+
+    pub fn set_setting(&mut self, key: &str, value: &str) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO settings (key, value) VALUES (?1, ?2) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            params![key, value],
+        )?;
+        self.revision += 1;
+        Ok(())
+    }
+
+    pub fn remove_setting(&mut self, key: &str) -> Result<()> {
+        self.conn.execute("DELETE FROM settings WHERE key = ?1", [key])?;
+        self.revision += 1;
+        Ok(())
+    }
+
     pub fn stats(&self, drill: Drill) -> Result<DrillStats> {
         let (attempts, correct) = self.conn.query_row(
             "SELECT COUNT(*), COALESCE(SUM(correct), 0) FROM attempts WHERE drill = ?1",
@@ -614,7 +639,7 @@ impl Store {
 }
 
 /// The app's folder in the platform data dir, e.g. `~/Library/Application Support/oh-my-deutsch`.
-fn data_dir() -> PathBuf {
+pub fn data_dir() -> PathBuf {
     dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("oh-my-deutsch")
 }
 

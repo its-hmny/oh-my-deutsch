@@ -2,7 +2,9 @@
 
 Status: agreed with the owner on 2026-12-06 and built on the
 `feature/backup` branch. At the coordinator's request, this branch also makes
-the `store`, `app.rs` and menu changes.
+the `store`, `app.rs` and menu changes. The same day the owner added a
+**Settings** section, with the backup commands on its Data page and the voice
+preferences on a Voice page; see "Settings" below.
 
 ## Purpose
 
@@ -26,7 +28,8 @@ it falls back to fresh sessions seeded with the last turns, as
 | Topic | Decision |
 | --- | --- |
 | Automatic backups | **None** (owner decision). The learner backs up by hand. The only copies the app makes on its own are the safety copies before a restore. |
-| Commands | A new **File** menu, between the app menu and Edit: *Back Up Now…* and *Restore from Backup…*. No buttons in the panes, since Progress only shows information ([stats.md](stats.md)). |
+| Commands | *Back Up Now…* and *Restore from Backup…*, in a new **File** menu (between the app menu and Edit) and on *Settings › Data*. Progress stays information-only ([stats.md](stats.md)). |
+| Settings | A **Settings** section at the bottom of the sidebar, opened with ⌘, (*Oh My Deutsch › Settings…*), the usual Mac shortcut. It's a pane in the main window, not a separate window (owner decision). Pages: **Data** and **Voice**, built with GPUI Kit's `Settings`. |
 | Format | **SQLite only** (owner decision): a backup is a `.db` file, the same format as `progress.db`, and Restore reads it. No JSON or CSV export. |
 | Making a copy | `VACUUM INTO`: a consistent, compacted copy of the live database, never a raw copy of the open file. |
 | Restoring | SQLite's online backup API copies the backup into the open connection (rusqlite's `backup` feature, agreed with the owner). No open file is renamed or overwritten, which Windows forbids. |
@@ -74,14 +77,43 @@ the file is where the learner put it.
    Safety copies are never pruned; they are small and only made here.
 5. The backup replaces the live data, and the migrations it lacks run. If a
    migration fails, the safety copy is put back and the error is shown.
-6. The app rebuilds every pane from the store and shows Lessons. An open drill
-   session or chat closes without saving anything more, since its ids belong
-   to the data that was replaced.
+6. The app rebuilds every pane from the store and stays in the same section,
+   and reloads the voice preferences. An open drill session or chat closes
+   without saving anything more, since its ids belong to the data that was
+   replaced. When this computer last backed up (`last_backup`) is kept.
 7. A notification, `Progress restored · Your previous progress was saved
    first.`, with *Show in Finder* (*Show in Explorer* on Windows, *Show in
    Files* on Linux), which reveals the safety copy
    ([screenshot](../screenshots/restore-done-light.png)). To switch back, the
-   learner restores that file.
+   learner restores that file, listed on *Settings › Data*.
+
+## Settings
+
+The owner saw a separate Settings window and a Backup tab in Progress as
+previews, and chose a section in the main window. Each page is one untitled
+group: the owner found group headings redundant, both on the page and as
+sub-entries under the page in the settings sidebar.
+
+**Data** ([screenshot](../screenshots/settings-data-light.png)):
+
+| Item | Shows | Button |
+| --- | --- | --- |
+| Your progress | `1,956 answers, 13 lesson runs and 8 chats, kept in ~/Library/Application Support/oh-my-deutsch.` | *Show in Finder* (reveals `progress.db`) |
+| Back up | `Last backup: December 3, 2026, 09:12, to Oh My Deutsch 2026-12-03.db.`, or `No backups yet. Save a copy somewhere safe, like iCloud Drive or a USB stick.` | *Back Up Now…* |
+| Restore | `Replace your progress with a backup. Your current progress is saved first.` | *Restore from Backup…* |
+| Before the restore on *date* (one per safety copy, newest first) | what it holds | *Restore…*, through the same confirmation |
+
+The last backup is remembered by `Store::record_backup` in the `settings`
+table (migration 5). The page is read again whenever the store's revision
+changes.
+
+**Voice** ([screenshot](../screenshots/settings-voice-light.png)): *Voice*
+(the installed voices; disabled until one is), *Pace* (0.8× to 1.1×; 0.7× is
+left to a chat's *Slower*), *Hide text*, and the speech models card with its
+downloads and removals. The preferences used to reset at each launch; they're
+now saved in the `settings` table under `voice`. The Voice pane shows the
+models card only until Voice is set up, and shares its download state with
+this page.
 
 ## Validation
 
@@ -110,15 +142,24 @@ an old `progress.db` is at launch.
     one `Backup::step(-1)`, migrate (or put the safety copy back), bump
     `revision`. Returns the safety copy's path.
   - `backups_dir()`: `backups/` next to `progress.db`.
-- `src/ui/backup.rs`: the two commands, the confirmation, the notification
-  and the error alerts. `open_confirmation` is the screenshots' hook.
+  - `Store::summary()`, `record_backup`, `last_backup`, `local_time`, and
+    `safety_copies(dir)`, which reads each copy's time from its name.
+- `src/ui/backup.rs`: the two commands, the confirmation (`confirm_restore`,
+  which takes what to do once restored), the notification and the error
+  alerts, and the `BackupsDir` global the screenshots point elsewhere.
+- `src/ui/settings.rs`: `SettingsPane`, the Data and Voice pages. It emits
+  `Restored` after a restore started there.
+- `src/ui/voice`: `load_settings` and `update_settings` save the voice
+  preferences; `ChatPane::new` takes the shared `VoiceSetup`.
 - `src/app.rs`: the panes moved into a `Panes` struct, so
-  `OhMyDeutsch::reload` can rebuild them all after a restore.
-- `src/menu.rs`: the File menu and its `BackUpNow` and `RestoreFromBackup`
-  actions. Neither has a shortcut.
+  `OhMyDeutsch::reload` can rebuild them all after a restore; `Section::Settings`
+  sits in the sidebar's footer.
+- `src/menu.rs`: the File menu, *Settings…* (⌘,) in the app menu, and their
+  actions.
 - `src/stats`: `date_label(day)`, `"December 3, 2026"`, for the confirmation.
 - `examples/screenshots.rs`: a scene that backs up the seeded history to a temp
-  folder, opens the confirmation, presses Enter and shows the result.
+  folder, opens the confirmation, presses Enter and shows the result; and the
+  two Settings pages.
 
 The tests run against `Store::open_in_memory()` and files in a fresh temp
 folder: a backup can be inspected; it replaces an existing file and leaves no
@@ -126,4 +167,6 @@ folder: a backup can be inspected; it replaces an existing file and leaves no
 restore replaces the data, keeps a readable safety copy and never overwrites
 an earlier one; an original-schema (`user_version` 0) backup is migrated to the
 current schema; a rejected restore changes nothing and makes no safety copy;
-the live file is refused; the suggested name follows the pinned clock.
+the live file is refused; the suggested name follows the pinned clock; the
+last backup is remembered and survives a restore; safety copies are listed
+newest first; settings are saved, replaced and removed.

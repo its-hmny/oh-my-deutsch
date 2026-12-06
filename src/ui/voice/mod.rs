@@ -23,10 +23,11 @@ use gpui_kit::component::{
 use gpui_kit::*;
 
 pub use self::session::VoiceView;
+use crate::store::Store;
 use crate::voice::models::{self, InstallError, Model, Progress, RECOGNIZER, VOICES};
 use crate::voice::tts::Pace;
 
-/// Voice preferences that last while the app runs.
+/// Voice preferences, saved in the `Store` under [`SETTINGS_KEY`] and set in Settings › Voice.
 pub struct VoiceSettings {
     /// Id of the voice the Partner speaks with.
     pub voice: &'static str,
@@ -42,6 +43,43 @@ impl Default for VoiceSettings {
 }
 
 impl Global for VoiceSettings {}
+
+const SETTINGS_KEY: &str = "voice";
+
+impl VoiceSettings {
+    /// Reads `{"voice":"…","pace":"1.0×","hide_text":false}`; anything unknown keeps its default.
+    fn from_json(json: &str) -> Self {
+        let mut settings = Self::default();
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(json) else { return settings };
+        if let Some(voice) = VOICES.iter().find(|voice| Some(voice.id) == value["voice"].as_str()) {
+            settings.voice = voice.id;
+        }
+        if let Some(pace) = Pace::ALL.iter().find(|pace| Some(pace.label) == value["pace"].as_str()) {
+            settings.pace = *pace;
+        }
+        settings.hide_text = value["hide_text"].as_bool().unwrap_or(false);
+        settings
+    }
+
+    fn to_json(&self) -> String {
+        serde_json::json!({ "voice": self.voice, "pace": self.pace.label, "hide_text": self.hide_text }).to_string()
+    }
+}
+
+/// Reads the saved voice preferences from the `Store`. Call after setting the store, and after a restore.
+pub fn load_settings(cx: &mut App) {
+    let saved = cx.global::<Store>().setting(SETTINGS_KEY).ok().flatten();
+    cx.set_global(saved.map_or_else(VoiceSettings::default, |json| VoiceSettings::from_json(&json)));
+}
+
+/// Changes the voice preferences and saves them.
+pub fn update_settings(cx: &mut App, change: impl FnOnce(&mut VoiceSettings)) {
+    change(cx.global_mut::<VoiceSettings>());
+    let json = cx.global::<VoiceSettings>().to_json();
+    if let Err(err) = cx.global_mut::<Store>().set_setting(SETTINGS_KEY, &json) {
+        eprintln!("couldn't save the voice settings: {err}");
+    }
+}
 
 /// Where the models live. A global so the screenshot harness can point it elsewhere.
 pub struct ModelsRoot(pub PathBuf);
@@ -65,7 +103,7 @@ fn element_id(name: &str, model: &str) -> ElementId {
 }
 
 /// `path` with the home folder shown as `~`.
-fn tilde(path: &std::path::Path) -> String {
+pub fn tilde(path: &std::path::Path) -> String {
     match dirs::home_dir().and_then(|home| path.strip_prefix(home).ok().map(|rest| rest.to_owned())) {
         Some(rest) => format!("~/{}", rest.display()),
         None => path.display().to_string(),
@@ -290,7 +328,14 @@ impl Render for VoiceSetup {
                     h_flex()
                         .gap_3()
                         .justify_between()
-                        .child(div().text_xs().text_color(muted).child(format!("Stored in {}", tilde(&self.root))))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .text_xs()
+                                .text_color(muted)
+                                .child(format!("Stored in {}", tilde(&self.root))),
+                        )
                         .children((!ready && !self.is_downloading()).then(|| {
                             Button::new("download-voice-models")
                                 .primary()

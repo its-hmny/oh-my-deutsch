@@ -131,8 +131,9 @@ pub struct ChatPane {
 impl EventEmitter<ChatPaneEvent> for ChatPane {}
 
 impl ChatPane {
-    pub fn new(spoken: bool, _: &mut Window, cx: &mut Context<Self>) -> Self {
-        let setup = spoken.then(|| cx.new(VoiceSetup::new));
+    /// A Conversation pane, or with `setup` (the speech models, shared with Settings) the Voice pane.
+    pub fn new(setup: Option<Entity<VoiceSetup>>, _: &mut Window, cx: &mut Context<Self>) -> Self {
+        let spoken = setup.is_some();
         let setup_subscription = setup.as_ref().map(|setup| cx.subscribe(setup, |_, _, _, cx| cx.notify()));
         let binary = chat::cli::find_binary();
         let auth_check = binary.clone().map(|binary| {
@@ -350,7 +351,8 @@ impl Render for ChatPane {
                     .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child(title))
                     .child(div().text_sm().text_color(cx.theme().muted_foreground).child(description))
                     .children(alerts.into_iter().flatten())
-                    .children(self.setup.clone())
+                    // Once Voice is set up, the models are managed in Settings › Voice.
+                    .children(self.setup.clone().filter(|setup| !setup.read(cx).is_ready()))
                     .child(self.render_form(cx))
                     .child(self.render_recent(cx)),
             )

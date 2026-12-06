@@ -72,9 +72,11 @@ What changed while building it, and what was measured.
   click and treat Space as a click, so `VoiceView` handles Space, Enter and
   Esc in `capture_key_down`/`capture_key_up` and stops propagation, except
   while the review field is being edited.
-- **The start form wasn't extracted.** `ChatPane::new(spoken, …)` serves both
-  sections; in spoken mode it shows the setup card, lists spoken chats, and
-  opens a `VoiceView` instead of a `ConversationView`.
+- **The start form wasn't extracted.** `ChatPane::new(setup, …)` serves both
+  sections; given the `VoiceSetup` it's the Voice pane: it shows the setup card
+  until the models are installed, lists spoken chats, and opens a `VoiceView`
+  instead of a `ConversationView`. Once Voice is set up, the models are managed
+  in *Settings › Voice*, which shares the same `VoiceSetup` (since 2026-12-06).
 - **The chat engine and prompts are unchanged.** The optional prompt rule
   (shared change 6) wasn't needed: `tts::speakable` strips markdown and emoji
   and reads common abbreviations in full.
@@ -493,9 +495,10 @@ shipped one.
   chats count towards the recurring-mistake focus too.
 - Audio isn't stored.
 - Voice settings (voice id, speed, hide text) live in a `VoiceSettings`
-  global, in memory like `ChatSettings`: Thorsten, 1.0× and off at each
-  launch. Keeping them across launches would need a settings table in the
-  store, which is left for later.
+  global, saved as JSON in the store's `settings` table (key `voice`,
+  migration 5) since 2026-12-06, so they last across launches. They're set in
+  a chat's header or in *Settings › Voice*; `ui::voice::update_settings`
+  saves every change. Defaults: Thorsten, 1.0×, off.
 
 ## Testing
 

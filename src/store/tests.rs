@@ -131,3 +131,14 @@ fn voice_chats_are_listed_apart() {
     assert_eq!(ids(false), [text]);
     assert_eq!(ids(true), [voice]);
 }
+
+#[test]
+fn settings() {
+    let mut store = Store::open_in_memory().unwrap();
+    assert_eq!(store.setting("voice").unwrap(), None);
+    store.set_setting("voice", "a").unwrap();
+    store.set_setting("voice", "b").unwrap();
+    assert_eq!(store.setting("voice").unwrap().as_deref(), Some("b"));
+    store.remove_setting("voice").unwrap();
+    assert_eq!(store.setting("voice").unwrap(), None);
+}

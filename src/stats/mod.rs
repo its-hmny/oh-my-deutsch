@@ -246,7 +246,13 @@ fn day_label(day: i64) -> String {
 /// `"December 3, 2026"`.
 pub fn date_label(day: i64) -> String {
     let (year, month, d) = civil(day);
-    format!("{} {d}, {year}", MONTH_NAMES[month as usize - 1])
+    civil_label(year, month, d)
+}
+
+/// `"December 3, 2026"` for year, month 1–12 and day.
+pub fn civil_label(year: i64, month: u32, day: u32) -> String {
+    let name = MONTH_NAMES.get(month.wrapping_sub(1) as usize).copied().unwrap_or("?");
+    format!("{name} {day}, {year}")
 }
 
 fn weekday(day: i64) -> &'static str {

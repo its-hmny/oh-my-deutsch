@@ -30,7 +30,7 @@ impl VoiceView {
             .children(paces.iter().map(|p| Button::new(p.label).label(p.label).selected(*p == pace)))
             .on_click(cx.listener(|_, clicked: &Vec<usize>, _, cx| {
                 if let Some(pace) = clicked.first().and_then(|&ix| Pace::ALL[1..].get(ix)) {
-                    cx.global_mut::<VoiceSettings>().pace = *pace;
+                    crate::ui::voice::update_settings(cx, |settings| settings.pace = *pace);
                     cx.notify();
                 }
             }));
@@ -91,7 +91,7 @@ impl VoiceView {
                             .checked(hide_text)
                             .tooltip("Listening practice: show the Partner's words after they're spoken")
                             .on_click(cx.listener(|_, checked: &bool, _, cx| {
-                                cx.global_mut::<VoiceSettings>().hide_text = *checked;
+                                crate::ui::voice::update_settings(cx, |settings| settings.hide_text = *checked);
                                 cx.notify();
                             })),
                     ),

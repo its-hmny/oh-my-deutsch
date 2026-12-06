@@ -10,7 +10,7 @@ use gpui_kit::*;
 
 use crate::app::{OhMyDeutsch, Section};
 use crate::practice::Drill;
-use crate::ui::backup;
+use crate::ui::backup::{self, BackUpNow, RestoreFromBackup};
 use crate::ui::kit::secondary;
 
 actions!(
@@ -33,8 +33,7 @@ actions!(
         StartIrregularVerbs,
         StartVocabularyEnDe,
         StartVocabularyDeEn,
-        BackUpNow,
-        RestoreFromBackup,
+        OpenSettings,
     ]
 );
 
@@ -66,8 +65,11 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
     on_root::<StartVocabularyDeEn>(window, root, cx, |root, window, cx| {
         root.start_drill(Drill::VocabularyDeEn, window, cx)
     });
+    on_root::<OpenSettings>(window, root, cx, |root, window, cx| root.select(Section::Settings, window, cx));
     on_root::<BackUpNow>(window, root, cx, |_, window, cx| backup::back_up(window, cx));
-    on_root::<RestoreFromBackup>(window, root, cx, |_, window, cx| backup::restore(window, cx));
+    on_root::<RestoreFromBackup>(window, root, cx, |root, window, cx| {
+        backup::restore(root.on_restored(cx), window, cx)
+    });
     cx.on_window_closed(|cx, _| {
         if cx.windows().is_empty() {
             cx.quit();
@@ -89,6 +91,7 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
         KeyBinding::new(secondary!("shift-3"), StartIrregularVerbs, None),
         KeyBinding::new(secondary!("shift-4"), StartVocabularyEnDe, None),
         KeyBinding::new(secondary!("shift-5"), StartVocabularyDeEn, None),
+        KeyBinding::new(secondary!(","), OpenSettings, None),
     ]);
     // Window-management shortcuts only macOS has; elsewhere Ctrl+H and Ctrl+M mean other things.
     #[cfg(target_os = "macos")]
@@ -100,6 +103,7 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
     cx.set_menus([
         Menu::new("Oh My Deutsch").items([
             MenuItem::action("About Oh My Deutsch", About),
+            MenuItem::action("Settings…", OpenSettings),
             MenuItem::separator(),
             MenuItem::action("Hide Oh My Deutsch", Hide),
             MenuItem::action("Hide Others", HideOthers),

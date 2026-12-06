@@ -191,20 +191,50 @@ fn scenes() -> Vec<Vec<Step>> {
         // File > Restore from Backup…: the confirmation, then the result.
         vec![
             Do(|root, window, cx| {
-                let dir = std::env::temp_dir().join("oh-my-deutsch-screenshots");
-                let _ = std::fs::remove_dir_all(&dir);
-                std::fs::create_dir_all(&dir).expect("create the temp dir");
-                let backup = dir.join("Oh My Deutsch 2026-11-30.db");
-                let store = cx.global_mut::<store::Store>();
-                seed_history(store);
-                store.back_up_to(&backup).expect("back up");
-                ui::backup::open_confirmation(root.downgrade(), backup, dir.join("backups"), window, cx);
+                let backup = seed_backups(cx);
+                let info = store::backup::inspect(&backup).expect("a valid backup");
+                let on_restored = root.update(cx, |root, cx| root.on_restored(cx));
+                let safety_dir = ui::backup::backups_dir(cx);
+                ui::backup::confirm_restore(backup, safety_dir, &info, on_restored, window, cx);
             }),
             Shot("restore-confirm"),
             Key("enter"),
             Shot("restore-done"),
         ],
+        // Settings: the Data page after a backup and a restore, then the Voice page.
+        vec![
+            Do(|root, window, cx| {
+                let backup = seed_backups(cx);
+                let safety_dir = ui::backup::backups_dir(cx);
+                let store = cx.global_mut::<store::Store>();
+                store.restore_from(&backup, &safety_dir).expect("restore");
+                store.record_backup(&backup).expect("record the backup");
+                root.update(cx, |root, cx| root.select(Section::Settings, window, cx));
+            }),
+            Shot("settings-data"),
+        ],
+        vec![
+            Do(|root, window, cx| {
+                root.update(cx, |root, cx| root.select(Section::Settings, window, cx));
+                root.read(cx).settings().update(cx, |settings, cx| settings.show_voice(cx));
+            }),
+            Shot("settings-voice"),
+        ],
     ]
+}
+
+/// Seeds the history, backs it up to an empty temp folder and points the
+/// backups folder there; returns the backup.
+fn seed_backups(cx: &mut App) -> PathBuf {
+    let dir = std::env::temp_dir().join("oh-my-deutsch-screenshots");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("create the temp dir");
+    cx.set_global(ui::backup::BackupsDir(dir.join("backups")));
+    let backup = dir.join("Oh My Deutsch 2026-11-30.db");
+    let store = cx.global_mut::<store::Store>();
+    seed_history(store);
+    store.back_up_to(&backup).expect("back up");
+    backup
 }
 
 fn show_progress(root: &Root, window: &mut Window, tab: Tab, cx: &mut App) {
@@ -361,6 +391,7 @@ fn main() {
         ui::drills::init(cx);
         ui::chat::init(cx);
         ui::voice::init(cx);
+        ui::backup::init(cx);
         // A models folder that's never created, so Voice looks the same on every machine.
         let models = voice::models::default_root().with_file_name("screenshot-models");
         cx.set_global(ui::voice::ModelsRoot(models));

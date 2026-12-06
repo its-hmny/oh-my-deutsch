@@ -70,7 +70,7 @@ impl VoiceView {
     }
 
     pub(super) fn choose_voice(&mut self, voice: &'static Model, cx: &mut Context<Self>) {
-        cx.global_mut::<VoiceSettings>().voice = voice.id;
+        crate::ui::voice::update_settings(cx, |settings| settings.voice = voice.id);
         self.load_voice(cx);
         cx.notify();
     }

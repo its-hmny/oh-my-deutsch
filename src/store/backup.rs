@@ -104,10 +104,19 @@ pub fn inspect(path: &Path) -> Result<BackupInfo, BackupError> {
         return Err(BackupError::Newer);
     }
 
+    Ok(summarize(&conn, schema)?)
+}
+
+/// What the database on `conn` holds.
+fn summarize(conn: &Connection, schema: u32) -> rusqlite::Result<BackupInfo> {
     let count = |table: &str| -> rusqlite::Result<u32> {
         conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| row.get(0))
     };
-    let chats = has_table("conversations")?;
+    let chats: bool = conn.query_row(
+        "SELECT COUNT(*) > 0 FROM sqlite_master WHERE type = 'table' AND name = 'conversations'",
+        [],
+        |row| row.get(0),
+    )?;
     let newest_sql = if chats {
         "SELECT MAX(at) FROM (SELECT MAX(at) AS at FROM attempts UNION ALL SELECT MAX(at) FROM lesson_runs
                               UNION ALL SELECT MAX(at) FROM chat_turns)"
@@ -115,27 +124,98 @@ pub fn inspect(path: &Path) -> Result<BackupInfo, BackupError> {
         "SELECT MAX(at) FROM (SELECT MAX(at) AS at FROM attempts UNION ALL SELECT MAX(at) FROM lesson_runs)"
     };
     let newest: Option<i64> = conn.query_row(newest_sql, [], |row| row.get(0))?;
-    let newest = newest
-        .map(|at| {
-            conn.query_row(
-                "SELECT CAST(strftime('%s', ?1, 'unixepoch', 'localtime') AS INTEGER) / 86400,
-                        strftime('%H:%M', ?1, 'unixepoch', 'localtime')",
-                [at],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-        })
-        .transpose()?;
-
     Ok(BackupInfo {
         schema,
-        newest,
+        newest: newest.map(|at| local_time(conn, at)).transpose()?,
         answers: count("attempts")?,
         lesson_runs: count("lesson_runs")?,
         chats: if chats { count("conversations")? } else { 0 },
     })
 }
 
+/// `at` (Unix seconds) as `(local day, "HH:MM")`.
+fn local_time(conn: &Connection, at: i64) -> rusqlite::Result<(i64, String)> {
+    conn.query_row(
+        "SELECT CAST(strftime('%s', ?1, 'unixepoch', 'localtime') AS INTEGER) / 86400,
+                strftime('%H:%M', ?1, 'unixepoch', 'localtime')",
+        [at],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )
+}
+
+/// A safety copy that a restore left in the backups folder.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SafetyCopyFile {
+    pub path: PathBuf,
+    /// When the restore happened, in local time, from the file name:
+    /// `(year, month 1–12, day, "HH:MM")`.
+    pub made: (i64, u32, u32, String),
+}
+
+/// The safety copies in `dir`, newest first.
+pub fn safety_copies(dir: &Path) -> Vec<SafetyCopyFile> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    let mut copies: Vec<SafetyCopyFile> = entries
+        .filter_map(|entry| {
+            let path = entry.ok()?.path();
+            let made = parse_safety_name(path.file_name()?.to_str()?)?;
+            Some(SafetyCopyFile { path, made })
+        })
+        .collect();
+    // The names hold the time, so they sort by it; a `-2` copy came after the one without.
+    copies.sort_by(|a, b| {
+        let key = |copy: &SafetyCopyFile| copy.path.file_name().map(|name| name.len()).unwrap_or_default();
+        (&b.made, key(b), &b.path).cmp(&(&a.made, key(a), &a.path))
+    });
+    copies
+}
+
+/// `before-restore-2026-12-06-091200.db` (or `…-091200-2.db`) → `(2026, 12, 6, "09:12")`.
+fn parse_safety_name(name: &str) -> Option<(i64, u32, u32, String)> {
+    let stamp = name.strip_prefix("before-restore-")?.strip_suffix(".db")?;
+    let (year, rest) = stamp.split_once('-')?;
+    let (month, rest) = rest.split_once('-')?;
+    let (day, rest) = rest.split_once('-')?;
+    let time = rest.get(..6).filter(|time| time.bytes().all(|b| b.is_ascii_digit()))?;
+    Some((year.parse().ok()?, month.parse().ok()?, day.parse().ok()?, format!("{}:{}", &time[..2], &time[2..4])))
+}
+
+/// The last copy made with Back Up Now…
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LastBackup {
+    /// Unix seconds.
+    pub at: i64,
+    pub path: PathBuf,
+}
+
+const LAST_BACKUP: &str = "last_backup";
+
 impl Store {
+    /// What the live database holds, as [`inspect`] reports it for a backup.
+    pub fn summary(&self) -> rusqlite::Result<BackupInfo> {
+        summarize(&self.conn, MIGRATIONS.len() as u32)
+    }
+
+    /// `at` (Unix seconds) as `(local day, "HH:MM")`.
+    pub fn local_time(&self, at: i64) -> rusqlite::Result<(i64, String)> {
+        local_time(&self.conn, at)
+    }
+
+    /// Remembers that a backup was just written to `path`, for the Settings page.
+    pub fn record_backup(&mut self, path: &Path) -> rusqlite::Result<()> {
+        let value = serde_json::json!({ "at": self.now(), "path": path.to_string_lossy() }).to_string();
+        self.set_setting(LAST_BACKUP, &value)
+    }
+
+    /// The last backup [`Self::record_backup`] remembered.
+    pub fn last_backup(&self) -> rusqlite::Result<Option<LastBackup>> {
+        let value = self.setting(LAST_BACKUP)?;
+        Ok(value.and_then(|value| {
+            let value: serde_json::Value = serde_json::from_str(&value).ok()?;
+            Some(LastBackup { at: value["at"].as_i64()?, path: PathBuf::from(value["path"].as_str()?) })
+        }))
+    }
+
     /// The file name Back Up Now… suggests, e.g. `Oh My Deutsch 2026-12-06.db` (local date).
     pub fn backup_file_name(&self) -> rusqlite::Result<String> {
         let date: String =
@@ -176,11 +256,17 @@ impl Store {
         std::fs::create_dir_all(safety_dir)?;
         let safety = self.safety_path(safety_dir)?;
         self.back_up_to(&safety)?;
+        // When this computer last backed up stays true whatever the data is.
+        let last_backup = self.setting(LAST_BACKUP)?;
 
         self.copy_in(path)?;
         if let Err(err) = self.migrate() {
             self.copy_in(&safety)?;
             return Err(err.into());
+        }
+        match last_backup {
+            Some(value) => self.set_setting(LAST_BACKUP, &value)?,
+            None => self.remove_setting(LAST_BACKUP)?,
         }
         self.revision += 1;
         Ok(safety)

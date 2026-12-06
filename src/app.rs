@@ -1,6 +1,6 @@
 use gpui_kit::component::{
-    ActiveTheme as _, IconName, Theme, h_flex,
-    sidebar::{Sidebar, SidebarHeader, SidebarMenu, SidebarMenuItem},
+    ActiveTheme as _, Collapsible as _, IconName, Theme, h_flex,
+    sidebar::{Sidebar, SidebarHeader, SidebarItem as _, SidebarMenu, SidebarMenuItem},
 };
 use gpui_kit::*;
 use std::sync::{Arc, LazyLock};
@@ -11,6 +11,8 @@ use crate::ui::{
     drills::DrillsPane,
     lessons::LessonsPane,
     progress::ProgressPane,
+    settings::SettingsPane,
+    voice::VoiceSetup,
 };
 
 /// App logo shown in the sidebar header (the full-size icon lives in `assets/icon.png`).
@@ -28,6 +30,8 @@ pub enum Section {
     Conversation,
     Voice,
     Progress,
+    /// Opened with ⌘, or from the sidebar's footer.
+    Settings,
 }
 
 impl Section {
@@ -41,6 +45,7 @@ impl Section {
             Section::Conversation => "Conversation",
             Section::Voice => "Voice",
             Section::Progress => "Progress",
+            Section::Settings => "Settings",
         }
     }
 
@@ -51,6 +56,7 @@ impl Section {
             Section::Conversation => IconName::Bot,
             Section::Voice => IconName::Mic,
             Section::Progress => IconName::ChartPie,
+            Section::Settings => IconName::Settings,
         }
     }
 }
@@ -59,6 +65,8 @@ impl Section {
 pub struct OhMyDeutsch {
     section: Section,
     panes: Panes,
+    /// The speech models' downloads, shared by Voice and Settings. Kept across a restore.
+    voice_setup: Entity<VoiceSetup>,
     _appearance_subscription: Subscription,
 }
 
@@ -70,13 +78,15 @@ struct Panes {
     /// The Voice section: the chat pane in spoken mode.
     voice: Entity<ChatPane>,
     progress: Entity<ProgressPane>,
-    _chat_subscriptions: [Subscription; 2],
+    settings: Entity<SettingsPane>,
+    _subscriptions: [Subscription; 3],
 }
 
 impl Panes {
-    fn new(window: &mut Window, cx: &mut Context<OhMyDeutsch>) -> Self {
-        let chat = cx.new(|cx| ChatPane::new(false, window, cx));
-        let voice = cx.new(|cx| ChatPane::new(true, window, cx));
+    fn new(voice_setup: &Entity<VoiceSetup>, window: &mut Window, cx: &mut Context<OhMyDeutsch>) -> Self {
+        let chat = cx.new(|cx| ChatPane::new(None, window, cx));
+        let voice = cx.new(|cx| ChatPane::new(Some(voice_setup.clone()), window, cx));
+        let settings = cx.new(|cx| SettingsPane::new(voice_setup.clone(), cx));
         // "Practise in drill" on a chat correction opens that drill.
         let open_drill = |this: &mut OhMyDeutsch,
                           event: &ChatPaneEvent,
@@ -88,9 +98,10 @@ impl Panes {
                 cx.notify();
             }
         };
-        let chat_subscriptions = [
+        let subscriptions = [
             cx.subscribe_in(&chat, window, move |this, _, event, window, cx| open_drill(this, event, window, cx)),
             cx.subscribe_in(&voice, window, move |this, _, event, window, cx| open_drill(this, event, window, cx)),
+            cx.subscribe_in(&settings, window, |this, _, _, window, cx| this.reload(window, cx)),
         ];
 
         Self {
@@ -99,7 +110,8 @@ impl Panes {
             chat,
             voice,
             progress: cx.new(|cx| ProgressPane::new(window, cx)),
-            _chat_subscriptions: chat_subscriptions,
+            settings,
+            _subscriptions: subscriptions,
         }
     }
 }
@@ -113,19 +125,29 @@ impl OhMyDeutsch {
             window.refresh();
         });
 
+        let voice_setup = cx.new(VoiceSetup::new);
         Self {
             section: Section::Lessons,
-            panes: Panes::new(window, cx),
+            panes: Panes::new(&voice_setup, window, cx),
+            voice_setup,
             _appearance_subscription: appearance_subscription,
         }
     }
 
-    /// Rebuilds every pane from the `Store` and shows Lessons, after the data
-    /// was replaced. An open drill session or chat closes with its pane.
+    /// Rebuilds every pane from the `Store`, after the data was replaced. An
+    /// open drill session or chat closes with its pane.
     pub fn reload(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.panes = Panes::new(window, cx);
-        self.section = Section::Lessons;
+        crate::ui::voice::load_settings(cx);
+        self.panes = Panes::new(&self.voice_setup, window, cx);
         cx.notify();
+    }
+
+    /// Rebuilds the panes, for a restore started from the File menu.
+    pub fn on_restored(&self, cx: &mut Context<Self>) -> crate::ui::backup::OnRestored {
+        let root = cx.entity().downgrade();
+        std::rc::Rc::new(move |window, cx| {
+            let _ = root.update(cx, |root, cx| root.reload(window, cx));
+        })
     }
 
     /// Navigation hooks for `examples/screenshots.rs`.
@@ -143,6 +165,11 @@ impl OhMyDeutsch {
     #[cfg(feature = "screenshots")]
     pub fn progress(&self) -> Entity<ProgressPane> {
         self.panes.progress.clone()
+    }
+
+    #[cfg(feature = "screenshots")]
+    pub fn settings(&self) -> Entity<SettingsPane> {
+        self.panes.settings.clone()
     }
 
     #[cfg(feature = "screenshots")]
@@ -173,13 +200,18 @@ impl OhMyDeutsch {
         cx.notify();
     }
 
-    fn render_sidebar(&self, collapsed: bool, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_sidebar(&self, collapsed: bool, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let items = Section::ALL.map(|section| {
             SidebarMenuItem::new(section.label())
                 .icon(section.icon())
                 .active(self.section == section)
                 .on_click(cx.listener(move |this, _, window, cx| this.select(section, window, cx)))
         });
+
+        let settings = SidebarMenuItem::new(Section::Settings.label())
+            .icon(Section::Settings.icon())
+            .active(self.section == Section::Settings)
+            .on_click(cx.listener(|this, _, window, cx| this.select(Section::Settings, window, cx)));
 
         let logo = img(LOGO.clone()).size_8().rounded_md();
         Sidebar::new("main-sidebar")
@@ -190,6 +222,8 @@ impl OhMyDeutsch {
                 h_flex().gap_2().child(logo).child("Oh My Deutsch").into_any_element()
             }))
             .child(SidebarMenu::new().children(items))
+            // Settings sits apart from the sections, at the bottom, as in most Mac apps.
+            .footer(SidebarMenu::new().collapsed(collapsed).child(settings).render("settings-menu", window, cx))
     }
 }
 
@@ -202,13 +236,14 @@ impl Render for OhMyDeutsch {
             Section::Conversation => self.panes.chat.clone().into_any_element(),
             Section::Voice => self.panes.voice.clone().into_any_element(),
             Section::Progress => self.panes.progress.clone().into_any_element(),
+            Section::Settings => self.panes.settings.clone().into_any_element(),
         };
 
         h_flex()
             .size_full()
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
-            .child(self.render_sidebar(collapsed, cx))
+            .child(self.render_sidebar(collapsed, window, cx))
             .child(div().flex_1().min_w_0().h_full().child(pane))
     }
 }
