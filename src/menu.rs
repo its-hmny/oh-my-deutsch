@@ -70,21 +70,26 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
     .detach();
 
     // The menus copy their shortcuts from the keymap, so bind the keys first.
+    // `secondary` is ⌘ on macOS and Ctrl elsewhere.
     cx.bind_keys([
-        KeyBinding::new("cmd-q", Quit, None),
+        KeyBinding::new("secondary-q", Quit, None),
+        KeyBinding::new("secondary-1", ShowLessons, None),
+        KeyBinding::new("secondary-2", ShowDrills, None),
+        KeyBinding::new("secondary-3", ShowConversation, None),
+        KeyBinding::new("secondary-4", ShowVoice, None),
+        KeyBinding::new("secondary-5", ShowProgress, None),
+        KeyBinding::new("shift-secondary-1", StartArticles, None),
+        KeyBinding::new("shift-secondary-2", StartPrefixVerbs, None),
+        KeyBinding::new("shift-secondary-3", StartIrregularVerbs, None),
+        KeyBinding::new("shift-secondary-4", StartVocabularyEnDe, None),
+        KeyBinding::new("shift-secondary-5", StartVocabularyDeEn, None),
+    ]);
+    // Window-management shortcuts only macOS has; elsewhere Ctrl+H and Ctrl+M mean other things.
+    #[cfg(target_os = "macos")]
+    cx.bind_keys([
         KeyBinding::new("cmd-h", Hide, None),
         KeyBinding::new("alt-cmd-h", HideOthers, None),
         KeyBinding::new("cmd-m", Minimize, None),
-        KeyBinding::new("cmd-1", ShowLessons, None),
-        KeyBinding::new("cmd-2", ShowDrills, None),
-        KeyBinding::new("cmd-3", ShowConversation, None),
-        KeyBinding::new("cmd-4", ShowVoice, None),
-        KeyBinding::new("cmd-5", ShowProgress, None),
-        KeyBinding::new("shift-cmd-1", StartArticles, None),
-        KeyBinding::new("shift-cmd-2", StartPrefixVerbs, None),
-        KeyBinding::new("shift-cmd-3", StartIrregularVerbs, None),
-        KeyBinding::new("shift-cmd-4", StartVocabularyEnDe, None),
-        KeyBinding::new("shift-cmd-5", StartVocabularyDeEn, None),
     ]);
     cx.set_menus([
         Menu::new("Oh My Deutsch").items([

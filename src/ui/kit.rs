@@ -4,7 +4,7 @@
 use gpui_kit::component::{ActiveTheme as _, Icon, IconName, h_flex, kbd::Kbd, v_flex};
 use gpui_kit::*;
 
-/// A key hint, e.g. `kbd("cmd-e")`.
+/// A key hint, e.g. `kbd("secondary-e")`.
 pub fn kbd(keystroke: &'static str) -> Kbd {
     Kbd::new(Keystroke::parse(keystroke).expect("valid keystroke"))
 }

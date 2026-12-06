@@ -96,7 +96,7 @@ pub fn hint(
         .tab_stop(false)
         .icon(IconName::Eye)
         .label("Show hint")
-        .child(kbd("cmd-e"))
+        .child(kbd("secondary-e"))
         .on_click(on_click)
         .into_any_element()
 }
@@ -136,7 +136,7 @@ pub fn actions(
                 .outline()
                 .tab_stop(false)
                 .label("I was right")
-                .child(kbd("cmd-enter"))
+                .child(kbd("secondary-enter"))
                 .on_click(on_click)
         }))
         .child(Button::new("next").primary().tab_stop(false).label("Next").child(kbd("enter")).on_click(on_next))

@@ -57,7 +57,7 @@ type Root = Entity<OhMyDeutsch>;
 enum Step {
     /// Navigate or change state through the app's hooks.
     Do(fn(&Root, &mut Window, &mut App)),
-    /// Press a key, e.g. `"enter"` or `"cmd-e"`.
+    /// Press a key, e.g. `"enter"` or `"secondary-e"`.
     Key(&'static str),
     /// Type text into the focused input.
     Type(&'static str),
@@ -125,7 +125,7 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![
             Do(|root, window, cx| open_drill(root, Drill::Articles, window, cx)),
             Key("enter"),
-            Key("cmd-e"),
+            Key("secondary-e"),
             Shot("drill-articles"),
             Key("1"),
             Shot("drill-articles-feedback"),
@@ -133,7 +133,7 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![
             Do(|root, window, cx| open_drill(root, Drill::PrefixVerbs, window, cx)),
             Key("enter"),
-            Key("cmd-e"),
+            Key("secondary-e"),
             Shot("drill-prefix-verbs"),
             Type("to go"),
             Key("enter"),
@@ -142,7 +142,7 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![
             Do(|root, window, cx| open_drill(root, Drill::IrregularVerbs, window, cx)),
             Key("enter"),
-            Key("cmd-e"),
+            Key("secondary-e"),
             Shot("drill-irregular-verbs"),
             Type("ging"),
             Key("tab"),
@@ -153,7 +153,7 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![
             Do(|root, window, cx| open_drill(root, Drill::VocabularyEnDe, window, cx)),
             Key("enter"),
-            Key("cmd-e"),
+            Key("secondary-e"),
             Shot("drill-vocabulary-en-de"),
             Type("die Haus"),
             Key("enter"),
@@ -162,7 +162,7 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![
             Do(|root, window, cx| open_drill(root, Drill::VocabularyDeEn, window, cx)),
             Key("enter"),
-            Key("cmd-e"),
+            Key("secondary-e"),
             Shot("drill-vocabulary-de-en"),
             Type("to go"),
             Key("enter"),
