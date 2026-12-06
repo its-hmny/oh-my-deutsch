@@ -4,7 +4,17 @@
 use gpui_kit::component::{ActiveTheme as _, Icon, IconName, h_flex, kbd::Kbd, v_flex};
 use gpui_kit::*;
 
-/// A key hint, e.g. `kbd("secondary-e")`.
+/// A shortcut on the platform's main modifier: `secondary!("e")` is ⌘E on macOS
+/// and Ctrl+E on Windows and Linux. GPUI's own `secondary-` alias doesn't work
+/// here: `KeyBinding::new` and `Keystroke::parse` reject it at runtime.
+macro_rules! secondary {
+    ($keys:literal) => {
+        if cfg!(target_os = "macos") { concat!("cmd-", $keys) } else { concat!("ctrl-", $keys) }
+    };
+}
+pub(crate) use secondary;
+
+/// A key hint, e.g. `kbd("enter")` or `kbd(secondary!("e"))`.
 pub fn kbd(keystroke: &'static str) -> Kbd {
     Kbd::new(Keystroke::parse(keystroke).expect("valid keystroke"))
 }

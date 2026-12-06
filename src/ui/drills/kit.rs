@@ -19,6 +19,7 @@ use gpui_kit::component::{
 };
 use gpui_kit::*;
 
+pub(crate) use crate::ui::kit::secondary;
 pub use crate::ui::kit::{detail, details, kbd};
 
 use super::ChangeSetup;
@@ -96,7 +97,7 @@ pub fn hint(
         .tab_stop(false)
         .icon(IconName::Eye)
         .label("Show hint")
-        .child(kbd("secondary-e"))
+        .child(kbd(secondary!("e")))
         .on_click(on_click)
         .into_any_element()
 }
@@ -136,7 +137,7 @@ pub fn actions(
                 .outline()
                 .tab_stop(false)
                 .label("I was right")
-                .child(kbd("secondary-enter"))
+                .child(kbd(secondary!("enter")))
                 .on_click(on_click)
         }))
         .child(Button::new("next").primary().tab_stop(false).label("Next").child(kbd("enter")).on_click(on_next))

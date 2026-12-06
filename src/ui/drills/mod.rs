@@ -26,6 +26,7 @@ use super::page;
 use crate::practice::Drill;
 use crate::practice::setup::{self as drill_setup, Catalog, Setup};
 use crate::store::Store;
+use crate::ui::kit::secondary;
 
 // Shared by every drill; each handles them on its root element. Bindings in a
 // drill's own context, or a focused input's Enter, take precedence.
@@ -124,7 +125,7 @@ pub(super) fn take_pinned(drill: Drill, cx: &mut App) -> Option<String> {
 /// Registers the drills' key bindings. Call once at startup.
 pub fn init(cx: &mut App) {
     cx.bind_keys([
-        KeyBinding::new("secondary-e", RevealHint, Some(CONTEXT)),
+        KeyBinding::new(secondary!("e"), RevealHint, Some(CONTEXT)),
         KeyBinding::new("enter", NewSession, Some(CONTEXT)),
     ]);
     articles::init(cx);

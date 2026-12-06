@@ -516,9 +516,10 @@ stay in the database.
   next) out of `ui/`, in `content`, `practice`, `store` or `stats`, and give it
   small, cheap unit tests. A view only holds UI state (inputs, focus) around it.
   Don't write UI tests or benchmarks; `cargo screenshots` covers how screens look.
-- Write shortcuts with `secondary-` (⌘ on macOS, Ctrl on Windows and Linux),
-  never `cmd-` or `ctrl-`, e.g. `KeyBinding::new("secondary-e", …)` and
-  `kbd("secondary-e")`. Only macOS-only actions (Hide, Minimize) bind `cmd-`,
+- Write shortcuts with `ui::kit::secondary!` (⌘ on macOS, Ctrl on Windows and
+  Linux), never `cmd-` or `ctrl-`, e.g. `KeyBinding::new(secondary!("e"), …)` and
+  `kbd(secondary!("e"))`. GPUI's `secondary-` string alias panics in
+  `KeyBinding::new`. Only macOS-only actions (Hide, Minimize) bind `cmd-`,
   behind `#[cfg(target_os = "macos")]`. Docs may still write ⌘ for short.
 - Tests live in a sibling file: `foo.rs` ends with `#[cfg(test)]`,
   `#[path = "foo_tests.rs"] mod tests;` and the tests go in `foo_tests.rs`
