@@ -16,6 +16,9 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - Backups: back up and restore your progress from the File menu or Settings → Data.
   Restoring keeps a copy of the current data first.
 - Settings (⌘,): Data and Voice pages. Voice preferences now survive a restart.
+- Lessons: 08-10 Das Datum, on calendar dates; A1 now teaches Schule, Geld and
+  Ende, and 08-04 deshalb and trotzdem.
+- Drills: 39 more nouns in the article drill.
 
 ### Changed
 
@@ -27,6 +30,10 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   about 60 missing answer alternatives, and made every lesson agree on plurals
   (Käse, Kunst, Geld, Kaffee, Tee, Technik). The 02-08 opposites now drill as
   separate words.
+- Vocabulary drills: every English prompt asks for one German word, and a word
+  has the same meanings in every lesson. Words that lessons used before
+  teaching them now have a Wortschatz row or a gloss.
+- Chat: topics and scenarios link lessons at or below their own level.
 
 ## [0.1.0] - 2026-12-06
 
