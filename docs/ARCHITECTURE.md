@@ -80,6 +80,7 @@ src/
   store/
     mod.rs                 # SQLite progress DB + Leitner SRS + chat history, a gpui `Global`
     stats.rs               # read-only queries behind Progress
+    backup.rs              # backing up, checking and restoring the database
   stats/                   # Progress numbers: periods, overview, drill and lesson reports
   store/mod.rs             # SQLite progress DB + Leitner SRS + chat history, a gpui `Global`
   chat/                    # conversation engine: drives the `claude` CLI, no GPUI views, no SQL
@@ -98,6 +99,7 @@ src/
     turn.rs                # `Phase`: the push-to-talk state machine, pure
   ui/
     mod.rs                 # shared `page` frame (title + description)
+    backup.rs              # File > Back Up Now… / Restore from Backup…: dialogs, confirmation, result
     kit.rs                 # building blocks shared by drills and chat (kbd, judgement, details)
     lessons/
       mod.rs               # `LessonsPane`: units, then a unit's lessons
@@ -161,7 +163,7 @@ GPUI Kit's speech traits). The chat and voice views each own a
 | --- | --- |
 | `gpui-kit = "=0.11.0"` | UI. Pinned exactly; re-exports GPUI, so there is no separate `gpui` dependency. |
 | `serde`, `toml` | Parsing content. |
-| `rusqlite` (`bundled`) | Progress database, with SQLite compiled in. |
+| `rusqlite` (`bundled`, `backup`) | Progress database, with SQLite compiled in; `backup` is SQLite's online backup API, for restoring a backup into the open database. |
 | `dirs` | Finding the platform data directory. |
 | `fastrand` | Shuffling unseen items in a session. |
 | `serde_json` | The Claude Code CLI's stream-json protocol, and chat feedback stored in the database. |
@@ -497,6 +499,14 @@ Queries:
 
 Entries removed from a content file are simply never queued again; their rows
 stay in the database.
+
+**Backup** (`store/backup.rs`). *File > Back Up Now…* writes a copy with
+`VACUUM INTO`; *Restore from Backup…* checks a file with `backup::inspect`
+(an SQLite file with the progress tables, intact, `user_version` no newer
+than `MIGRATIONS`), copies the current data to `backups/before-restore-….db`
+next to `progress.db`, copies the backup into the open connection with
+SQLite's backup API, and migrates it. The root view then rebuilds every pane.
+There are no automatic backups. See [design/backup.md](design/backup.md).
 
 ## Conventions
 

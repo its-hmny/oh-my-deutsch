@@ -10,8 +10,10 @@
 //! Drill attempts belong to a session (one sitting of up to 20 items); lesson
 //! runs get a session too, so Progress can tell first tries from retries and
 //! estimate time practised. The schema evolves through [`MIGRATIONS`], tracked
-//! by SQLite's `user_version`. Read-only queries for Progress live in [`stats`].
+//! by SQLite's `user_version`. Read-only queries for Progress live in [`stats`];
+//! backing up and restoring the database in [`backup`].
 
+pub mod backup;
 mod stats;
 
 pub use stats::{AttemptRow, LessonRunRow};
@@ -234,7 +236,7 @@ impl Store {
     /// Opens (or creates) the database in the platform data dir,
     /// e.g. `~/Library/Application Support/oh-my-deutsch/progress.db` on macOS.
     pub fn open_default() -> Result<Self> {
-        let dir = dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("oh-my-deutsch");
+        let dir = data_dir();
         std::fs::create_dir_all(&dir).map_err(|err| rusqlite::Error::ToSqlConversionFailure(err.into()))?;
         Self::open(dir.join("progress.db"))
     }
@@ -609,6 +611,11 @@ impl Store {
         )?;
         Ok(DrillStats { attempts, correct, seen, mastered, due })
     }
+}
+
+/// The app's folder in the platform data dir, e.g. `~/Library/Application Support/oh-my-deutsch`.
+fn data_dir() -> PathBuf {
+    dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("oh-my-deutsch")
 }
 
 pub fn now() -> i64 {
