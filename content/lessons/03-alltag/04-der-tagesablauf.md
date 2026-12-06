@@ -6,7 +6,9 @@ topic = "time"
 summary = "Verbs for an ordinary day, and zuerst, dann, danach to put it in order."
 +++
 
-## Ein normaler Tag
+## Explanation
+
+### Ein normaler Tag
 
 | Zeit  | Deutsch                     | English                    |
 |-------|-----------------------------|----------------------------|
@@ -26,7 +28,7 @@ summary = "Verbs for an ordinary day, and zuerst, dann, danach to put it in orde
 > **Tipp:** "To get up" is **aufstehen**, a verb that splits in two:
 > *Ich stehe auf.* It gets its own lesson (lesson 6).
 
-## Putting the day in order
+### Putting the day in order
 
 | Wort    | English              |
 |---------|----------------------|
@@ -47,7 +49,7 @@ and the subject moves after it:
 
 ## Beispiele
 
-| Deutsch                                          | English                                     |
+| German                                           | English                                     |
 |--------------------------------------------------|---------------------------------------------|
 | Um sieben Uhr frühstücke ich.                    | At seven o'clock I have breakfast.          |
 | Zuerst dusche ich, dann trinke ich Kaffee.       | First I shower, then I drink coffee.        |
@@ -67,7 +69,7 @@ and the subject moves after it:
 | frühstücken      | to have breakfast      |
 | arbeiten         | to work                |
 | lernen           | to learn, to study     |
-| kochen           | to cook                |
+| kochen | to cook, to boil |
 | zu Mittag essen  | to have lunch          |
 | zu Abend essen   | to have dinner         |
 | eine Pause machen | to take a break       |
@@ -80,11 +82,12 @@ and the subject moves after it:
 | Tagesablauf | der     | Tagesabläufe      | daily routine |
 | Frühstück   | das     | Frühstücke        | breakfast    |
 | Mittagessen | das     | Mittagessen       | lunch        |
-| Abendessen  | das     | Abendessen        | dinner       |
+| Abendessen | das | Abendessen | dinner, supper |
 | Pause       | die     | Pausen            | break        |
 | Arbeit      | die     | Arbeiten          | work         |
 | Kaffee      | der     | Kaffees           | coffee       |
 | Brötchen    | das     | Brötchen          | bread roll   |
+| Student     | der     | Studenten         | student      |
 
 | Wort   | English |
 |--------|---------|

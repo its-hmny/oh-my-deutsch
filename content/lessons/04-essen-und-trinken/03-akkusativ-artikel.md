@@ -88,9 +88,13 @@ start of the sentence, the object stays in the Akkusativ:
 |-----------|--------------------------|
 | kaufen    | to buy                   |
 | brauchen  | to need                  |
-| nehmen    | to take; to have (food)  |
+| nehmen | to take; to have (food) |
 | suchen    | to look for              |
 | es gibt   | there is, there are      |
+
+| Wort        | English                     |
+|-------------|-----------------------------|
+| kein … mehr | no more, not … any more     |
 
 ## Übungen
 

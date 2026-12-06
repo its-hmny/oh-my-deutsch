@@ -75,17 +75,17 @@ the plural.
 | Familie | die | Familien | family |
 | Vater | der | Väter | father |
 | Mutter | die | Mütter | mother |
-| Eltern | die | (plural only) | parents |
+| Eltern | die | (nur Plural) | parents |
 | Sohn | der | Söhne | son |
 | Tochter | die | Töchter | daughter |
 | Bruder | der | Brüder | brother |
 | Schwester | die | Schwestern | sister |
-| Geschwister | die | (plural only) | siblings |
+| Geschwister | die | (nur Plural) | siblings |
 | Großvater | der | Großväter | grandfather |
 | Großmutter | die | Großmütter | grandmother |
 | Opa | der | Opas | grandpa |
 | Oma | die | Omas | grandma |
-| Großeltern | die | (plural only) | grandparents |
+| Großeltern | die | (nur Plural) | grandparents |
 | Onkel | der | Onkel | uncle |
 | Tante | die | Tanten | aunt |
 | Cousin | der | Cousins | cousin (male) |

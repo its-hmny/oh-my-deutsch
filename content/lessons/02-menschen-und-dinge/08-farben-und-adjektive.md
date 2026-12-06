@@ -85,12 +85,12 @@ Put *hell-* (light) or *dunkel-* (dark) in front of a colour: *hellblau*
 
 | Adjektiv | English |
 |----------|---------|
-| groß / klein | big / small |
+| groß / klein | big, tall / small, short (person) |
 | neu / alt | new / old |
 | jung / alt | young / old |
-| lang / kurz | long / short |
+| lang / kurz | long / short (length, time) |
 | teuer / billig | expensive / cheap |
-| gut / schlecht | good / bad |
+| gut / schlecht | good, well / bad, badly |
 | schön / hässlich | beautiful / ugly |
 | interessant / langweilig | interesting / boring |
 

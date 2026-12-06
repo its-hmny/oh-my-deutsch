@@ -6,7 +6,9 @@ topic = "time"
 summary = "The days of the week, the months and the four seasons, all masculine."
 +++
 
-## Die Wochentage
+## Explanation
+
+### Die Wochentage
 
 | Deutsch    | Kurz | English   |
 |------------|------|-----------|
@@ -23,7 +25,7 @@ Samstag and Sonntag are **das Wochenende** (the weekend).
 > **Tipp:** In northern Germany you also hear **Sonnabend** for Saturday.
 > *Mittwoch* is literally "mid-week", the only day without *-tag*.
 
-## Die Monate
+### Die Monate
 
 | Deutsch | English  | Deutsch   | English   |
 |---------|----------|-----------|-----------|
@@ -34,7 +36,7 @@ Samstag and Sonntag are **das Wochenende** (the weekend).
 | Mai     | May      | November  | November  |
 | Juni    | June     | Dezember  | December  |
 
-## Die Jahreszeiten
+### Die Jahreszeiten
 
 | Deutsch  | English         | Monate                     |
 |----------|-----------------|----------------------------|
@@ -46,7 +48,7 @@ Samstag and Sonntag are **das Wochenende** (the weekend).
 > **Tipp:** Every day, month and season is masculine: **der** Montag,
 > **der** Mai, **der** Sommer. One rule, 23 words.
 
-## Useful phrases
+### Useful phrases
 
 | Frage                     | Antwort                    |
 |---------------------------|----------------------------|
@@ -56,12 +58,13 @@ Samstag and Sonntag are **das Wochenende** (the weekend).
 | Welche Jahreszeit ist es? | Es ist Herbst.             |
 
 No article in these answers: *Heute ist Montag*, *Es ist Sommer*.
+Learn *Welchen Monat haben wir?* as a fixed phrase; the *-en* ending is explained in Unit 04.
 
 > **Tipp:** "On Monday" and "in May" (*am Montag*, *im Mai*) come in lesson 5.
 
 ## Beispiele
 
-| Deutsch                                    | English                                   |
+| German                                     | English                                   |
 |--------------------------------------------|-------------------------------------------|
 | Heute ist Mittwoch.                        | Today is Wednesday.                       |
 | Morgen ist Donnerstag.                     | Tomorrow is Thursday.                     |
@@ -101,10 +104,10 @@ The months are all **der** too; their plurals are rare, so learn them without on
 |---------|--------------------|
 | heute   | today              |
 | morgen  | tomorrow           |
-| welcher | which              |
+| welcher (oder welche, welches) | which |
 | warm    | warm               |
 | kalt    | cold               |
-| kurz    | short              |
+| kurz | short (length, time) |
 
 ## Übungen
 

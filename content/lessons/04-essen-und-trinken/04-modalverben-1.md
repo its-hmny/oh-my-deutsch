@@ -84,7 +84,7 @@ verb is obvious:
 | wollen    | to want (to)             |
 | möchten   | would like (to)          |
 | mögen     | to like                  |
-| kochen    | to cook                  |
+| kochen | to cook, to boil |
 | backen    | to bake                  |
 
 | Wort  | Artikel | Plural | English |

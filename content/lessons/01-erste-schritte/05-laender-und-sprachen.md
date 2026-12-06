@@ -80,7 +80,7 @@ then the article changes after *aus*:
 | Sprache | die | Sprachen | language |
 | Schweiz | die | – | Switzerland |
 | Türkei | die | – | Turkey |
-| USA | die | (plural only) | USA |
+| USA | die | (nur Plural) | USA |
 | Deutsche | der | Deutschen | German (man; *ein Deutscher*) |
 | Deutsche | die | Deutschen | German (woman) |
 | Österreicher | der | Österreicher | Austrian (man) |

@@ -71,7 +71,7 @@ A W-question starts with the question word; the verb comes **second**.
 | wo | where |
 | woher | where from |
 | was | what |
-| welche | which |
+| welcher (oder welche, welches) | which |
 | aber | but |
 | Freut mich! | Nice to meet you! |
 

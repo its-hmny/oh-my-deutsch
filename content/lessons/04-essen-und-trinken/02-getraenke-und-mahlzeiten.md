@@ -97,7 +97,7 @@ German says "I **have** hunger", with no article:
 | Mahlzeit       | die     | Mahlzeiten      | meal                  |
 | Frühstück      | das     | Frühstücke      | breakfast             |
 | Mittagessen    | das     | Mittagessen     | lunch                 |
-| Abendessen     | das     | Abendessen      | dinner, supper        |
+| Abendessen | das | Abendessen | dinner, supper |
 | Hunger         | der     | –               | hunger                |
 | Durst          | der     | –               | thirst                |
 
@@ -109,6 +109,10 @@ German says "I **have** hunger", with no article:
 | zu Abend essen    | to have dinner           |
 | Hunger haben      | to be hungry             |
 | Durst haben       | to be thirsty            |
+
+| Wort | English |
+|------|---------|
+| mit | with, by |
 
 ## Übungen
 

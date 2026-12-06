@@ -78,6 +78,9 @@ To ask a question with the answer *ja* or *nein*, put the verb in
 | jetzt | now |
 | ein bisschen | a little |
 | wie viel / wie viele | how much / how many |
+| wer | who |
+| wann | when |
+| warum | why |
 
 ## Übungen
 

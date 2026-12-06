@@ -85,7 +85,7 @@ With a modal verb, the infinitive still goes to the end:
 | lieben     | to love                          |
 | verstehen  | to understand                    |
 | einladen   | to invite                        |
-| probieren  | to try, to taste                 |
+| probieren | to taste, to try (out) |
 
 ## Übungen
 
@@ -101,7 +101,7 @@ With a modal verb, the infinitive still goes to the end:
 2. Kannst du ___ anrufen? (ich) → mich
 3. Wir besuchen ___ am Samstag. (ihr) → euch
 4. Kennst du ___? (er) → ihn
-5. Die Kinder sind laut. Ich höre ___. (sie, plural) → sie
+5. Die Kinder singen. Ich höre ___. (sie, plural) → sie
 6. Frau Weber, ich lade ___ ein. (Sie) → Sie
 
 ### Umformen: Replace the object with a pronoun

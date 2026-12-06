@@ -72,6 +72,7 @@ With *kaufen* and *brauchen*, the **measure word** is the object. *Liter* and
 | Ich kaufe eine Tafel Schokolade.               | I'm buying a bar of chocolate.            |
 | Wir brauchen zwei Flaschen Wasser.             | We need two bottles of water.             |
 | Ein Kilo Kartoffeln kostet 1,99 Euro.          | A kilo of potatoes costs €1.99.           |
+| Ich habe kein Geld mehr.                       | I have no money left.                     |
 | Ich möchte 200 Gramm Käse, bitte.              | I'd like 200 grams of cheese, please.     |
 | Hast du ein Glas Honig?                        | Do you have a jar of honey?               |
 | Die Butter ist heute im Angebot.               | The butter is on offer today.             |
@@ -89,7 +90,7 @@ With *kaufen* and *brauchen*, the **measure word** is the object. *Liter* and
 | Flasche       | die     | Flaschen       | bottle                   |
 | Packung       | die     | Packungen      | packet, carton           |
 | Dose          | die     | Dosen          | tin, can                 |
-| Glas          | das     | Gläser         | jar; glass               |
+| Glas | das | Gläser | glass; jar |
 | Becher        | der     | Becher         | pot (of yoghurt), cup    |
 | Tafel         | die     | Tafeln         | bar (of chocolate)       |
 | Kilo          | das     | Kilos          | kilo                     |
@@ -101,13 +102,14 @@ With *kaufen* and *brauchen*, the **measure word** is the object. *Liter* and
 | Honig         | der     | –              | honey                    |
 | Euro          | der     | Euro           | euro                     |
 | Cent          | der     | Cent           | cent                     |
+| Geld          | das     | –              | money                    |
 
 | Verb / phrase   | English                 |
 |-----------------|-------------------------|
-| einkaufen       | to go shopping (separable: *ich kaufe ein*) |
+| einkaufen | to shop, to go shopping |
 | kosten          | to cost                 |
 | Was kostet …?   | How much is …?          |
-| günstig         | cheap, good value       |
+| günstig | good value, cheap (positive) |
 | im Angebot      | on offer                |
 
 ## Übungen

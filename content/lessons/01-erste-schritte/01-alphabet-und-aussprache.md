@@ -103,7 +103,7 @@ German has four extra characters.
 | Tag | der | Tage | day |
 | Abend | der | Abende | evening |
 | Vater | der | Väter | father |
-| Frau | die | Frauen | woman |
+| Frau | die | Frauen | woman; Mrs, Ms |
 | Haus | das | Häuser | house |
 | Käse | der | – | cheese |
 

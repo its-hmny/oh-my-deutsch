@@ -2,6 +2,7 @@
 title = "Zahlen 0–20 – Numbers 0 to 20"
 level = "A1"
 kind = "vocabulary"
+topic = "things"
 summary = "Counting from 0 to 20, with the irregular ones to watch out for."
 +++
 

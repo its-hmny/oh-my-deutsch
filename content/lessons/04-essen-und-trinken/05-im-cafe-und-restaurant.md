@@ -72,7 +72,7 @@ where English writes a decimal point.
 | Restaurant     | das     | Restaurants    | restaurant             |
 | Kellner        | der     | Kellner        | waiter                 |
 | Kellnerin      | die     | Kellnerinnen   | waitress               |
-| Gast           | der     | Gäste          | guest, customer        |
+| Gast | der | Gäste | guest, customer |
 | Tisch          | der     | Tische         | table                  |
 | Speisekarte    | die     | Speisekarten   | menu                   |
 | Vorspeise      | die     | Vorspeisen     | starter                |
@@ -95,7 +95,9 @@ where English writes a decimal point.
 | zusammen / getrennt   | together / separately       |
 | Stimmt so.            | Keep the change.            |
 | frei                  | free, available             |
-| danach                | afterwards, then            |
+| danach | afterwards, after that |
+| noch                  | still, yet                  |
+| als Vorspeise         | as a starter                |
 
 ## Übungen
 

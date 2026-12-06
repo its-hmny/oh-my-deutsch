@@ -62,12 +62,12 @@ with *er*, *sie* or *es*; for a plural, use *sie* and *kosten*.
 | Laptop | der | Laptops | laptop |
 | Tasche | die | Taschen | bag |
 | Brille | die | Brillen | (pair of) glasses |
-| Uhr | die | Uhren | watch, clock |
+| Uhr | die | Uhren | clock, watch; o'clock |
 | Flasche | die | Flaschen | bottle |
 | Tasse | die | Tassen | cup |
 | Handy | das | Handys | mobile phone |
 | Heft | das | Hefte | exercise book, notebook |
-| Glas | das | Gläser | glass |
+| Glas | das | Gläser | glass; jar |
 | Portemonnaie | das | Portemonnaies | wallet, purse |
 | Tablet | das | Tablets | tablet |
 

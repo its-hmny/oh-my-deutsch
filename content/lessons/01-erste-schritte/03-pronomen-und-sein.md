@@ -98,7 +98,7 @@ To ask a yes/no question, put the verb first:
 | alt | old |
 | jung | young |
 | groß | big, tall |
-| klein | small, short |
+| klein | small, short (person) |
 | hier | here |
 | da | there |
 | zu Hause | at home |

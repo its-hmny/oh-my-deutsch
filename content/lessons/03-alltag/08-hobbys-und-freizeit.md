@@ -6,7 +6,9 @@ topic = "leisure"
 summary = "Free-time activities, and how to say what you like, prefer and like most with gern, lieber, am liebsten."
 +++
 
-## Was machst du gern?
+## Explanation
+
+### Was machst du gern?
 
 To say you like doing something, put **gern** after the verb. No new verb needed:
 
@@ -27,7 +29,7 @@ To say you like doing something, put **gern** after the verb. No new verb needed
 
 > **Tipp:** *gerne* is the same as *gern*; both are correct.
 
-## Where does gern go?
+### Where does gern go?
 
 | Rule                                     | Beispiel                       |
 |------------------------------------------|--------------------------------|
@@ -36,7 +38,7 @@ To say you like doing something, put **gern** after the verb. No new verb needed
 | Before the prefix of a separable verb    | Ich sehe **gern** fern.        |
 | *am liebsten* can also start the sentence | **Am liebsten** tanze ich.    |
 
-## Hobbys
+### Hobbys
 
 | Deutsch             | English              |
 |---------------------|----------------------|
@@ -61,7 +63,7 @@ To say you like doing something, put **gern** after the verb. No new verb needed
 
 ## Beispiele
 
-| Deutsch                                          | English                                     |
+| German                                           | English                                     |
 |--------------------------------------------------|---------------------------------------------|
 | Ich lese gern.                                   | I like reading.                             |
 | Tanzt du gern? – Nein, ich tanze nicht gern.     | Do you like dancing? – No, I don't.         |
@@ -81,7 +83,7 @@ To say you like doing something, put **gern** after the verb. No new verb needed
 | Freizeit | die     | –              | free time   |
 | Musik    | die     | –              | music       |
 | Sport    | der     | –              | sport       |
-| Fußball  | der     | Fußbälle       | football    |
+| Fußball | der | Fußbälle | football, soccer |
 | Tennis   | das     | –              | tennis      |
 | Gitarre  | die     | Gitarren       | guitar      |
 | Klavier  | das     | Klaviere       | piano       |
@@ -95,7 +97,7 @@ To say you like doing something, put **gern** after the verb. No new verb needed
 | wandern       | to hike          |
 | reisen        | to travel        |
 | fotografieren | to take photos   |
-| hören         | to listen to     |
+| hören | to hear, to listen to |
 | spielen       | to play          |
 | Rad fahren    | to cycle         |
 
@@ -122,7 +124,7 @@ To say you like doing something, put **gern** after the verb. No new verb needed
 2. Was machst du am ___? → liebsten
 3. Er ___ gern fern. (fernsehen) → sieht
 4. Lisa ___ gern Rad. (fahren) → fährt
-5. Ich spiele gern Gitarre, und ich spiele noch ___ Klavier. (prefer) → lieber
+5. Ich spiele gern Gitarre, aber ich spiele ___ Klavier. (prefer) → lieber
 6. Am ___ tanze ich. → liebsten
 
 ### Ordne: Put the words in order

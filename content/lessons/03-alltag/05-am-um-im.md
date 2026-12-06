@@ -18,10 +18,12 @@ summary = "Which little word goes before a time: um for clock times, am for days
 > **Tipp:** Years have no preposition: *2026 fahre ich nach Wien.*
 > You can also say *im Jahr 2026*, but never *in 2026*.
 
+> **Tipp:** **Ende** (end) + month takes no preposition: *Ende Mai* = at the end of May.
+
 *am* and *im* are short forms: *am* = *an dem*, *im* = *in dem*. You don't need
 the long forms yet; just learn *am Montag*, *im Mai* as blocks.
 
-## Asking "when?"
+### Asking "when?"
 
 | Frage                          | Antwort                 |
 |--------------------------------|-------------------------|
@@ -29,11 +31,11 @@ the long forms yet; just learn *am Montag*, *im Mai* as blocks.
 | Um wie viel Uhr kommt der Zug? | Um Viertel nach acht.   |
 | Wann hast du Geburtstag?       | Im Mai.                 |
 
-## From … to …
+### From … to …
 
 **von … bis** gives a span: *von Montag bis Freitag*, *von neun bis fünf Uhr*.
 
-## Every Monday: montags
+### Every Monday: montags
 
 | Once           | Every time (adverb, lower case) |
 |----------------|---------------------------------|
@@ -41,7 +43,7 @@ the long forms yet; just learn *am Montag*, *im Mai* as blocks.
 | am Sonntag     | sonntags (on Sundays)           |
 | am Abend       | abends (in the evenings)        |
 
-## Time first, verb second
+### Time first, verb second
 
 A time phrase can start the sentence. The verb stays in position 2:
 
@@ -55,7 +57,7 @@ A time phrase can start the sentence. The verb stays in position 2:
 
 ## Beispiele
 
-| Deutsch                                    | English                                 |
+| German                                     | English                                 |
 |--------------------------------------------|-----------------------------------------|
 | Der Film ist um acht Uhr.                  | The film is at eight o'clock.           |
 | Ich arbeite am Montag.                     | I work on Monday.                       |
@@ -73,6 +75,7 @@ A time phrase can start the sentence. The verb stays in position 2:
 | Wort        | Artikel | Plural            | English    |
 |-------------|---------|-------------------|------------|
 | Geburtstag  | der     | Geburtstage       | birthday   |
+| Ende        | das     | Enden             | end        |
 
 | Wort     | English                   |
 |----------|---------------------------|
@@ -112,3 +115,4 @@ A time phrase can start the sentence. The verb stays in position 2:
 2. In winter it is cold. → Im Winter ist es kalt. | Es ist im Winter kalt.
 3. The train comes at half past seven. → Der Zug kommt um halb acht. | Der Zug kommt um sieben Uhr dreißig.
 4. At night I sleep. → In der Nacht schlafe ich. | Nachts schlafe ich. | Ich schlafe in der Nacht. | Ich schlafe nachts.
+5. My birthday is at the end of May. → Mein Geburtstag ist Ende Mai. | Ende Mai habe ich Geburtstag. | Ich habe Ende Mai Geburtstag.

@@ -85,7 +85,7 @@ the pronoun *ihn*: *Man schneidet **den** Käse und probiert **ihn**.*
 
 | Verb / word   | English                     |
 |---------------|-----------------------------|
-| kochen        | to cook, to boil            |
+| kochen | to cook, to boil |
 | waschen       | to wash                     |
 | schälen       | to peel                     |
 | schneiden     | to cut                      |
@@ -93,13 +93,13 @@ the pronoun *ihn*: *Man schneidet **den** Käse und probiert **ihn**.*
 | backen        | to bake                     |
 | mischen       | to mix                      |
 | salzen        | to salt                     |
-| probieren     | to taste, to try            |
-| man           | one, you (people in general)|
-| zuerst        | first                       |
+| probieren | to taste, to try (out) |
+| man | one, you (people in general) |
+| zuerst | first, at first |
 | dann          | then                        |
-| danach        | after that                  |
+| danach | afterwards, after that |
 | zum Schluss   | finally                     |
-| fertig        | ready, finished             |
+| fertig | ready, finished, done |
 | leer          | empty                       |
 
 ## Übungen

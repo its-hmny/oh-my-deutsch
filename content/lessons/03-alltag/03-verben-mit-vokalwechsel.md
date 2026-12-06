@@ -19,7 +19,7 @@ The endings stay regular, and *ich*, *wir*, *ihr* and *sie/Sie* don't change.
 | ihr        | fahrt          | sprecht          | seht           |
 | sie/Sie    | fahren         | sprechen         | sehen          |
 
-## The four groups
+### The four groups
 
 | Change    | Verb      | du        | er/sie/es | English          |
 |-----------|-----------|-----------|-----------|------------------|
@@ -41,9 +41,11 @@ The endings stay regular, and *ich*, *wir*, *ihr* and *sie/Sie* don't change.
 
 > **Tipp:** *nehmen* changes its consonants too: du **nimmst**, er **nimmt**.
 
+> **Tipp:** **nach** + a city or country means "to": *Ich fahre nach Berlin.* *Wir fahren nach Italien.*
+
 ## Beispiele
 
-| Deutsch                                       | English                                  |
+| German                                        | English                                  |
 |-----------------------------------------------|------------------------------------------|
 | Fährst du nach Berlin?                        | Are you going to Berlin?                 |
 | Das Baby schläft.                             | The baby is sleeping.                    |
@@ -66,7 +68,7 @@ The endings stay regular, and *ich*, *wir*, *ihr* and *sie/Sie* don't change.
 | laufen   | to run, to walk              |
 | sprechen | to speak                     |
 | essen    | to eat                       |
-| nehmen   | to take                      |
+| nehmen | to take; to have (food) |
 | sehen    | to see                       |
 | lesen    | to read                      |
 
@@ -74,7 +76,7 @@ The endings stay regular, and *ich*, *wir*, *ihr* and *sie/Sie* don't change.
 |----------|---------|----------------|------------|
 | Fahrrad  | das     | Fahrräder      | bicycle    |
 | Zeitung  | die     | Zeitungen      | newspaper  |
-| Brot     | das     | Brote          | bread      |
+| Brot | das | Brote | bread, loaf |
 
 | Wort    | English |
 |---------|---------|

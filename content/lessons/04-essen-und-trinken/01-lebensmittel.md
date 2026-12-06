@@ -67,7 +67,7 @@ in English:
 
 | Wort      | Artikel | Plural     | English              |
 |-----------|---------|------------|----------------------|
-| Brot      | das     | Brote      | bread, loaf          |
+| Brot | das | Brote | bread, loaf |
 | Brötchen  | das     | Brötchen   | bread roll           |
 | Butter    | die     | –          | butter               |
 | Müsli     | das     | Müslis     | muesli               |
@@ -81,7 +81,7 @@ in English:
 | Obst      | das     | –          | fruit                |
 | Apfel     | der     | Äpfel      | apple                |
 | Banane    | die     | Bananen    | banana               |
-| Orange    | die     | Orangen    | orange               |
+| Orange | die | Orangen | orange (fruit) |
 | Gemüse    | das     | –          | vegetables           |
 | Tomate    | die     | Tomaten    | tomato               |
 | Kartoffel | die     | Kartoffeln | potato               |

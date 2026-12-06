@@ -18,7 +18,7 @@ summary = "kein negates a noun without der/die/das; nicht negates everything els
 Quick test: if you could say *ein/eine* or nothing before the noun, use **kein**.
 Otherwise, use **nicht**.
 
-## The forms of kein
+### The forms of kein
 
 *kein* works just like *ein*, and has a plural:
 
@@ -31,21 +31,21 @@ Otherwise, use **nicht**.
 > *Ich habe **keinen** Bruder*: after *haben*, *einen* becomes *keinen*.
 > The reason comes in Unit 04.
 
-## Where does nicht go?
+### Where does nicht go?
 
 | Rule                                      | Beispiel                          |
 |-------------------------------------------|-----------------------------------|
 | At the end, after time words like *heute* | Anna kommt heute **nicht**.       |
 | Before an adjective                       | Der Film ist **nicht** lang.      |
 | Before the prefix of a separable verb     | Paul sieht **nicht** fern.        |
-| Before a word like *früh* or *gern*       | Ich stehe **nicht** früh auf.     |
+| Before a word like *früh* or *spät*       | Ich stehe **nicht** früh auf.     |
 
 > **Tipp:** With languages, both work: *Ich spreche **kein** Spanisch* (more common)
 > and *Ich spreche **nicht** Spanisch*.
 
 ## Beispiele
 
-| Deutsch                                         | English                                |
+| German                                          | English                                |
 |-------------------------------------------------|----------------------------------------|
 | Ich habe keine Zeit.                            | I don't have time.                     |
 | Das ist kein Hund, das ist eine Katze.          | That's not a dog, that's a cat.        |

@@ -6,7 +6,9 @@ topic = "time"
 summary = "Asking and telling the time, formally and informally, and the parts of the day."
 +++
 
-## Asking the time
+## Explanation
+
+### Asking the time
 
 | Frage                 | Antwort               |
 |-----------------------|-----------------------|
@@ -17,7 +19,7 @@ Both questions mean "What time is it?". **Uhr** means both "clock" and "o'clock"
 
 > **Tipp:** 1:00 is **ein Uhr** or **eins**, never *eins Uhr*.
 
-## Formal time (24 hours)
+### Formal time (24 hours)
 
 Used for timetables, the radio and appointments: hour + **Uhr** + minutes.
 
@@ -28,7 +30,7 @@ Used for timetables, the radio and appointments: hour + **Uhr** + minutes.
 | 14:30 | vierzehn Uhr dreißig        |
 | 19:45 | neunzehn Uhr fünfundvierzig |
 
-## Informal time (12 hours)
+### Informal time (12 hours)
 
 Used in everyday speech, with **nach** (past), **vor** (to), **Viertel** (quarter) and **halb** (half).
 
@@ -53,7 +55,7 @@ Used in everyday speech, with **nach** (past), **vor** (to), **Viertel** (quarte
 > **Tipp:** Around 3:20–3:40, many speakers count from *halb*:
 > 3:20 = *zehn vor halb vier*, 3:40 = *zehn nach halb vier*. Both ways are correct.
 
-## At what time?
+### At what time?
 
 | Frage                         | Antwort                |
 |-------------------------------|------------------------|
@@ -62,7 +64,7 @@ Used in everyday speech, with **nach** (past), **vor** (to), **Viertel** (quarte
 
 **um** + time = "at". There is more on *um*, *am* and *im* in lesson 5.
 
-## Die Tageszeiten
+### Die Tageszeiten
 
 | Tageszeit       | Adverb      | English                     |
 |-----------------|-------------|-----------------------------|
@@ -78,7 +80,7 @@ Used in everyday speech, with **nach** (past), **vor** (to), **Viertel** (quarte
 
 ## Beispiele
 
-| Deutsch                                        | English                              |
+| German                                         | English                              |
 |------------------------------------------------|--------------------------------------|
 | Wie spät ist es? – Es ist halb acht.           | What time is it? – It's half past seven. |
 | Es ist Viertel nach zehn.                      | It's quarter past ten.               |
@@ -94,7 +96,7 @@ Used in everyday speech, with **nach** (past), **vor** (to), **Viertel** (quarte
 
 | Wort        | Artikel | Plural           | English          |
 |-------------|---------|------------------|------------------|
-| Uhr         | die     | Uhren            | clock; o'clock   |
+| Uhr | die | Uhren | clock, watch; o'clock |
 | Stunde      | die     | Stunden          | hour             |
 | Minute      | die     | Minuten          | minute           |
 | Viertel     | das     | Viertel          | quarter          |

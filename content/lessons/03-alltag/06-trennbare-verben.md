@@ -27,7 +27,7 @@ the verb stays in one piece: *aufstehen*.
 > **Tipp:** Stem changes still happen: *fernsehen* → er **sieht** fern,
 > *anfangen* → er **fängt** an.
 
-## Common separable verbs
+### Common separable verbs
 
 | Verb        | er/sie/es       | English                        |
 |-------------|-----------------|--------------------------------|
@@ -44,7 +44,7 @@ the verb stays in one piece: *aufstehen*.
 
 ## Beispiele
 
-| Deutsch                                | English                                |
+| German                                 | English                                |
 |----------------------------------------|----------------------------------------|
 | Ich stehe um sechs Uhr auf.            | I get up at six o'clock.               |
 | Wann stehst du auf?                    | When do you get up?                    |
@@ -63,19 +63,20 @@ the verb stays in one piece: *aufstehen*.
 |------------|-----------------------------|
 | aufstehen  | to get up                   |
 | anrufen    | to call (on the phone)      |
-| einkaufen  | to shop                     |
+| einkaufen | to shop, to go shopping |
 | fernsehen  | to watch TV                 |
-| anfangen   | to begin, to start          |
+| anfangen | to begin, to start |
 | mitkommen  | to come along               |
 | ausgehen   | to go out                   |
 | aufräumen  | to tidy up                  |
 | aufmachen  | to open                     |
-| zumachen   | to close                    |
+| zumachen | to close (colloquial) |
 
 | Wort    | Artikel | Plural       | English |
 |---------|---------|--------------|---------|
 | Fenster | das     | Fenster      | window  |
 | Tür     | die     | Türen        | door    |
+| Schule  | die     | Schulen      | school  |
 
 ## Übungen
 
@@ -93,6 +94,7 @@ the verb stays in one piece: *aufstehen*.
 3. Paul ___ abends ___. (fernsehen) → sieht, fern
 4. ___ du Maria ___? (anrufen) → Rufst, an
 5. Am Freitag ___ wir ___. (ausgehen) → gehen, aus
+6. Die Schule ___ um acht Uhr ___. (anfangen) → fängt, an
 
 ### Ordne: Put the words in order
 1. auf / um sieben / ich / stehe → Ich stehe um sieben auf. | Um sieben stehe ich auf.

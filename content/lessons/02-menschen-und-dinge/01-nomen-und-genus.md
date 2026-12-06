@@ -76,7 +76,7 @@ even for things. English says *it* for every thing; German doesn't.
 | Wort | Artikel | Plural | English |
 |------|---------|--------|---------|
 | Mann | der | Männer | man |
-| Frau | die | Frauen | woman |
+| Frau | die | Frauen | woman; Mrs, Ms |
 | Kind | das | Kinder | child |
 | Junge | der | Jungen | boy |
 | Mädchen | das | Mädchen | girl |

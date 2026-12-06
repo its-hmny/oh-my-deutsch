@@ -90,8 +90,8 @@ German has two words for "you".
 | Tag | der | Tage | day |
 | Abend | der | Abende | evening |
 | Nacht | die | Nächte | night |
-| Herr | der | Herren | Mr / gentleman |
-| Frau | die | Frauen | Mrs, Ms / woman |
+| Herr | der | Herren | Mr, gentleman |
+| Frau | die | Frauen | woman; Mrs, Ms |
 | Entschuldigung | die | Entschuldigungen | apology; "Excuse me!" |
 
 ## Übungen
