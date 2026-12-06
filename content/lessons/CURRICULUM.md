@@ -92,6 +92,7 @@ noted as `(was L#)`.
 7. V: Das Wetter & die Natur
 8. G: Präteritum: *sein, haben* & modal verbs (was L18)
 9. V: Urlaub: holiday types, places & planning
+10. V: Das Datum: *am dritten Mai*, ordinal dates, birthdays & years
 
 ## B1
 
