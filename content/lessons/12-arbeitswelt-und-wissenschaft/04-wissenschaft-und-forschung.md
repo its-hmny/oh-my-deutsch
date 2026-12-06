@@ -106,7 +106,7 @@ das es schon gibt (ein Land, einen Planeten, ein Virus):
 | Daten | die | (nur Plural) | data |
 | Ergebnis | das | Ergebnisse | result |
 | Beweis | der | Beweise | proof, evidence |
-| Prozent | das | Prozente | percent |
+| Prozent | das | Prozent | percent |
 | Mehrheit | die | Mehrheiten | majority |
 | Hälfte | die | Hälften | half |
 | Durchschnitt | der | Durchschnitte | average |

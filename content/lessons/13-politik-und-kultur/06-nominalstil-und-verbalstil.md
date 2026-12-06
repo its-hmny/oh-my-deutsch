@@ -138,7 +138,7 @@ oder im Mittelfeld. Auf Position 1 kommt direkt danach das Verb:
 5. Als der Zug ankam, regnete es. (*Bei*) → Bei der Ankunft des Zuges regnete es.
 
 ### Umformen: Rewrite in Verbalstil (start with the word given)
-1. Nach dem Beschluss des Gesetzes gab es Proteste. (*Nachdem das Gesetz*) → Nachdem das Gesetz beschlossen worden war, gab es Proteste.
+1. Nach dem Beschluss des Gesetzes gab es Proteste. (*Nachdem das Gesetz*) → Nachdem das Gesetz beschlossen worden war, gab es Proteste. | Nachdem das Gesetz beschlossen war, gab es Proteste.
 2. Trotz des schlechten Wetters sind wir gewandert. (*Obwohl*) → Obwohl das Wetter schlecht war, sind wir gewandert.
 3. Bei Regen bleiben wir zu Hause. (*Wenn*) → Wenn es regnet, bleiben wir zu Hause. | Wenn es regnet, bleiben wir zuhause.
 4. Wegen der Verspätung des Zuges kam sie zu spät. (*Weil*) → Weil der Zug Verspätung hatte, kam sie zu spät. | Weil der Zug sich verspätet hatte, kam sie zu spät. | Weil der Zug zu spät kam, kam sie zu spät. | Weil der Zug verspätet war, kam sie zu spät. | Weil sich der Zug verspätet hatte, kam sie zu spät.

@@ -175,9 +175,9 @@ Mit diesen Verben berichten Journalisten, was Politiker sagen:
 ### Lücke: Fill in the gap
 1. Ab 18 darf man in Deutschland ___. (vote) → wählen
 2. Die Opposition ___ neue Wahlen. (fordern) → fordert
-3. Sie ___ sich seit Jahren für die Umwelt ___. (sich einsetzen) → setzt, ein
+3. Sie ___ sich seit Jahren für die Umwelt ___. (sich einsetzen) → setzt, ein | hat, eingesetzt
 4. Tausende Menschen haben gegen das Gesetz ___. (demonstrieren) → demonstriert
-5. In der Schweiz ___ die Bürger oft über Gesetze ___. (abstimmen) → stimmen, ab
+5. In der Schweiz ___ die Bürger oft über Gesetze ___. (abstimmen) → stimmen, ab | haben, abgestimmt
 
 ### Lesen: Read the news item and answer
 > **Neue Regierung in Niedersachsen**

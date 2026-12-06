@@ -62,10 +62,13 @@ formale Briefe und Nachrichten:
 
 ### Verneinung: kein oder nicht?
 
-| Nomen ohne Präposition → **kein** | Nomen mit Präposition → **nicht** |
+| Nomen ohne Präposition → meist **kein** | Nomen mit Präposition → **nicht** |
 |------------------------------|-----------------------------------|
 | Wir haben **keine** Entscheidung getroffen. | Das kommt **nicht** in Frage. |
 | Sie hat **keine** Frage gestellt. | Ich stehe morgen **nicht** zur Verfügung. |
+
+> **Tipp:** This is the usual pattern, not a strict rule. *Bescheid* is an
+> exception and takes *nicht*: *Er hat mir **nicht** Bescheid gesagt.*
 
 > **Tipp:** Many Nomen-Verb-Verbindungen sound very formal. With friends, use
 > the simple verb: *Ich frage dich mal was.* In a job application, *Für
@@ -151,5 +154,5 @@ formale Briefe und Nachrichten:
 ### Übersetze: Translate into German (use a Nomen-Verb-Verbindung)
 1. We have made a decision. → Wir haben eine Entscheidung getroffen.
 2. I am available at any time. (Sie) → Ich stehe Ihnen jederzeit zur Verfügung. | Ich stehe jederzeit zur Verfügung.
-3. The law comes into force in May. → Das Gesetz tritt im Mai in Kraft.
+3. The law comes into force in May. → Das Gesetz tritt im Mai in Kraft. | Im Mai tritt das Gesetz in Kraft.
 4. That is out of the question. → Das kommt nicht in Frage. | Das kommt nicht infrage. | Das kommt überhaupt nicht in Frage. | Das kommt überhaupt nicht infrage.

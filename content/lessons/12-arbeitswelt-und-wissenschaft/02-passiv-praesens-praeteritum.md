@@ -155,7 +155,7 @@ Im Nebensatz steht **werden** ganz am Ende, nach dem Partizip:
 5. Der Arzt operierte den Patienten. (with *von*) → Der Patient wurde von dem Arzt operiert. | Der Patient wurde vom Arzt operiert.
 
 ### Übersetze: Translate into German (use the passive)
-1. The car is being repaired. → Das Auto wird repariert. | Der Wagen wird repariert.
-2. The house was built in 1990. → Das Haus wurde 1990 gebaut. | Das Haus wurde im Jahr 1990 gebaut. | Das Haus ist 1990 gebaut worden.
-3. German is spoken here. → Hier wird Deutsch gesprochen.
-4. The letter was written by my boss. (*der Chef*) → Der Brief wurde von meinem Chef geschrieben.
+1. The car is being repaired. → Das Auto wird repariert. | Der Wagen wird repariert. | Das Auto wird gerade repariert. | Der Wagen wird gerade repariert.
+2. The house was built in 1990. → Das Haus wurde 1990 gebaut. | Das Haus wurde im Jahr 1990 gebaut. | Das Haus ist 1990 gebaut worden. | 1990 wurde das Haus gebaut.
+3. German is spoken here. → Hier wird Deutsch gesprochen. | Deutsch wird hier gesprochen.
+4. The letter was written by my boss. (*der Chef*) → Der Brief wurde von meinem Chef geschrieben. | Der Brief ist von meinem Chef geschrieben worden.

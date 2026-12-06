@@ -178,7 +178,7 @@ Typische Sätze im Anschreiben:
 ### Lücke: Fill in the gap
 1. Ich ___ mich um die Stelle als Projektmanager. (sich bewerben) → bewerbe
 2. Meine Schwester hat sich bei einer Bank ___. (sich bewerben) → beworben
-3. Die Firma ___ dieses Jahr zwanzig neue Mitarbeiter ___. (einstellen) → stellt, ein
+3. Die Firma ___ dieses Jahr zwanzig neue Mitarbeiter ___. (einstellen) → stellt, ein | hat, eingestellt
 4. Nach drei Jahren wollte sie mehr ___ übernehmen. (responsibility) → Verantwortung
 5. Er bekommt 4.000 Euro ___, aber nur 2.600 Euro netto. (gross) → brutto
 

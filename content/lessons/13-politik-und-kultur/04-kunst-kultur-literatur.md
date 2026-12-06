@@ -171,10 +171,10 @@ So spricht man über den Inhalt (content) eines Buches oder Films:
 5. In dem Film geht es ___ eine Familie. → **um** / von / an
 
 ### Lücke: Fill in the gap
-1. Die Galerie ___ Bilder von jungen Künstlern ___. (ausstellen) → stellt, aus
+1. Die Galerie ___ Bilder von jungen Künstlern ___. (ausstellen) → stellt, aus | hat, ausgestellt | stellte, aus
 2. Kannst du mir ein gutes Buch ___? (empfehlen) → empfehlen
 3. Das Konzert ist leider ___, es gibt keine Karten mehr. (sold out) → ausverkauft
-4. Die Geschichte ___ im 19. Jahrhundert in Hamburg. (is set) → spielt
+4. Die Geschichte ___ im 19. Jahrhundert in Hamburg. (is set) → spielt | spielte
 5. Der Film hat mich sehr ___. (beeindrucken) → beeindruckt
 
 ### Lesen: Read the dialogue and answer
