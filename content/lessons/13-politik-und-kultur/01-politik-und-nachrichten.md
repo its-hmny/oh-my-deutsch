@@ -98,7 +98,7 @@ Mit diesen Verben berichten Journalisten, was Politiker sagen:
 
 | Wort | Artikel | Plural | English |
 |------|---------|--------|---------|
-| Staat | der | Staaten | state, country |
+| Staat | der | Staaten | state (nation), country |
 | Bundesrepublik | die | Bundesrepubliken | federal republic |
 | Bundesland | das | Bundesländer | federal state |
 | Bundestag | der | – | (German) federal parliament |
@@ -130,9 +130,10 @@ Mit diesen Verben berichten Journalisten, was Politiker sagen:
 | Skandal | der | Skandale | scandal |
 | Schlagzeile | die | Schlagzeilen | headline |
 | Meldung | die | Meldungen | (short) news item |
-| Bericht | der | Berichte | report |
 | Pressekonferenz | die | Pressekonferenzen | press conference |
-| Demonstration | die | Demonstrationen | demonstration, protest |
+| Demonstration | die | Demonstrationen | demonstration, protest (march) |
+| Experte | der | Experten | expert (male) |
+| Expertin | die | Expertinnen | expert (female) |
 
 | Verb | English |
 |------|---------|
@@ -148,6 +149,8 @@ Mit diesen Verben berichten Journalisten, was Politiker sagen:
 | demonstrieren (für oder gegen + Akk.) | to demonstrate, to protest |
 | sich einsetzen für (+ Akk.) (setzt sich ein, hat sich eingesetzt) | to stand up for, to campaign for |
 | zurücktreten (tritt zurück, ist zurückgetreten) | to resign (from an office) |
+| leiten | to lead, to run (an organisation) |
+| investieren (in + Akk.) | to invest (in) |
 
 | Wort | English |
 |------|---------|

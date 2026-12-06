@@ -115,10 +115,10 @@ Typische Sätze im Anschreiben:
 | Bewerber | der | Bewerber | applicant (male) |
 | Bewerberin | die | Bewerberinnen | applicant (female) |
 | Arbeitgeber | der | Arbeitgeber | employer |
-| Arbeitnehmer | der | Arbeitnehmer | employee |
+| Arbeitnehmer | der | Arbeitnehmer | employee (vs employer) |
 | Abteilung | die | Abteilungen | department |
 | Berufserfahrung | die | – | professional experience |
-| Kenntnisse | die | (nur Plural) | knowledge, skills |
+| Kenntnis | die | Kenntnisse | knowledge (usually plural: *Kenntnisse* = skills) |
 | Stärke | die | Stärken | strength |
 | Schwäche | die | Schwächen | weakness |
 | Gehalt | das | Gehälter | salary |
@@ -134,6 +134,7 @@ Typische Sätze im Anschreiben:
 | Karriere | die | Karrieren | career |
 | Beförderung | die | Beförderungen | promotion |
 | Verantwortung | die | – | responsibility |
+| Projekt | das | Projekte | project |
 
 | Verb | English |
 |------|---------|
@@ -146,6 +147,7 @@ Typische Sätze im Anschreiben:
 | verfügen über (+ Akk.) | to have (formal) |
 | sich selbstständig machen | to go freelance, to start one's own business |
 | Verantwortung übernehmen (übernimmt, hat übernommen) | to take on responsibility |
+| betragen (beträgt, hat betragen) | to amount to |
 
 | Wort | English |
 |------|---------|

@@ -101,7 +101,7 @@ Im Alltag drückt es oft eine **Vermutung über die Vergangenheit** aus:
 | Plusquamperfekt | das | – | past perfect |
 | Futur | das | – | future (tense) |
 | Zukunft | die | – | future |
-| Vergangenheit | die | – | past |
+| Vergangenheit | die | – | the past |
 | Prognose | die | Prognosen | forecast |
 | Vermutung | die | Vermutungen | guess, assumption |
 | Versprechen | das | Versprechen | promise |
@@ -113,6 +113,7 @@ Im Alltag drückt es oft eine **Vermutung über die Vergangenheit** aus:
 | schaffen | to manage, to make it |
 | klappen | to work (out) |
 | in Rente gehen (ist in Rente gegangen) | to retire |
+| umziehen (zieht um, ist umgezogen) | to move (house) |
 
 | Wort | English |
 |------|---------|

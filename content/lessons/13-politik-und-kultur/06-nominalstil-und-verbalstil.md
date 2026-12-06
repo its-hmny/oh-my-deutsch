@@ -40,12 +40,12 @@ Das **Subjekt** oder das **Objekt** des Verbs wird zum **Genitiv**:
 |--------------------------|---------------------------|----------|
 | weil, da | wegen, aufgrund (+ Gen.) | **wegen** der Verspätung des Zuges |
 | obwohl | trotz (+ Gen.) | **trotz** des schlechten Wetters |
-| wenn, falls | bei (+ Dat.) | **bei** Regen |
+| wenn, falls (if, in case) | bei (+ Dat.) | **bei** Regen |
 | als, während | bei, während | **bei** der Ankunft, **während** des Studiums |
 | nachdem | nach (+ Dat.) | **nach** dem Essen |
 | bevor | vor (+ Dat.) | **vor** der Abfahrt |
 | damit, um … zu | zu, zur, zum (+ Dat.) | **zur** Verbesserung der Qualität |
-| indem | durch (+ Akk.) | **durch** das Lesen von Zeitungen |
+| indem (by …-ing) | durch (+ Akk.) | **durch** das Lesen von Zeitungen |
 
 > **Tipp:** Good writing mixes both styles. Too many nouns in a row (*zur
 > Verbesserung der Durchführung der Untersuchung*) are hard to read even for
@@ -63,7 +63,7 @@ In formalen Texten ersetzt man einfache Wörter oft durch diese:
 | viele | **zahlreiche**, **etliche** | numerous, quite a few |
 
 Die Adverbien (alle außer *zahlreiche* und *etliche*) stehen auf Position 1
-oder im Mittelfeld. Auf Position 1 kommt direkt danach das Verb:
+oder im Mittelfeld (in the middle of the sentence). Auf Position 1 kommt direkt danach das Verb:
 
 - *Die Wohnung ist hell. **Darüber hinaus** liegt sie zentral.*
 - *Die Wohnung ist zentral. Sie ist **allerdings** sehr teuer.*
@@ -93,10 +93,10 @@ oder im Mittelfeld. Auf Position 1 kommt direkt danach das Verb:
 | Rückgang | der | Rückgänge | fall, decrease |
 | Erhöhung | die | Erhöhungen | raise (made by someone) |
 | Verbesserung | die | Verbesserungen | improvement |
-| Beschluss | der | Beschlüsse | decision, resolution |
+| Beschluss | der | Beschlüsse | decision, resolution (official) |
 | Ankunft | die | Ankünfte | arrival |
 | Abfahrt | die | Abfahrten | departure |
-| Beginn | der | – | beginning, start |
+| Beginn | der | – | beginning, start (formal) |
 | Nachfrage | die | Nachfragen | demand |
 | Protest | der | Proteste | protest |
 | Fahrgast | der | Fahrgäste | passenger |
@@ -109,9 +109,10 @@ oder im Mittelfeld. Auf Position 1 kommt direkt danach das Verb:
 | jedoch | however |
 | allerdings | though, admittedly |
 | folglich | consequently |
-| daher | therefore |
+| daher | therefore (formal) |
 | zahlreiche | numerous |
 | etliche | quite a few |
+| zentral | central, centrally located |
 
 ## Übungen
 

@@ -30,6 +30,10 @@ Berichten und Geschäftsbriefen findet man viele weitere Präpositionen mit
 > des Streiks …*. *zwecks* is mostly used without an article: *zwecks
 > Kontrolle* (for inspection).
 
+> **Tipp:** Without an article, the adjective shows the Genitiv itself: **-er**
+> for feminine and plural nouns (*zwecks besserer Kommunikation*, *angesichts
+> hoher Preise*), **-en** for masculine and neuter nouns (*trotz starken Regens*).
+
 ### Ohne Artikel: von + Dativ
 
 Wenn kein Artikel und kein Adjektiv den Genitiv zeigt, nimmt man oft **von** +
@@ -45,6 +49,9 @@ Dativ:
 > spellings are correct.
 
 ### laut, gemäß, dank: auch mit Dativ
+
+Aus Einheit 12 kennst du *laut* (*laut einer Studie*). Auch *gemäß* und
+*dank* stehen oft mit Dativ:
 
 | Präposition | English | Beispiel |
 |-------------|---------|----------|
@@ -85,7 +92,7 @@ Mehr dazu in der nächsten Lektion.
 
 | Wort | English |
 |------|---------|
-| aufgrund (oder auf Grund) (+ Gen.) | due to, because of |
+| aufgrund (oder auf Grund) (+ Gen.) | due to, because of (formal) |
 | infolge (+ Gen.) | as a result of |
 | angesichts (+ Gen.) | in view of, given |
 | zwecks (+ Gen.) | for the purpose of |
@@ -101,12 +108,15 @@ Mehr dazu in der nächsten Lektion.
 
 | Wort | Artikel | Plural | English |
 |------|---------|--------|---------|
-| Anfrage | die | Anfragen | enquiry, request |
+| Anfrage | die | Anfragen | enquiry, request (formal) |
 | Jubiläum | das | Jubiläen | anniversary |
 | Öffnungszeiten | die | (nur Plural) | opening hours |
 | Kosten | die | (nur Plural) | costs |
 | Unfall | der | Unfälle | accident |
 | Kontrolle | die | Kontrollen | check, inspection |
+| Wetterbericht | der | Wetterberichte | weather forecast |
+| Besucher | der | Besucher | visitor (male) |
+| Besucherin | die | Besucherinnen | visitor (female) |
 
 | Verb | English |
 |------|---------|

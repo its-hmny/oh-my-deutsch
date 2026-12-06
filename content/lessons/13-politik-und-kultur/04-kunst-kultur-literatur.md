@@ -35,7 +35,7 @@ summary = "Museums and exhibitions, theatre and concerts, talking about books, a
 | die **Oper** | Die Oper „Die Zauberflöte“ ist von Mozart. |
 | das **Orchester** | Das Orchester spielt Beethovens Neunte. |
 | das **Publikum** | Am Ende hat das Publikum zehn Minuten geklatscht. |
-| die **Premiere** | Die Premiere ist am Samstag, es gibt keine Karten mehr. |
+| die **Premiere** | Die Premiere ist am Samstag, es gibt keine Karten (tickets) mehr. |
 
 ### Bücher und Literatur
 
@@ -122,13 +122,16 @@ So spricht man über den Inhalt (content) eines Buches oder Films:
 | Schriftstellerin | die | Schriftstellerinnen | writer (female) |
 | Autor | der | Autoren | author (male) |
 | Autorin | die | Autorinnen | author (female) |
-| Figur | die | Figuren | character, figure |
+| Figur | die | Figuren | character (in a story), figure |
 | Hauptfigur | die | Hauptfiguren | main character |
 | Handlung | die | Handlungen | plot |
 | Lesung | die | Lesungen | reading (by an author) |
 | Werk | das | Werke | work (of art) |
 | Inhalt | der | Inhalte | content |
 | Kritik | die | Kritiken | criticism; review |
+| Seite | die | Seiten | page |
+| Teil | der | Teile | part |
+| Klinik | die | Kliniken | clinic, hospital (specialist) |
 
 | Verb | English |
 |------|---------|
@@ -184,7 +187,7 @@ So spricht man über den Inhalt (content) eines Buches oder Films:
 > **Max:** Es geht um einen Physiker, der eine gefährliche Entdeckung gemacht hat. Damit niemand sie benutzen kann, lebt er in einer Klinik für psychisch Kranke.
 > **Lea:** Klingt spannend. Und die Schauspieler?
 > **Max:** Großartig, vor allem die Frau, die die Ärztin gespielt hat. Nur der erste Teil war ein bisschen lang.
-> **Lea:** Gibt es noch Karten?
+> **Lea:** Gibt es noch Karten (tickets)?
 > **Max:** Für Samstag nicht, die Vorstellung (performance) ist ausverkauft. Aber nächste Woche wird das Stück noch dreimal aufgeführt.
 
 1. Max war gestern im Kino. → falsch

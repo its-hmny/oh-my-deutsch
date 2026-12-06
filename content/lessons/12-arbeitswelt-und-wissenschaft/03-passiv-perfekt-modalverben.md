@@ -106,7 +106,7 @@ Im Nebensatz steht das konjugierte Verb ganz am Ende:
 
 | Wort | English |
 |------|---------|
-| geöffnet / geschlossen | open / closed |
+| geöffnet / geschlossen | open (shops), opened / closed |
 
 ## Übungen
 

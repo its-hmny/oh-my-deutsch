@@ -104,7 +104,7 @@ Indikativ. Dann nimmt man den **Konjunktiv II** (*hätte, wäre, würde …*):
 | Wort | Artikel | Plural | English |
 |------|---------|--------|---------|
 | Rede | die | Reden | speech |
-| Sitzung | die | Sitzungen | meeting, session |
+| Sitzung | die | Sitzungen | session, meeting (formal) |
 | Fehler | der | Fehler | mistake |
 | Zeuge | der | Zeugen | witness (male) |
 
@@ -131,7 +131,7 @@ Indikativ. Dann nimmt man den **Konjunktiv II** (*hätte, wäre, würde …*):
 1. Der Minister sagt, er ___ keine Zeit. (haben) → habe
 2. Sie erklärt, das Projekt ___ sehr teuer. (sein) → sei
 3. Der Chef meint, man ___ das bis Freitag schaffen. (können) → könne
-4. Laut der Zeitung ___ die Firma 200 neue Stellen schaffen. (wollen) → wolle
+4. Laut der Zeitung ___ die Firma 200 neue Stellen schaffen (*schaffen* here = to create). (wollen) → wolle
 5. Er behauptet, er ___ nichts davon. (wissen) → wisse
 6. Die Forscher sagen, es ___ noch keine Ergebnisse. (geben) → gebe
 

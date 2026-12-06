@@ -94,6 +94,7 @@ In Fachtexten steht vor dem Partizip oft noch mehr Information. Alles steht
 | Zahl | die | Zahlen | number |
 | Methode | die | Methoden | method |
 | Miete | die | Mieten | rent |
+| Wagen | der | Wagen | car (a little more formal than *Auto*) |
 
 | Wort | English |
 |------|---------|
@@ -104,8 +105,13 @@ In Fachtexten steht vor dem Partizip oft noch mehr Information. Alles steht
 | gebraucht | used, second-hand |
 | gestohlen | stolen |
 | kochend heiß | boiling hot |
-| genau | precise, exact |
+| genau | exactly, precise |
 | zittern | to tremble, to shake |
+
+| Verb | English |
+|------|---------|
+| bellen | to bark |
+| wachsen (wächst, ist gewachsen) | to grow |
 
 ## Übungen
 

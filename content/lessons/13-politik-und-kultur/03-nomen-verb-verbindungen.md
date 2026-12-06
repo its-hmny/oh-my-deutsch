@@ -110,6 +110,7 @@ formale Briefe und Nachrichten:
 | zu Ende bringen | to complete, to see through |
 | in Frage kommen (oder infrage kommen) | to be an option, to be possible |
 | Bescheid geben (oder Bescheid sagen) | to let someone know |
+| jederzeit | at any time |
 
 | Wort | Artikel | Plural | English |
 |------|---------|--------|---------|
@@ -119,6 +120,15 @@ formale Briefe und Nachrichten:
 | Verfügung | die | Verfügungen | disposal |
 | Vorstand | der | Vorstände | (executive) board |
 | Opfer | das | Opfer | victim |
+| Entscheidung | die | Entscheidungen | decision |
+| Umzug | der | Umzüge | move (to a new home) |
+| Beratung | die | Beratungen | advice, counselling |
+
+| Verb | English |
+|------|---------|
+| entscheiden (hat entschieden) | to decide |
+| vorschlagen (schlägt vor, hat vorgeschlagen) | to suggest, to propose |
+| beantragen (hat beantragt) | to apply for (a permit, a visa) |
 
 ## Übungen
 

@@ -113,6 +113,8 @@ Im Nebensatz steht **werden** ganz am Ende, nach dem Partizip:
 | Schild | das | Schilder | sign |
 | Erdbeben | das | Erdbeben | earthquake |
 | Jahrhundert | das | Jahrhunderte | century |
+| Paket | das | Pakete | parcel, package |
+| Krieg | der | Kriege | war |
 
 | Verb | English |
 |------|---------|

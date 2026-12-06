@@ -96,7 +96,7 @@ das es schon gibt (ein Land, einen Planeten, ein Virus):
 | Forscherin | die | Forscherinnen | researcher (female) |
 | Institut | das | Institute | institute |
 | Labor | das | Labore | laboratory, lab |
-| Studie | die | Studien | study |
+| Studie | die | Studien | study (research) |
 | Umfrage | die | Umfragen | survey, poll |
 | Teilnehmer | der | Teilnehmer | participant (male) |
 | Teilnehmerin | die | Teilnehmerinnen | participant (female) |
@@ -108,7 +108,7 @@ das es schon gibt (ein Land, einen Planeten, ein Virus):
 | Beweis | der | Beweise | proof, evidence |
 | Prozent | das | Prozent | percent |
 | Mehrheit | die | Mehrheiten | majority |
-| Hälfte | die | Hälften | half |
+| Hälfte | die | Hälften | half (noun) |
 | Durchschnitt | der | Durchschnitte | average |
 | Fachzeitschrift | die | Fachzeitschriften | specialist journal |
 | Erfindung | die | Erfindungen | invention |
@@ -117,6 +117,9 @@ das es schon gibt (ein Land, einen Planeten, ein Virus):
 | Fortschritt | der | Fortschritte | progress, advance |
 | Krebs | der | – | cancer |
 | Virus | das | Viren | virus |
+| Bericht | der | Berichte | report |
+| Erwachsene | der | Erwachsenen | adult (male; *ein Erwachsener*) |
+| Erwachsene | die | Erwachsenen | adult (female) |
 
 | Verb | English |
 |------|---------|
@@ -132,12 +135,14 @@ das es schon gibt (ein Land, einen Planeten, ein Virus):
 | entwickeln | to develop |
 | veröffentlichen | to publish |
 | teilnehmen an (+ Dat.) (nimmt teil, hat teilgenommen) | to take part in |
+| verändern | to change (something), to alter |
+| erscheinen (ist erschienen) | to appear, to be published |
 
 | Wort | English |
 |------|---------|
 | wissenschaftlich | scientific |
 | künstliche Intelligenz (KI) | artificial intelligence (AI) |
-| laut (+ Dat.) | according to |
+| laut (+ Dat. oder Gen.) | according to |
 | im Durchschnitt | on average |
 
 ## Übungen
