@@ -56,4 +56,15 @@ topics = [
 { key = "umwelt", title = "Umwelt im Alltag", level = "B1", lesson = "11-umwelt-und-gesellschaft/01-umwelt-und-klima", opener = "Frag, was die Person im Alltag für die Umwelt tut." },
 { key = "geld", title = "Geld & Sparen", level = "B1", lesson = "11-umwelt-und-gesellschaft/05-geld-und-bank", opener = "Frag, wofür die Person gern Geld ausgibt und wofür sie spart." },
 { key = "was-waere-wenn", title = "Was wäre, wenn …?", level = "B1", lesson = "11-umwelt-und-gesellschaft/06-konjunktiv-2-wuerde-haette-waere", opener = "Frag, was die Person machen würde, wenn sie ein Jahr lang nicht arbeiten müsste." },
+
+# ── B2 · Arbeitswelt & Wissenschaft ──
+{ key = "karriere", title = "Karriere & Bewerbung", level = "B2", lesson = "12-arbeitswelt-und-wissenschaft/01-bewerbung-und-karriere", opener = "Frag, wie die Person ihre letzte Stelle gefunden hat und was ihr bei einem Job wichtig ist." },
+{ key = "wissenschaft", title = "Wissenschaft im Alltag", level = "B2", lesson = "12-arbeitswelt-und-wissenschaft/04-wissenschaft-und-forschung", opener = "Erzähl von einer neuen Studie, die du gelesen hast, und frag, was die Person davon hält." },
+{ key = "erfindungen", title = "Große Erfindungen", level = "B2", lesson = "12-arbeitswelt-und-wissenschaft/02-passiv-praesens-praeteritum", opener = "Frag, welche Erfindung die Person am wichtigsten findet und wann und von wem sie gemacht wurde." },
+{ key = "zukunft", title = "Die Welt in 20 Jahren", level = "B2", lesson = "12-arbeitswelt-und-wissenschaft/05-plusquamperfekt-und-futur", opener = "Frag, wie die Person sich die Arbeit und das Leben in 20 Jahren vorstellt." },
+
+# ── B2 · Politik & Kultur ──
+{ key = "nachrichten", title = "Die Nachrichten der Woche", level = "B2", lesson = "13-politik-und-kultur/02-konjunktiv-1", opener = "Frag, welche Nachricht die Person diese Woche interessiert hat, und lass sie berichten, was gesagt wurde." },
+{ key = "politik", title = "Politik & Gesellschaft", level = "B2", lesson = "13-politik-und-kultur/01-politik-und-nachrichten", opener = "Frag, welches politische Thema der Person gerade wichtig ist und warum." },
+{ key = "kultur", title = "Bücher, Filme & Ausstellungen", level = "B2", lesson = "13-politik-und-kultur/04-kunst-kultur-literatur", opener = "Frag nach dem letzten Buch, Film oder der letzten Ausstellung, die die Person beeindruckt hat." },
 ]
