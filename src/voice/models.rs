@@ -3,16 +3,16 @@
 //!
 //! Each model is a `.tar.bz2` archive from the sherpa-onnx releases. It's
 //! downloaded to `<id>.partial` (resumable), checked against its SHA-256,
-//! unpacked with macOS's `/usr/bin/tar`, and moved to `<id>/`.
+//! unpacked, and moved to `<id>/`.
 
 use std::fmt;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
+use bzip2::read::BzDecoder;
 use sha2::{Digest, Sha256};
 
 /// One downloadable model.
@@ -234,8 +234,7 @@ fn unpack(model: &Model, archive: &Path, root: &Path) -> Result<(), InstallError
     let scratch = root.join(format!("{}.unpack", model.id));
     let _ = fs::remove_dir_all(&scratch);
     fs::create_dir_all(&scratch)?;
-    let status = Command::new("/usr/bin/tar").arg("-xjf").arg(archive).arg("-C").arg(&scratch).status()?;
-    if !status.success() {
+    if tar::Archive::new(BzDecoder::new(File::open(archive)?)).unpack(&scratch).is_err() {
         let _ = fs::remove_dir_all(&scratch);
         let _ = fs::remove_file(archive);
         return Err(InstallError::Damaged);

@@ -24,9 +24,10 @@ fn archive(dir: &Path) -> PathBuf {
     fs::write(src.join("tiny-model/model.onnx"), b"onnx").unwrap();
     fs::write(src.join("tiny-model/tokens.txt"), b"a 0").unwrap();
     let archive = dir.join("tiny.tar.bz2");
-    let status =
-        Command::new("/usr/bin/tar").arg("-cjf").arg(&archive).arg("-C").arg(&src).arg("tiny-model").status().unwrap();
-    assert!(status.success());
+    let encoder = bzip2::write::BzEncoder::new(File::create(&archive).unwrap(), bzip2::Compression::default());
+    let mut builder = tar::Builder::new(encoder);
+    builder.append_dir_all("tiny-model", src.join("tiny-model")).unwrap();
+    builder.into_inner().unwrap().finish().unwrap();
     archive
 }
 

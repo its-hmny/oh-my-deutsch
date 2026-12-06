@@ -9,6 +9,11 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+### Changed
+
+- Voice unpacks its downloaded models itself instead of calling the system `tar`,
+  so setup works on Windows and on Linux without the `bzip2` tool.
+
 ### Removed
 
 - The old `Syllabus/` notes: `content/lessons/CURRICULUM.md` maps every topic.
