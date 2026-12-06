@@ -75,10 +75,38 @@ fn merges_words_across_lessons() {
 
 #[test]
 fn rejects_rows_that_are_not_one_word() {
-    for row in ["| oft, manchmal | often, sometimes |", "| bar / mit Karte zahlen | to pay in cash |"] {
+    for row in [
+        "| oft, manchmal | often, sometimes |",
+        "| bar / mit Karte zahlen | to pay in cash |",
+        "| groß | big – small |",
+        "| Herr | Mr / gentleman |",
+    ] {
         let body = format!("## Wortschatz\n\n| Wort | English |\n|---|---|\n{row}\n");
         let units =
             vec![Unit { id: "01".into(), title: "U".into(), lessons: vec![lesson("01/01", Level::A1, None, &body)] }];
         assert!(from_lessons(&units, &[]).is_err(), "{row}");
+    }
+}
+
+#[test]
+fn rejects_other_plural_only_markers() {
+    let body = "## Wortschatz\n\n| Wort | Artikel | Plural | English |\n|---|---|---|---|\n| Eltern | die | (plural only) | parents |\n";
+    let units =
+        vec![Unit { id: "01".into(), title: "U".into(), lessons: vec![lesson("01/01", Level::A1, None, body)] }];
+    assert!(from_lessons(&units, &[]).is_err());
+}
+
+#[test]
+fn rejects_a_noun_with_two_plurals() {
+    let table = |plural: &str| {
+        format!(
+            "## Wortschatz\n\n| Wort | Artikel | Plural | English |\n|---|---|---|---|\n| Käse | der | {plural} | cheese |\n"
+        )
+    };
+    for (first, second, ok) in [("–", "–", true), ("Käse", "–", false), ("–", "(nur Plural)", false)] {
+        let lessons =
+            vec![lesson("01/01", Level::A1, None, &table(first)), lesson("01/02", Level::A1, None, &table(second))];
+        let units = vec![Unit { id: "01".into(), title: "U".into(), lessons }];
+        assert_eq!(from_lessons(&units, &[]).is_ok(), ok, "{first} and {second}");
     }
 }

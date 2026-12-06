@@ -34,6 +34,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   has the same meanings in every lesson. Words that lessons used before
   teaching them now have a Wortschatz row or a gloss.
 - Chat: topics and scenarios link lessons at or below their own level.
+- Tests: content checks for plurals, prompts, meanings, lesson layout,
+  cross-references and chat links, plus a report of untaught words.
 
 ## [0.1.0] - 2026-12-06
 

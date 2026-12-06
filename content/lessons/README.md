@@ -26,7 +26,10 @@ summary = "Everyday food and drinks, with their articles."
 
 ## Body conventions
 
-Any markdown works. These conventions keep lessons consistent:
+Any markdown works. These conventions keep lessons consistent. The body's `##`
+sections are `## Explanation`, `## Beispiele` and `## Wortschatz`, in that order,
+and nothing else (a grammar lesson with no new words may leave out Wortschatz);
+a test checks.
 
 - `## Explanation`: short, with one `###` subheading per idea. Prefer tables to prose.
 - `## Beispiele`: 5–10 example sentences in a German | English table.
@@ -56,17 +59,25 @@ answers. `cargo test` lists every row that breaks these rules.
   `dieser (oder diese, dieses)`. Any of them is accepted.
 - **Pairs and short series** are written `hell / dunkel | bright / dark`, with as
   many ` / ` parts in the English cell; each part becomes its own word. Repeat
-  shared words in every part (`bar zahlen / mit Karte zahlen`).
+  shared words in every part (`bar zahlen / mit Karte zahlen`). A single word
+  with ` / ` or ` – ` in its English cell (`big – small`) is rejected: it would be
+  one meaning.
 - **English meanings** are separated by `,` or `;`; each is an accepted answer, the
   first is the main one. Parentheses give context and aren't typed: `(woolly) hat,
   cap`. The whole cell is shown as the English → German prompt, so make it
-  unambiguous.
+  unambiguous: no two words may have the same prompt, and of two prompts without
+  parentheses neither may contain all the other's meanings (`because` for *weil*,
+  `because, since` for *denn*). Add context to the less common one: `cold
+  (illness)`, `to save (money)`.
 - **Not drilled:** rows with `…` or ending in `?`, `.` or `!` (gapped phrases and
   sentences), rows with no English outside parentheses, and tables without an
   `English` column.
 - A word in several lessons is one item; a noun with two genders (*der/die
-  Deutsche*) takes one row per article. Nouns also in `content/drills/nouns.toml`
-  must agree with it on article and plural (a test checks).
+  Deutsche*) takes one row per article. Repeat the same English cell in every
+  lesson; a word with two real senses (*sein*: to be, his) is listed in
+  `POLYSEMOUS` in `src/content/tests.rs`. A noun has the same plural in every
+  lesson, `–` included. Nouns also in `content/drills/nouns.toml` must agree with
+  it on article and plural, no plural included (tests check all of this).
 - **Topic.** Vocabulary and conversation lessons set `topic` in the front matter
   to one of the noun topics in `content::TOPICS` (`people`, `things`, `time`,
   `leisure`, `food`, `home`, `body`, `work`, `travel`, `nature`, `feelings`,

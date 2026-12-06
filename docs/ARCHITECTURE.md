@@ -308,8 +308,13 @@ merged, its `level` is the lowest lesson level, and its `topics` are the
 lessons' front-matter `topic`s, or the noun's `topic` in `nouns.toml` if it's
 listed there. `part` (noun, verb if the main meaning starts with "to ",
 otherwise other) feeds the setup's Words facet and Progress.
-`content::tests::vocabulary_agrees_with_nouns` checks articles and plurals
-against `nouns.toml`. `Content::word(key)` is indexed.
+Two noun rows with different plurals fail to load. `content::tests` checks
+articles and plurals against `nouns.toml`, that a word has the same meanings in
+every lesson (`POLYSEMOUS` lists the exceptions) and that no English prompt fits
+two words. They also check the lesson layout, callouts, cross-references
+("Unit 05", "lesson 3") and chat links. `untaught_words` is an ignored test that
+prints the words in exercises that no earlier Wortschatz teaches, as a review
+aid. `Content::word(key)` is indexed.
 
 ### `content/chat/`
 

@@ -100,7 +100,11 @@ pub fn from_lessons(units: &[Unit], nouns: &[Noun]) -> Result<Vec<Word>, String>
         let mut report = |err: String| errors.push(format!("content/lessons/{}.md: {err}", lesson.id));
         for row in rows(lesson, &mut report) {
             match index.get(&row.key) {
-                Some(&ix) => merge(&mut words[ix], row, lesson),
+                Some(&ix) => {
+                    if let Err(err) = merge(&mut words[ix], row, lesson) {
+                        errors.push(format!("content/lessons/{}.md: {err}", lesson.id));
+                    }
+                }
                 None => {
                     index.insert(row.key.clone(), words.len());
                     words.push(row);
@@ -122,7 +126,25 @@ pub fn from_lessons(units: &[Unit], nouns: &[Noun]) -> Result<Vec<Word>, String>
 }
 
 /// Adds a later lesson's row for the same word. Two articles (*der/die Deutsche*) are both kept.
-fn merge(word: &mut Word, row: Word, lesson: &Lesson) {
+/// Two noun rows must agree on the plural, `–` included.
+fn merge(word: &mut Word, row: Word, lesson: &Lesson) -> Result<(), String> {
+    if word.part == PartOfSpeech::Noun
+        && row.part == PartOfSpeech::Noun
+        && (&word.plural, word.plural_only) != (&row.plural, row.plural_only)
+    {
+        let show = |word: &Word| match (&word.plural, word.plural_only) {
+            (_, true) => "(nur Plural)".to_string(),
+            (Some(plural), false) => plural.clone(),
+            (None, false) => "–".to_string(),
+        };
+        return Err(format!(
+            "{} has the plural {}, but {} in {}",
+            row.key,
+            show(&row),
+            show(word),
+            word.lessons.join(", ")
+        ));
+    }
     for article in row.articles {
         if !word.articles.contains(&article) {
             word.articles.push(article);
@@ -158,6 +180,7 @@ fn merge(word: &mut Word, row: Word, lesson: &Lesson) {
             word.topics.push(topic);
         }
     }
+    Ok(())
 }
 
 /// The drillable rows of `lesson`'s Wortschatz section; rows that break the rules go to `report`.
@@ -248,6 +271,9 @@ impl Row<'_> {
         let (plural, plural_only) = match self.cell("Plural") {
             Some("–" | "-" | "") | None => (None, false),
             Some("(nur Plural)") => (None, true),
+            Some(plural) if plural.contains(['(', ')']) => {
+                return Err(format!("plural `{plural}`: write a plural-only noun as `(nur Plural)`"));
+            }
             Some(plural) => (Some(plural.to_string()), false),
         };
         let extra: Vec<(String, String)> = self
@@ -263,6 +289,12 @@ impl Row<'_> {
         let german_parts: Vec<&str> = german.split(" / ").collect();
         let english_parts: Vec<&str> = english.split(" / ").collect();
         let pairs: Vec<(&str, &str)> = if german_parts.len() == 1 {
+            // `big – small` or `Mr / gentleman` reads as one meaning: two words need two rows or a pair.
+            if english_parts.len() > 1 || english.contains(" – ") {
+                return Err(format!(
+                    "`{english}` looks like two meanings: separate meanings with `,` or write a pair, e.g. `hell / dunkel | bright / dark`"
+                ));
+            }
             vec![(german.as_str(), english.as_str())]
         } else if german_parts.len() == english_parts.len() && article.is_none() {
             german_parts.into_iter().zip(english_parts).collect()
@@ -344,7 +376,7 @@ fn parse_german(cell: &str) -> Result<(String, Vec<String>, Option<String>), Str
 }
 
 /// The accepted meanings of an English cell: split at `,` and `;`, without parentheses.
-fn parse_meanings(cell: &str) -> Vec<String> {
+pub(super) fn parse_meanings(cell: &str) -> Vec<String> {
     let mut plain = String::new();
     let mut depth = 0;
     for c in cell.chars() {
