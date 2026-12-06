@@ -9,6 +9,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-06
+
 ### Added
 
 - Lessons: units A1 to B1 of the curriculum, each lesson ending with exercises.
