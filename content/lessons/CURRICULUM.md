@@ -150,17 +150,17 @@ Conversation and Voice, which would need a C1 level too: the partner speaks
 at C1 and the Tutor corrects style and register as well as errors.
 
 ### 14 · Sprache & Stil (language and style)
-1. G: Erweiterte Partizipialattribute: *die von der Regierung beschlossene Reform*
+1. G: Partizipialattribute auflösen: unpacking long ones into relative clauses and back, in real texts (builds on 12-06, which teaches the form)
 2. G: Passiversatz: *ist zu lösen, lässt sich lösen, lösbar*
 3. G: Subjektive Modalverben: *Er soll reich sein. Sie muss es gewusst haben.*
-4. G: Modalpartikeln: *doch, ja, halt, eben, wohl, mal*
+4. G: Modalpartikeln: *doch, ja, halt, eben, wohl, mal* (so far only met in passing, e.g. *mal* in 06-06)
 5. V: Redewendungen & feste Ausdrücke: idioms
 6. C: Register: formal vs. colloquial, *Sie* in writing, emails and letters
 
 ### 15 · Argumentieren & Wissen (argument and knowledge)
 1. G: Zweiteilige Konnektoren: *je … desto, sowohl … als auch, weder … noch, zwar … aber*
 2. G: Konjunktiv II der Vergangenheit: *hätte gemacht, wäre gekommen*
-3. G: Indirekte Rede im Zusammenhang: Konjunktiv I and II across a whole report
+3. G: Indirekte Rede im Zusammenhang: whole reports, reported questions and requests (*ob*, *sollen*), without *dass* (builds on 13-02, which teaches the forms and the switch to Konjunktiv II)
 4. V: Wirtschaft & Gesellschaft: economy, statistics, describing trends
 5. C: Erörtern & präsentieren: structuring an argument, a short talk
 6. V: Lesen: authentic-style texts (news, essays) with a glossary
