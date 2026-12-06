@@ -21,6 +21,13 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 - Shortcuts use Ctrl instead of ⌘ on Windows and Linux.
 
+### Fixed
+
+- Lessons: a whole-course review fixed wrong statements and answer keys, added
+  about 60 missing answer alternatives, and made every lesson agree on plurals
+  (Käse, Kunst, Geld, Kaffee, Tee, Technik). The 02-08 opposites now drill as
+  separate words.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added
