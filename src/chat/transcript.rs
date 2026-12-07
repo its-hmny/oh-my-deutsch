@@ -9,6 +9,7 @@ use std::rc::Rc;
 
 use async_channel::Receiver;
 
+use super::provider::Backend;
 use super::{
     ChatConfig, ChatError, ChatEvent, Conversation, Feedback, Help, Located, Mode, Role, SessionIds, Speaker, Status,
     TurnId,
@@ -101,9 +102,14 @@ impl Transcript {
 
     /// Starts a new chat: the engine, its row in the store, and the Partner's opening line.
     /// Returns the engine's events, or `None` with [`Self::start_error`] set.
-    pub fn start_new(store: &mut Store, config: &ChatConfig, of_the_day: bool) -> (Self, Option<Receiver<ChatEvent>>) {
+    pub fn start_new(
+        store: &mut Store,
+        backend: &Backend,
+        config: &ChatConfig,
+        of_the_day: bool,
+    ) -> (Self, Option<Receiver<ChatEvent>>) {
         let mut this = Self::new(config.mode.title(), config.level, config.mode);
-        let Some(events) = this.start_engine(config) else { return (this, None) };
+        let Some(events) = this.start_engine(backend, config) else { return (this, None) };
         let created = store.create_conversation(
             &this.title,
             stored_mode(config.mode, of_the_day),
@@ -120,11 +126,12 @@ impl Transcript {
     /// Reopens a saved chat and resumes its sessions. Also returns its help answers, newest first.
     pub fn resume(
         store: &Store,
+        backend: &Backend,
         summary: &ConversationSummary,
         spoken: bool,
     ) -> (Self, Vec<(String, Help)>, Option<Receiver<ChatEvent>>) {
         let (mut this, config, helps) = Self::restore(store, summary, spoken);
-        let events = this.start_engine(&config);
+        let events = this.start_engine(backend, &config);
         (this, helps, events)
     }
 
@@ -177,8 +184,8 @@ impl Transcript {
         (this, config, helps)
     }
 
-    fn start_engine(&mut self, config: &ChatConfig) -> Option<Receiver<ChatEvent>> {
-        match Conversation::start(config) {
+    fn start_engine(&mut self, backend: &Backend, config: &ChatConfig) -> Option<Receiver<ChatEvent>> {
+        match Conversation::start(backend, config) {
             Ok((conversation, events)) => {
                 self.conversation = Some(conversation);
                 Some(events)

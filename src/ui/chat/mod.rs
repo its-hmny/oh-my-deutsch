@@ -19,6 +19,7 @@ use gpui_kit::*;
 
 use self::conversation::ConversationView;
 use super::voice::{VoiceSetup, VoiceView};
+use crate::chat::provider::{self, Backend, Health};
 use crate::chat::{self, Category, ChatConfig, Mode};
 use crate::content::{self, Level};
 use crate::practice::{Drill, setup};
@@ -39,6 +40,11 @@ pub struct ChatSettings {
 }
 
 impl Global for ChatSettings {}
+
+/// The provider and settings a chat starts with.
+pub fn backend(_: &App) -> Backend {
+    Backend::new(provider::all()[0])
+}
 
 /// Registers the chat's key bindings. Call once at startup.
 pub fn init(cx: &mut App) {
@@ -135,10 +141,16 @@ impl ChatPane {
     pub fn new(setup: Option<Entity<VoiceSetup>>, _: &mut Window, cx: &mut Context<Self>) -> Self {
         let spoken = setup.is_some();
         let setup_subscription = setup.as_ref().map(|setup| cx.subscribe(setup, |_, _, _, cx| cx.notify()));
-        let binary = chat::cli::find_binary();
-        let auth_check = binary.clone().map(|binary| {
+        let backend = backend(cx);
+        let binary = backend.binary();
+        let auth_check = binary.is_some().then(|| {
             cx.spawn(async move |this, cx| {
-                let logged_in = cx.background_spawn(async move { chat::cli::logged_in(&binary) }).await;
+                let health = cx.background_spawn(async move { backend.health() }).await;
+                let logged_in = match health {
+                    Health::Ready { .. } => Some(true),
+                    Health::SignedOut { .. } => Some(false),
+                    _ => None,
+                };
                 let _ = this.update(cx, |this, cx| {
                     this.logged_in = logged_in;
                     cx.notify();

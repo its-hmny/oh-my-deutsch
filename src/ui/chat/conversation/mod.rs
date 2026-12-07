@@ -82,12 +82,14 @@ impl ConversationView {
         ];
         input.update(cx, |input, cx| input.focus(window, cx));
 
+        let backend = super::backend(cx);
         let (transcript, helps, events) = match opening {
             Opening::New { config, of_the_day } => {
-                let (transcript, events) = Transcript::start_new(cx.global_mut::<Store>(), &config, of_the_day);
+                let (transcript, events) =
+                    Transcript::start_new(cx.global_mut::<Store>(), &backend, &config, of_the_day);
                 (transcript, Vec::new(), events)
             }
-            Opening::Resume(summary) => Transcript::resume(cx.global::<Store>(), &summary, false),
+            Opening::Resume(summary) => Transcript::resume(cx.global::<Store>(), &backend, &summary, false),
         };
         let mut this = Self {
             transcript,

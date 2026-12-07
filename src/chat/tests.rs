@@ -31,6 +31,10 @@ fn fake_binary() -> (PathBuf, PathBuf) {
     (binary, dir)
 }
 
+fn backend() -> Backend {
+    Backend::new(provider::all()[0])
+}
+
 fn next(receiver: &Receiver<ChatEvent>) -> ChatEvent {
     for _ in 0..500 {
         match receiver.try_recv() {
@@ -53,7 +57,7 @@ fn events_for(receiver: &Receiver<ChatEvent>, count: usize) -> Vec<ChatEvent> {
 fn a_turn_streams_the_reply_and_returns_feedback() {
     let (binary, dir) = fake_binary();
     let config = ChatConfig::new(Level::A1, Mode::Free);
-    let (mut conversation, events) = Conversation::start_with(binary, dir, &config).unwrap();
+    let (mut conversation, events) = Conversation::start_with(&backend(), binary, dir, &config).unwrap();
     let turn = conversation.send(None, "Halo!");
 
     let events = events_for(&events, 5);
@@ -72,7 +76,7 @@ fn a_failed_resume_starts_a_fresh_session() {
         sessions: SessionIds { partner: Some("missing".into()), tutor: None },
         ..ChatConfig::new(Level::A1, Mode::Free)
     };
-    let (mut conversation, events) = Conversation::start_with(binary, dir, &config).unwrap();
+    let (mut conversation, events) = Conversation::start_with(&backend(), binary, dir, &config).unwrap();
     conversation.open();
 
     let events = events_for(&events, 3);

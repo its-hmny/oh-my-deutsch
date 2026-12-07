@@ -1,8 +1,8 @@
 //! The conversation engine: a German chat partner plus a tutor that corrects
-//! the learner, both driven through the Claude Code CLI. No GPUI and no SQL,
-//! so the voice feature can reuse it as is. See `docs/design/chat.md`.
+//! the learner, both driven through a coding-agent CLI (a [`provider`]). No GPUI
+//! and no SQL, so the voice feature can reuse it as is. See `docs/design/chat.md`.
 //!
-//! Each [`Conversation`] runs two long-lived `claude -p` processes in stream-json mode:
+//! Each [`Conversation`] runs two long-lived CLI processes:
 //!
 //! - the **Partner** converses and streams its reply as plain text;
 //! - the **Tutor** returns schema-validated [`Feedback`] on every learner message,
@@ -11,10 +11,10 @@
 //! Results arrive as [`ChatEvent`]s on the channel returned by [`Conversation::start`].
 //! Each process has a FIFO of pending turns; the CLI answers them in order.
 
-pub mod cli;
 pub mod feedback;
+mod process;
 pub mod prompts;
-mod protocol;
+pub mod provider;
 pub mod transcript;
 
 use std::collections::VecDeque;
@@ -25,13 +25,10 @@ use std::sync::{Arc, Mutex};
 use async_channel::{Receiver, Sender};
 
 use crate::content::{self, Level, Scenario, Topic};
-use cli::{ClaudeProcess, Output};
 pub use feedback::{Category, Feedback, Help, Issue, Located, Severity, Verdict};
 use feedback::{TutorOutput, parse_tutor_output};
-use protocol::{Delta, Message, StreamEvent};
-
-/// The model both roles use.
-const MODEL: &str = "sonnet";
+use process::{Output, Process};
+use provider::{Backend, ProviderEvent, RoleSpec, TurnEnd};
 
 /// Identifies a turn within one [`Conversation`]: a learner message (both
 /// roles answer it), the Partner's opening line, or a help question.
@@ -106,7 +103,7 @@ pub fn topic_of_the_day(level: Level, day: i64) -> Option<Mode> {
     pool.get(index as usize).copied()
 }
 
-/// Claude Code session ids, for `--resume`.
+/// The provider's session ids, for resuming.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SessionIds {
     pub partner: Option<String>,
@@ -135,7 +132,7 @@ impl ChatConfig {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ChatError {
-    /// No `claude` binary found.
+    /// The provider's CLI isn't installed.
     CliMissing,
     NotLoggedIn,
     /// Usage limit reached; `resets_at` in Unix seconds.
@@ -145,18 +142,6 @@ pub enum ChatError {
     Overloaded,
     ProcessExited,
     Failed(String),
-}
-
-impl ChatError {
-    /// Maps the `error` of an `assistant` message.
-    fn from_code(code: &str) -> Self {
-        match code {
-            "authentication_failed" | "oauth_org_not_allowed" | "verification_required" => ChatError::NotLoggedIn,
-            "rate_limit" => ChatError::RateLimited { resets_at: None },
-            "overloaded" | "server_error" => ChatError::Overloaded,
-            other => ChatError::Failed(other.to_string()),
-        }
-    }
 }
 
 impl fmt::Display for ChatError {
@@ -185,7 +170,7 @@ pub enum Status {
 
 #[derive(Clone, Debug)]
 pub enum ChatEvent {
-    /// A role's Claude Code session id, to store for resuming.
+    /// A role's session id, to store for resuming.
     Session {
         role: Role,
         id: String,
@@ -225,69 +210,46 @@ pub struct Conversation {
 
 impl Conversation {
     /// Starts both processes, so the CLI's startup time is hidden while the learner reads.
-    pub fn start(config: &ChatConfig) -> Result<(Self, Receiver<ChatEvent>), ChatError> {
-        let binary = cli::find_binary().ok_or(ChatError::CliMissing)?;
-        let workdir = cli::workdir().map_err(|err| ChatError::Failed(err.to_string()))?;
-        Self::start_with(binary, workdir, config)
+    pub fn start(backend: &Backend, config: &ChatConfig) -> Result<(Self, Receiver<ChatEvent>), ChatError> {
+        let binary = backend.binary().ok_or(ChatError::CliMissing)?;
+        let workdir = process::workdir().map_err(|err| ChatError::Failed(err.to_string()))?;
+        Self::start_with(backend, binary, workdir, config)
     }
 
     fn start_with(
+        backend: &Backend,
         binary: PathBuf,
         workdir: PathBuf,
         config: &ChatConfig,
     ) -> Result<(Self, Receiver<ChatEvent>), ChatError> {
         let (events, receiver) = async_channel::unbounded();
-        let base_args = [
-            "-p",
-            "--verbose",
-            "--output-format",
-            "stream-json",
-            "--input-format",
-            "stream-json",
-            "--model",
-            MODEL,
-            "--effort",
-            "low",
-            "--tools",
-            "",
-            "--strict-mcp-config",
-            "--disable-slash-commands",
-            "--safe-mode",
-            "--permission-mode",
-            "dontAsk",
-            "--permission-prompts",
-            "none",
-        ]
-        .map(String::from);
+        let partner = RoleSpec { system_prompt: prompts::partner(config), schema: None, stream: true };
+        let tutor =
+            RoleSpec { system_prompt: prompts::tutor(config), schema: Some(prompts::TUTOR_SCHEMA), stream: false };
 
-        let mut partner_args = base_args.to_vec();
-        partner_args.extend(["--include-partial-messages".into(), "--system-prompt".into(), prompts::partner(config)]);
-        let mut tutor_args = base_args.to_vec();
-        tutor_args.extend([
-            "--json-schema".into(),
-            prompts::TUTOR_SCHEMA.into(),
-            "--system-prompt".into(),
-            prompts::tutor(config),
-        ]);
-
-        let role = |role, args, session: &Option<String>| {
+        let role = |role, spec, session: &Option<String>| {
             Arc::new(RoleProcess {
                 role,
+                backend: backend.clone(),
                 binary: binary.clone(),
                 workdir: workdir.clone(),
-                args,
+                spec,
                 events: events.clone(),
                 state: Mutex::new(RoleState { session_id: session.clone(), ..RoleState::default() }),
             })
         };
         let conversation = Self {
-            partner: role(Role::Partner, partner_args, &config.sessions.partner),
-            tutor: role(Role::Tutor, tutor_args, &config.sessions.tutor),
+            partner: role(Role::Partner, partner, &config.sessions.partner),
+            tutor: role(Role::Tutor, tutor, &config.sessions.tutor),
             next_turn: 1,
         };
         conversation.partner.warm_up()?;
         conversation.tutor.warm_up()?;
         Ok((conversation, receiver))
+    }
+
+    fn user_message(&self, text: &str) -> String {
+        self.partner.backend.provider.user_message(text)
     }
 
     fn next_turn(&mut self) -> TurnId {
@@ -298,7 +260,7 @@ impl Conversation {
     /// Asks the Partner for the opening line of a new chat.
     pub fn open(&mut self) -> TurnId {
         let turn = self.next_turn();
-        self.partner.send(turn, protocol::user_message(prompts::OPENING));
+        self.partner.send(turn, self.user_message(prompts::OPENING));
         turn
     }
 
@@ -306,29 +268,29 @@ impl Conversation {
     /// is the Partner's previous line, which gives the Tutor context.
     pub fn send(&mut self, partner_said: Option<&str>, text: &str) -> TurnId {
         let turn = self.next_turn();
-        self.partner.send(turn, protocol::user_message(text));
-        self.tutor.send(turn, protocol::user_message(&prompts::check_request(partner_said, text)));
+        self.partner.send(turn, self.user_message(text));
+        self.tutor.send(turn, self.user_message(&prompts::check_request(partner_said, text)));
         turn
     }
 
     /// Asks the Partner alone to reply to `text`, e.g. to retry a failed reply.
     pub fn reply(&mut self, text: &str) -> TurnId {
         let turn = self.next_turn();
-        self.partner.send(turn, protocol::user_message(text));
+        self.partner.send(turn, self.user_message(text));
         turn
     }
 
     /// Asks the Tutor alone to check a learner message, e.g. to retry failed feedback.
     pub fn check(&mut self, partner_said: Option<&str>, text: &str) -> TurnId {
         let turn = self.next_turn();
-        self.tutor.send(turn, protocol::user_message(&prompts::check_request(partner_said, text)));
+        self.tutor.send(turn, self.user_message(&prompts::check_request(partner_said, text)));
         turn
     }
 
     /// Asks the Tutor how to say `english` in German.
     pub fn ask_help(&mut self, english: &str) -> TurnId {
         let turn = self.next_turn();
-        self.tutor.send(turn, protocol::user_message(&prompts::help_request(english)));
+        self.tutor.send(turn, self.user_message(&prompts::help_request(english)));
         turn
     }
 
@@ -343,26 +305,26 @@ impl Conversation {
     }
 }
 
-/// One role's `claude` process, shared with its reader thread.
+/// One role's CLI process, shared with its reader thread.
 struct RoleProcess {
     role: Role,
+    backend: Backend,
     binary: PathBuf,
     workdir: PathBuf,
-    /// Everything but `--resume`.
-    args: Vec<String>,
+    spec: RoleSpec,
     events: Sender<ChatEvent>,
     state: Mutex<RoleState>,
 }
 
 #[derive(Default)]
 struct RoleState {
-    process: Option<ClaudeProcess>,
+    process: Option<Process>,
     /// Bumped on every spawn, so output from an earlier process is ignored.
     generation: u64,
     session_id: Option<String>,
-    /// The current process was started with `--resume`.
+    /// The current process was started resuming a session.
     resumed: bool,
-    /// The current process has sent `system/init`, so its session loaded.
+    /// The current process has sent [`ProviderEvent::Started`], so its session loaded.
     initialised: bool,
     /// Turns sent and not answered yet, oldest first, with the stdin line to replay after a respawn.
     pending: VecDeque<(TurnId, String)>,
@@ -391,7 +353,7 @@ impl RoleProcess {
     fn send(self: &Arc<Self>, turn: TurnId, line: String) {
         let mut state = self.lock();
         state.pending.push_back((turn, line.clone()));
-        let running = state.process.as_mut().is_some_and(ClaudeProcess::is_running);
+        let running = state.process.as_mut().is_some_and(Process::is_running);
         let result = if running {
             let process = state.process.as_mut().expect("checked above");
             process.write_line(&line).map_err(|_| ChatError::ProcessExited)
@@ -407,7 +369,7 @@ impl RoleProcess {
         let mut state = self.lock();
         let Some(&(turn, _)) = state.pending.front() else { return };
         state.interrupted = true;
-        let line = protocol::interrupt(&format!("interrupt-{turn}"));
+        let line = self.backend.provider.interrupt(&format!("interrupt-{turn}"));
         if let Some(process) = state.process.as_mut() {
             let _ = process.write_line(&line);
         }
@@ -422,15 +384,13 @@ impl RoleProcess {
         state.error = None;
         state.interrupted = false;
 
-        let mut args = self.args.clone();
         state.resumed = state.session_id.is_some();
-        if let Some(id) = &state.session_id {
-            args.extend(["--resume".to_string(), id.clone()]);
-        }
+        let provider = self.backend.provider;
+        let args = provider.args(&self.spec, &self.backend.settings, state.session_id.as_deref());
 
         let generation = state.generation;
         let this = Arc::downgrade(self);
-        let mut process = ClaudeProcess::spawn(&self.binary, &args, &self.workdir, move |output| {
+        let mut process = Process::spawn(provider, &self.binary, &args, &self.workdir, move |output| {
             if let Some(this) = this.upgrade() {
                 this.on_output(generation, output);
             }
@@ -464,51 +424,35 @@ impl RoleProcess {
                 let error = state.error.take().unwrap_or(ChatError::ProcessExited);
                 self.fail_pending(&mut state, error);
             }
-            Output::Message(Message::System(system)) => match system.subtype.as_str() {
-                "init" => {
-                    state.initialised = true;
-                    if let Some(id) = system.session_id
-                        && state.session_id.as_ref() != Some(&id)
-                    {
-                        state.session_id = Some(id.clone());
-                        self.emit(ChatEvent::Session { role: self.role, id });
-                    }
+            Output::Event(ProviderEvent::Started { session }) => {
+                state.initialised = true;
+                if let Some(id) = session
+                    && state.session_id.as_ref() != Some(&id)
+                {
+                    state.session_id = Some(id.clone());
+                    self.emit(ChatEvent::Session { role: self.role, id });
                 }
-                "api_retry" => self.emit(ChatEvent::Status(Status::Retrying)),
-                _ => {}
-            },
-            Output::Message(Message::StreamEvent {
-                event: StreamEvent::ContentBlockDelta { delta: Delta::TextDelta { text } },
-            }) => {
+            }
+            Output::Event(ProviderEvent::Retrying) => self.emit(ChatEvent::Status(Status::Retrying)),
+            Output::Event(ProviderEvent::TextDelta(text)) => {
                 if let Some(&(turn, _)) = state.pending.front() {
                     state.reply.push_str(&text);
                     self.emit(ChatEvent::ReplyDelta { turn, text });
                 }
             }
-            Output::Message(Message::Assistant(assistant)) => {
-                if let Some(code) = assistant.error {
-                    let error = ChatError::from_code(&code);
-                    if let ChatError::RateLimited { resets_at } = error {
-                        self.emit(ChatEvent::Status(Status::RateLimited { resets_at }));
-                    }
-                    state.error = Some(error);
-                }
-            }
-            Output::Message(Message::RateLimitEvent { rate_limit_info }) => {
-                if rate_limit_info.status == "rejected" {
-                    let resets_at = rate_limit_info.resets_at;
-                    state.error = Some(ChatError::RateLimited { resets_at });
+            Output::Event(ProviderEvent::Error(error)) => {
+                if let ChatError::RateLimited { resets_at } = error {
                     self.emit(ChatEvent::Status(Status::RateLimited { resets_at }));
                 }
+                state.error = Some(error);
             }
-            Output::Message(Message::Result(result)) => self.finish_turn(&mut state, result),
-            Output::Message(_) => {}
+            Output::Event(ProviderEvent::TurnEnd(end)) => self.finish_turn(&mut state, end),
         }
     }
 
-    fn finish_turn(self: &Arc<Self>, state: &mut RoleState, result: protocol::TurnResult) {
+    fn finish_turn(self: &Arc<Self>, state: &mut RoleState, end: TurnEnd) {
         if state.resumed && !state.initialised {
-            // `--resume` failed (the session file is gone): start a fresh
+            // Resuming failed (the session file is gone): start a fresh
             // session, seeded from the history, and replay what's pending.
             state.session_id = None;
             if let Err(error) = self.spawn_and_replay(state) {
@@ -522,15 +466,12 @@ impl RoleProcess {
         let error = state.error.take();
         let interrupted = std::mem::take(&mut state.interrupted);
 
-        let event = if result.is_success() {
+        let event = if end.success {
             self.emit(ChatEvent::Status(Status::Ok));
             match self.role {
-                Role::Partner => ChatEvent::ReplyDone { turn, text: result.result.unwrap_or(reply) },
+                Role::Partner => ChatEvent::ReplyDone { turn, text: end.text.unwrap_or(reply) },
                 Role::Tutor => {
-                    match result
-                        .structured_output
-                        .ok_or_else(|| "no structured output".to_string())
-                        .and_then(parse_tutor_output)
+                    match end.structured.ok_or_else(|| "no structured output".to_string()).and_then(parse_tutor_output)
                     {
                         Ok(TutorOutput::Feedback(feedback)) => ChatEvent::Feedback { turn, feedback },
                         Ok(TutorOutput::Help(help)) => ChatEvent::Help { turn, help },
@@ -543,7 +484,7 @@ impl RoleProcess {
         } else if interrupted && self.role == Role::Partner {
             ChatEvent::ReplyDone { turn, text: reply }
         } else {
-            ChatEvent::TurnFailed { turn, role: self.role, error: error.unwrap_or(ChatError::Failed(result.subtype)) }
+            ChatEvent::TurnFailed { turn, role: self.role, error: error.unwrap_or(ChatError::Failed(end.reason)) }
         };
         self.emit(event);
     }

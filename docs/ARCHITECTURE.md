@@ -86,10 +86,13 @@ src/
     backup.rs              # backing up, checking and restoring the database
   stats/                   # Progress numbers: periods, overview, drill and lesson reports
   store/mod.rs             # SQLite progress DB + Leitner SRS + chat history, a gpui `Global`
-  chat/                    # conversation engine: drives the `claude` CLI, no GPUI views, no SQL
+  chat/                    # conversation engine: drives a provider's CLI, no GPUI views, no SQL
     mod.rs                 # `Conversation`, `ChatConfig`, `ChatEvent`, topic of the day
-    cli.rs                 # finding and spawning `claude`, reading its output
-    protocol.rs            # stream-json message types
+    process.rs             # spawning the CLI, reading its output
+    provider/
+      mod.rs               # `Provider` trait, `ProviderSettings`, `Health`, `Backend`; the list of providers
+      claude/mod.rs        # Claude Code: finding and checking `claude`, its arguments, its events
+      claude/protocol.rs   # stream-json message types
     prompts.rs             # Partner and Tutor prompts, the Tutor's JSON schema
     feedback.rs            # `Feedback`, `Issue`, `Category`; locating issues in the text (`Located`)
     transcript.rs          # `Transcript`: one chat's messages and engine, saved to the `Store` as events arrive

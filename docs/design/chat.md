@@ -239,8 +239,10 @@ content/chat/
   scenarios.toml     # role-play scenarios
 src/chat/            # the engine: no GPUI views, no SQL
   mod.rs             # Conversation, ChatConfig, Mode, ChatEvent, ChatError; topic of the day
-  cli.rs             # ClaudeProcess: find the binary, auth check, spawn, write JSON lines, read stdout
-  protocol.rs        # serde types for the stream-json messages we use
+  process.rs         # Process: spawn the CLI, write JSON lines, read stdout
+  provider/          # Provider trait, ProviderSettings, Health, Backend; one module per provider
+    claude/          # Claude Code: find the binary, auth check, arguments, stream-json → ProviderEvent
+      protocol.rs    # serde types for the stream-json messages we use
   prompts.rs         # Partner and Tutor system prompts, the Tutor JSON schema
   feedback.rs        # Feedback, Issue, Category, Help; locating issue spans in the text
   transcript.rs      # Transcript: a chat's messages, applying events, saving them to the Store
@@ -279,7 +281,7 @@ pub struct ChatConfig {
 }
 
 impl Conversation {
-    pub fn start(config: &ChatConfig) -> Result<(Conversation, Receiver<ChatEvent>), ChatError>;
+    pub fn start(backend: &Backend, config: &ChatConfig) -> Result<(Conversation, Receiver<ChatEvent>), ChatError>;
     pub fn open(&mut self) -> TurnId;                                  // Partner's opening line
     pub fn send(&mut self, partner_said: Option<&str>, text: &str) -> TurnId;  // both roles
     pub fn reply(&mut self, text: &str) -> TurnId;                     // Partner only (retry)
@@ -308,6 +310,23 @@ without dropping it, the CLI exits on its own when stdin closes.
 
 The opening line is the Partner's reply to a synthetic first message that the
 engine sends on start (on a new chat only), so it streams like any other turn.
+
+### Providers
+
+The engine doesn't know which CLI it runs. A `Provider` (`src/chat/provider/`)
+finds and checks its CLI, builds the arguments for a role (`RoleSpec`: system
+prompt, optional JSON schema, whether to stream), writes stdin lines, and turns
+each stdout line into a `ProviderEvent` (`Started`, `Retrying`, `TextDelta`,
+`Error`, `TurnEnd`). `RoleProcess` does the queueing, respawning and resume
+fallback the same way for every provider. A `Backend` is a provider plus its
+`ProviderSettings` (model, effort, a hand-picked binary); a conversation keeps
+the backend it started with.
+
+Claude Code is the only provider. Another one is a module implementing
+`Provider` plus a line in `provider::all()`. Session ids are the provider's own
+and aren't stored with the provider yet; a new provider must end a turn it
+can't resume without `Started`, so the engine reseeds it from the history like
+a lost session.
 
 ### The CLI process
 
@@ -348,7 +367,7 @@ shows the unavailable message.
 (read only). If it reports no login, show the "not signed in" alert before the
 learner types anything.
 
-**Protocol subset** (`protocol.rs`, modelled on `sdk.d.ts` in
+**Protocol subset** (`provider/claude/protocol.rs`, modelled on `sdk.d.ts` in
 `@anthropic-ai/claude-agent-sdk` 0.3.x). Unknown message types and fields are
 ignored, so newer CLIs keep working.
 
