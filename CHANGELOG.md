@@ -9,6 +9,14 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+### Added
+
+- Drills: every noun, irregular verb and prefix verb the lessons teach is now
+  drilled: 681 more nouns, 25 more irregular verbs and 81 more prefix verbs.
+  Drill levels now follow the lesson that first teaches each word.
+- Chat: ten more role-play scenarios, among them Im Bürgeramt, Eine Reklamation,
+  Einen Einbruch melden and Telefonat mit der Ausländerbehörde.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
