@@ -69,4 +69,14 @@ topics = [
 { key = "nachrichten", title = "Die Nachrichten der Woche", level = "B2", lesson = "13-politik-und-kultur/02-konjunktiv-1", opener = "Frag, welche Nachricht die Person diese Woche interessiert hat, und lass sie berichten, was gesagt wurde." },
 { key = "politik", title = "Politik & Gesellschaft", level = "B2", lesson = "13-politik-und-kultur/01-politik-und-nachrichten", opener = "Frag, welches politische Thema der Person gerade wichtig ist und warum." },
 { key = "kultur", title = "Bücher, Filme & Ausstellungen", level = "B2", lesson = "13-politik-und-kultur/04-kunst-kultur-literatur", opener = "Frag, welches Buch, welcher Film oder welche Ausstellung die Person zuletzt beeindruckt hat." },
+
+# ── C1 · Sprache & Stil ──
+{ key = "sprache-und-register", title = "Wie wir sprechen", level = "C1", lesson = "14-sprache-und-stil/06-register", opener = "Frag, wie die Person mit Freunden spricht und wie im Job, und ob sie einen Dialekt mag." },
+{ key = "redewendungen", title = "Redewendungen im Alltag", level = "C1", lesson = "14-sprache-und-stil/05-redewendungen", opener = "Benutz gleich im ersten Satz eine Redewendung und frag, ob die Person sie kennt und was man in ihrer Sprache dafür sagt." },
+{ key = "geruechte", title = "Gerüchte & Vermutungen", level = "C1", lesson = "14-sprache-und-stil/03-subjektive-modalverben", opener = "Erzähl ein harmloses Gerücht aus der Nachbarschaft oder über Prominente und frag, was die Person vermutet." },
+
+# ── C1 · Argumentieren & Wissen ──
+{ key = "verpasste-chancen", title = "Verpasste Chancen", level = "C1", lesson = "15-argumentieren-und-wissen/02-konjunktiv-2-vergangenheit", opener = "Frag, was die Person anders gemacht hätte, wenn sie noch einmal zwanzig gewesen wäre." },
+{ key = "wirtschaft", title = "Wirtschaft & Arbeitsmarkt", level = "C1", lesson = "15-argumentieren-und-wissen/04-wirtschaft-und-gesellschaft", opener = "Nenn eine aktuelle Entwicklung, etwa beim Fachkräftemangel oder bei den Preisen, und frag, wie die Person sie einschätzt." },
+{ key = "streitfrage", title = "Eine Streitfrage", level = "C1", lesson = "15-argumentieren-und-wissen/01-zweiteilige-konnektoren", opener = "Stell eine Streitfrage, zum Beispiel ob Studiengebühren gerecht sind, und lass die Person ihre Position begründen und abwägen." },
 ]
