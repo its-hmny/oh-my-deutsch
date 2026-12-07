@@ -17,8 +17,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - Chat: ten more role-play scenarios, among them Im Bürgeramt, Eine Reklamation,
   Einen Einbruch melden and Telefonat mit der Ausländerbehörde.
 - Lessons: the C1 units, 14 Sprache & Stil and 15 Argumentieren & Wissen
-  (114 lessons). Drills, the drill setup and Progress offer a C1 level, and
-  Conversation a C1 level without its own topics or scenarios yet.
+  (114 lessons). Drills, Progress, Conversation and Voice offer a C1 level;
+  there are no C1 chat topics or scenarios yet.
 
 ## [0.2.0] - 2026-12-07
 

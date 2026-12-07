@@ -146,9 +146,9 @@ noted as `(was L#)`.
 
 By C1 the core grammar is in place, so these units are shorter and lean on
 reading, register and style. Conversation and Voice don't have a full C1
-partner yet: Conversation offers C1 with a C1 level line, but no C1 topics or
-scenarios, and the Tutor doesn't yet correct style and register as well as
-errors; Voice has no C1 level.
+partner yet: they offer C1, with the partner told to speak at C1, but there
+are no C1 topics or scenarios, and the Tutor doesn't yet correct style and
+register as well as errors.
 
 ### 14 · Sprache & Stil (language and style)
 1. G: Partizipialattribute auflösen: unpacking long ones into relative clauses and back, in real texts (builds on 12-06, which teaches the form)
