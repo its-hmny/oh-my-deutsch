@@ -9,6 +9,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Added
 
 - Lessons: the B2 units, 12 Arbeitswelt & Wissenschaft and 13 Politik & Kultur,
