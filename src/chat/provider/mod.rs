@@ -75,6 +75,29 @@ impl ProviderSettings {
     pub fn new(provider: &dyn Provider) -> Self {
         Self { enabled: true, binary: None, model: provider.models()[0].id, effort: provider.efforts()[0].id }
     }
+
+    /// Reads `{"enabled":true,"binary":"…","model":"…","effort":"…"}`; anything unknown keeps its default.
+    pub fn from_json(provider: &dyn Provider, json: &str) -> Self {
+        let mut settings = Self::new(provider);
+        let Ok(value) = serde_json::from_str::<Value>(json) else { return settings };
+        settings.enabled = value["enabled"].as_bool().unwrap_or(true);
+        settings.binary = value["binary"].as_str().map(PathBuf::from);
+        let pick =
+            |choices: &[Choice], id: Option<&str>| choices.iter().find(|choice| Some(choice.id) == id).map(|c| c.id);
+        settings.model = pick(provider.models(), value["model"].as_str()).unwrap_or(settings.model);
+        settings.effort = pick(provider.efforts(), value["effort"].as_str()).unwrap_or(settings.effort);
+        settings
+    }
+
+    pub fn to_json(&self) -> String {
+        serde_json::json!({
+            "enabled": self.enabled,
+            "binary": self.binary.as_ref().map(|path| path.to_string_lossy()),
+            "model": self.model,
+            "effort": self.effort,
+        })
+        .to_string()
+    }
 }
 
 /// Whether a provider's CLI can run a chat.
@@ -100,6 +123,12 @@ pub enum Health {
 pub trait Provider: Send + Sync {
     /// Stable id, the key its settings are saved under. Never rename.
     fn id(&self) -> &'static str;
+    /// e.g. "Claude Code".
+    fn name(&self) -> &'static str;
+    /// How to install it, a sentence.
+    fn install_hint(&self) -> &'static str;
+    /// How to sign in, a sentence.
+    fn sign_in_hint(&self) -> &'static str;
     /// The models to choose from, the default first.
     fn models(&self) -> &'static [Choice];
     /// The effort levels to choose from, the default first.
@@ -140,11 +169,6 @@ pub struct Backend {
 }
 
 impl Backend {
-    /// The provider with its default settings.
-    pub fn new(provider: &'static dyn Provider) -> Self {
-        Self { provider, settings: ProviderSettings::new(provider) }
-    }
-
     /// The CLI to run: the one chosen in the settings, or the one found.
     pub fn binary(&self) -> Option<PathBuf> {
         match &self.settings.binary {

@@ -18,6 +18,7 @@ use super::feedback::{self, drill_link};
 use crate::chat::transcript::{Change, Transcript};
 use crate::chat::{ChatError, ChatEvent, Feedback, Issue, Status};
 use crate::store;
+use crate::ui::providers;
 
 /// Passes the engine's events to the view until the engine or the view goes away.
 pub fn pump<V: 'static>(
@@ -60,16 +61,17 @@ pub fn title_row(
         .child(Tag::secondary().small().child(transcript.level.as_str()))
 }
 
-/// The chat's problems: it couldn't start, Claude Code isn't signed in, the usage
+/// The chat's problems: it couldn't start, the provider isn't signed in, the usage
 /// limit, a store error. `prefix` keeps the element ids apart.
-pub fn alerts(prefix: &str, transcript: &Transcript) -> Vec<AnyElement> {
+pub fn alerts(prefix: &str, transcript: &Transcript, cx: &App) -> Vec<AnyElement> {
     let id = |name: &str| SharedString::from(format!("{prefix}-{name}"));
     let mut alerts = Vec::new();
     if let Some(error) = &transcript.start_error {
         alerts.push(Alert::error(id("start-error"), format!("Couldn't start the chat. {error}")).into_any_element());
     }
     if let Some(ChatError::NotLoggedIn) = transcript.banner {
-        let text = "Claude Code isn't signed in. Run `claude auth login` in a terminal, then retry.";
+        let provider = providers::backend(cx).provider;
+        let text = format!("{} isn't signed in. {} Then retry.", provider.name(), provider.sign_in_hint());
         alerts.push(Alert::warning(id("login"), text).into_any_element());
     }
     if let Status::RateLimited { resets_at } = transcript.status {

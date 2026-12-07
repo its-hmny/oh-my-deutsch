@@ -14,12 +14,18 @@ pub mod feedback;
 pub mod kit;
 mod start;
 
-use gpui_kit::component::{ActiveTheme as _, WindowExt as _, alert::Alert, button::ButtonVariant, v_flex};
+use gpui_kit::component::{
+    ActiveTheme as _, Sizable as _, WindowExt as _,
+    alert::Alert,
+    button::{Button, ButtonVariant, ButtonVariants as _},
+    h_flex, v_flex,
+};
 use gpui_kit::*;
 
 use self::conversation::ConversationView;
+use super::providers::ProviderStatus;
 use super::voice::{VoiceSetup, VoiceView};
-use crate::chat::provider::{self, Backend, Health};
+use crate::chat::provider::Health;
 use crate::chat::{self, Category, ChatConfig, Mode};
 use crate::content::{self, Level};
 use crate::practice::{Drill, setup};
@@ -40,11 +46,6 @@ pub struct ChatSettings {
 }
 
 impl Global for ChatSettings {}
-
-/// The provider and settings a chat starts with.
-pub fn backend(_: &App) -> Backend {
-    Backend::new(provider::all()[0])
-}
 
 /// Registers the chat's key bindings. Call once at startup.
 pub fn init(cx: &mut App) {
@@ -72,6 +73,8 @@ pub enum Opening {
 pub enum ChatPaneEvent {
     /// Open a drill with this item first.
     OpenDrill { drill: Drill, key: String },
+    /// Open Settings › Providers.
+    OpenSettings,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -116,10 +119,8 @@ pub struct ChatPane {
     spoken: bool,
     /// The speech model setup, in spoken mode.
     setup: Option<Entity<VoiceSetup>>,
-    /// `None` when Claude Code isn't installed.
-    binary: Option<std::path::PathBuf>,
-    /// From `claude auth status`; `None` until known.
-    logged_in: Option<bool>,
+    /// Whether the provider's CLI works, shared with Settings.
+    providers: Entity<ProviderStatus>,
     level: Level,
     mode: ModeChoice,
     /// Selected topic or scenario key, for Topic and Role-play.
@@ -129,7 +130,7 @@ pub struct ChatPane {
     recent: Vec<ConversationSummary>,
     error: Option<SharedString>,
     open: Option<Open>,
-    _auth_check: Option<Task<()>>,
+    _providers_subscription: Subscription,
     _open_subscription: Option<Subscription>,
     _setup_subscription: Option<Subscription>,
 }
@@ -138,31 +139,20 @@ impl EventEmitter<ChatPaneEvent> for ChatPane {}
 
 impl ChatPane {
     /// A Conversation pane, or with `setup` (the speech models, shared with Settings) the Voice pane.
-    pub fn new(setup: Option<Entity<VoiceSetup>>, _: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        setup: Option<Entity<VoiceSetup>>,
+        providers: Entity<ProviderStatus>,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let spoken = setup.is_some();
         let setup_subscription = setup.as_ref().map(|setup| cx.subscribe(setup, |_, _, _, cx| cx.notify()));
-        let backend = backend(cx);
-        let binary = backend.binary();
-        let auth_check = binary.is_some().then(|| {
-            cx.spawn(async move |this, cx| {
-                let health = cx.background_spawn(async move { backend.health() }).await;
-                let logged_in = match health {
-                    Health::Ready { .. } => Some(true),
-                    Health::SignedOut { .. } => Some(false),
-                    _ => None,
-                };
-                let _ = this.update(cx, |this, cx| {
-                    this.logged_in = logged_in;
-                    cx.notify();
-                });
-            })
-        });
+        let providers_subscription = cx.subscribe(&providers, |_, _, _, cx| cx.notify());
         let mut this = Self {
             focus_handle: cx.focus_handle(),
             spoken,
             setup,
-            binary,
-            logged_in: None,
+            providers,
             level: setup::lesson_level(cx.global::<Store>()),
             mode: ModeChoice::Topic,
             topic: None,
@@ -170,22 +160,12 @@ impl ChatPane {
             recent: Vec::new(),
             error: None,
             open: None,
-            _auth_check: auth_check,
+            _providers_subscription: providers_subscription,
             _open_subscription: None,
             _setup_subscription: setup_subscription,
         };
         this.refresh(cx);
         this
-    }
-
-    /// Acts as if Claude Code is installed and signed in, for `examples/screenshots.rs`,
-    /// so the start screen looks the same on every machine. Never runs the CLI.
-    #[cfg(feature = "screenshots")]
-    pub fn assume_claude_ready(&mut self, cx: &mut Context<Self>) {
-        self._auth_check = None;
-        self.binary = Some("claude".into());
-        self.logged_in = Some(true);
-        cx.notify();
     }
 
     /// Opens a demo voice chat in `phase`, for `examples/screenshots.rs`. Runs no engine.
@@ -196,10 +176,12 @@ impl ChatPane {
         cx.notify();
     }
 
-    /// Gives the start screen keyboard focus, e.g. when the section is selected.
+    /// Gives the start screen keyboard focus, e.g. when the section is selected,
+    /// and checks the provider again if it didn't work last time.
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
         if self.open.is_none() {
             self.focus_handle.focus(window, cx);
+            self.providers.update(cx, |providers, cx| providers.check_unless_ready(cx));
         }
     }
 
@@ -321,24 +303,46 @@ impl Render for ChatPane {
             Some(Open::Voice(view)) => return view.clone().into_any_element(),
             None => {}
         }
-        if self.binary.is_none() {
+        let (provider, health) = self.providers.read(cx).active(cx);
+        let name = provider.name();
+        if let Some(health @ (Health::NotInstalled | Health::Broken { .. })) = health {
+            let message = match health {
+                Health::Broken { reason, .. } => format!("{name} didn't start ({reason})."),
+                _ => format!("{name} isn't installed. {}", provider.install_hint()),
+            };
+            let providers = self.providers.clone();
             return v_flex()
                 .size_full()
                 .items_center()
                 .justify_center()
-                .text_color(cx.theme().muted_foreground)
-                .child("Sorry, Claude Code isn't available on this computer.")
+                .gap_4()
+                .child(div().text_color(cx.theme().muted_foreground).child(message))
+                .child(
+                    h_flex()
+                        .gap_2()
+                        .child(
+                            Button::new("chat-check-again")
+                                .outline()
+                                .small()
+                                .label("Check again")
+                                .on_click(move |_, _, cx| providers.update(cx, |providers, cx| providers.check(cx))),
+                        )
+                        .child(
+                            Button::new("chat-open-settings")
+                                .ghost()
+                                .small()
+                                .label("Open Settings")
+                                .on_click(cx.listener(|_, _, _, cx| cx.emit(ChatPaneEvent::OpenSettings))),
+                        ),
+                )
                 .into_any_element();
         }
 
         let alerts = [
             self.error.clone().map(|error| Alert::error("chat-pane-error", error).into_any_element()),
-            (self.logged_in == Some(false)).then(|| {
-                Alert::warning(
-                    "chat-login",
-                    "Claude Code isn't signed in. Run `claude auth login` in a terminal, then come back.",
-                )
-                .into_any_element()
+            matches!(health, Some(Health::SignedOut { .. })).then(|| {
+                let text = format!("{name} isn't signed in. {} Then come back here.", provider.sign_in_hint());
+                Alert::warning("chat-login", text).into_any_element()
             }),
         ];
 

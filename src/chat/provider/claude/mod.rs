@@ -46,13 +46,17 @@ fn candidates(path: Option<OsString>, home: Option<PathBuf>, windows: bool) -> V
     paths
 }
 
-/// `2.1.4` from `2.1.4 (Claude Code)`.
+/// `2.1.4` from `2.1.4 (Claude Code)`. A wrapper may print its own version on
+/// another line, so the Claude Code line wins.
 fn parse_version(output: &str) -> Option<String> {
+    let version = |line: &str| {
+        line.split_whitespace().next().filter(|word| word.starts_with(|c: char| c.is_ascii_digit())).map(String::from)
+    };
     output
-        .split_whitespace()
-        .next()
-        .filter(|version| version.starts_with(|c: char| c.is_ascii_digit()))
-        .map(String::from)
+        .lines()
+        .find(|line| line.contains("(Claude Code)"))
+        .and_then(version)
+        .or_else(|| output.lines().find_map(version))
 }
 
 /// Maps the `error` of an `assistant` message.
@@ -68,6 +72,18 @@ fn error_from_code(code: &str) -> ChatError {
 impl Provider for ClaudeCode {
     fn id(&self) -> &'static str {
         "claude-code"
+    }
+
+    fn name(&self) -> &'static str {
+        "Claude Code"
+    }
+
+    fn install_hint(&self) -> &'static str {
+        "Install it from claude.ai/code."
+    }
+
+    fn sign_in_hint(&self) -> &'static str {
+        "Run `claude auth login` in a terminal."
     }
 
     fn models(&self) -> &'static [Choice] {

@@ -147,11 +147,11 @@ pub enum ChatError {
 impl fmt::Display for ChatError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ChatError::CliMissing => write!(f, "Claude Code isn't available on this computer."),
-            ChatError::NotLoggedIn => write!(f, "Claude Code isn't signed in."),
+            ChatError::CliMissing => write!(f, "The provider isn't installed; see Settings › Providers."),
+            ChatError::NotLoggedIn => write!(f, "The provider isn't signed in."),
             ChatError::RateLimited { .. } => write!(f, "Usage limit reached."),
-            ChatError::Overloaded => write!(f, "Claude is overloaded right now."),
-            ChatError::ProcessExited => write!(f, "Claude Code stopped unexpectedly."),
+            ChatError::Overloaded => write!(f, "The model is overloaded right now."),
+            ChatError::ProcessExited => write!(f, "The provider stopped unexpectedly."),
             ChatError::Failed(reason) => write!(f, "Something went wrong ({reason})."),
         }
     }

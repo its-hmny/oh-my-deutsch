@@ -130,8 +130,9 @@ saved as they go, so no error loses work.
 
 | Situation | What the learner sees |
 | --- | --- |
-| CLI not found | The pane shows only: "Sorry, Claude Code isn't available on this computer." |
-| Not logged in | "Claude Code isn't signed in. Run `claude auth login` in a terminal, then Retry." |
+| CLI not found | The pane shows only: "Claude Code isn't installed. Install it from claude.ai/code." with *Check again* and *Open Settings* (Settings › Providers). |
+| CLI didn't start | The same, with "Claude Code didn't start (<reason>)." |
+| Not logged in | Start screen: "Claude Code isn't signed in. Run `claude auth login` in a terminal. Then come back here." In a chat: "… Then retry." |
 | Usage limit reached | "Usage limit reached. Resets at 18:40." Sending is disabled until then. |
 | API retrying | "Retrying…" under the streaming bubble. No alert. |
 | Partner turn failed | The bubble shows "Couldn't get a reply · Retry". |
@@ -357,15 +358,31 @@ cwd: ~/Library/Application Support/oh-my-deutsch/chat/   (empty directory)
   never the subscription login.
 - The owner's shell alias for `claude` doesn't apply to a spawned process.
 
-**Finding the binary.** An app launched from Finder doesn't get the shell's
-`PATH`. Try, in order: `claude` on the inherited `PATH`,
-`/opt/homebrew/bin/claude`, `/usr/local/bin/claude`, `~/.local/bin/claude`,
-`~/.claude/local/claude`. If none exists, `ChatError::CliMissing` and the pane
-shows the unavailable message.
+**Finding the binary.** A binary chosen in Settings › Providers wins. Otherwise,
+since an app launched from Finder doesn't get the shell's `PATH`, try in order:
+`claude` on the inherited `PATH`, `/opt/homebrew/bin/claude`,
+`/usr/local/bin/claude`, `~/.local/bin/claude`, `~/.claude/local/claude`. On
+Windows only `claude.exe` counts, on `PATH` or in `%USERPROFILE%\.local\bin`
+(the native installer): npm's `claude.cmd` runs through `cmd.exe`, which can't
+pass the multi-line system prompts. If nothing is found, `ChatError::CliMissing`
+and the pane shows the unavailable message.
 
-**Login check.** When the pane opens, run `claude auth status --json` once
-(read only). If it reports no login, show the "not signed in" alert before the
-learner types anything.
+**Health check.** At launch, `ProviderStatus` (`src/ui/providers.rs`, shared by
+Conversation, Voice and Settings) runs `claude --version` and
+`claude auth status --json` off the UI thread; both are read only and cost
+nothing. The result is `Ready`, `NotInstalled`, `SignedOut` or `Broken`. It runs
+again on *Check again*, after the location changes, after a restore, and when
+the learner opens Conversation or Voice while the last check wasn't `Ready`.
+A wrapper script may print its own version first, so the line ending in
+`(Claude Code)` wins.
+
+**Settings › Providers.** One section per provider: Status (with *Check
+again*), Location (found automatically, or *Choose…* by hand and *Use detected*
+to go back), Model (Sonnet, Opus, Haiku) and Effort (Low, Medium, High). They're
+saved as JSON in the `settings` table under `provider.<id>`. A new chat reads
+them when it starts; an open chat keeps the ones it started with. There's no
+on/off switch while there's only one provider; `ProviderSettings::enabled` is
+there for when a second one arrives.
 
 **Protocol subset** (`provider/claude/protocol.rs`, modelled on `sdk.d.ts` in
 `@anthropic-ai/claude-agent-sdk` 0.3.x). Unknown message types and fields are

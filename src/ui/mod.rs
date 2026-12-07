@@ -4,6 +4,7 @@ pub mod drills;
 pub mod kit;
 pub mod lessons;
 pub mod progress;
+pub mod providers;
 pub mod settings;
 pub mod theme;
 pub mod voice;

@@ -82,7 +82,7 @@ impl ConversationView {
         ];
         input.update(cx, |input, cx| input.focus(window, cx));
 
-        let backend = super::backend(cx);
+        let backend = crate::ui::providers::backend(cx);
         let (transcript, helps, events) = match opening {
             Opening::New { config, of_the_day } => {
                 let (transcript, events) =
@@ -274,7 +274,7 @@ impl Render for ConversationView {
                 .min_h_0()
                 .into_any_element()
         };
-        let alerts = kit::alerts("chat", &self.transcript);
+        let alerts = kit::alerts("chat", &self.transcript, cx);
 
         v_flex()
             .size_full()

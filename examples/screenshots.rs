@@ -88,7 +88,7 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![
             Do(|root, _, cx| {
                 show(root, Section::Conversation, cx);
-                root.read(cx).chat().update(cx, |chat, cx| chat.assume_claude_ready(cx));
+                root.read(cx).providers().update(cx, |providers, cx| providers.assume_ready(cx));
             }),
             Shot("conversation"),
         ],
@@ -96,7 +96,7 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![
             Do(|root, _, cx| {
                 show(root, Section::Voice, cx);
-                root.read(cx).voice().update(cx, |voice, cx| voice.assume_claude_ready(cx));
+                root.read(cx).providers().update(cx, |providers, cx| providers.assume_ready(cx));
             }),
             Shot("voice"),
         ],
@@ -219,6 +219,14 @@ fn scenes() -> Vec<Vec<Step>> {
                 root.read(cx).settings().update(cx, |settings, cx| settings.show_voice(cx));
             }),
             Shot("settings-voice"),
+        ],
+        vec![
+            Do(|root, window, cx| {
+                root.update(cx, |root, cx| root.select(Section::Settings, window, cx));
+                root.read(cx).providers().update(cx, |providers, cx| providers.assume_ready(cx));
+                root.read(cx).settings().update(cx, |settings, cx| settings.show_providers(cx));
+            }),
+            Shot("settings-providers"),
         ],
     ]
 }
@@ -392,6 +400,7 @@ fn main() {
         ui::chat::init(cx);
         ui::voice::init(cx);
         ui::backup::init(cx);
+        ui::providers::init(cx);
         // A models folder that's never created, so Voice looks the same on every machine.
         let models = voice::models::default_root().with_file_name("screenshot-models");
         cx.set_global(ui::voice::ModelsRoot(models));

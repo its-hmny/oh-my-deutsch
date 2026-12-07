@@ -36,9 +36,11 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
 - **Progress** shows how the learner is doing: an overview, one tab for lessons
   and one per drill, over 7 days, 30 days, 90 days or all time. It only
   shows information. The design is in [design/stats.md](design/stats.md).
-- **Settings** (⌘,, at the bottom of the sidebar) has two pages: **Data**
-  (what's stored, backing up and restoring) and **Voice** (voice, pace, hidden
-  text, the speech models). The design is in [design/backup.md](design/backup.md).
+- **Settings** (⌘,, at the bottom of the sidebar) has three pages: **Data**
+  (what's stored, backing up and restoring), **Voice** (voice, pace, hidden
+  text, the speech models) and **Providers** (the coding-agent CLI Conversation
+  and Voice run on: status, location, model, effort). The designs are in
+  [design/backup.md](design/backup.md) and [design/chat.md](design/chat.md).
 
 Principles:
 
@@ -106,7 +108,8 @@ src/
   ui/
     mod.rs                 # shared `page` frame (title + description)
     backup.rs              # Back Up Now… / Restore from Backup…: dialogs, confirmation, result
-    settings.rs            # `SettingsPane`: the Data and Voice pages
+    settings.rs            # `SettingsPane`: the Data, Voice and Providers pages
+    providers.rs           # `ProviderConfigs` (saved provider settings), `ProviderStatus` (shared health check)
     kit.rs                 # building blocks shared by drills and chat (kbd, judgement, details)
     lessons/
       mod.rs               # `LessonsPane`: units, then a unit's lessons

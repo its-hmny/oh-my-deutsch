@@ -9,10 +9,17 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+### Added
+
+- Settings → Providers: whether Claude Code works (with Check again), where it is
+  (or choose it by hand), and the model and effort chats use.
+
 ### Changed
 
 - Voice unpacks its downloaded models itself instead of calling the system `tar`,
   so setup works on Windows and on Linux without the `bzip2` tool.
+- When Claude Code is missing or not signed in, Conversation and Voice say how
+  to fix it, with Check again and a way to Settings → Providers.
 
 ### Removed
 

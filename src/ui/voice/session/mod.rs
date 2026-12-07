@@ -87,7 +87,7 @@ impl VoiceView {
         let mut this = Self::build(window, cx);
         this.load_transcriber(cx);
         this.load_voice(cx);
-        let backend = crate::ui::chat::backend(cx);
+        let backend = crate::ui::providers::backend(cx);
         let events = match opening {
             Opening::New { config, of_the_day } => {
                 let config = ChatConfig { spoken: true, ..config };
@@ -274,8 +274,8 @@ impl VoiceView {
 
     // ── Rendering ────────────────────────────────────────────────────────
 
-    fn render_alerts(&self) -> Vec<AnyElement> {
-        let mut alerts = kit::alerts("voice", &self.transcript);
+    fn render_alerts(&self, cx: &App) -> Vec<AnyElement> {
+        let mut alerts = kit::alerts("voice", &self.transcript, cx);
         let model_error = match (&self.stt_load, &self.voice) {
             (Load::Failed(error), _) => Some(format!("Speech recognition couldn't start: {error}.")),
             (_, Load::Failed(error)) => Some(format!("The voice couldn't start: {error} Replies are shown as text.")),
@@ -298,7 +298,7 @@ impl Render for VoiceView {
                 .min_h_0()
                 .into_any_element()
         };
-        let alerts = self.render_alerts();
+        let alerts = self.render_alerts(cx);
 
         v_flex()
             .size_full()

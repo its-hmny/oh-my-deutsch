@@ -1,6 +1,7 @@
 //! Settings section (⌘,): the Data page (what's stored, backing up and
-//! restoring) and the Voice page (voice, pace, hidden text, speech models).
-//! See `docs/design/backup.md`.
+//! restoring), the Voice page (voice, pace, hidden text, speech models) and the
+//! Providers page (the CLI Conversation and Voice run on). See
+//! `docs/design/backup.md` and `docs/design/chat.md`.
 
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -17,10 +18,12 @@ use gpui_kit::component::{
 };
 use gpui_kit::*;
 
+use crate::chat::provider::{self, Health, Provider};
 use crate::stats;
 use crate::store::Store;
 use crate::store::backup::{self, BackupInfo};
 use crate::ui::backup::{self as backup_ui, OnRestored, REVEAL};
+use crate::ui::providers::{self, ProviderStatus};
 use crate::ui::voice::{self, VoiceSettings, VoiceSetup, installed_voices};
 use crate::voice::models::VOICES;
 use crate::voice::tts::Pace;
@@ -28,13 +31,18 @@ use crate::voice::tts::Pace;
 /// Asks the root view to rebuild the panes, after a restore from this pane.
 pub struct Restored;
 
+const PAGES: [&str; 3] = ["Data", "Voice", "Providers"];
+const VOICE: usize = 1;
+const PROVIDERS: usize = 2;
+
 pub struct SettingsPane {
     voice_setup: Entity<VoiceSetup>,
-    /// The open tab: 0 is Data, 1 is Voice.
+    providers: Entity<ProviderStatus>,
+    /// The open tab, an index into [`PAGES`].
     page: usize,
     /// What the Data page shows, for the store revision it was read at.
     data: Option<(u64, Rc<Data>)>,
-    _setup_subscription: Subscription,
+    _subscriptions: [Subscription; 2],
 }
 
 impl EventEmitter<Restored> for SettingsPane {}
@@ -88,16 +96,26 @@ impl Data {
 }
 
 impl SettingsPane {
-    /// `voice_setup` is the speech models' download state, shared with the Voice pane.
-    pub fn new(voice_setup: Entity<VoiceSetup>, cx: &mut Context<Self>) -> Self {
-        let subscription = cx.subscribe(&voice_setup, |_, _, _, cx| cx.notify());
-        Self { voice_setup, page: 0, data: None, _setup_subscription: subscription }
+    /// `voice_setup` is the speech models' download state, shared with the Voice pane;
+    /// `providers` whether the chat providers work, shared with Conversation and Voice.
+    pub fn new(voice_setup: Entity<VoiceSetup>, providers: Entity<ProviderStatus>, cx: &mut Context<Self>) -> Self {
+        let subscriptions = [
+            cx.subscribe(&voice_setup, |_, _, _, cx| cx.notify()),
+            cx.subscribe(&providers, |_, _, _, cx| cx.notify()),
+        ];
+        Self { voice_setup, providers, page: 0, data: None, _subscriptions: subscriptions }
     }
 
     /// Opens the Voice tab, for `examples/screenshots.rs`.
     #[cfg(feature = "screenshots")]
     pub fn show_voice(&mut self, cx: &mut Context<Self>) {
-        self.page = 1;
+        self.page = VOICE;
+        cx.notify();
+    }
+
+    /// Opens the Providers tab.
+    pub fn show_providers(&mut self, cx: &mut Context<Self>) {
+        self.page = PROVIDERS;
         cx.notify();
     }
 
@@ -198,11 +216,17 @@ impl SettingsPane {
             } else {
                 "Who the Partner speaks with. A chat that's open keeps its voice; switch it there."
             },
-            dropdown("voice-choice", voice_options, playing.unwrap_or(VOICES[0].id), installed.is_empty(), |id, cx| {
-                if let Some(voice) = VOICES.iter().find(|voice| voice.id == id) {
-                    voice::update_settings(cx, |settings| settings.voice = voice.id);
-                }
-            }),
+            dropdown(
+                "voice-choice".into(),
+                voice_options,
+                playing.unwrap_or(VOICES[0].id),
+                installed.is_empty(),
+                |id, cx| {
+                    if let Some(voice) = VOICES.iter().find(|voice| voice.id == id) {
+                        voice::update_settings(cx, |settings| settings.voice = voice.id);
+                    }
+                },
+            ),
             cx,
         );
 
@@ -211,7 +235,7 @@ impl SettingsPane {
         let pace = row(
             "Pace",
             "How fast the Partner speaks.",
-            dropdown("voice-pace", paces, pace.label, false, |label, cx| {
+            dropdown("voice-pace".into(), paces, pace.label, false, |label, cx| {
                 if let Some(pace) = Pace::ALL.iter().find(|pace| pace.label == label) {
                     voice::update_settings(cx, |settings| settings.pace = *pace);
                 }
@@ -235,6 +259,116 @@ impl SettingsPane {
             .child(pace)
             .child(hide_text)
             .child(self.voice_setup.clone())
+    }
+}
+
+impl SettingsPane {
+    fn render_providers(&self, cx: &mut Context<Self>) -> Div {
+        let sections: Vec<Div> = provider::all()
+            .iter()
+            .map(|&provider| self.render_provider(provider, self.providers.read(cx).health(provider).cloned(), cx))
+            .collect();
+        v_flex()
+            .gap_6()
+            .child(intro("Conversation and Voice run on an AI coding agent installed on this computer.", cx))
+            .children(sections)
+    }
+
+    fn render_provider(&self, provider: &'static dyn Provider, health: Option<Health>, cx: &App) -> Div {
+        let settings = providers::settings(provider, cx).clone();
+        let id = |name: &str| SharedString::from(format!("{}-{name}", provider.id()));
+        let version = |version: &Option<String>| version.as_ref().map(|v| format!("Version {v}, ")).unwrap_or_default();
+        let status_text = match &health {
+            None => "Checking…".to_string(),
+            Some(Health::Ready { version: v, .. }) => capitalized(&format!("{}signed in.", version(v))),
+            Some(Health::SignedOut { version: v, .. }) => {
+                capitalized(&format!("{}not signed in. {}", version(v), provider.sign_in_hint()))
+            }
+            Some(Health::NotInstalled) => format!("Not installed. {}", provider.install_hint()),
+            Some(Health::Broken { reason, .. }) => format!("Didn't start ({reason})."),
+        };
+        let providers = self.providers.clone();
+        let status = row(
+            "Status",
+            status_text,
+            Button::new(id("check-again"))
+                .outline()
+                .small()
+                .label("Check again")
+                .loading(health.is_none())
+                .disabled(health.is_none())
+                .on_click(move |_, _, cx| providers.update(cx, |providers, cx| providers.check(cx))),
+            cx,
+        );
+
+        let found = match &health {
+            Some(Health::Ready { binary, .. } | Health::SignedOut { binary, .. } | Health::Broken { binary, .. }) => {
+                Some(binary.clone())
+            }
+            _ => None,
+        };
+        let location_text = match (&settings.binary, found) {
+            (Some(chosen), _) => format!("{}, chosen by hand.", voice::tilde(chosen)),
+            (None, Some(found)) => format!("{}, found automatically.", voice::tilde(&found)),
+            (None, None) => "Not found. Choose the program if it's installed somewhere unusual.".to_string(),
+        };
+        let providers = self.providers.clone();
+        let choose = Button::new(id("choose-binary")).outline().small().label("Choose…").on_click(move |_, _, cx| {
+            let chosen = cx.prompt_for_paths(PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: Some("Choose".into()),
+            });
+            let providers = providers.clone();
+            cx.spawn(async move |cx| {
+                let Ok(Ok(Some(paths))) = chosen.await else { return };
+                let Some(path) = paths.into_iter().next() else { return };
+                cx.update(|cx| {
+                    providers::update_settings(provider, cx, |settings| settings.binary = Some(path));
+                    providers.update(cx, |providers, cx| providers.check(cx));
+                });
+            })
+            .detach();
+        });
+        let providers = self.providers.clone();
+        let detected = settings.binary.is_some().then(|| {
+            Button::new(id("use-detected")).ghost().small().label("Use detected").on_click(move |_, _, cx| {
+                providers::update_settings(provider, cx, |settings| settings.binary = None);
+                providers.update(cx, |providers, cx| providers.check(cx));
+            })
+        });
+        let location = row("Location", location_text, h_flex().gap_2().children(detected).child(choose), cx);
+
+        let choices = |choices: &'static [provider::Choice]| choices.iter().map(|c| (c.id, c.label)).collect();
+        let model = row(
+            "Model",
+            "Used by both the Partner and the Tutor. A chat that's open keeps its model.",
+            dropdown(id("model").into(), choices(provider.models()), settings.model, false, move |chosen, cx| {
+                if let Some(choice) = provider.models().iter().find(|choice| choice.id == chosen) {
+                    providers::update_settings(provider, cx, |settings| settings.model = choice.id);
+                }
+            }),
+            cx,
+        );
+        let effort = row(
+            "Effort",
+            "How long it thinks before replying. Low keeps replies quick.",
+            dropdown(id("effort").into(), choices(provider.efforts()), settings.effort, false, move |chosen, cx| {
+                if let Some(choice) = provider.efforts().iter().find(|choice| choice.id == chosen) {
+                    providers::update_settings(provider, cx, |settings| settings.effort = choice.id);
+                }
+            }),
+            cx,
+        );
+
+        v_flex()
+            .gap_6()
+            .child(div().text_lg().font_weight(FontWeight::SEMIBOLD).child(provider.name()))
+            .child(status)
+            .child(location)
+            .child(model)
+            .child(effort)
     }
 }
 
@@ -270,7 +404,7 @@ fn button(id: &'static str, label: &'static str) -> Button {
 
 /// A button showing `value`'s label, with a menu of `options` (value, label).
 fn dropdown(
-    id: &'static str,
+    id: ElementId,
     options: Vec<(&'static str, &'static str)>,
     value: &'static str,
     disabled: bool,
@@ -298,11 +432,15 @@ fn capitalized(text: &str) -> String {
 
 impl Render for SettingsPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let body = if self.page == 0 { self.render_data(cx) } else { self.render_voice(cx) };
+        let body = match self.page {
+            VOICE => self.render_voice(cx),
+            PROVIDERS => self.render_providers(cx),
+            _ => self.render_data(cx),
+        };
         let tabs = TabBar::new("settings-tabs")
             .underline()
             .selected_index(self.page)
-            .children(["Data", "Voice"].map(|label| TabItem::new().label(label)))
+            .children(PAGES.map(|label| TabItem::new().label(label)))
             .on_click(cx.listener(|this, ix: &usize, _, cx| {
                 this.page = *ix;
                 cx.notify();
@@ -323,7 +461,7 @@ impl Render for SettingsPane {
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scrollbar()
-                    .id(if self.page == 0 { "settings-data" } else { "settings-voice" })
+                    .id(SharedString::from(format!("settings-{}", PAGES[self.page].to_lowercase())))
                     .child(div().px_8().py_6().max_w(px(760.)).child(body)),
             )
     }

@@ -60,6 +60,7 @@ fn parses_into_provider_events() {
 #[test]
 fn reads_the_version() {
     assert_eq!(parse_version("2.1.4 (Claude Code)\n"), Some("2.1.4".into()));
+    assert_eq!(parse_version("0.37.0 (claude26)\n2.1.311 (Claude Code)\n"), Some("2.1.311".into()));
     assert_eq!(parse_version("error: unknown option"), None);
     assert_eq!(parse_version(""), None);
 }

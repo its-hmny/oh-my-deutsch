@@ -32,7 +32,8 @@ fn fake_binary() -> (PathBuf, PathBuf) {
 }
 
 fn backend() -> Backend {
-    Backend::new(provider::all()[0])
+    let provider = provider::all()[0];
+    Backend { provider, settings: provider::ProviderSettings::new(provider) }
 }
 
 fn next(receiver: &Receiver<ChatEvent>) -> ChatEvent {

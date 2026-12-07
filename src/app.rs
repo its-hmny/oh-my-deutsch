@@ -11,6 +11,7 @@ use crate::ui::{
     drills::DrillsPane,
     lessons::LessonsPane,
     progress::ProgressPane,
+    providers::ProviderStatus,
     settings::SettingsPane,
     voice::VoiceSetup,
 };
@@ -67,6 +68,8 @@ pub struct OhMyDeutsch {
     panes: Panes,
     /// The speech models' downloads, shared by Voice and Settings. Kept across a restore.
     voice_setup: Entity<VoiceSetup>,
+    /// Whether the chat provider works, shared by Conversation, Voice and Settings. Kept across a restore.
+    providers: Entity<ProviderStatus>,
     _appearance_subscription: Subscription,
 }
 
@@ -83,10 +86,15 @@ struct Panes {
 }
 
 impl Panes {
-    fn new(voice_setup: &Entity<VoiceSetup>, window: &mut Window, cx: &mut Context<OhMyDeutsch>) -> Self {
-        let chat = cx.new(|cx| ChatPane::new(None, window, cx));
-        let voice = cx.new(|cx| ChatPane::new(Some(voice_setup.clone()), window, cx));
-        let settings = cx.new(|cx| SettingsPane::new(voice_setup.clone(), cx));
+    fn new(
+        voice_setup: &Entity<VoiceSetup>,
+        providers: &Entity<ProviderStatus>,
+        window: &mut Window,
+        cx: &mut Context<OhMyDeutsch>,
+    ) -> Self {
+        let chat = cx.new(|cx| ChatPane::new(None, providers.clone(), window, cx));
+        let voice = cx.new(|cx| ChatPane::new(Some(voice_setup.clone()), providers.clone(), window, cx));
+        let settings = cx.new(|cx| SettingsPane::new(voice_setup.clone(), providers.clone(), cx));
         // "Practise in drill" on a chat correction opens that drill.
         let open_drill = |this: &mut OhMyDeutsch,
                           event: &ChatPaneEvent,
@@ -96,6 +104,10 @@ impl Panes {
                 this.section = Section::Drills;
                 this.panes.drills.update(cx, |drills, cx| drills.open_with_item(*drill, key.clone(), window, cx));
                 cx.notify();
+            }
+            ChatPaneEvent::OpenSettings => {
+                this.panes.settings.update(cx, |settings, cx| settings.show_providers(cx));
+                this.select(Section::Settings, window, cx);
             }
         };
         let subscriptions = [
@@ -126,10 +138,12 @@ impl OhMyDeutsch {
         });
 
         let voice_setup = cx.new(VoiceSetup::new);
+        let providers = cx.new(ProviderStatus::new);
         Self {
             section: Section::Lessons,
-            panes: Panes::new(&voice_setup, window, cx),
+            panes: Panes::new(&voice_setup, &providers, window, cx),
             voice_setup,
+            providers,
             _appearance_subscription: appearance_subscription,
         }
     }
@@ -138,7 +152,9 @@ impl OhMyDeutsch {
     /// open drill session or chat closes with its pane.
     pub fn reload(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         crate::ui::voice::load_settings(cx);
-        self.panes = Panes::new(&self.voice_setup, window, cx);
+        crate::ui::providers::load_settings(cx);
+        self.providers.update(cx, |providers, cx| providers.check(cx));
+        self.panes = Panes::new(&self.voice_setup, &self.providers, window, cx);
         cx.notify();
     }
 
@@ -168,13 +184,13 @@ impl OhMyDeutsch {
     }
 
     #[cfg(feature = "screenshots")]
-    pub fn settings(&self) -> Entity<SettingsPane> {
-        self.panes.settings.clone()
+    pub fn providers(&self) -> Entity<ProviderStatus> {
+        self.providers.clone()
     }
 
     #[cfg(feature = "screenshots")]
-    pub fn chat(&self) -> Entity<ChatPane> {
-        self.panes.chat.clone()
+    pub fn settings(&self) -> Entity<SettingsPane> {
+        self.panes.settings.clone()
     }
 
     #[cfg(feature = "screenshots")]
