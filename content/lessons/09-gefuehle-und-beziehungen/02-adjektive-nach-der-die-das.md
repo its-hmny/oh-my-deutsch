@@ -2,6 +2,7 @@
 title = "Adjektivdeklination 1 – after der, die, das"
 level = "B1"
 kind = "grammar"
+topic = "feelings"
 summary = "Adjectives before a noun take an ending. After der, die, das it is only ever -e or -en."
 +++
 

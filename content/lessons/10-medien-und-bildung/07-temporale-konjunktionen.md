@@ -2,6 +2,7 @@
 title = "Temporale Konjunktionen – als, wenn, während, nachdem, bevor"
 level = "B1"
 kind = "grammar"
+topic = "education"
 summary = "Saying when things happen: als for one time in the past, wenn for repeated or future events, and während, bevor, nachdem."
 +++
 

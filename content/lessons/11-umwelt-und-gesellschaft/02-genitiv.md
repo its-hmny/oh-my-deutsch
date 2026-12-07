@@ -2,6 +2,7 @@
 title = "Genitiv – des Mannes, der Frau"
 level = "B1"
 kind = "grammar"
+topic = "society"
 summary = "Saying whose: the Genitiv articles, the -s/-es ending, names like Annas, and von + Dativ in speech."
 +++
 

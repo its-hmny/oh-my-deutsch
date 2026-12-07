@@ -2,6 +2,7 @@
 title = "haben – to have"
 level = "A1"
 kind = "grammar"
+topic = "food"
 summary = "The verb haben, with einen/keinen for masculine nouns, and set phrases like Hunger haben."
 +++
 

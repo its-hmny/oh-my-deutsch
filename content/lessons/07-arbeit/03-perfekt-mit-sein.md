@@ -2,6 +2,7 @@
 title = "Das Perfekt mit sein – Movement and change"
 level = "A2"
 kind = "grammar"
+topic = "travel"
 summary = "Some verbs form the Perfekt with sein: movement from A to B, a change of state, and sein, bleiben, passieren."
 +++
 

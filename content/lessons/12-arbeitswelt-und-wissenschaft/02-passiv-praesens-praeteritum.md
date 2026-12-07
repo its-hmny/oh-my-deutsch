@@ -2,6 +2,7 @@
 title = "Passiv 1 – Präsens & Präteritum"
 level = "B2"
 kind = "grammar"
+topic = "society"
 summary = "The passive with werden: what is done, not who does it. Present and past, and von + Dativ for the doer."
 +++
 

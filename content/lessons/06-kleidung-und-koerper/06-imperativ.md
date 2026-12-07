@@ -2,6 +2,7 @@
 title = "Der Imperativ – Giving instructions"
 level = "A2"
 kind = "grammar"
+topic = "body"
 summary = "Tell someone what to do: the du, ihr and Sie forms, with separable verbs and sein."
 +++
 

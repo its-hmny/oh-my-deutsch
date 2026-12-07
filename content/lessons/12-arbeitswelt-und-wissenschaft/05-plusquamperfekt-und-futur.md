@@ -2,6 +2,7 @@
 title = "Plusquamperfekt & Futur I/II"
 level = "B2"
 kind = "grammar"
+topic = "work"
 summary = "The past before the past (hatte/war + Partizip), the future with werden, and the Futur II for things that will be done."
 +++
 

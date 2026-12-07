@@ -2,6 +2,7 @@
 title = "Wechselpräpositionen 1 – Wo? + Dativ"
 level = "A2"
 kind = "grammar"
+topic = "home"
 summary = "Saying where things are: in, an, auf, unter, über, vor, hinter, neben, zwischen with the Dativ."
 +++
 

@@ -2,6 +2,7 @@
 title = "Modalverben 1 – können, wollen, möchten, mögen"
 level = "A1"
 kind = "grammar"
+topic = "food"
 summary = "Saying what you can, want, would like and like – with the infinitive at the end."
 +++
 

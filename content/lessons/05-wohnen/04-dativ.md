@@ -2,6 +2,7 @@
 title = "Der Dativ – Articles and pronouns"
 level = "A2"
 kind = "grammar"
+topic = "home"
 summary = "The indirect object: who you give, show or bring something to."
 +++
 

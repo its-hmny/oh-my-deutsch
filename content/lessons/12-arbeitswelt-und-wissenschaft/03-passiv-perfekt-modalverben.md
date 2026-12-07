@@ -2,6 +2,7 @@
 title = "Passiv 2 – Perfekt & Modalverben"
 level = "B2"
 kind = "grammar"
+topic = "work"
 summary = "The passive in the Perfekt (ist … worden), with modal verbs (muss … werden), and sein + Partizip for a finished state."
 +++
 

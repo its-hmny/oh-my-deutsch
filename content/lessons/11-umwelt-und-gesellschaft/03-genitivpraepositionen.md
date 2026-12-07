@@ -2,6 +2,7 @@
 title = "Genitivpräpositionen – wegen, trotz, während, statt"
 level = "B1"
 kind = "grammar"
+topic = "society"
 summary = "Four prepositions with the Genitiv: because of, despite, during and instead of."
 +++
 

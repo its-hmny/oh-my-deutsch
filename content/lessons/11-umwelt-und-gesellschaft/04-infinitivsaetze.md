@@ -2,6 +2,7 @@
 title = "Infinitivsätze – zu, um … zu, ohne … zu"
 level = "B1"
 kind = "grammar"
+topic = "nature"
 summary = "Infinitive clauses: zu + infinitive after words like wichtig and versuchen, and um … zu, ohne … zu, (an)statt … zu."
 +++
 

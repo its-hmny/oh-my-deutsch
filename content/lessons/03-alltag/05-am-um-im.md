@@ -2,6 +2,7 @@
 title = "am, um, im – Saying When"
 level = "A1"
 kind = "grammar"
+topic = "time"
 summary = "Which little word goes before a time: um for clock times, am for days, im for months and seasons."
 +++
 

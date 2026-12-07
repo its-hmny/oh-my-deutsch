@@ -2,6 +2,7 @@
 title = "Der Akkusativ – Pronouns"
 level = "A1"
 kind = "grammar"
+topic = "people"
 summary = "Me, you, him, it: mich, dich, ihn … – and why a masculine 'it' is ihn."
 +++
 

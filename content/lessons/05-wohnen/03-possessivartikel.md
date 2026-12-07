@@ -2,6 +2,7 @@
 title = "Possessivartikel – mein, dein, sein …"
 level = "A2"
 kind = "grammar"
+topic = "home"
 summary = "my, your, his, her, our, their: one word per person, with the endings of ein."
 +++
 

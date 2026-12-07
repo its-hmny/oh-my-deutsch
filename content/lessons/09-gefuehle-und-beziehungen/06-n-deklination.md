@@ -2,6 +2,7 @@
 title = "N-Deklination – den Kollegen, dem Nachbarn"
 level = "B1"
 kind = "grammar"
+topic = "people"
 summary = "Some masculine nouns add -n or -en in every case except the Nominativ: der Kollege, den Kollegen."
 +++
 

@@ -2,6 +2,7 @@
 title = "Relativsätze 2 – dative & with prepositions"
 level = "B1"
 kind = "grammar"
+topic = "education"
 summary = "Relative clauses in the dative (dem, der, denen) and after prepositions: die Kollegin, mit der ich arbeite."
 +++
 

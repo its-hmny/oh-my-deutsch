@@ -2,6 +2,7 @@
 title = "Wechselpräpositionen 2 – Wohin? + Akkusativ"
 level = "A2"
 kind = "grammar"
+topic = "home"
 summary = "Movement to a place takes the Akkusativ: stellen/stehen, legen/liegen, hängen."
 +++
 

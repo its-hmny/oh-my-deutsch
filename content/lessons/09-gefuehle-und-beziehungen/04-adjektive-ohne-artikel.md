@@ -2,6 +2,7 @@
 title = "Adjektivdeklination 3 – without an article"
 level = "B1"
 kind = "grammar"
+topic = "feelings"
 summary = "With no article the adjective takes the article's ending itself: guter Kaffee, nette Leute, Liebe Anna!"
 +++
 

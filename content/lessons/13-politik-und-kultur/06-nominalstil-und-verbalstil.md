@@ -2,6 +2,7 @@
 title = "Stil – Nominalstil vs. Verbalstil"
 level = "B2"
 kind = "grammar"
+topic = "society"
 summary = "Turning clauses into noun phrases and back, and formal linking words: zudem, darüber hinaus, jedoch, allerdings, zahlreiche."
 +++
 

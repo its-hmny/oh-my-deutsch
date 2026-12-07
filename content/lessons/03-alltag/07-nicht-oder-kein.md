@@ -2,6 +2,7 @@
 title = "nicht oder kein? – Two Ways to Say No"
 level = "A1"
 kind = "grammar"
+topic = "time"
 summary = "kein negates a noun without der/die/das; nicht negates everything else."
 +++
 

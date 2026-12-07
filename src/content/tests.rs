@@ -197,8 +197,8 @@ fn lessons_follow_the_layout() {
         if !expected.contains(&headings.as_slice()) {
             problems.push(format!("{}: sections {headings:?}", lesson.id));
         }
-        if needs_words && lesson.topic.is_none() {
-            problems.push(format!("{}: a {} lesson sets `topic`", lesson.id, lesson.kind.label().to_lowercase()));
+        if lesson.topic.is_none() {
+            problems.push(format!("{}: no `topic`", lesson.id));
         }
         for line in lesson.body.lines() {
             let label = line.strip_prefix("> **").and_then(|rest| rest.split_once(":**")).map(|(label, _)| label);

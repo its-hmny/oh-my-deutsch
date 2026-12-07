@@ -2,6 +2,7 @@
 title = "Personalpronomen & sein – Pronouns and \"to be\""
 level = "A1"
 kind = "grammar"
+topic = "feelings"
 summary = "The personal pronouns (ich, du, er …) and the verb sein: ich bin, du bist, er ist."
 +++
 

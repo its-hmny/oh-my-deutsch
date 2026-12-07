@@ -2,6 +2,7 @@
 title = "Nebensätze 1 – weil, dass, obwohl"
 level = "A2"
 kind = "grammar"
+topic = "travel"
 summary = "Giving reasons and reporting with weil, dass and obwohl: the verb goes to the end. Plus deshalb and trotzdem."
 +++
 

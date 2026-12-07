@@ -2,6 +2,7 @@
 title = "Verben mit Vokalwechsel – Stem-Changing Verbs"
 level = "A1"
 kind = "grammar"
+topic = "leisure"
 summary = "Verbs like fahren, sprechen and sehen change their vowel in the du and er/sie/es forms."
 +++
 

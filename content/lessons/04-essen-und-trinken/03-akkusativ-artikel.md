@@ -2,6 +2,7 @@
 title = "Der Akkusativ – Articles"
 level = "A1"
 kind = "grammar"
+topic = "food"
 summary = "The direct object: der becomes den, ein becomes einen – and nothing else changes."
 +++
 

@@ -2,6 +2,7 @@
 title = "Untrennbare Verben – be-, ver-, er-, ent- …"
 level = "A2"
 kind = "grammar"
+topic = "work"
 summary = "Prefixes that never split off: how they change a verb's meaning, and how to tell them from separable prefixes."
 +++
 

@@ -2,6 +2,7 @@
 title = "Konjunktiv II 1 – würde, hätte, wäre"
 level = "B1"
 kind = "grammar"
+topic = "nature"
 summary = "Unreal situations and advice: würde + infinitive, hätte and wäre, wenn-clauses and An deiner Stelle würde ich …"
 +++
 

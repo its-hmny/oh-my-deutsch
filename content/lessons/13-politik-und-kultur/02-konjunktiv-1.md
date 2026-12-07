@@ -2,6 +2,7 @@
 title = "Konjunktiv I – Indirekte Rede"
 level = "B2"
 kind = "grammar"
+topic = "society"
 summary = "Reported speech in the news: er sei, sie habe, er könne. When to switch to the Konjunktiv II, and what people say instead in everyday German."
 +++
 

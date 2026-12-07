@@ -2,6 +2,7 @@
 title = "Relativsätze 1 – nominative & accusative"
 level = "B1"
 kind = "grammar"
+topic = "education"
 summary = "Describe a noun with a relative clause: der Lehrer, der Mathe unterrichtet; der Film, den ich gesehen habe."
 +++
 

@@ -2,6 +2,7 @@
 title = "Nebensätze 2 – wenn, ob, indirect questions"
 level = "A2"
 kind = "grammar"
+topic = "travel"
 summary = "Conditions with wenn, yes/no questions with ob, and polite indirect questions like Wissen Sie, wann der Zug kommt?"
 +++
 

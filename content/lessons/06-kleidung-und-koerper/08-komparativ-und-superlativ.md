@@ -2,6 +2,7 @@
 title = "Komparativ & Superlativ – Comparing things"
 level = "A2"
 kind = "grammar"
+topic = "things"
 summary = "warm, wärmer, am wärmsten: compare clothes and people with als and so … wie."
 +++
 

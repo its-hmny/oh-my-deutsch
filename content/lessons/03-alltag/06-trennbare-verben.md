@@ -2,6 +2,7 @@
 title = "Trennbare Verben – Separable Verbs, Part 1"
 level = "A1"
 kind = "grammar"
+topic = "home"
 summary = "Verbs like aufstehen and anrufen split in two: the verb goes second, the prefix goes to the end."
 +++
 

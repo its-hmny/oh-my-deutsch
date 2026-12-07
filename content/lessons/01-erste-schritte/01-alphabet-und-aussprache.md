@@ -2,6 +2,7 @@
 title = "Das Alphabet & Aussprache – Alphabet and pronunciation"
 level = "A1"
 kind = "grammar"
+topic = "things"
 summary = "The German alphabet, the umlauts and ß, and the letter combinations English speakers get wrong."
 +++
 

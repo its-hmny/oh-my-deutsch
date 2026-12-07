@@ -2,6 +2,7 @@
 title = "Reflexive Verben – Doing it to yourself"
 level = "A2"
 kind = "grammar"
+topic = "body"
 summary = "sich anziehen, sich waschen, sich fühlen: verbs with a reflexive pronoun."
 +++
 

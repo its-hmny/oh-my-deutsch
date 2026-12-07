@@ -2,6 +2,7 @@
 title = "Verben mit Präpositionen – warten auf, denken an"
 level = "B1"
 kind = "grammar"
+topic = "feelings"
 summary = "Verbs with a fixed preposition, and how to ask and answer with wo- and da-words: Worauf wartest du? Ich warte darauf."
 +++
 

@@ -19,7 +19,7 @@ The file has three parts:
 title = "Lebensmittel – Food"
 level = "A1"                      # A1 | A2 | B1 | B2
 kind = "vocabulary"               # grammar | vocabulary | conversation
-topic = "food"                    # optional: the Wortschatz words' topic, see below
+topic = "food"                    # the Wortschatz words' topic, see below
 summary = "Everyday food and drinks, with their articles."
 +++
 ```
@@ -78,10 +78,11 @@ answers. `cargo test` lists every row that breaks these rules.
   `POLYSEMOUS` in `src/content/tests.rs`. A noun has the same plural in every
   lesson, `–` included. Nouns also in `content/drills/nouns.toml` must agree with
   it on article and plural, no plural included (tests check all of this).
-- **Topic.** Vocabulary and conversation lessons set `topic` in the front matter
-  to one of the noun topics in `content::TOPICS` (`people`, `things`, `time`,
-  `leisure`, `food`, `home`, `body`, `work`, `travel`, `nature`, `feelings`,
-  `education`, `society`). The drill setup filters by it; a noun listed in
+- **Topic.** Every lesson sets `topic` in the front matter, a grammar lesson
+  from its examples' theme. It is one of the noun topics in `content::TOPICS`
+  (`people`, `things`, `time`, `leisure`, `food`, `home`, `body`, `work`,
+  `travel`, `nature`, `feelings`, `education`, `society`). The drill setup
+  filters by it; a noun listed in
   `nouns.toml` uses its topic there instead.
 
 ## Exercises

@@ -2,6 +2,7 @@
 title = "Konjunktionen – und, aber, oder, denn, sondern"
 level = "A2"
 kind = "grammar"
+topic = "work"
 summary = "Joining two sentences without changing the word order: the conjunction sits in position 0."
 +++
 

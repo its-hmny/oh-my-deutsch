@@ -2,6 +2,7 @@
 title = "Partizipien als Adjektive – der lachende Mann, das gekochte Ei"
 level = "B2"
 kind = "grammar"
+topic = "society"
 summary = "Partizip I and Partizip II before a noun: what is happening and what has been done, with adjective endings."
 +++
 

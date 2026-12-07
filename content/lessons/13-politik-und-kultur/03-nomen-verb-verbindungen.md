@@ -2,6 +2,7 @@
 title = "Nomen-Verb-Verbindungen – eine Entscheidung treffen"
 level = "B2"
 kind = "grammar"
+topic = "society"
 summary = "Fixed noun + verb pairs of formal German: eine Entscheidung treffen, zur Verfügung stehen, in Anspruch nehmen, Kritik üben."
 +++
 

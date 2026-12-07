@@ -2,6 +2,7 @@
 title = "Komplexe Präpositionen – angesichts, aufgrund, hinsichtlich …"
 level = "B2"
 kind = "grammar"
+topic = "society"
 summary = "Formal prepositions with the Genitiv (aufgrund, infolge, angesichts, zwecks, hinsichtlich, innerhalb …) and a few with the Dativ (laut, gemäß, dank)."
 +++
 

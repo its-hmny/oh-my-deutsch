@@ -2,6 +2,7 @@
 title = "Adjektivdeklination 2 – after ein, kein, mein"
 level = "B1"
 kind = "grammar"
+topic = "feelings"
 summary = "After ein, kein and mein the adjective shows the gender when the article can't: ein netter Mann, ein nettes Kind."
 +++
 

@@ -2,6 +2,7 @@
 title = "Präteritum – war, hatte & modal verbs"
 level = "A2"
 kind = "grammar"
+topic = "travel"
 summary = "The simple past of sein, haben and the modal verbs: what Germans say instead of the Perfekt for these verbs."
 +++
 

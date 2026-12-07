@@ -2,6 +2,7 @@
 title = "Dativpräpositionen – aus, bei, mit, nach, seit, von, zu"
 level = "A2"
 kind = "grammar"
+topic = "travel"
 summary = "Prepositions that always take the Dativ, their short forms, and nach vs zu vs in for destinations."
 +++
 

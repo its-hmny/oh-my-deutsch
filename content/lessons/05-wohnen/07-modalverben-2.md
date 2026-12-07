@@ -2,6 +2,7 @@
 title = "Modalverben 2 – müssen, dürfen, sollen"
 level = "A2"
 kind = "grammar"
+topic = "home"
 summary = "Rules and duties at home: what you have to, are allowed to and are supposed to do."
 +++
 

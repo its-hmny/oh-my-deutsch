@@ -2,6 +2,7 @@
 title = "Regelmäßige Verben im Präsens – Regular verbs in the present"
 level = "A1"
 kind = "grammar"
+topic = "leisure"
 summary = "How to conjugate regular verbs: take the stem and add -e, -st, -t, -en, -t, -en."
 +++
 

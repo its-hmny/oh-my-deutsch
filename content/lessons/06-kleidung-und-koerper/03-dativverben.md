@@ -2,6 +2,7 @@
 title = "Dativverben – Verbs with the Dativ"
 level = "A2"
 kind = "grammar"
+topic = "body"
 summary = "gefallen, passen, stehen, helfen and other verbs that take a Dativ object."
 +++
 

@@ -2,6 +2,7 @@
 title = "Präteritum 2 – irregular verbs"
 level = "B1"
 kind = "grammar"
+topic = "education"
 summary = "Strong verbs change their vowel (ging, kam, las), mixed verbs add -te too (dachte, wusste). And when to use Perfekt or Präteritum."
 +++
 

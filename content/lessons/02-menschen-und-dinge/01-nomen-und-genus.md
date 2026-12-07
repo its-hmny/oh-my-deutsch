@@ -2,6 +2,7 @@
 title = "Nomen & Genus – Nouns and gender"
 level = "A1"
 kind = "grammar"
+topic = "people"
 summary = "Every German noun is capitalised and has a gender: der, die or das."
 +++
 

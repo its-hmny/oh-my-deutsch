@@ -2,6 +2,7 @@
 title = "Pluralformen – Plural forms"
 level = "A1"
 kind = "grammar"
+topic = "things"
 summary = "The five plural patterns, and why every plural takes die."
 +++
 

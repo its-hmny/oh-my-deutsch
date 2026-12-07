@@ -2,6 +2,7 @@
 title = "Fragen & V2 – Questions and word order"
 level = "A1"
 kind = "grammar"
+topic = "time"
 summary = "The verb goes second in statements and W-questions, and first in yes/no questions."
 +++
 

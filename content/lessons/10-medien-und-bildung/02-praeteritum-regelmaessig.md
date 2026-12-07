@@ -2,6 +2,7 @@
 title = "Präteritum 1 – regular verbs"
 level = "B1"
 kind = "grammar"
+topic = "education"
 summary = "The written past tense of regular verbs: stem + -te + ending, as in lernte, arbeitete, studierte."
 +++
 

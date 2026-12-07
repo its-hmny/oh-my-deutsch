@@ -2,6 +2,7 @@
 title = "Konjunktiv II 2 – könnte, sollte, Ich hätte gern …"
 level = "B1"
 kind = "grammar"
+topic = "society"
 summary = "Modal verbs in the Konjunktiv II, polite requests with Könnten Sie …?, advice with sollte, and wishes."
 +++
 

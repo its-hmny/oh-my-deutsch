@@ -2,6 +2,7 @@
 title = "Das Perfekt mit haben – Talking about the past"
 level = "A2"
 kind = "grammar"
+topic = "work"
 summary = "The spoken past tense: haben in position 2, the participle (gearbeitet, gegessen) at the end."
 +++
 

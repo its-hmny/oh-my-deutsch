@@ -2,6 +2,7 @@
 title = "Perfekt 2 – aufgestanden, besucht, telefoniert"
 level = "A2"
 kind = "grammar"
+topic = "work"
 summary = "Where ge- goes in separable verbs, and which verbs have no ge- at all."
 +++
 
