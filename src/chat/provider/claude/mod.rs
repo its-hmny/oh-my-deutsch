@@ -2,6 +2,7 @@
 
 mod protocol;
 
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -24,16 +25,23 @@ const EFFORTS: &[Choice] = &[
     Choice { id: "high", label: "High" },
 ];
 
-/// Where `claude` may be installed. An app started from Finder doesn't get the
-/// shell's `PATH`, so the usual install locations are tried after it.
-fn candidates() -> Vec<PathBuf> {
-    let mut paths: Vec<PathBuf> = std::env::var_os("PATH")
-        .map(|path| std::env::split_paths(&path).map(|dir| dir.join("claude")).collect())
-        .unwrap_or_default();
-    paths.extend(["/opt/homebrew/bin/claude", "/usr/local/bin/claude"].map(PathBuf::from));
-    if let Some(home) = dirs::home_dir() {
-        paths.push(home.join(".local/bin/claude"));
-        paths.push(home.join(".claude/local/claude"));
+/// Where `claude` may be installed, given `PATH` and the home folder. An app
+/// started from Finder or a desktop launcher doesn't get the shell's `PATH`, so
+/// the usual install locations are tried after it. On Windows only the native
+/// installer's `claude.exe` works: npm's `claude.cmd` runs through `cmd.exe`,
+/// which can't pass the multi-line system prompts.
+fn candidates(path: Option<OsString>, home: Option<PathBuf>, windows: bool) -> Vec<PathBuf> {
+    let name = if windows { "claude.exe" } else { "claude" };
+    let mut paths: Vec<PathBuf> =
+        path.map(|path| std::env::split_paths(&path).map(|dir| dir.join(name)).collect()).unwrap_or_default();
+    if !windows {
+        paths.extend(["/opt/homebrew/bin/claude", "/usr/local/bin/claude"].map(PathBuf::from));
+    }
+    if let Some(home) = home {
+        paths.push(home.join(".local").join("bin").join(name));
+        if !windows {
+            paths.push(home.join(".claude/local/claude"));
+        }
     }
     paths
 }
@@ -71,7 +79,7 @@ impl Provider for ClaudeCode {
     }
 
     fn find(&self) -> Option<PathBuf> {
-        candidates().into_iter().find(|path| path.is_file())
+        candidates(std::env::var_os("PATH"), dirs::home_dir(), cfg!(windows)).into_iter().find(|path| path.is_file())
     }
 
     fn check(&self, binary: &Path) -> Health {

@@ -63,3 +63,18 @@ fn reads_the_version() {
     assert_eq!(parse_version("error: unknown option"), None);
     assert_eq!(parse_version(""), None);
 }
+
+#[test]
+fn looks_for_claude_exe_on_windows() {
+    let path = std::env::join_paths(["/a", "/b"]).unwrap();
+    let home = PathBuf::from("/home/me");
+    let windows = candidates(Some(path.clone()), Some(home.clone()), true);
+    assert_eq!(windows[0], Path::new("/a").join("claude.exe"));
+    assert!(windows.iter().all(|path| path.file_name() == Some("claude.exe".as_ref())));
+    assert_eq!(windows.last(), Some(&home.join(".local").join("bin").join("claude.exe")));
+
+    let unix = candidates(Some(path), Some(home.clone()), false);
+    assert_eq!(unix[..2], [Path::new("/a").join("claude"), Path::new("/b").join("claude")]);
+    assert!(unix.contains(&PathBuf::from("/opt/homebrew/bin/claude")));
+    assert!(unix.contains(&home.join(".local").join("bin").join("claude")));
+}

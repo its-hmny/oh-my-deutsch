@@ -18,6 +18,11 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 - The old `Syllabus/` notes: `content/lessons/CURRICULUM.md` maps every topic.
 
+### Fixed
+
+- Conversation and Voice find Claude Code on Windows (`claude.exe` from the native
+  installer).
+
 ## [0.3.0] - 2026-12-07
 
 ### Added
