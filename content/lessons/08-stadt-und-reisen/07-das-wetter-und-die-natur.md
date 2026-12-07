@@ -82,6 +82,7 @@ windig, der Nebel → neblig*.
 | Der Rhein ist ein Fluss, der Bodensee ist ein See. | The Rhine is a river, Lake Constance is a lake. |
 | Wenn es heiß ist, schwimmen wir im See. | When it's hot, we swim in the lake. |
 | Im Norden ist es windiger als im Süden. | In the north it's windier than in the south. |
+| Im Wald wachsen viele Bäume. | Lots of trees grow in the forest. |
 
 ## Wortschatz
 
@@ -117,6 +118,7 @@ windig, der Nebel → neblig*.
 | regnen (es regnet) | to rain |
 | schneien (es schneit) | to snow |
 | scheinen | to shine |
+| wachsen (er wächst, ist gewachsen) | to grow |
 | donnern / blitzen | to thunder / to flash (lightning) |
 | mitnehmen (er nimmt mit) | to take with you, to take along |
 

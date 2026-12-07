@@ -6,7 +6,7 @@ verbs = [
   # --- bringen ---
   { verb = "umbringen", base = "bringen", prefix = "um", separable = true, meanings = ["to kill", "to murder"], example_de = "Er hat ihn umgebracht.", example_en = "He killed him.", level = "B1" },
   { verb = "beibringen", base = "bringen", prefix = "bei", separable = true, meanings = ["to teach"], example_de = "Sie bringt mir Deutsch bei.", example_en = "She teaches me German.", level = "A2" },
-  { verb = "mitbringen", base = "bringen", prefix = "mit", separable = true, meanings = ["to bring along", "to bring with", "to bring"], example_de = "Bringst du Wein mit?", example_en = "Are you bringing wine?", level = "B1" },
+  { verb = "mitbringen", base = "bringen", prefix = "mit", separable = true, meanings = ["to bring along", "to bring with", "to bring"], example_de = "Bringst du Wein mit?", example_en = "Are you bringing wine?", level = "A1" },
   { verb = "verbringen", base = "bringen", prefix = "ver", separable = false, meanings = ["to spend", "to spend time"], example_de = "Wir verbringen den Sommer in Italien.", example_en = "We are spending the summer in Italy.", level = "A2" },
   { verb = "anbringen", base = "bringen", prefix = "an", separable = true, meanings = ["to attach", "to mount", "to fix", "to install"], example_de = "Er bringt das Regal an der Wand an.", example_en = "He mounts the shelf on the wall.", level = "B1" },
   { verb = "zurückbringen", base = "bringen", prefix = "zurück", separable = true, meanings = ["to bring back", "to return", "to take back"], example_de = "Ich bringe das Buch morgen zurück.", example_en = "I'll bring the book back tomorrow.", level = "B1" },
@@ -145,7 +145,7 @@ verbs = [
   { verb = "wiedersehen", base = "sehen", prefix = "wieder", separable = true, meanings = ["to see again", "to meet again"], example_de = "Wir sehen uns bald wieder.", example_en = "We'll see each other again soon.", level = "A2" },
 
   # --- hören ---
-  { verb = "aufhören", base = "hören", prefix = "auf", separable = true, meanings = ["to stop", "to quit", "to cease", "to end"], example_de = "Hör auf damit!", example_en = "Stop it!", level = "B1" },
+  { verb = "aufhören", base = "hören", prefix = "auf", separable = true, meanings = ["to stop", "to quit", "to cease", "to end"], example_de = "Hör auf damit!", example_en = "Stop it!", level = "A1" },
   { verb = "zuhören", base = "hören", prefix = "zu", separable = true, meanings = ["to listen", "to listen to"], example_de = "Hör mir bitte zu!", example_en = "Please listen to me!", level = "A2" },
   { verb = "anhören", base = "hören", prefix = "an", separable = true, meanings = ["to listen to", "to sound", "to hear out"], example_de = "Hör dir dieses Lied an!", example_en = "Listen to this song!", level = "B1" },
   { verb = "gehören", base = "hören", prefix = "ge", separable = false, meanings = ["to belong", "to belong to", "to be part of"], example_de = "Das Buch gehört mir.", example_en = "The book belongs to me.", level = "A2" },
@@ -194,7 +194,7 @@ verbs = [
   # --- suchen ---
   { verb = "besuchen", base = "suchen", prefix = "be", separable = false, meanings = ["to visit", "to attend"], example_de = "Ich besuche meine Oma.", example_en = "I am visiting my grandma.", level = "A1" },
   { verb = "aussuchen", base = "suchen", prefix = "aus", separable = true, meanings = ["to choose", "to pick", "to select", "to pick out"], example_de = "Such dir ein Geschenk aus!", example_en = "Pick out a present for yourself!", level = "A2" },
-  { verb = "versuchen", base = "suchen", prefix = "ver", separable = false, meanings = ["to try", "to attempt", "to taste"], example_de = "Ich versuche es noch einmal.", example_en = "I'll try again.", level = "B1" },
+  { verb = "versuchen", base = "suchen", prefix = "ver", separable = false, meanings = ["to try", "to attempt", "to taste"], example_de = "Ich versuche es noch einmal.", example_en = "I'll try again.", level = "A2" },
   { verb = "untersuchen", base = "suchen", prefix = "unter", separable = false, meanings = ["to examine", "to investigate", "to study"], example_de = "Der Arzt untersucht den Patienten.", example_en = "The doctor examines the patient.", level = "A2" },
   { verb = "durchsuchen", base = "suchen", prefix = "durch", separable = false, meanings = ["to search", "to go through"], example_de = "Die Polizei durchsucht die Wohnung.", example_en = "The police are searching the flat.", level = "B1" },
   { verb = "aufsuchen", base = "suchen", prefix = "auf", separable = true, meanings = ["to visit", "to see", "to consult", "to seek out"], example_de = "Suchen Sie bitte einen Arzt auf.", example_en = "Please see a doctor.", level = "B2" },
@@ -211,7 +211,7 @@ verbs = [
   # --- schreiben ---
   { verb = "aufschreiben", base = "schreiben", prefix = "auf", separable = true, meanings = ["to write down", "to note down", "to note"], example_de = "Schreib dir die Nummer auf.", example_en = "Write down the number.", level = "A2" },
   { verb = "abschreiben", base = "schreiben", prefix = "ab", separable = true, meanings = ["to copy", "to write off", "to crib"], example_de = "Er schreibt die Hausaufgaben von mir ab.", example_en = "He copies the homework from me.", level = "B1" },
-  { verb = "unterschreiben", base = "schreiben", prefix = "unter", separable = false, meanings = ["to sign"], example_de = "Bitte unterschreiben Sie hier.", example_en = "Please sign here.", level = "B2" },
+  { verb = "unterschreiben", base = "schreiben", prefix = "unter", separable = false, meanings = ["to sign"], example_de = "Bitte unterschreiben Sie hier.", example_en = "Please sign here.", level = "A2" },
   { verb = "beschreiben", base = "schreiben", prefix = "be", separable = false, meanings = ["to describe"], example_de = "Beschreib mir den Weg.", example_en = "Describe the way to me.", level = "A2" },
   { verb = "verschreiben", base = "schreiben", prefix = "ver", separable = false, meanings = ["to prescribe"], example_de = "Der Arzt verschreibt mir ein Medikament.", example_en = "The doctor prescribes me a medicine.", level = "B1" },
   { verb = "mitschreiben", base = "schreiben", prefix = "mit", separable = true, meanings = ["to take notes", "to take down", "to write along"], example_de = "Ich schreibe in der Vorlesung mit.", example_en = "I take notes in the lecture.", level = "B1" },
@@ -322,7 +322,7 @@ verbs = [
   { verb = "beschließen", base = "schließen", prefix = "be", separable = false, meanings = ["to decide", "to pass", "to resolve"], example_de = "Das Parlament hat das Gesetz beschlossen.", example_en = "Parliament passed the law.", level = "B2" },
 
   # --- bieten ---
-  { verb = "anbieten", base = "bieten", prefix = "an", separable = true, meanings = ["to offer"], example_de = "Darf ich Ihnen einen Kaffee anbieten?", example_en = "May I offer you a coffee?", level = "B2" },
+  { verb = "anbieten", base = "bieten", prefix = "an", separable = true, meanings = ["to offer"], example_de = "Darf ich Ihnen einen Kaffee anbieten?", example_en = "May I offer you a coffee?", level = "A1" },
 
   # --- tragen ---
   { verb = "betragen", base = "tragen", prefix = "be", separable = false, meanings = ["to amount to", "to be", "to come to"], example_de = "Die Miete beträgt 800 Euro.", example_en = "The rent amounts to 800 euros.", level = "B2" },

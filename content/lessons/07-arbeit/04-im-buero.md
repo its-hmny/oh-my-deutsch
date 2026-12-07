@@ -62,6 +62,7 @@ summary = "People, things and routines at work: colleagues, meetings, the printe
 | Ich habe gestern zwei Überstunden gemacht. | I did two hours of overtime yesterday. |
 | Der Ordner steht im Regal. | The folder is on the shelf. |
 | Um fünf mache ich Feierabend. | I finish work at five. |
+| Der Drucker funktioniert nicht? Ich versuche es noch einmal. | The printer isn't working? I'll try again. |
 
 ## Wortschatz
 
@@ -98,6 +99,7 @@ summary = "People, things and routines at work: colleagues, meetings, the printe
 | schicken | to send |
 | sitzen | to sit |
 | funktionieren | to work (machines) |
+| versuchen | to try |
 | kaputt | broken |
 | schon wieder | again (annoyed) |
 

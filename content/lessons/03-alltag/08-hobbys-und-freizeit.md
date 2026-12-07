@@ -74,6 +74,7 @@ To say you like doing something, put **gern** after the verb. No new verb needed
 | Lisa sieht nicht gern fern.                      | Lisa doesn't like watching TV.              |
 | Im Sommer fahre ich gern Rad.                    | In summer I like cycling.                   |
 | Was machst du in der Freizeit? – Ich fotografiere gern. | What do you do in your free time? – I like taking photos. |
+| Am Samstag treffe ich meine Freunde. | On Saturday I'm meeting my friends. |
 
 ## Wortschatz
 
@@ -100,6 +101,7 @@ To say you like doing something, put **gern** after the verb. No new verb needed
 | hören | to hear, to listen to |
 | spielen       | to play          |
 | Rad fahren    | to cycle         |
+| treffen (er trifft) | to meet (by arrangement) |
 
 | Wort          | English             |
 |---------------|---------------------|

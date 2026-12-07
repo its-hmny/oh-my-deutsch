@@ -57,6 +57,8 @@ the verb stays in one piece: *aufstehen*.
 | Am Freitag gehen wir aus.              | On Friday we go out.                   |
 | Am Sonntag räumen wir auf.             | On Sunday we tidy up.                  |
 | Machst du das Fenster auf?             | Will you open the window?              |
+| Bringst du Kuchen mit? | Are you bringing cake? |
+| Der Film hört um zehn auf. | The film ends at ten. |
 
 ## Wortschatz
 
@@ -68,10 +70,13 @@ the verb stays in one piece: *aufstehen*.
 | fernsehen  | to watch TV                 |
 | anfangen | to begin, to start |
 | mitkommen  | to come along               |
+| mitbringen | to bring (along) |
 | ausgehen   | to go out                   |
+| aufhören | to stop |
 | aufräumen  | to tidy up                  |
 | aufmachen  | to open                     |
 | zumachen | to close (colloquial) |
+| schließen | to close |
 
 | Wort    | Artikel | Plural       | English |
 |---------|---------|--------------|---------|

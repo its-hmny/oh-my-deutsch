@@ -60,6 +60,7 @@ and the subject moves after it:
 | Um sieben essen wir zu Abend.                    | At seven we have dinner.                    |
 | Danach liest sie ein Buch.                       | After that she reads a book.                |
 | Um elf gehe ich schlafen.                        | At eleven I go to bed.                      |
+| Die Arbeit beginnt um acht Uhr. | Work begins at eight o'clock. |
 
 ## Wortschatz
 
@@ -70,6 +71,7 @@ and the subject moves after it:
 | arbeiten         | to work                |
 | lernen           | to learn, to study     |
 | kochen | to cook, to boil |
+| beginnen | to begin (more formal than anfangen) |
 | zu Mittag essen  | to have lunch          |
 | zu Abend essen   | to have dinner         |
 | eine Pause machen | to take a break       |

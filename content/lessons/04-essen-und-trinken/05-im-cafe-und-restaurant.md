@@ -63,6 +63,7 @@ where English writes a decimal point.
 | Haben Sie auch Fisch?                          | Do you also have fish?                   |
 | Die Rechnung, bitte.                           | The bill, please.                        |
 | Zahlen wir zusammen oder getrennt?             | Are we paying together or separately?    |
+| Kann ich Ihnen einen Kaffee anbieten? | Can I offer you a coffee? |
 
 ## Wortschatz
 
@@ -90,6 +91,7 @@ where English writes a decimal point.
 |-----------------------|-----------------------------|
 | bestellen             | to order                    |
 | zahlen                | to pay                      |
+| anbieten | to offer |
 | Ich hätte gern …      | I'd like …                  |
 | Was darf es sein?     | What can I get you?         |
 | zusammen / getrennt   | together / separately       |

@@ -75,6 +75,7 @@ A room in a WG is a *WG-Zimmer*.
 | Wir haben am Samstag einen Besichtigungstermin. | We have a viewing on Saturday. |
 | Die Wohnung ist schön, aber die Miete ist zu hoch. | The flat is nice, but the rent is too high. |
 | Ist das Zimmer in der WG noch frei? | Is the room in the shared flat still free? |
+| Wo muss ich unterschreiben? | Where do I have to sign? |
 
 ## Wortschatz
 
@@ -102,6 +103,7 @@ A room in a WG is a *WG-Zimmer*.
 |---------------|---------|
 | ansehen (er sieht an) | to look at, to view |
 | mieten | to rent |
+| unterschreiben | to sign |
 | Wie hoch ist …? | How much is …? (rent, costs) |
 | ab (+ time) | from … on |
 | etwa | about, roughly |
