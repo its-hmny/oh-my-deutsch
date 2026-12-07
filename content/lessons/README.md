@@ -17,7 +17,7 @@ The file has three parts:
 ```toml
 +++
 title = "Lebensmittel – Food"
-level = "A1"                      # A1 | A2 | B1 | B2
+level = "A1"                      # A1 | A2 | B1 | B2 | C1
 kind = "vocabulary"               # grammar | vocabulary | conversation
 topic = "food"                    # the Wortschatz words' topic, see below
 summary = "Everyday food and drinks, with their articles."
