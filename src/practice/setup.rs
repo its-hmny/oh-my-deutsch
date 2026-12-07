@@ -52,7 +52,7 @@ pub struct Catalog {
 /// The learner's choice for one drill.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Setup {
-    /// Items up to and including this level; `B2` is every item.
+    /// Items up to and including this level; `C1` is every item.
     pub max_level: Level,
     pub length: usize,
     /// Selected option ids by facet id. A facet that's missing or empty matches everything.

@@ -17,10 +17,11 @@ pub enum Level {
     A2,
     B1,
     B2,
+    C1,
 }
 
 impl Level {
-    pub const ALL: [Level; 4] = [Level::A1, Level::A2, Level::B1, Level::B2];
+    pub const ALL: [Level; 5] = [Level::A1, Level::A2, Level::B1, Level::B2, Level::C1];
 
     pub fn parse(value: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|level| level.as_str() == value)
@@ -32,6 +33,7 @@ impl Level {
             Level::A2 => "A2",
             Level::B1 => "B1",
             Level::B2 => "B2",
+            Level::C1 => "C1",
         }
     }
 }

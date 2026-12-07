@@ -64,6 +64,10 @@ fn level_guide(level: Level) -> &'static str {
              verbreitete Redewendung."
         }
         Level::B2 => "Niveau B2: natürliche, flüssige Sprache wie unter Muttersprachlern, aber deutlich.",
+        Level::C1 => {
+            "Niveau C1: natürliche, idiomatische Sprache in normalem Tempo, mit Redewendungen und Modalpartikeln. \
+             Passe das Register der Situation an, formell oder umgangssprachlich."
+        }
     }
 }
 

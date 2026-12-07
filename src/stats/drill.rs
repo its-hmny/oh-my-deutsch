@@ -16,7 +16,7 @@ const MIN_GROUP_ITEMS: usize = 3;
 /// Prefixes get a bar when this many verbs share them.
 const MIN_PREFIX_VERBS: usize = 5;
 
-const LEVELS: [Level; 4] = [Level::A1, Level::A2, Level::B1, Level::B2];
+const LEVELS: [Level; 5] = Level::ALL;
 const ARTICLES: [Article; 3] = [Article::Der, Article::Die, Article::Das];
 
 pub struct DrillReport {
