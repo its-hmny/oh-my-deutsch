@@ -40,6 +40,7 @@ verbs = [
   { verb = "gestehen", base = "stehen", prefix = "ge", separable = false, meanings = ["to confess", "to admit"], example_de = "Er hat alles gestanden.", example_en = "He confessed everything.", level = "B1" },
   { verb = "zustehen", base = "stehen", prefix = "zu", separable = true, meanings = ["to be entitled to", "to be due"], example_de = "Dir steht eine Pause zu.", example_en = "You are entitled to a break.", level = "B2" },
   { verb = "widerstehen", base = "stehen", prefix = "wider", separable = false, meanings = ["to resist", "to withstand"], example_de = "Ich konnte der Schokolade nicht widerstehen.", example_en = "I couldn't resist the chocolate.", level = "B2" },
+  { verb = "missverstehen", base = "verstehen", prefix = "miss", separable = false, meanings = ["to misunderstand"], example_de = "Du hast mich missverstanden.", example_en = "You misunderstood me.", level = "A2" },
 
   # --- stellen ---
   { verb = "vorstellen", base = "stellen", prefix = "vor", separable = true, meanings = ["to introduce", "to imagine", "to present"], example_de = "Ich stelle dir meine Schwester vor.", example_en = "I'll introduce my sister to you.", level = "A2" },
@@ -70,6 +71,7 @@ verbs = [
   { verb = "vergeben", base = "geben", prefix = "ver", separable = false, meanings = ["to forgive", "to award", "to assign", "to give away"], example_de = "Ich vergebe dir.", example_en = "I forgive you.", level = "B1" },
   { verb = "nachgeben", base = "geben", prefix = "nach", separable = true, meanings = ["to give in", "to yield", "to give way"], example_de = "Am Ende gab sie nach.", example_en = "In the end she gave in.", level = "B2" },
   { verb = "umgeben", base = "geben", prefix = "um", separable = false, meanings = ["to surround", "to encircle"], example_de = "Hohe Berge umgeben das Dorf.", example_en = "High mountains surround the village.", level = "B2" },
+  { verb = "wiedergeben", base = "geben", prefix = "wieder", separable = true, meanings = ["to report", "to reproduce", "to repeat", "to give back"], example_de = "Die Zeitung gibt seine Worte falsch wieder.", example_en = "The newspaper reports his words wrongly.", level = "B2" },
 
   # --- fallen ---
   { verb = "auffallen", base = "fallen", prefix = "auf", separable = true, meanings = ["to stand out", "to be noticed", "to notice", "to strike"], example_de = "Mir fällt nichts Besonderes auf.", example_en = "I don't notice anything special.", level = "B1" },
@@ -80,6 +82,7 @@ verbs = [
   { verb = "umfallen", base = "fallen", prefix = "um", separable = true, meanings = ["to fall over", "to topple over", "to collapse"], example_de = "Die Vase fällt gleich um.", example_en = "The vase is about to fall over.", level = "B1" },
   { verb = "überfallen", base = "fallen", prefix = "über", separable = false, meanings = ["to rob", "to attack", "to raid", "to ambush"], example_de = "Zwei Männer haben die Bank überfallen.", example_en = "Two men robbed the bank.", level = "B1" },
   { verb = "zerfallen", base = "fallen", prefix = "zer", separable = false, meanings = ["to disintegrate", "to fall apart", "to decay", "to crumble"], example_de = "Das alte Haus zerfällt langsam.", example_en = "The old house is slowly falling apart.", level = "B2" },
+  { verb = "durchfallen", base = "fallen", prefix = "durch", separable = true, meanings = ["to fail", "to fail an exam"], example_de = "Er ist bei der Prüfung durchgefallen.", example_en = "He failed the exam.", level = "B1" },
 
   # --- halten ---
   { verb = "anhalten", base = "halten", prefix = "an", separable = true, meanings = ["to stop", "to pull up", "to last", "to continue"], example_de = "Der Bus hält vor der Schule an.", example_en = "The bus stops in front of the school.", level = "B1" },
@@ -99,6 +102,7 @@ verbs = [
   { verb = "erziehen", base = "ziehen", prefix = "er", separable = false, meanings = ["to raise", "to bring up", "to educate"], example_de = "Sie haben ihre Kinder streng erzogen.", example_en = "They brought up their children strictly.", level = "B1" },
   { verb = "beziehen", base = "ziehen", prefix = "be", separable = false, meanings = ["to refer to", "to relate to", "to receive", "to obtain"], example_de = "Ich beziehe mich auf Ihre E-Mail.", example_en = "I am referring to your email.", level = "B2" },
   { verb = "zurückziehen", base = "ziehen", prefix = "zurück", separable = true, meanings = ["to withdraw", "to retract", "to retreat", "to pull back"], example_de = "Er zieht seine Bewerbung zurück.", example_en = "He withdraws his application.", level = "B1" },
+  { verb = "zusammenziehen", base = "ziehen", prefix = "zusammen", separable = true, meanings = ["to move in together", "to move in"], example_de = "Wir ziehen im Mai zusammen.", example_en = "We're moving in together in May.", level = "B1" },
 
   # --- schlagen ---
   { verb = "vorschlagen", base = "schlagen", prefix = "vor", separable = true, meanings = ["to suggest", "to propose", "to recommend"], example_de = "Ich schlage ein Treffen am Montag vor.", example_en = "I suggest a meeting on Monday.", level = "B2" },
@@ -163,6 +167,7 @@ verbs = [
   { verb = "weglassen", base = "lassen", prefix = "weg", separable = true, meanings = ["to leave out", "to omit", "to skip"], example_de = "Lass den Zucker weg.", example_en = "Leave out the sugar.", level = "B1" },
   { verb = "hinterlassen", base = "lassen", prefix = "hinter", separable = false, meanings = ["to leave", "to leave behind", "to bequeath"], example_de = "Er hat eine Nachricht hinterlassen.", example_en = "He left a message.", level = "A2" },
   { verb = "überlassen", base = "lassen", prefix = "über", separable = false, meanings = ["to leave to", "to hand over", "to let have"], example_de = "Ich überlasse dir die Entscheidung.", example_en = "I'll leave the decision to you.", level = "B2" },
+  { verb = "anlassen", base = "lassen", prefix = "an", separable = true, meanings = ["to leave on", "to keep on"], example_de = "Lass das Licht nicht an!", example_en = "Don't leave the light on!", level = "B1" },
 
   # --- legen ---
   { verb = "hinlegen", base = "legen", prefix = "hin", separable = true, meanings = ["to lie down", "to lay down", "to put down"], example_de = "Ich lege mich kurz hin.", example_en = "I'm going to lie down for a bit.", level = "A2" },
@@ -225,4 +230,196 @@ verbs = [
   { verb = "überholen", base = "holen", prefix = "über", separable = false, meanings = ["to overtake", "to pass", "to overhaul"], example_de = "Das Auto überholt den Lkw.", example_en = "The car overtakes the lorry.", level = "B1" },
   { verb = "wiederholen (untrennbar)", base = "holen", prefix = "wieder", separable = false, meanings = ["to repeat", "to revise", "to review"], example_de = "Der Lehrer wiederholt die Frage.", example_en = "The teacher repeats the question.", level = "B1" },
   { verb = "wiederholen (trennbar)", base = "holen", prefix = "wieder", separable = true, meanings = ["to fetch back", "to get back", "to bring back"], example_de = "Sie holt sich ihr Buch wieder.", example_en = "She gets her book back.", level = "B2" },
+
+  # --- kaufen ---
+  { verb = "einkaufen", base = "kaufen", prefix = "ein", separable = true, meanings = ["to shop", "to do the shopping", "to go shopping"], example_de = "Am Samstag kaufe ich ein.", example_en = "I do the shopping on Saturday.", level = "A1" },
+  { verb = "verkaufen", base = "kaufen", prefix = "ver", separable = false, meanings = ["to sell"], example_de = "Er verkauft sein Auto.", example_en = "He is selling his car.", level = "A2" },
+
+  # --- laden ---
+  { verb = "einladen", base = "laden", prefix = "ein", separable = true, meanings = ["to invite"], example_de = "Ich lade dich zum Essen ein.", example_en = "I'm inviting you to dinner.", level = "A1" },
+  { verb = "aufladen", base = "laden", prefix = "auf", separable = true, meanings = ["to charge", "to recharge", "to load"], example_de = "Ich muss mein Handy aufladen.", example_en = "I have to charge my phone.", level = "B1" },
+  { verb = "herunterladen", base = "laden", prefix = "herunter", separable = true, meanings = ["to download"], example_de = "Ich lade die App herunter.", example_en = "I'm downloading the app.", level = "B1" },
+  { verb = "hochladen", base = "laden", prefix = "hoch", separable = true, meanings = ["to upload"], example_de = "Sie lädt die Fotos hoch.", example_en = "She is uploading the photos.", level = "B1" },
+
+  # --- steigen ---
+  { verb = "einsteigen", base = "steigen", prefix = "ein", separable = true, meanings = ["to get on", "to get in", "to board"], example_de = "Bitte steigen Sie ein!", example_en = "Please get on!", level = "A2" },
+  { verb = "aussteigen", base = "steigen", prefix = "aus", separable = true, meanings = ["to get off", "to get out"], example_de = "Wir steigen am Marktplatz aus.", example_en = "We get off at the market square.", level = "A2" },
+  { verb = "umsteigen", base = "steigen", prefix = "um", separable = true, meanings = ["to change", "to change trains", "to transfer"], example_de = "In Köln müssen Sie umsteigen.", example_en = "You have to change in Cologne.", level = "A2" },
+
+  # --- schlafen ---
+  { verb = "einschlafen", base = "schlafen", prefix = "ein", separable = true, meanings = ["to fall asleep", "to go to sleep"], example_de = "Das Baby ist schnell eingeschlafen.", example_en = "The baby fell asleep quickly.", level = "A2" },
+  { verb = "verschlafen", base = "schlafen", prefix = "ver", separable = false, meanings = ["to oversleep", "to sleep in"], example_de = "Ich habe heute verschlafen.", example_en = "I overslept today.", level = "A2" },
+
+  # --- biegen ---
+  { verb = "abbiegen", base = "biegen", prefix = "ab", separable = true, meanings = ["to turn", "to turn off"], example_de = "Biegen Sie an der Ampel links ab.", example_en = "Turn left at the traffic lights.", level = "A2" },
+
+  # --- sagen ---
+  { verb = "absagen", base = "sagen", prefix = "ab", separable = true, meanings = ["to cancel", "to call off"], example_de = "Ich muss den Termin leider absagen.", example_en = "Unfortunately I have to cancel the appointment.", level = "A2" },
+
+  # --- waschen ---
+  { verb = "abwaschen", base = "waschen", prefix = "ab", separable = true, meanings = ["to wash up", "to do the dishes", "to do the washing-up"], example_de = "Wer wäscht heute ab?", example_en = "Who is washing up today?", level = "A2" },
+
+  # --- probieren ---
+  { verb = "anprobieren", base = "probieren", prefix = "an", separable = true, meanings = ["to try on"], example_de = "Kann ich die Jacke anprobieren?", example_en = "Can I try the jacket on?", level = "A2" },
+
+  # --- hängen ---
+  { verb = "aufhängen", base = "hängen", prefix = "auf", separable = true, meanings = ["to hang up", "to hang out", "to hang"], example_de = "Ich hänge die Wäsche auf.", example_en = "I'm hanging up the washing.", level = "A2" },
+
+  # --- zahlen ---
+  { verb = "bezahlen", base = "zahlen", prefix = "be", separable = false, meanings = ["to pay", "to pay for"], example_de = "Ich bezahle mit Karte.", example_en = "I'm paying by card.", level = "A2" },
+  { verb = "einzahlen", base = "zahlen", prefix = "ein", separable = true, meanings = ["to pay in", "to deposit"], example_de = "Sie zahlt Geld auf ihr Konto ein.", example_en = "She pays money into her account.", level = "B1" },
+  { verb = "zurückzahlen", base = "zahlen", prefix = "zurück", separable = true, meanings = ["to pay back", "to repay"], example_de = "Ich zahle dir das Geld morgen zurück.", example_en = "I'll pay you the money back tomorrow.", level = "B1" },
+
+  # --- zählen ---
+  { verb = "erzählen", base = "zählen", prefix = "er", separable = false, meanings = ["to tell", "to narrate"], example_de = "Erzähl mal von deinem Urlaub!", example_en = "Tell me about your holiday!", level = "A2" },
+
+  # --- binden ---
+  { verb = "verbinden", base = "binden", prefix = "ver", separable = false, meanings = ["to connect", "to put through", "to link", "to bandage"], example_de = "Einen Moment, ich verbinde Sie.", example_en = "One moment, I'll put you through.", level = "A2" },
+
+  # --- passen ---
+  { verb = "verpassen", base = "passen", prefix = "ver", separable = false, meanings = ["to miss"], example_de = "Ich habe den Bus verpasst.", example_en = "I missed the bus.", level = "A2" },
+
+  # --- schieben ---
+  { verb = "verschieben", base = "schieben", prefix = "ver", separable = false, meanings = ["to postpone", "to put off", "to move", "to reschedule"], example_de = "Können wir das Treffen auf Freitag verschieben?", example_en = "Can we postpone the meeting to Friday?", level = "A2" },
+
+  # --- brechen ---
+  { verb = "zerbrechen", base = "brechen", prefix = "zer", separable = false, meanings = ["to break", "to shatter", "to break into pieces"], example_de = "Die Tasse ist zerbrochen.", example_en = "The cup broke.", level = "A2" },
+  { verb = "abbrechen", base = "brechen", prefix = "ab", separable = true, meanings = ["to break off", "to abandon", "to stop", "to give up"], example_de = "Sie hat ihr Studium abgebrochen.", example_en = "She dropped out of her studies.", level = "B2" },
+  { verb = "einbrechen", base = "brechen", prefix = "ein", separable = true, meanings = ["to break in", "to burgle"], example_de = "Bei unseren Nachbarn wurde eingebrochen.", example_en = "Our neighbours were burgled.", level = "B2" },
+
+  # --- heben ---
+  { verb = "abheben", base = "heben", prefix = "ab", separable = true, meanings = ["to withdraw", "to take off", "to lift"], example_de = "Ich hebe am Automaten Geld ab.", example_en = "I'm withdrawing money at the cash machine.", level = "B1" },
+
+  # --- bauen ---
+  { verb = "anbauen", base = "bauen", prefix = "an", separable = true, meanings = ["to grow", "to cultivate", "to build on"], example_de = "Wir bauen Tomaten im Garten an.", example_en = "We grow tomatoes in the garden.", level = "B1" },
+
+  # --- nutzen ---
+  { verb = "benutzen", base = "nutzen", prefix = "be", separable = false, meanings = ["to use"], example_de = "Darf ich dein Handy benutzen?", example_en = "May I use your phone?", level = "B1" },
+
+  # --- öffnen ---
+  { verb = "eröffnen", base = "öffnen", prefix = "er", separable = false, meanings = ["to open", "to open up"], example_de = "Ich möchte ein Konto eröffnen.", example_en = "I'd like to open an account.", level = "B1" },
+
+  # --- lernen ---
+  { verb = "kennenlernen", base = "lernen", prefix = "kennen", separable = true, meanings = ["to meet", "to get to know"], example_de = "Wir haben uns im Urlaub kennengelernt.", example_en = "We met on holiday.", level = "B1" },
+
+  # --- lieben ---
+  { verb = "verlieben", base = "lieben", prefix = "ver", separable = false, meanings = ["to fall in love"], example_de = "Sie hat sich in ihren Kollegen verliebt.", example_en = "She fell in love with her colleague.", level = "B1" },
+
+  # --- loben ---
+  { verb = "verloben", base = "loben", prefix = "ver", separable = false, meanings = ["to get engaged"], example_de = "Die beiden haben sich verlobt.", example_en = "The two of them got engaged.", level = "B1" },
+
+  # --- haben ---
+  { verb = "vorhaben", base = "haben", prefix = "vor", separable = true, meanings = ["to plan", "to intend", "to have planned"], example_de = "Was hast du am Wochenende vor?", example_en = "What are you planning to do at the weekend?", level = "B1" },
+
+  # --- werfen ---
+  { verb = "wegwerfen", base = "werfen", prefix = "weg", separable = true, meanings = ["to throw away", "to throw out"], example_de = "Man soll kein Essen wegwerfen.", example_en = "You shouldn't throw food away.", level = "B1" },
+
+  # --- schließen ---
+  { verb = "abschließen", base = "schließen", prefix = "ab", separable = true, meanings = ["to lock", "to complete", "to finish", "to conclude"], example_de = "Hast du die Tür abgeschlossen?", example_en = "Did you lock the door?", level = "B2" },
+  { verb = "beschließen", base = "schließen", prefix = "be", separable = false, meanings = ["to decide", "to pass", "to resolve"], example_de = "Das Parlament hat das Gesetz beschlossen.", example_en = "Parliament passed the law.", level = "B2" },
+
+  # --- bieten ---
+  { verb = "anbieten", base = "bieten", prefix = "an", separable = true, meanings = ["to offer"], example_de = "Darf ich Ihnen einen Kaffee anbieten?", example_en = "May I offer you a coffee?", level = "B2" },
+
+  # --- tragen ---
+  { verb = "betragen", base = "tragen", prefix = "be", separable = false, meanings = ["to amount to", "to be", "to come to"], example_de = "Die Miete beträgt 800 Euro.", example_en = "The rent amounts to 800 euros.", level = "B2" },
+
+  # --- weisen ---
+  { verb = "beweisen", base = "weisen", prefix = "be", separable = false, meanings = ["to prove", "to show"], example_de = "Die Studie beweist das nicht.", example_en = "The study doesn't prove that.", level = "B2" },
+
+  # --- werben ---
+  { verb = "bewerben", base = "werben", prefix = "be", separable = false, meanings = ["to apply", "to apply for"], example_de = "Er bewirbt sich um die Stelle.", example_en = "He is applying for the job.", level = "B2" },
+
+  # --- scheiden ---
+  { verb = "entscheiden", base = "scheiden", prefix = "ent", separable = false, meanings = ["to decide", "to make a decision"], example_de = "Wir entscheiden morgen.", example_en = "We'll decide tomorrow.", level = "B2" },
+
+  # --- finden ---
+  { verb = "erfinden", base = "finden", prefix = "er", separable = false, meanings = ["to invent", "to make up"], example_de = "Wer hat das Telefon erfunden?", example_en = "Who invented the telephone?", level = "B2" },
+  { verb = "herausfinden", base = "finden", prefix = "heraus", separable = true, meanings = ["to find out", "to discover"], example_de = "Die Forscher wollen herausfinden, warum.", example_en = "The researchers want to find out why.", level = "B2" },
+
+  # --- scheinen ---
+  { verb = "erscheinen", base = "scheinen", prefix = "er", separable = false, meanings = ["to appear", "to be published", "to come out"], example_de = "Das Buch erscheint im Herbst.", example_en = "The book comes out in the autumn.", level = "B2" },
+
+  # --- teilen ---
+  { verb = "mitteilen", base = "teilen", prefix = "mit", separable = true, meanings = ["to inform", "to announce", "to tell", "to notify"], example_de = "Die Firma teilt mit, dass sie Stellen streicht.", example_en = "The company announces that it is cutting jobs.", level = "B2" },
+
+  # --- schicken ---
+  { verb = "verschicken", base = "schicken", prefix = "ver", separable = false, meanings = ["to send", "to send out", "to dispatch"], example_de = "Die Einladungen werden morgen verschickt.", example_en = "The invitations are being sent out tomorrow.", level = "B2" },
+
+  # --- treten ---
+  { verb = "zurücktreten", base = "treten", prefix = "zurück", separable = true, meanings = ["to resign", "to step down", "to step back"], example_de = "Der Minister ist zurückgetreten.", example_en = "The minister has resigned.", level = "B2" },
+
+  # --- räumen ---
+  { verb = "aufräumen", base = "räumen", prefix = "auf", separable = true, meanings = ["to tidy up", "to tidy", "to clean up"], example_de = "Am Sonntag räumen wir auf.", example_en = "On Sunday we tidy up.", level = "A1" },
+  { verb = "ausräumen", base = "räumen", prefix = "aus", separable = true, meanings = ["to empty", "to clear out", "to unload"], example_de = "Kannst du die Spülmaschine ausräumen?", example_en = "Can you empty the dishwasher?", level = "A2" },
+
+  # --- wachen ---
+  { verb = "aufwachen", base = "wachen", prefix = "auf", separable = true, meanings = ["to wake up", "to awake"], example_de = "Ich bin um sechs aufgewacht.", example_en = "I woke up at six.", level = "A2" },
+
+  # --- checken ---
+  { verb = "auschecken", base = "checken", prefix = "aus", separable = true, meanings = ["to check out"], example_de = "Wir checken um zehn Uhr aus.", example_en = "We check out at ten o'clock.", level = "A2" },
+
+  # --- richten ---
+  { verb = "ausrichten", base = "richten", prefix = "aus", separable = true, meanings = ["to pass on", "to tell", "to give a message"], example_de = "Ich richte es ihm aus.", example_en = "I'll pass it on to him.", level = "A2" },
+  { verb = "unterrichten", base = "richten", prefix = "unter", separable = false, meanings = ["to teach", "to give lessons", "to inform"], example_de = "Herr Braun unterrichtet Mathe.", example_en = "Mr Braun teaches maths.", level = "B1" },
+
+  # --- ruhen ---
+  { verb = "ausruhen", base = "ruhen", prefix = "aus", separable = true, meanings = ["to rest", "to have a rest"], example_de = "Ruh dich ein bisschen aus!", example_en = "Have a bit of a rest!", level = "A2" },
+
+  # --- eilen ---
+  { verb = "beeilen", base = "eilen", prefix = "be", separable = false, meanings = ["to hurry", "to hurry up"], example_de = "Beeil dich, der Zug kommt!", example_en = "Hurry up, the train is coming!", level = "A2" },
+
+  # --- klären ---
+  { verb = "erklären", base = "klären", prefix = "er", separable = false, meanings = ["to explain", "to declare"], example_de = "Kannst du mir das erklären?", example_en = "Can you explain that to me?", level = "A2" },
+
+  # --- reichen ---
+  { verb = "erreichen", base = "reichen", prefix = "er", separable = false, meanings = ["to reach", "to catch", "to achieve", "to get hold of"], example_de = "Wir haben den Zug noch erreicht.", example_en = "We still caught the train.", level = "A2" },
+
+  # --- tauschen ---
+  { verb = "umtauschen", base = "tauschen", prefix = "um", separable = true, meanings = ["to exchange", "to change", "to swap"], example_de = "Kann ich die Hose umtauschen?", example_en = "Can I exchange the trousers?", level = "A2" },
+
+  # --- dienen ---
+  { verb = "verdienen", base = "dienen", prefix = "ver", separable = false, meanings = ["to earn", "to deserve"], example_de = "Sie verdient gut.", example_en = "She earns well.", level = "A2" },
+
+  # --- melden ---
+  { verb = "anmelden", base = "melden", prefix = "an", separable = true, meanings = ["to register", "to sign up", "to log in", "to enrol"], example_de = "Ich melde mich für den Kurs an.", example_en = "I'm signing up for the course.", level = "B1" },
+  { verb = "abmelden", base = "melden", prefix = "ab", separable = true, meanings = ["to log out", "to deregister", "to unsubscribe", "to sign off"], example_de = "Vergiss nicht, dich abzumelden.", example_en = "Don't forget to log out.", level = "B1" },
+
+  # --- schalten ---
+  { verb = "einschalten", base = "schalten", prefix = "ein", separable = true, meanings = ["to switch on", "to turn on"], example_de = "Schalte bitte das Radio ein!", example_en = "Please switch on the radio!", level = "B1" },
+  { verb = "ausschalten", base = "schalten", prefix = "aus", separable = true, meanings = ["to switch off", "to turn off"], example_de = "Schalte bitte den Fernseher aus!", example_en = "Please switch off the TV!", level = "B1" },
+
+  # --- stimmen ---
+  { verb = "zustimmen", base = "stimmen", prefix = "zu", separable = true, meanings = ["to agree", "to agree with", "to consent"], example_de = "Da stimme ich dir zu.", example_en = "I agree with you there.", level = "B1" },
+
+  # --- führen ---
+  { verb = "aufführen", base = "führen", prefix = "auf", separable = true, meanings = ["to perform", "to stage", "to list"], example_de = "Das Stück wird im Stadttheater aufgeführt.", example_en = "The play is being performed at the municipal theatre.", level = "B2" },
+  { verb = "durchführen", base = "führen", prefix = "durch", separable = true, meanings = ["to carry out", "to conduct", "to perform"], example_de = "Die Forscher führen ein Experiment durch.", example_en = "The researchers are carrying out an experiment.", level = "B2" },
+
+  # --- drücken ---
+  { verb = "ausdrücken", base = "drücken", prefix = "aus", separable = true, meanings = ["to express", "to squeeze out"], example_de = "Wie drückt man das auf Deutsch aus?", example_en = "How do you express that in German?", level = "B2" },
+
+  # --- enden ---
+  { verb = "beenden", base = "enden", prefix = "be", separable = false, meanings = ["to end", "to finish", "to complete"], example_de = "Er hat sein Studium beendet.", example_en = "He finished his studies.", level = "B2" },
+
+  # --- fördern ---
+  { verb = "befördern", base = "fördern", prefix = "be", separable = false, meanings = ["to promote", "to transport", "to carry"], example_de = "Die Chefin hat sie befördert.", example_en = "The boss promoted her.", level = "B2" },
+
+  # --- decken ---
+  { verb = "entdecken", base = "decken", prefix = "ent", separable = false, meanings = ["to discover", "to find"], example_de = "Wer hat Amerika entdeckt?", example_en = "Who discovered America?", level = "B2" },
+
+  # --- wickeln ---
+  { verb = "entwickeln", base = "wickeln", prefix = "ent", separable = false, meanings = ["to develop"], example_de = "Die Firma entwickelt eine neue App.", example_en = "The company is developing a new app.", level = "B2" },
+
+  # --- bessern ---
+  { verb = "verbessern", base = "bessern", prefix = "ver", separable = false, meanings = ["to improve", "to correct"], example_de = "Ich möchte mein Deutsch verbessern.", example_en = "I'd like to improve my German.", level = "B2" },
+
+  # --- ändern ---
+  { verb = "verändern", base = "ändern", prefix = "ver", separable = false, meanings = ["to change", "to alter", "to transform"], example_de = "Das Internet hat die Welt verändert.", example_en = "The internet has changed the world.", level = "B2" },
+
+  # --- bilden ---
+  { verb = "weiterbilden", base = "bilden", prefix = "weiter", separable = true, meanings = ["to do further training", "to train further", "to continue one's education"], example_de = "Er bildet sich abends weiter.", example_en = "He does further training in the evenings.", level = "B2" },
+
+  # --- stören ---
+  { verb = "zerstören", base = "stören", prefix = "zer", separable = false, meanings = ["to destroy", "to ruin"], example_de = "Das Erdbeben hat die Stadt zerstört.", example_en = "The earthquake destroyed the city.", level = "B2" },
 ]
