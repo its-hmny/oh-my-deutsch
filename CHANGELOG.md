@@ -9,6 +9,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
 ### Added
 
 - Drills: every noun, irregular verb and prefix verb the lessons teach is now
