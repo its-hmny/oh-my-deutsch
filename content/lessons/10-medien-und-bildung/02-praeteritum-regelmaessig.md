@@ -34,7 +34,7 @@ Regelmäßige Verben bekommen **-te** nach dem Stamm. Die Endungen sind wie bei
 | ihr | lern**tet** | mach**tet** | -tet |
 | sie/Sie | lern**ten** | mach**ten** | -ten |
 
-> **Merke:** *ich* und *er/sie/es* sind gleich: ich lernte – er lernte.
+> **Tipp:** *ich* und *er/sie/es* sind gleich: ich lernte – er lernte.
 
 > **Tipp:** *wir lernten* (past) vs. *wir lernen* (present): only one letter
 > changes, so read carefully.
@@ -66,7 +66,7 @@ kommt ein **e** dazu. So kann man es besser sprechen:
 | -ieren | studieren | Mein Vater **studierte** Chemie. |
 | -ieren | diskutieren | Wir **diskutierten** lange. |
 
-> **Merke:** Das Präteritum ist **ein** Wort. Es steht auf Position 2. Nur
+> **Tipp:** Das Präteritum ist **ein** Wort. Es steht auf Position 2. Nur
 > das Präfix von trennbaren Verben geht ans Ende. Im Nebensatz steht alles
 > zusammen am Ende: *…, weil die Vorlesung um zwölf **aufhörte**.*
 

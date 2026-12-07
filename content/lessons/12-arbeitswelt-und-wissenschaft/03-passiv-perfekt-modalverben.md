@@ -19,7 +19,7 @@ Im Perfekt-Passiv steht **sein** auf Position 2. Am Ende stehen das
 | Die Bewerber | **sind** | zum Gespräch | eingeladen | **worden**. |
 | Ich | **bin** | nicht | gefragt | **worden**. |
 
-> **Merke:** Im Passiv heißt es **worden**, nicht *geworden*. *Geworden*
+> **Tipp:** Im Passiv heißt es **worden**, nicht *geworden*. *Geworden*
 > gehört zu *werden* = become: *Sie ist Ärztin **geworden**.* – *Sie ist
 > befördert **worden**.*
 

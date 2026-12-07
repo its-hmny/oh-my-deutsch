@@ -21,7 +21,7 @@ Ohne Artikel übernimmt das Adjektiv die Endung von **der, die, das**:
 Vergleich mit dem Artikel: de**r** → gut**er**, de**n** → gut**en**, de**m** →
 gut**em**, da**s** → kalt**es**.
 
-> **Merke:** Kein Artikel → das Adjektiv bekommt die Endung vom Artikel
+> **Tipp:** Kein Artikel → das Adjektiv bekommt die Endung vom Artikel
 > (der → -er, das → -es, dem → -em …).
 
 ### Wann gibt es keinen Artikel?

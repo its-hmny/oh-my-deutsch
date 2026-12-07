@@ -20,7 +20,7 @@ oder **-en**. Nur an **drei Stellen** ist es anders:
 | **Akkusativ** | einen nett**en** Mann | eine nett**e** Frau | ein nett**es** Kind | meine nett**en** Kinder |
 | **Dativ** | einem nett**en** Mann | einer nett**en** Frau | einem nett**en** Kind | meinen nett**en** Kindern |
 
-> **Merke:** *ein* hat keine Endung → das Adjektiv zeigt das Genus:
+> **Tipp:** *ein* hat keine Endung → das Adjektiv zeigt das Genus:
 > ein nett**er** Mann (der), ein nett**es** Kind (das).
 
 ### Warum -er und -es?

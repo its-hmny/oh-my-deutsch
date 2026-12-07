@@ -19,7 +19,7 @@ der Plural ist anders: **denen**.
 | **Akkusativ** | den | die | das | die |
 | **Dativ** | dem | der | dem | **denen** |
 
-> **Merke:** Dativ Plural: Artikel **den** (*den Kindern*), Relativpronomen
+> **Tipp:** Dativ Plural: Artikel **den** (*den Kindern*), Relativpronomen
 > **denen** (*die Kinder, **denen** ich helfe*).
 
 ### Wann Dativ?

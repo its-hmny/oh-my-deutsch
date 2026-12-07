@@ -84,7 +84,7 @@ Typische Sätze im Anschreiben:
 | entlassen | Wegen der Krise hat die Firma 200 Mitarbeiter entlassen. |
 | sich selbstständig machen | Mit 40 hat sie sich selbstständig gemacht. |
 
-> **Merke:** **der Arbeitgeber** gives work (the company), **der
+> **Tipp:** **der Arbeitgeber** gives work (the company), **der
 > Arbeitnehmer** takes it (the employee).
 
 ## Beispiele

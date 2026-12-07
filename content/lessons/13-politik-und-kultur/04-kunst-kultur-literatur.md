@@ -60,7 +60,7 @@ So spricht man über den Inhalt (content) eines Buches oder Films:
 | Die Geschichte **spielt** im 19. Jahrhundert in Berlin. | The story is set in the 19th century in Berlin. |
 | Die Hauptfigur heißt Gregor Samsa. | The main character is called Gregor Samsa. |
 
-> **Merke:** *Es geht um* + Akkusativ, *handeln von* + Dativ: *Es geht um
+> **Tipp:** *Es geht um* + Akkusativ, *handeln von* + Dativ: *Es geht um
 > **die** Liebe. Das Buch handelt von **der** Liebe.*
 
 ### Seine Meinung sagen

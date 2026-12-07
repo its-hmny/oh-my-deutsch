@@ -20,7 +20,7 @@ The same nine prepositions take the **Akkusativ** when they answer **Wohin?**
 | Die Lampe steht **neben dem** Bett. | Ich stelle die Lampe **neben das** Bett. |
 | Das Bild hängt **an der** Wand. | Ich hänge das Bild **an die** Wand. |
 
-> **Merke:** Wo? → Dativ (*dem, der, dem, den*). Wohin? → Akkusativ (*den,
+> **Tipp:** Wo? → Dativ (*dem, der, dem, den*). Wohin? → Akkusativ (*den,
 > die, das, die*).
 
 Only the masculine changes (*der → den*); *die, das, die* stay the same.

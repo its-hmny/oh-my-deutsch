@@ -21,7 +21,7 @@ summary = "Partizip I and Partizip II before a noun: what is happening and what 
 | der **schlafende** Hund | the sleeping dog | der **verkaufte** Wagen | the sold car |
 | die **steigenden** Preise | the rising prices | die **gestiegenen** Preise | the prices that have risen |
 
-> **Merke:** Partizip I = Das Wasser kocht (gerade). Partizip II = Das Ei
+> **Tipp:** Partizip I = Das Wasser kocht (gerade). Partizip II = Das Ei
 > **ist gekocht worden** (passiv) or Die Preise **sind gestiegen** (fertig).
 
 ### Mit Adjektivendungen

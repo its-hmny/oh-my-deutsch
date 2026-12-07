@@ -29,7 +29,7 @@ the present tense and not in the Perfekt.
 | Ich **rufe** den Kunden **an**. | Ich **besuche** den Kunden. |
 | Ich bin auf**ge**standen. | Ich habe **verstanden**. |
 
-> **Merke:** be-, ver-, er-, ent-, emp-, ge-, zer-, miss- bleiben immer am Verb.
+> **Tipp:** be-, ver-, er-, ent-, emp-, ge-, zer-, miss- bleiben immer am Verb.
 > Im Perfekt: **kein ge-**.
 
 ### A prefix changes the meaning

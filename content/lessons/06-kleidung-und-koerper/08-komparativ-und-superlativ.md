@@ -20,7 +20,7 @@ summary = "warm, wärmer, am wärmsten: compare clothes and people with als and 
 
 *Die Jacke ist **billiger**. Der Mantel ist **am billigsten**.*
 
-> **Merke:** Komparativ: Adjektiv + **-er**. Superlativ: **am** + Adjektiv +
+> **Tipp:** Komparativ: Adjektiv + **-er**. Superlativ: **am** + Adjektiv +
 > **-sten**.
 
 ### Umlaut: a, o, u → ä, ö, ü

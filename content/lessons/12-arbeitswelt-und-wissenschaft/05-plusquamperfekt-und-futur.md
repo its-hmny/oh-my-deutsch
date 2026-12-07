@@ -36,7 +36,7 @@ steht der *nachdem*-Satz im Plusquamperfekt:
 | Nachdem ich die Prüfung **bestanden hatte**, | **feierte** ich mit Freunden. |
 | Nachdem sie nach Berlin **gezogen war**, | **suchte** sie eine neue Stelle. |
 
-> **Merke:** Präsens im Hauptsatz → Perfekt im *nachdem*-Satz. Präteritum
+> **Tipp:** Präsens im Hauptsatz → Perfekt im *nachdem*-Satz. Präteritum
 > oder Perfekt im Hauptsatz → **Plusquamperfekt** im *nachdem*-Satz.
 
 ### Futur I: werden + Infinitiv

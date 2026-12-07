@@ -29,7 +29,7 @@ Because the thing is the subject, the verb agrees with the **thing**:
 | Die Hose **passt** ihr. | Die Hosen **passen** ihr. |
 | Das Hemd **steht** dir. | Die Hemden **stehen** dir. |
 
-> **Merke:** Die Person steht im Dativ: *mir, dir, ihm, ihr, uns, euch,
+> **Tipp:** Die Person steht im Dativ: *mir, dir, ihm, ihr, uns, euch,
 > ihnen, Ihnen*.
 
 > **Tipp:** *gefallen* changes its vowel: *es **gefällt***. Most of the time

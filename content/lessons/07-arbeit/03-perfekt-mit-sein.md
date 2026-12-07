@@ -28,7 +28,7 @@ Three groups use *sein*:
 | 2. A change of state | aufwachen, einschlafen, sterben | Ich **bin** um sechs **aufgewacht**. |
 | 3. Three special verbs | sein, bleiben, passieren | Was **ist** **passiert**? |
 
-> **Merke:** Bewegung von A nach B oder eine Veränderung → **sein**.
+> **Tipp:** Bewegung von A nach B oder eine Veränderung → **sein**.
 > Alles andere → **haben**.
 
 > **Tipp:** Sitting, standing, lying, sleeping and working are not movement:

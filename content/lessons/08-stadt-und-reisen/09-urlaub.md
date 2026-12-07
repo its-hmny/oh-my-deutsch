@@ -62,7 +62,7 @@ Use the **Perfekt** for what you did, and **war / hatte** for how it was:
 | Wir hatten leider viel Regen. | Unfortunately we had a lot of rain. |
 | Ich habe mich gut erholt. | I had a good rest. |
 
-> **Merke:** Was hast du gemacht? → Perfekt. Wie war es? → war, hatte.
+> **Tipp:** Was hast du gemacht? → Perfekt. Wie war es? → war, hatte.
 
 ## Beispiele
 

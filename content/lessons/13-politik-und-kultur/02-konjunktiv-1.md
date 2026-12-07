@@ -21,7 +21,7 @@ Zeitungen und offiziellen Texten.
 | Die Frau sagt: „Ich **habe** kein Geld.“ | Die Frau behauptet, sie **habe** kein Geld. |
 | Die Ministerin sagt: „Ich **kann** das schaffen.“ | Die Ministerin sagt, sie **könne** das schaffen. |
 
-> **Merke:** In der indirekten Rede ändern sich die **Pronomen**: *„Ich bin
+> **Tipp:** In der indirekten Rede ändern sich die **Pronomen**: *„Ich bin
 > müde“, sagt Anna.* → *Anna sagt, **sie** sei müde.*
 
 ### Die Formen
@@ -73,7 +73,7 @@ Indikativ. Dann nimmt man den **Konjunktiv II** (*hätte, wäre, würde …*):
 | W-Frage | „Wann **beginnt** die Sitzung?“ | Sie fragt, **wann** die Sitzung **beginne**. |
 | Bitte | „**Warten** Sie bitte!“ | Er sagt, ich **solle** warten. |
 
-> **Merke:** Every past tense (Präteritum, Perfekt, Plusquamperfekt) becomes
+> **Tipp:** Every past tense (Präteritum, Perfekt, Plusquamperfekt) becomes
 > **habe/sei + Partizip II** in reported speech.
 
 ### Mit oder ohne *dass*

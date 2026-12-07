@@ -30,7 +30,7 @@ object (Akkusativ: *what* I show) and **dem Freund** is the indirect object
 *kein* and the possessives work like *ein*: **keinem, meinem, deiner,
 unseren** …
 
-> **Merke:** Dativ Plural: **den** + Nomen + **-n**. *die Kinder → den
+> **Tipp:** Dativ Plural: **den** + Nomen + **-n**. *die Kinder → den
 > Kinder**n***. Nouns whose plural already ends in *-n* or *-s* add nothing:
 > *den Frauen, den Hotels*.
 

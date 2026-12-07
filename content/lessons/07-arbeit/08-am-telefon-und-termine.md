@@ -54,7 +54,7 @@ spell with names, so letters aren't confused on the phone:
 | Können wir den Termin verschieben? | Ja, kein Problem. Wann passt es Ihnen? |
 | Ich muss den Termin leider absagen. | Schade. Dann bis nächste Woche! |
 
-> **Merke:** *Der Termin passt **mir**.* (passen + Dativ) = The appointment
+> **Tipp:** *Der Termin passt **mir**.* (passen + Dativ) = The appointment
 > suits me.
 
 > **Tipp:** *Hätten Sie … Zeit?* is a very polite "would you have time?".

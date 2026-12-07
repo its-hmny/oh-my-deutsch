@@ -82,7 +82,7 @@ in der Ausbildung heißt **der/die Azubi** (Auszubildende).
 | eine Prüfung bestehen | Er hat die Prüfung bestanden. |
 | durchfallen (fällt durch, ist durchgefallen) | Sie ist leider durchgefallen. |
 
-> **Merke:** **lernen** = etwas Neues in den Kopf bringen (Vokabeln, für eine
+> **Tipp:** **lernen** = etwas Neues in den Kopf bringen (Vokabeln, für eine
 > Prüfung). **studieren** = an der Universität ein Fach haben.
 
 > **Tipp:** *Ich studiere Deutsch* means German is your university subject.

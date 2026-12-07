@@ -29,7 +29,7 @@ Kasus. Lern Verb, Präposition und Kasus immer zusammen:
 | träumen **von** | Dat. | Ich träume von einem Haus am Meer. |
 | Angst haben **vor** | Dat. | Sie hat Angst vor der Prüfung. |
 
-> **Merke:** *auf, an, über* sind hier fast immer **Akkusativ**.
+> **Tipp:** *auf, an, über* sind hier fast immer **Akkusativ**.
 > *mit, von, vor* sind **Dativ**.
 
 > **Tipp:** The English preposition often doesn't help: *warten **auf***
@@ -58,7 +58,7 @@ nach einer **Person**, sagt man **Präposition + wen/wem**:
 | Denkst du an den Termin? – Ja, ich denke **daran**. | Denkst du an deinen Vater? – Ja, ich denke **an ihn**. |
 | Sprecht ihr über das Problem? – Ja, wir sprechen **darüber**. | Sprecht ihr über Tom? – Ja, wir sprechen **über ihn**. |
 
-> **Merke:** Beginnt die Präposition mit einem Vokal, kommt ein **-r-**
+> **Tipp:** Beginnt die Präposition mit einem Vokal, kommt ein **-r-**
 > dazwischen: wo**r**auf, da**r**an, da**r**über. Aber: womit, damit, wovon,
 > davon, dafür.
 

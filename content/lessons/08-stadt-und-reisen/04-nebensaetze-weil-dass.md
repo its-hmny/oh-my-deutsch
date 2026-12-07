@@ -20,7 +20,7 @@ conjunction.
 | Ich glaube, | dass der Bus gleich **kommt**. |
 | Wir gehen zu Fuß, | obwohl es weit **ist**. |
 
-> **Merke:** weil, dass, obwohl → das Verb steht am Ende.
+> **Tipp:** weil, dass, obwohl → das Verb steht am Ende.
 
 ### weil – reasons
 

@@ -40,7 +40,7 @@ summary = "Ask for an opinion, give your own, and agree or disagree politely."
 | Für mich **ist** die Familie wichtiger als die Arbeit. | For me, family is more important than work. |
 | Ich bin gegen eine große Hochzeit. | I'm against a big wedding. |
 
-> **Merke:** *Meiner Meinung nach* steht auf Position 1. Dann kommt sofort
+> **Tipp:** *Meiner Meinung nach* steht auf Position 1. Dann kommt sofort
 > das Verb: *Meiner Meinung nach **ist** das falsch.*
 
 ### Zustimmen und widersprechen – agreeing and disagreeing

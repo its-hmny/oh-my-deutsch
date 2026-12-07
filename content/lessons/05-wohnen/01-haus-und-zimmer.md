@@ -37,7 +37,7 @@ article, so they are all *das*:
 | arbeiten + das Zimmer | **das** Arbeitszimmer | study |
 | baden + das Zimmer | **das** Badezimmer | bathroom (short: das Bad) |
 
-> **Merke:** Das letzte Wort bestimmt den Artikel. *die Küche + der Tisch =
+> **Tipp:** Das letzte Wort bestimmt den Artikel. *die Küche + der Tisch =
 > **der** Küchentisch.*
 
 ### Die Wohnung beschreiben – describing the flat

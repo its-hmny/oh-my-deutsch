@@ -45,7 +45,7 @@ oder *würde sein*:
 | ihr | hättet | wärt |
 | sie/Sie | hätten | wären |
 
-> **Merke:** haben → **hätte**, sein → **wäre**, alle anderen Verben → **würde**
+> **Tipp:** haben → **hätte**, sein → **wäre**, alle anderen Verben → **würde**
 > + Infinitiv.
 
 > **Tipp:** A few very common verbs also have their own short form:

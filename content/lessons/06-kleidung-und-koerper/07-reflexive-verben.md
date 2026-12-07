@@ -32,7 +32,7 @@ but German needs it.
 | ihr | **euch** | Ihr zieht **euch** an. |
 | sie / Sie | **sich** | Sie ziehen **sich** an. |
 
-> **Merke:** Wie der Akkusativ (*mich, dich, uns, euch*) – nur *er, sie, es*
+> **Tipp:** Wie der Akkusativ (*mich, dich, uns, euch*) – nur *er, sie, es*
 > und *sie, Sie* haben **sich**.
 
 ### Common reflexive verbs

@@ -38,7 +38,7 @@ Person.
 | die Opposition | Die Opposition kritisiert die Regierung. |
 | der Wahlkampf | Im Wahlkampf versprechen alle Parteien niedrigere Steuern. |
 
-> **Merke:** **die Steuer** (-n) = tax: *Wir zahlen Steuern.* **das Steuer**
+> **Tipp:** **die Steuer** (-n) = tax: *Wir zahlen Steuern.* **das Steuer**
 > (-) = steering wheel: *Er sitzt am Steuer.*
 
 ### Nachrichten verstehen

@@ -71,7 +71,7 @@ For now, two patterns are enough:
 | die … **-e** Straße | Nehmen Sie **die erste** Straße rechts. |
 | im … **-en** Stock | Die Wohnung ist **im dritten** Stock. |
 
-> **Merke:** die zweite Straße – im zweiten Stock.
+> **Tipp:** die zweite Straße – im zweiten Stock.
 
 > **Tipp:** In Germany *der erste Stock* is one floor above the
 > *Erdgeschoss* (ground floor). In writing, a dot makes a number an

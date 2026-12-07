@@ -25,7 +25,7 @@ These nine prepositions say where something is. When they answer **Wo?**
 | neben | next to | Der Sessel steht **neben dem** Sofa. |
 | zwischen | between | Der Tisch steht **zwischen dem** Sofa **und dem** Sessel. |
 
-> **Merke:** Wo? → Dativ. *Wo ist der Schlüssel? – **Auf dem** Tisch.*
+> **Tipp:** Wo? → Dativ. *Wo ist der Schlüssel? – **Auf dem** Tisch.*
 
 ### Short forms
 

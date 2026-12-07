@@ -43,7 +43,7 @@ There are two easy ways to say what hurts:
 | Ich habe Rückenschmerzen. | Mir tut der Rücken weh. |
 | – | Mir **tun** die Füße weh. |
 
-> **Merke:** *wehtun* ist wie *gefallen*: Der Körperteil ist das Subjekt, die
+> **Tipp:** *wehtun* ist wie *gefallen*: Der Körperteil ist das Subjekt, die
 > Person steht im Dativ. *Mir tut der Kopf weh. Ihm tun die Beine weh.*
 
 > **Tipp:** *wehtun* is separable: *Der Arm **tut** weh.* With one body

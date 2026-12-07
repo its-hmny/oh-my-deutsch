@@ -42,7 +42,7 @@ A direct question becomes a Nebensatz after phrases like *Weißt du, …?*,
 | **Muss** ich umsteigen? | Können Sie mir sagen, ob ich umsteigen **muss**? |
 | **Ist** das Museum offen? | Ich weiß nicht, ob das Museum offen **ist**. |
 
-> **Merke:** W-Frage → W-Wort + Verb am Ende. Ja/Nein-Frage → **ob** + Verb am Ende.
+> **Tipp:** W-Frage → W-Wort + Verb am Ende. Ja/Nein-Frage → **ob** + Verb am Ende.
 
 > **Tipp:** Indirect questions sound more polite. To a stranger, *Können Sie
 > mir sagen, wo der Bahnhof ist?* is friendlier than *Wo ist der Bahnhof?*

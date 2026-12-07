@@ -69,7 +69,7 @@ schon. Hier sind noch mehr Wörter:
 | die Nachrichten (Pl.) | Ich sehe jeden Abend die Nachrichten. |
 | die Werbung | Im Fernsehen gibt es zu viel Werbung. |
 
-> **Merke:** **die Nachricht** = eine Message (*Ich schicke dir eine
+> **Tipp:** **die Nachricht** = eine Message (*Ich schicke dir eine
 > Nachricht.*). **die Nachrichten** = die News (*Hast du die Nachrichten
 > gehört?*).
 

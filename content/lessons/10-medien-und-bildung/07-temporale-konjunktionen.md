@@ -29,7 +29,7 @@ Beide heißen auf Englisch *when*. Der Unterschied ist die **Zeit**:
 | Vergangenheit | **oft**, immer wieder | **wenn** | (Immer) wenn wir Mathe hatten, war ich müde. |
 | Gegenwart / Zukunft | einmal oder oft | **wenn** | Wenn ich Zeit habe, lese ich. |
 
-> **Merke:** Einmal in der Vergangenheit → **als**. Sonst → **wenn**.
+> **Tipp:** Einmal in der Vergangenheit → **als**. Sonst → **wenn**.
 
 *als* passt auch für eine **Zeit** im Leben: *Als ich Kind war …*, *Als ich in
 Wien studierte …* Das war nur **eine** Kindheit, **ein** Studium.

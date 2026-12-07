@@ -21,7 +21,7 @@ piece, say **das Möbelstück**.
 | die Küche | der Tisch, die Stühle, der Kühlschrank, der Herd, die Spülmaschine |
 | das Bad | die Dusche, die Badewanne, das Waschbecken, die Waschmaschine |
 
-> **Merke:** Möbel sind immer Plural: *Die Möbel **sind** neu.*
+> **Tipp:** Möbel sind immer Plural: *Die Möbel **sind** neu.*
 
 ### Was gibt es? Was fehlt? – what there is, what's missing
 

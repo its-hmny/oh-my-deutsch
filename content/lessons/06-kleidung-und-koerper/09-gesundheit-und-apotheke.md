@@ -62,7 +62,7 @@ For some medicines you need a **Rezept** from the doctor; others are
 | nach dem Essen | after meals |
 | eine Tablette / zehn Tropfen | one tablet / ten drops |
 
-> **Merke:** *vor dem Essen* und *nach dem Essen* – lern sie als
+> **Tipp:** *vor dem Essen* und *nach dem Essen* – lern sie als
 > Ausdrücke (learn them as phrases).
 
 ## Beispiele

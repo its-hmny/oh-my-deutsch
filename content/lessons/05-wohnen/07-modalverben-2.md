@@ -30,7 +30,7 @@ end. Separable verbs stay together at the end: *Ich muss früh **aufstehen**.*
 | ihr | müsst | dürft | sollt |
 | sie/Sie | müssen | dürfen | sollen |
 
-> **Merke:** Wie bei *können*: **ich** = **er/sie/es**, ohne *-t*. *Er muss,
+> **Tipp:** Wie bei *können*: **ich** = **er/sie/es**, ohne *-t*. *Er muss,
 > er darf, er soll.*
 
 ### *man* – rules for everyone

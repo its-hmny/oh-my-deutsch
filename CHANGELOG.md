@@ -23,6 +23,7 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 ### Changed
 
 - Shortcuts use Ctrl instead of ⌘ on Windows and Linux.
+- Lessons: the Merke boxes are now Tipp boxes, the one kind of note.
 
 ### Fixed
 

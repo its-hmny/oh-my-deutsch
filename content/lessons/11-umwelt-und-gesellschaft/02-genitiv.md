@@ -27,7 +27,7 @@ Der Genitiv zeigt, zu wem oder zu was etwas gehört. Die Frage ist
 | ein/eine | **eines** Mann**es** | **einer** Frau | **eines** Kind**es** | – |
 | mein/kein | **meines** Mann**es** | **meiner** Frau | **meines** Kind**es** | **meiner** Kinder |
 
-> **Merke:** Maskulin und neutral: **des** + Nomen + **-s / -es**.
+> **Tipp:** Maskulin und neutral: **des** + Nomen + **-s / -es**.
 > Feminin und Plural: **der**, und das Nomen bleibt gleich.
 
 > **Tipp:** Don't mix up the Genitiv *der* with the Nominativ *der*: *der

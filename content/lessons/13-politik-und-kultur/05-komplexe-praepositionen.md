@@ -27,7 +27,7 @@ Berichten und Geschäftsbriefen findet man viele weitere Präpositionen mit
 | **außerhalb** | outside | **Außerhalb der Öffnungszeiten** ist das Büro geschlossen. |
 | **mithilfe** | with the help of | **Mithilfe einer neuen Methode** wurde das Virus entdeckt. |
 
-> **Merke:** *aufgrund* is a formal *wegen*: *Aufgrund des Streiks …* = *Wegen
+> **Tipp:** *aufgrund* is a formal *wegen*: *Aufgrund des Streiks …* = *Wegen
 > des Streiks …*. *zwecks* is mostly used without an article: *zwecks
 > Kontrolle* (for inspection).
 

@@ -33,7 +33,7 @@ A possessive takes the same ending as *ein / eine / kein* would:
 | Nominativ | ein / **mein** Tisch | eine / **meine** Küche | ein / **mein** Bad | keine / **meine** Möbel |
 | Akkusativ | einen / **meinen** Tisch | eine / **meine** Küche | ein / **mein** Bad | keine / **meine** Möbel |
 
-> **Merke:** mein, dein, sein … = ein. *Ich suche **einen** Schlüssel. → Ich
+> **Tipp:** mein, dein, sein … = ein. *Ich suche **einen** Schlüssel. → Ich
 > suche **meinen** Schlüssel.*
 
 ### *euer* loses an *e*

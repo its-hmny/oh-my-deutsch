@@ -25,7 +25,7 @@ parts, like a separable verb: **haben** in position 2 and the **Partizip**
 *Ich habe gearbeitet* means "I worked" **and** "I have worked". German
 doesn't make that difference in speech.
 
-> **Merke:** *haben* auf Position 2, das Partizip am Ende.
+> **Tipp:** *haben* auf Position 2, das Partizip am Ende.
 
 ### Regular verbs: ge- + stem + -t
 

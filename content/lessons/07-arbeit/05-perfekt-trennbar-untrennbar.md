@@ -30,7 +30,7 @@ The second part behaves like the simple verb: *kaufen → gekauft*, so
 *einkaufen → eingekauft*; *kommen → ist gekommen*, so *mitkommen → ist
 mitgekommen*.
 
-> **Merke:** Trennbar: **auf-ge-standen**, **an-ge-rufen**, **ein-ge-kauft**.
+> **Tipp:** Trennbar: **auf-ge-standen**, **an-ge-rufen**, **ein-ge-kauft**.
 
 ### Inseparable verbs: no ge-
 

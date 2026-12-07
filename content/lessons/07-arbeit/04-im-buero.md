@@ -47,7 +47,7 @@ summary = "People, things and routines at work: colleagues, meetings, the printe
 > *Schönen Feierabend!* is a friendly "have a nice evening" to a colleague
 > leaving work.
 
-> **Merke:** Viele Wörter im Büro kommen aus dem Englischen: *die E-Mail,
+> **Tipp:** Viele Wörter im Büro kommen aus dem Englischen: *die E-Mail,
 > das Meeting, der Computer, der Laptop*.
 
 ## Beispiele

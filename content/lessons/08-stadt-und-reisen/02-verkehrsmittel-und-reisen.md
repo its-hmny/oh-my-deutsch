@@ -33,7 +33,7 @@ To say *how* you travel, use **mit** + Dativ:
 Without a vehicle you go **zu Fuß** (on foot): *Ich gehe zu Fuß.* With a
 plane you **fly**: *Wir fliegen nach Rom.*
 
-> **Merke:** fahren = mit Bus, Zug, Auto … · fliegen = mit dem Flugzeug ·
+> **Tipp:** fahren = mit Bus, Zug, Auto … · fliegen = mit dem Flugzeug ·
 > gehen = zu Fuß
 
 ### Unterwegs – on the way

@@ -54,7 +54,7 @@ Ads are short and full of abbreviations:
 | Ich nehme die Wohnung. | I'll take the flat. |
 | Ich überlege es mir noch. | I'll think about it. |
 
-> **Merke:** *gefallen* + Dativ: *Die Wohnung gefällt **mir**.* = I like the
+> **Tipp:** *gefallen* + Dativ: *Die Wohnung gefällt **mir**.* = I like the
 > flat. Learn it as a phrase here; Unit 06 explains verbs like it.
 
 ### Die WG

@@ -57,7 +57,7 @@ formale Briefe und Nachrichten:
 | in Frage (oder infrage) **kommen** | möglich sein | Ein Umzug kommt für mich nicht in Frage. |
 | Bescheid **geben** / **sagen** | informieren | Gib mir bitte Bescheid, wenn du ankommst. |
 
-> **Merke:** Das Verb wird konjugiert, das Nomen steht **am Satzende** (vor
+> **Tipp:** Das Verb wird konjugiert, das Nomen steht **am Satzende** (vor
 > Partizip oder Infinitiv), wie ein trennbares Präfix: *Ich **stelle** Ihnen das Material morgen **zur Verfügung**.* Im
 > Perfekt: *Er **hat** einen Fehler **begangen**.*
 

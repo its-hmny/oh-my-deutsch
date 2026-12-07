@@ -23,7 +23,7 @@ der **Vokal**, und es gibt **kein -te**. Bei *ich* und *er/sie/es* gibt es
 | ihr | ging**t** | kam**t** | las**t** |
 | sie/Sie | ging**en** | kam**en** | las**en** |
 
-> **Merke:** ich ging – er ging. Wie bei *war*: *ich* und *er* haben keine
+> **Tipp:** ich ging – er ging. Wie bei *war*: *ich* und *er* haben keine
 > Endung.
 
 > **Tipp:** After **-s**, **-ß** or **-z** the *du* form gets an extra *e*:
@@ -93,7 +93,7 @@ Unterschied ist: **Sprechen** oder **Schreiben**?
 | Buch, Zeitung, Biografie, Märchen | **Präteritum** | Gestern ging er ins Kino. |
 | sein, haben, Modalverben (überall) | **Präteritum** | Ich war müde und musste schlafen. |
 
-> **Merke:** Im Gespräch: Perfekt. Im Text: Präteritum. Aber *war*, *hatte*,
+> **Tipp:** Im Gespräch: Perfekt. Im Text: Präteritum. Aber *war*, *hatte*,
 > *konnte* … sagt man auch im Gespräch.
 
 > **Tipp:** In speech you'll also often hear *ich wusste*, *ich dachte* and

@@ -34,7 +34,7 @@ Das Verb **werden** ist konjugiert, das **Partizip II** steht am Ende:
 | ihr | werdet | abgeholt |
 | sie/Sie | werden | informiert |
 
-> **Merke:** Das Akkusativ-Objekt im Aktiv wird im Passiv das **Subjekt**
+> **Tipp:** Das Akkusativ-Objekt im Aktiv wird im Passiv das **Subjekt**
 > (Nominativ): *Man baut **den** Bahnhof.* → ***Der** Bahnhof wird gebaut.*
 
 > **Tipp:** *werden* now has three jobs: *Ich **werde** Ärztin.* (become),

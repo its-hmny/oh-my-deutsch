@@ -29,7 +29,7 @@ Der Relativsatz ist ein **Nebensatz**: Es gibt ein Komma, und das Verb steht
 | **Nominativ** | der | die | das | die |
 | **Akkusativ** | **den** | die | das | die |
 
-> **Merke:** Die Relativpronomen sind wie die Artikel. Im Akkusativ ändert
+> **Tipp:** Die Relativpronomen sind wie die Artikel. Im Akkusativ ändert
 > sich nur maskulin: **der → den**.
 
 ### Zwei Fragen: Genus? Kasus?

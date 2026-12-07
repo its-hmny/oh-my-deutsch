@@ -24,7 +24,7 @@ Man nimmt das **Präteritum** und macht einen **Umlaut**. Bei *sollen* und
 Die Endungen sind wie im Präteritum: *ich könnte, du könntest, er könnte, wir
 könnten, ihr könntet, sie könnten*.
 
-> **Merke:** Bei Modalverben benutzt man kein *würde*: *Ich **könnte**
+> **Tipp:** Bei Modalverben benutzt man kein *würde*: *Ich **könnte**
 > helfen*, nicht ~~*ich würde helfen können*~~.
 
 > **Tipp:** Only the umlaut shows the difference: *Ich **konnte** nicht
@@ -65,7 +65,7 @@ Mit dem Konjunktiv II klingt eine Bitte viel höflicher:
 | **Ich wünschte**, … (Verb auf Position 2) | Ich wünschte, ich **könnte** besser kochen. | I wish I could cook better. |
 | | Ich wünschte, es **gäbe** hier einen Bus. | I wish there were a bus here. |
 
-> **Merke:** Nach *Ich wünschte,* kommt ein normaler Hauptsatz, aber das Verb
+> **Tipp:** Nach *Ich wünschte,* kommt ein normaler Hauptsatz, aber das Verb
 > steht im Konjunktiv II.
 
 ## Beispiele

@@ -32,7 +32,7 @@ The ordinal has two forms, just like *die zweite Straße – im zweiten Stock*:
 | *am* + date (when something happens) | **-en** | Ich komme **am dritten** Mai. |
 | *vom … bis zum* (from … to) | **-en** | **vom ersten bis zum fünften** Juni |
 
-> **Merke:** Heute ist der 3. Mai. – Ich komme am 3. Mai.
+> **Tipp:** Heute ist der 3. Mai. – Ich komme am 3. Mai.
 
 Remember the irregular ordinals: **erste, dritte, siebte**. From 20, add
 **-ste**: *der zwanzigste, der einundzwanzigste, der dreißigste, der

@@ -24,7 +24,7 @@ Dativ. Nur der Nominativ Singular hat keine Endung:
 | Ich frage **den Freund**. | Ich frage **den Kollegen**. |
 | Ich helfe **dem Mann**. | Ich helfe **dem Nachbarn**. |
 
-> **Merke:** Schwaches Nomen: Nominativ ohne Endung, sonst immer **-(e)n**.
+> **Tipp:** Schwaches Nomen: Nominativ ohne Endung, sonst immer **-(e)n**.
 
 You already met some of them in Tipps: *Kann ich **Herrn** Klein sprechen?
 Ich helfe **dem Kunden**.*

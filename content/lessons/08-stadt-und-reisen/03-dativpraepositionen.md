@@ -24,7 +24,7 @@ These prepositions **always** take the Dativ, whatever the question:
 | außer | except | Alle **außer mir** fahren mit dem Bus. |
 | gegenüber | opposite | Die Post ist **gegenüber dem** Bahnhof. |
 
-> **Merke:** aus, bei, mit, nach, seit, von, zu – immer mit dem Dativ!
+> **Tipp:** aus, bei, mit, nach, seit, von, zu – immer mit dem Dativ!
 
 > **Tipp:** In speech people often say *gegenüber **vom** Bahnhof*. With a
 > pronoun, *gegenüber* comes after it: *Er sitzt **mir gegenüber**.*

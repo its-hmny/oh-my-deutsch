@@ -38,7 +38,7 @@ kauf keine **Plastiktüte**.
 | Strom aus **erneuerbaren Energien** (Sonne, Wind) | Strom aus Kohle |
 | Essen aufessen | Essen **wegwerfen** |
 
-> **Merke:** sparen ↔ verschwenden. *Wir sparen Strom.* – *Er verschwendet
+> **Tipp:** sparen ↔ verschwenden. *Wir sparen Strom.* – *Er verschwendet
 > Wasser.*
 
 ### Das Klima – the climate

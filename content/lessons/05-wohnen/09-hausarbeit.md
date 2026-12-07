@@ -44,7 +44,7 @@ summary = "Cleaning, washing, tidying: who does which chore, and how often."
 | selten | rarely |
 | nie | never |
 
-> **Merke:** *jeden Tag* (der Tag), *jede Woche* (die Woche), *jedes Jahr*
+> **Tipp:** *jeden Tag* (der Tag), *jede Woche* (die Woche), *jedes Jahr*
 > (das Jahr): Akkusativ, like *den, die, das*.
 
 ### Der Putzplan – the cleaning rota

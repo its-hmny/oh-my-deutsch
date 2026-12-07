@@ -59,7 +59,7 @@ You pay per **Nacht** or per **Übernachtung**.
 | Das Zimmer ist sehr laut. | Kann ich bitte das Zimmer wechseln? |
 | Es gibt keine Handtücher. | Können Sie mir bitte Handtücher bringen? |
 
-> **Merke:** Etwas funktioniert nicht. = Etwas geht nicht.
+> **Tipp:** Etwas funktioniert nicht. = Etwas geht nicht.
 
 ## Beispiele
 

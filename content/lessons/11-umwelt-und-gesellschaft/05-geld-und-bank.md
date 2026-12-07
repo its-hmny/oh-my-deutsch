@@ -38,7 +38,7 @@ summary = "Cash and cards, opening an account, withdrawing and transferring mone
 | die Zinsen | interest |
 | das Online-Banking | online banking |
 
-> **Merke:** *abheben* und *einzahlen* sind trennbar: *Ich **hebe** 50 Euro
+> **Tipp:** *abheben* und *einzahlen* sind trennbar: *Ich **hebe** 50 Euro
 > **ab**.* *überweisen* ist untrennbar: *Ich **überweise** die Miete.*
 
 ### Geld im Alltag – money in everyday life

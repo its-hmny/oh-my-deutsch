@@ -66,7 +66,7 @@ Viele Adjektive haben ein Gegenteil mit **un-**:
 | offen | schüchtern | outgoing – shy |
 | großzügig | geizig | generous – stingy |
 
-> **Merke:** un- + Adjektiv = das Gegenteil. Aber nicht immer: *fleißig* ↔
+> **Tipp:** un- + Adjektiv = das Gegenteil. Aber nicht immer: *fleißig* ↔
 > *faul*, *lustig* ↔ *ernst*.
 
 ## Beispiele

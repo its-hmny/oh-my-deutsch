@@ -31,7 +31,7 @@ short **Präteritum**:
 | ihr | wart | hattet |
 | sie/Sie | waren | hatten |
 
-> **Merke:** ich war – er war. ich hatte – er hatte. *ich* und *er* sind gleich!
+> **Tipp:** ich war – er war. ich hatte – er hatte. *ich* und *er* sind gleich!
 
 ### Die Modalverben
 

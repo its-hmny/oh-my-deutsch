@@ -69,7 +69,7 @@ oder im Mittelfeld (in the middle of the sentence). Auf Position 1 kommt direkt 
 - *Die Wohnung ist hell. **Darüber hinaus** liegt sie zentral.*
 - *Die Wohnung ist zentral. Sie ist **allerdings** sehr teuer.*
 
-> **Merke:** *jedoch* and *allerdings* in position 1 are followed by the verb:
+> **Tipp:** *jedoch* and *allerdings* in position 1 are followed by the verb:
 > ***Jedoch ist** sie sehr teuer.* *aber* stands outside the sentence, like
 > *und*, so the subject can follow: ***Aber sie** ist sehr teuer.*
 

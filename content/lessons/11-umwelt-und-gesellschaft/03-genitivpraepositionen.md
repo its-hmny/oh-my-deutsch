@@ -32,7 +32,7 @@ der Präposition kommt nur ein **Nomen**, kein Satz:
 | **Weil** das Wetter schlecht **ist**, bleiben wir zu Hause. | **Wegen des schlechten Wetters** bleiben wir zu Hause. |
 | **Obwohl** es **regnet**, gehen wir spazieren (go for a walk). | **Trotz des Regens** gehen wir spazieren. |
 
-> **Merke:** wegen + Nomen = weil + Satz. trotz + Nomen = obwohl + Satz.
+> **Tipp:** wegen + Nomen = weil + Satz. trotz + Nomen = obwohl + Satz.
 
 ### Am Satzanfang: dann kommt das Verb
 

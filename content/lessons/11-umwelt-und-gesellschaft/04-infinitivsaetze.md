@@ -27,7 +27,7 @@ Der Infinitivsatz hat **kein Subjekt**. Ein Komma trennt ihn vom Hauptsatz.
 Typische Verben: *versuchen, vergessen, anfangen, aufhören, hoffen,
 vorhaben, versprechen*.
 
-> **Merke:** **zu** steht direkt vor dem Infinitiv, ganz am Ende.
+> **Tipp:** **zu** steht direkt vor dem Infinitiv, ganz am Ende.
 
 ### Trennbare Verben: zu in der Mitte
 

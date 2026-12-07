@@ -31,7 +31,7 @@ Some forms also get an **umlaut**:
 And a few jobs ending in **-mann** change to **-frau**: *der Kaufmann – die
 Kauffrau* (businessman / businesswoman), plural *Kaufleute*.
 
-> **Merke:** Frau = Mann + **-in**. Viele Frauen = Mann + **-innen**.
+> **Tipp:** Frau = Mann + **-in**. Viele Frauen = Mann + **-innen**.
 
 ### Was sind Sie von Beruf? – What do you do?
 

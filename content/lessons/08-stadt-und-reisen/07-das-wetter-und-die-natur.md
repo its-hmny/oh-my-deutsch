@@ -43,7 +43,7 @@ windig, der Nebel → neblig*.
 > **Tipp:** *Grad* stays the same in the plural: *ein Grad, zwanzig Grad*.
 > Germany measures in Celsius.
 
-> **Merke:** Heute ist es wärmer als gestern. – Komparativ works for the
+> **Tipp:** Heute ist es wärmer als gestern. – Komparativ works for the
 > weather too.
 
 ### Die Natur – the landscape

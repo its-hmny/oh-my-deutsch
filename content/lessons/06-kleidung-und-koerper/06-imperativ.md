@@ -24,7 +24,7 @@ The Imperativ has a form for each way of saying "you":
 | ihr | the normal ihr-form, no *ihr*: *ihr kommt → **Kommt**!* |
 | Sie | verb first, then *Sie*: ***Kommen Sie**!* |
 
-> **Merke:** Das Verb steht am Anfang. Im Imperativ sagt man nicht *du* und
+> **Tipp:** Das Verb steht am Anfang. Im Imperativ sagt man nicht *du* und
 > nicht *ihr*.
 
 ### The du-form: watch the vowel

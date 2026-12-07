@@ -213,7 +213,7 @@ fn lessons_follow_the_layout() {
 }
 
 /// The `> **Label:**` boxes lessons may use.
-const CALLOUTS: [&str; 2] = ["Tipp", "Merke"];
+const CALLOUTS: [&str; 1] = ["Tipp"];
 
 #[test]
 fn cross_references_point_to_lessons() {

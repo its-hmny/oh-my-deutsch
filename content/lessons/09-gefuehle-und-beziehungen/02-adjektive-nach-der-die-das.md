@@ -31,7 +31,7 @@ oder **-en**.
 | **Akkusativ** | den nett**en** Mann | die nett**e** Frau | das nett**e** Kind | die nett**en** Leute |
 | **Dativ** | dem nett**en** Mann | der nett**en** Frau | dem nett**en** Kind | den nett**en** Leuten |
 
-> **Merke:** **-e** nur an fünf Stellen: Nominativ Singular (der, die, das)
+> **Tipp:** **-e** nur an fünf Stellen: Nominativ Singular (der, die, das)
 > und Akkusativ feminin und neutral (die, das). Sonst immer **-en**.
 
 > **Tipp:** A quick check: if the article is **der, die** or **das** *and* it

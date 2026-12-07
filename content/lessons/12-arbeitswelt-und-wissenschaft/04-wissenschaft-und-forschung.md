@@ -51,7 +51,7 @@ So berichtet man über Ergebnisse:
 | 30 **Prozent** der Befragten sind dafür. | 30 percent of those asked are in favour. |
 | **Die Mehrheit** / **Die Hälfte** der Teilnehmer … | The majority / Half of the participants … |
 
-> **Merke:** *laut* (according to) takes the Dativ, in formal texts also the
+> **Tipp:** *laut* (according to) takes the Dativ, in formal texts also the
 > Genitiv: *laut einer Studie*, *laut dem Bericht*. Don't mix it up with the
 > adjective *laut* (loud).
 

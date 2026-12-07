@@ -30,7 +30,7 @@ the verb in position 2.
 | Ich mache Überstunden, | **denn** | wir | haben | viel Arbeit. |
 | Er ist nicht Lehrer, | **sondern** | er | ist | Anwalt. |
 
-> **Merke:** und, aber, oder, denn, sondern: **Position 0**. Das Verb bleibt
+> **Tipp:** und, aber, oder, denn, sondern: **Position 0**. Das Verb bleibt
 > auf Position 2.
 
 > **Tipp:** Remember them as **ADUSO**: **a**ber, **d**enn, **u**nd,

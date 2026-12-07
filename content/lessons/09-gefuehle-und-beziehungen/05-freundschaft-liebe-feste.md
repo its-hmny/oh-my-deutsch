@@ -64,7 +64,7 @@ Viele dieser Verben sind **reflexiv**. Im Plural bedeutet *sich* oft
 Zu einem Fest **lädt** man Gäste **ein**. Die Gäste **bringen** Geschenke
 **mit** und **gratulieren** (+ Dativ): *Wir gratulieren dir!*
 
-> **Merke:** *Weihnachten, Ostern* und *Silvester* sagt man meistens ohne
+> **Tipp:** *Weihnachten, Ostern* und *Silvester* sagt man meistens ohne
 > Artikel: *an Weihnachten / zu Weihnachten, an Silvester*.
 
 ## Beispiele

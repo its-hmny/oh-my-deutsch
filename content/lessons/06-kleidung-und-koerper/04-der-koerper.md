@@ -47,7 +47,7 @@ Many body parts come in pairs or more, so you often need the plural:
 | der Finger | die Finger | same |
 | das Knie | die Knie | same |
 
-> **Merke:** Wir haben zwei Augen, zwei Ohren, zwei Hände und zehn Finger.
+> **Tipp:** Wir haben zwei Augen, zwei Ohren, zwei Hände und zehn Finger.
 
 ### Kleidung und Körper – clothes and body
 
