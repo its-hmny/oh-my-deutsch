@@ -5,7 +5,7 @@
 #   key           identifier, stored with each conversation. Unique across
 #                 topics.toml and scenarios.toml. Never rename.
 #   title         card title, in German.
-#   level         lowest CEFR level the scenario suits: A1, A2, B1 or B2.
+#   level         lowest CEFR level the scenario suits: A1, A2, B1, B2 or C1.
 #   lesson        optional lesson id ("<unit dir>/<file stem>") it practises.
 #   setting       where and when, given to the Partner.
 #   partner_role  who the Partner plays, including du or Sie.

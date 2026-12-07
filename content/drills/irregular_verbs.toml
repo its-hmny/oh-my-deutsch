@@ -3,7 +3,7 @@
 # praeteritum: er/sie/es form.  partizip2: without auxiliary.
 # auxiliary: haben | sein | both   (both = depends on usage, e.g. fahren, ziehen)
 # present_3sg: er/sie/es present form (shows any stem change).
-# level: A1 | A2 | B1 | B2
+# level: A1 | A2 | B1 | B2 | C1
 # ablaut: required for strong verbs; the stem vowels of infinitive–Präteritum–Partizip II (e.g. "ei–ie–ie")
 verbs = [
   { infinitive = "abbiegen", en = "to turn (off)", kind = "strong", ablaut = "ie–o–o", praeteritum = "bog ab", partizip2 = "abgebogen", auxiliary = "sein", present_3sg = "biegt ab", level = "A2" },
@@ -12,6 +12,7 @@ verbs = [
   { infinitive = "abheben", en = "to withdraw (money); to take off (plane)", kind = "strong", ablaut = "e–o–o", praeteritum = "hob ab", partizip2 = "abgehoben", auxiliary = "both", present_3sg = "hebt ab", level = "B1", note = "Geld abheben: hat abgehoben. Das Flugzeug ist abgehoben." },
   { infinitive = "abnehmen", en = "to lose weight; to take off", kind = "strong", ablaut = "e–a–o", praeteritum = "nahm ab", partizip2 = "abgenommen", auxiliary = "haben", present_3sg = "nimmt ab", level = "A2" },
   { infinitive = "abschließen", en = "to lock; to complete", kind = "strong", ablaut = "ie–o–o", praeteritum = "schloss ab", partizip2 = "abgeschlossen", auxiliary = "haben", present_3sg = "schließt ab", level = "B2" },
+  { infinitive = "abwägen", en = "to weigh up", kind = "strong", ablaut = "ä–o–o", praeteritum = "wog ab", partizip2 = "abgewogen", auxiliary = "haben", present_3sg = "wägt ab", level = "C1", alt_praeteritum = ["wägte ab"], alt_partizip2 = ["abgewägt"], note = "The weak forms are also accepted, but abgewogen is standard." },
   { infinitive = "abwaschen", en = "to wash up, to do the dishes", kind = "strong", ablaut = "a–u–a", praeteritum = "wusch ab", partizip2 = "abgewaschen", auxiliary = "haben", present_3sg = "wäscht ab", level = "A2" },
   { infinitive = "anbieten", en = "to offer", kind = "strong", ablaut = "ie–o–o", praeteritum = "bot an", partizip2 = "angeboten", auxiliary = "haben", present_3sg = "bietet an", level = "B2" },
   { infinitive = "anfangen", en = "to begin, to start", kind = "strong", ablaut = "a–i–a", praeteritum = "fing an", partizip2 = "angefangen", auxiliary = "haben", present_3sg = "fängt an", level = "A1" },
@@ -45,6 +46,7 @@ verbs = [
   { infinitive = "beschließen", en = "to decide, to pass (a law)", kind = "strong", ablaut = "ie–o–o", praeteritum = "beschloss", partizip2 = "beschlossen", auxiliary = "haben", present_3sg = "beschließt", level = "B2" },
   { infinitive = "beschreiben", en = "to describe", kind = "strong", ablaut = "ei–ie–ie", praeteritum = "beschrieb", partizip2 = "beschrieben", auxiliary = "haben", present_3sg = "beschreibt", level = "A2" },
   { infinitive = "bestehen", en = "to pass (an exam); to consist of", kind = "strong", ablaut = "e–a–a", praeteritum = "bestand", partizip2 = "bestanden", auxiliary = "haben", present_3sg = "besteht", level = "B1" },
+  { infinitive = "bestreiten", en = "to deny, to dispute", kind = "strong", ablaut = "ei–i–i", praeteritum = "bestritt", partizip2 = "bestritten", auxiliary = "haben", present_3sg = "bestreitet", level = "C1" },
   { infinitive = "betragen", en = "to amount to", kind = "strong", ablaut = "a–u–a", praeteritum = "betrug", partizip2 = "betragen", auxiliary = "haben", present_3sg = "beträgt", level = "B2" },
   { infinitive = "betreffen", en = "to concern, to affect", kind = "strong", ablaut = "e–a–o", praeteritum = "betraf", partizip2 = "betroffen", auxiliary = "haben", present_3sg = "betrifft", level = "B1" },
   { infinitive = "betrügen", en = "to cheat, to deceive", kind = "strong", ablaut = "ü–o–o", praeteritum = "betrog", partizip2 = "betrogen", auxiliary = "haben", present_3sg = "betrügt", level = "B1" },
@@ -71,6 +73,7 @@ verbs = [
   { infinitive = "einladen", en = "to invite", kind = "strong", ablaut = "a–u–a", praeteritum = "lud ein", partizip2 = "eingeladen", auxiliary = "haben", present_3sg = "lädt ein", level = "A1" },
   { infinitive = "einschlafen", en = "to fall asleep", kind = "strong", ablaut = "a–ie–a", praeteritum = "schlief ein", partizip2 = "eingeschlafen", auxiliary = "sein", present_3sg = "schläft ein", level = "A2" },
   { infinitive = "einsteigen", en = "to get on/in (a vehicle)", kind = "strong", ablaut = "ei–ie–ie", praeteritum = "stieg ein", partizip2 = "eingestiegen", auxiliary = "sein", present_3sg = "steigt ein", level = "A2" },
+  { infinitive = "einwenden", en = "to object", kind = "mixed", praeteritum = "wandte ein", partizip2 = "eingewandt", auxiliary = "haben", present_3sg = "wendet ein", level = "C1", alt_praeteritum = ["wendete ein"], alt_partizip2 = ["eingewendet"] },
   { infinitive = "empfangen", en = "to receive, to welcome", kind = "strong", ablaut = "a–i–a", praeteritum = "empfing", partizip2 = "empfangen", auxiliary = "haben", present_3sg = "empfängt", level = "B1" },
   { infinitive = "empfehlen", en = "to recommend", kind = "strong", ablaut = "e–a–o", praeteritum = "empfahl", partizip2 = "empfohlen", auxiliary = "haben", present_3sg = "empfiehlt", level = "A2" },
   { infinitive = "enthalten", en = "to contain", kind = "strong", ablaut = "a–ie–a", praeteritum = "enthielt", partizip2 = "enthalten", auxiliary = "haben", present_3sg = "enthält", level = "B1" },
@@ -239,7 +242,9 @@ verbs = [
   { infinitive = "vergessen", en = "to forget", kind = "strong", ablaut = "e–a–e", praeteritum = "vergaß", partizip2 = "vergessen", auxiliary = "haben", present_3sg = "vergisst", level = "A2" },
   { infinitive = "vergleichen", en = "to compare", kind = "strong", ablaut = "ei–i–i", praeteritum = "verglich", partizip2 = "verglichen", auxiliary = "haben", present_3sg = "vergleicht", level = "B1" },
   { infinitive = "verlassen", en = "to leave (a place, a person)", kind = "strong", ablaut = "a–ie–a", praeteritum = "verließ", partizip2 = "verlassen", auxiliary = "haben", present_3sg = "verlässt", level = "B1" },
+  { infinitive = "verlaufen", en = "to get lost (sich); to go, to run (events)", kind = "strong", ablaut = "au–ie–au", praeteritum = "verlief", partizip2 = "verlaufen", auxiliary = "both", present_3sg = "verläuft", level = "C1", note = "Sich verlaufen (get lost): hat sich verlaufen. Of events (Das Treffen ist gut verlaufen): sein." },
   { infinitive = "verlieren", en = "to lose", kind = "strong", ablaut = "ie–o–o", praeteritum = "verlor", partizip2 = "verloren", auxiliary = "haben", present_3sg = "verliert", level = "A2" },
+  { infinitive = "vermeiden", en = "to avoid", kind = "strong", ablaut = "ei–ie–ie", praeteritum = "vermied", partizip2 = "vermieden", auxiliary = "haben", present_3sg = "vermeidet", level = "C1" },
   { infinitive = "verraten", en = "to betray; to reveal", kind = "strong", ablaut = "a–ie–a", praeteritum = "verriet", partizip2 = "verraten", auxiliary = "haben", present_3sg = "verrät", level = "B1" },
   { infinitive = "verschieben", en = "to postpone; to move", kind = "strong", ablaut = "ie–o–o", praeteritum = "verschob", partizip2 = "verschoben", auxiliary = "haben", present_3sg = "verschiebt", level = "A2" },
   { infinitive = "verschlafen", en = "to oversleep", kind = "strong", ablaut = "a–ie–a", praeteritum = "verschlief", partizip2 = "verschlafen", auxiliary = "haben", present_3sg = "verschläft", level = "A2" },
@@ -247,6 +252,7 @@ verbs = [
   { infinitive = "versprechen", en = "to promise", kind = "strong", ablaut = "e–a–o", praeteritum = "versprach", partizip2 = "versprochen", auxiliary = "haben", present_3sg = "verspricht", level = "B1" },
   { infinitive = "verstehen", en = "to understand", kind = "strong", ablaut = "e–a–a", praeteritum = "verstand", partizip2 = "verstanden", auxiliary = "haben", present_3sg = "versteht", level = "A1" },
   { infinitive = "verzeihen", en = "to forgive, to pardon", kind = "strong", ablaut = "ei–ie–ie", praeteritum = "verzieh", partizip2 = "verziehen", auxiliary = "haben", present_3sg = "verzeiht", level = "B1" },
+  { infinitive = "vorbeikommen", en = "to drop by, to come by", kind = "strong", ablaut = "o–a–o", praeteritum = "kam vorbei", partizip2 = "vorbeigekommen", auxiliary = "sein", present_3sg = "kommt vorbei", level = "C1" },
   { infinitive = "vorhaben", en = "to plan, to intend", kind = "irregular", praeteritum = "hatte vor", partizip2 = "vorgehabt", auxiliary = "haben", present_3sg = "hat vor", level = "B1" },
   { infinitive = "vorkommen", en = "to occur; to seem", kind = "strong", ablaut = "o–a–o", praeteritum = "kam vor", partizip2 = "vorgekommen", auxiliary = "sein", present_3sg = "kommt vor", level = "B1" },
   { infinitive = "vorschlagen", en = "to suggest, to propose", kind = "strong", ablaut = "a–u–a", praeteritum = "schlug vor", partizip2 = "vorgeschlagen", auxiliary = "haben", present_3sg = "schlägt vor", level = "B2" },
@@ -270,9 +276,11 @@ verbs = [
   { infinitive = "ziehen", en = "to pull; to move (house)", kind = "strong", ablaut = "ie–o–o", praeteritum = "zog", partizip2 = "gezogen", auxiliary = "both", present_3sg = "zieht", level = "A2", note = "Pulling (transitive): hat. Moving somewhere (nach Berlin ziehen): ist." },
   { infinitive = "zunehmen", en = "to gain weight; to increase", kind = "strong", ablaut = "e–a–o", praeteritum = "nahm zu", partizip2 = "zugenommen", auxiliary = "haben", present_3sg = "nimmt zu", level = "B1" },
   { infinitive = "zurückbringen", en = "to bring back, to return", kind = "mixed", praeteritum = "brachte zurück", partizip2 = "zurückgebracht", auxiliary = "haben", present_3sg = "bringt zurück", level = "B1" },
+  { infinitive = "zurückgehen", en = "to go down, to decline; to go back", kind = "irregular", praeteritum = "ging zurück", partizip2 = "zurückgegangen", auxiliary = "sein", present_3sg = "geht zurück", level = "C1" },
   { infinitive = "zurückkommen", en = "to come back", kind = "strong", ablaut = "o–a–o", praeteritum = "kam zurück", partizip2 = "zurückgekommen", auxiliary = "sein", present_3sg = "kommt zurück", level = "A2" },
   { infinitive = "zurückrufen", en = "to call back", kind = "strong", ablaut = "u–ie–u", praeteritum = "rief zurück", partizip2 = "zurückgerufen", auxiliary = "haben", present_3sg = "ruft zurück", level = "A2" },
   { infinitive = "zurücktreten", en = "to resign; to step back", kind = "strong", ablaut = "e–a–e", praeteritum = "trat zurück", partizip2 = "zurückgetreten", auxiliary = "sein", present_3sg = "tritt zurück", level = "B2" },
+  { infinitive = "zurückweisen", en = "to reject, to dismiss", kind = "strong", ablaut = "ei–ie–ie", praeteritum = "wies zurück", partizip2 = "zurückgewiesen", auxiliary = "haben", present_3sg = "weist zurück", level = "C1" },
   { infinitive = "zusammenziehen", en = "to move in together", kind = "strong", ablaut = "ie–o–o", praeteritum = "zog zusammen", partizip2 = "zusammengezogen", auxiliary = "both", present_3sg = "zieht zusammen", level = "B1", note = "Mit jemandem zusammenziehen (move in): ist. Etwas zusammenziehen (contract): hat." },
   { infinitive = "zwingen", en = "to force", kind = "strong", ablaut = "i–a–u", praeteritum = "zwang", partizip2 = "gezwungen", auxiliary = "haben", present_3sg = "zwingt", level = "B1" },
 ]

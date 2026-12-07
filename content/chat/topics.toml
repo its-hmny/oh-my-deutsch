@@ -5,7 +5,7 @@
 #   key     identifier, stored with each conversation. Unique across topics.toml
 #           and scenarios.toml. Never rename: past chats would lose their topic.
 #   title   card title, in German.
-#   level   lowest CEFR level the topic suits: A1, A2, B1 or B2.
+#   level   lowest CEFR level the topic suits: A1, A2, B1, B2 or C1.
 #   lesson  optional lesson id ("<unit dir>/<file stem>") the topic practises.
 #   opener  optional hint for the Partner's first line.
 

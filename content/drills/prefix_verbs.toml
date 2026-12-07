@@ -1,7 +1,7 @@
 # Prefix verbs for the meaning drill. One entry per line.
 # meanings: accepted English answers, most common first, each "to ...".
 # separable: true = trennbar (bringt ... um), false = untrennbar.
-# level: A1 | A2 | B1 | B2
+# level: A1 | A2 | B1 | B2 | C1
 verbs = [
   # --- bringen ---
   { verb = "umbringen", base = "bringen", prefix = "um", separable = true, meanings = ["to kill", "to murder"], example_de = "Er hat ihn umgebracht.", example_en = "He killed him.", level = "B1" },
@@ -21,6 +21,7 @@ verbs = [
   { verb = "auskommen", base = "kommen", prefix = "aus", separable = true, meanings = ["to get along", "to get by", "to manage", "to make do"], example_de = "Ich komme mit meinem Chef gut aus.", example_en = "I get along well with my boss.", level = "B1" },
   { verb = "vorkommen", base = "kommen", prefix = "vor", separable = true, meanings = ["to happen", "to occur", "to seem", "to appear"], example_de = "Das kommt oft vor.", example_en = "That happens often.", level = "B1" },
   { verb = "entkommen", base = "kommen", prefix = "ent", separable = false, meanings = ["to escape", "to get away"], example_de = "Der Dieb ist der Polizei entkommen.", example_en = "The thief escaped from the police.", level = "B1" },
+  { verb = "vorbeikommen", base = "kommen", prefix = "vorbei", separable = true, meanings = ["to drop by", "to come by", "to come round", "to pass"], example_de = "Komm doch mal vorbei!", example_en = "Why not drop by some time!", level = "C1" },
 
   # --- gehen ---
   { verb = "ausgehen", base = "gehen", prefix = "aus", separable = true, meanings = ["to go out", "to run out"], example_de = "Wir gehen heute Abend aus.", example_en = "We are going out tonight.", level = "A1" },
@@ -31,6 +32,7 @@ verbs = [
   { verb = "vorgehen", base = "gehen", prefix = "vor", separable = true, meanings = ["to proceed", "to go ahead", "to happen", "to be fast"], example_de = "Wie gehen wir jetzt vor?", example_en = "How do we proceed now?", level = "B1" },
   { verb = "umgehen (trennbar)", base = "gehen", prefix = "um", separable = true, meanings = ["to deal with", "to handle", "to cope with", "to treat"], example_de = "Wie gehst du mit Stress um?", example_en = "How do you deal with stress?", level = "B1" },
   { verb = "umgehen (untrennbar)", base = "gehen", prefix = "um", separable = false, meanings = ["to bypass", "to avoid", "to circumvent", "to get around"], example_de = "Wir umgehen die Innenstadt.", example_en = "We bypass the city centre.", level = "B2" },
+  { verb = "zurückgehen", base = "gehen", prefix = "zurück", separable = true, meanings = ["to go down", "to decline", "to decrease", "to go back"], example_de = "Die Zahl der Unfälle ist zurückgegangen.", example_en = "The number of accidents has gone down.", level = "C1" },
 
   # --- stehen ---
   { verb = "aufstehen", base = "stehen", prefix = "auf", separable = true, meanings = ["to get up", "to stand up", "to rise"], example_de = "Ich stehe um sieben auf.", example_en = "I get up at seven.", level = "A1" },
@@ -292,6 +294,7 @@ verbs = [
 
   # --- bauen ---
   { verb = "anbauen", base = "bauen", prefix = "an", separable = true, meanings = ["to grow", "to cultivate", "to build on"], example_de = "Wir bauen Tomaten im Garten an.", example_en = "We grow tomatoes in the garden.", level = "B1" },
+  { verb = "abbauen", base = "bauen", prefix = "ab", separable = true, meanings = ["to cut", "to reduce", "to dismantle", "to take down"], example_de = "Die Firma baut 500 Stellen ab.", example_en = "The company is cutting 500 jobs.", level = "C1" },
 
   # --- nutzen ---
   { verb = "benutzen", base = "nutzen", prefix = "be", separable = false, meanings = ["to use"], example_de = "Darf ich dein Handy benutzen?", example_en = "May I use your phone?", level = "B1" },
@@ -326,6 +329,7 @@ verbs = [
 
   # --- weisen ---
   { verb = "beweisen", base = "weisen", prefix = "be", separable = false, meanings = ["to prove", "to show"], example_de = "Die Studie beweist das nicht.", example_en = "The study doesn't prove that.", level = "B2" },
+  { verb = "zurückweisen", base = "weisen", prefix = "zurück", separable = true, meanings = ["to reject", "to refuse", "to dismiss"], example_de = "Der Minister weist die Kritik zurück.", example_en = "The minister rejects the criticism.", level = "C1" },
 
   # --- werben ---
   { verb = "bewerben", base = "werben", prefix = "be", separable = false, meanings = ["to apply", "to apply for"], example_de = "Er bewirbt sich um die Stelle.", example_en = "He is applying for the job.", level = "B2" },
@@ -352,6 +356,7 @@ verbs = [
   # --- räumen ---
   { verb = "aufräumen", base = "räumen", prefix = "auf", separable = true, meanings = ["to tidy up", "to tidy", "to clean up"], example_de = "Am Sonntag räumen wir auf.", example_en = "On Sunday we tidy up.", level = "A1" },
   { verb = "ausräumen", base = "räumen", prefix = "aus", separable = true, meanings = ["to empty", "to clear out", "to unload"], example_de = "Kannst du die Spülmaschine ausräumen?", example_en = "Can you empty the dishwasher?", level = "A2" },
+  { verb = "einräumen", base = "räumen", prefix = "ein", separable = true, meanings = ["to concede", "to admit", "to put away"], example_de = "Sie räumte ein, dass sie sich geirrt hatte.", example_en = "She conceded that she had been wrong.", level = "C1" },
 
   # --- wachen ---
   { verb = "aufwachen", base = "wachen", prefix = "auf", separable = true, meanings = ["to wake up", "to awake"], example_de = "Ich bin um sechs aufgewacht.", example_en = "I woke up at six.", level = "A2" },
@@ -374,6 +379,7 @@ verbs = [
 
   # --- reichen ---
   { verb = "erreichen", base = "reichen", prefix = "er", separable = false, meanings = ["to reach", "to catch", "to achieve", "to get hold of"], example_de = "Wir haben den Zug noch erreicht.", example_en = "We still caught the train.", level = "A2" },
+  { verb = "einreichen", base = "reichen", prefix = "ein", separable = true, meanings = ["to submit", "to hand in", "to file"], example_de = "Ich habe den Antrag gestern eingereicht.", example_en = "I submitted the application yesterday.", level = "C1" },
 
   # --- tauschen ---
   { verb = "umtauschen", base = "tauschen", prefix = "um", separable = true, meanings = ["to exchange", "to change", "to swap"], example_de = "Kann ich die Hose umtauschen?", example_en = "Can I exchange the trousers?", level = "A2" },
@@ -422,4 +428,37 @@ verbs = [
 
   # --- stören ---
   { verb = "zerstören", base = "stören", prefix = "zer", separable = false, meanings = ["to destroy", "to ruin"], example_de = "Das Erdbeben hat die Stadt zerstört.", example_en = "The earthquake destroyed the city.", level = "B2" },
+
+  # --- lösen ---
+  { verb = "auflösen", base = "lösen", prefix = "auf", separable = true, meanings = ["to dissolve", "to break up", "to unpack"], example_de = "Der Zucker löst sich im Tee auf.", example_en = "The sugar dissolves in the tea.", level = "C1" },
+
+  # --- schätzen ---
+  { verb = "unterschätzen", base = "schätzen", prefix = "unter", separable = false, meanings = ["to underestimate"], example_de = "Unterschätz die Aufgabe nicht!", example_en = "Don't underestimate the task!", level = "C1" },
+
+  # --- lehnen ---
+  { verb = "ablehnen", base = "lehnen", prefix = "ab", separable = true, meanings = ["to reject", "to turn down", "to refuse", "to decline"], example_de = "Sie hat das Angebot abgelehnt.", example_en = "She turned down the offer.", level = "C1" },
+
+  # --- laufen ---
+  { verb = "verlaufen", base = "laufen", prefix = "ver", separable = false, meanings = ["to get lost", "to go", "to run"], example_de = "Wir haben uns im Wald verlaufen.", example_en = "We got lost in the forest.", level = "C1" },
+
+  # --- füllen ---
+  { verb = "ausfüllen", base = "füllen", prefix = "aus", separable = true, meanings = ["to fill in", "to fill out", "to complete"], example_de = "Bitte füllen Sie das Formular aus.", example_en = "Please fill in the form.", level = "C1" },
+
+  # --- meiden ---
+  { verb = "vermeiden", base = "meiden", prefix = "ver", separable = false, meanings = ["to avoid"], example_de = "Er vermeidet jeden Streit.", example_en = "He avoids every argument.", level = "C1" },
+
+  # --- kündigen ---
+  { verb = "ankündigen", base = "kündigen", prefix = "an", separable = true, meanings = ["to announce"], example_de = "Die Regierung hat neue Maßnahmen angekündigt.", example_en = "The government has announced new measures.", level = "C1" },
+
+  # --- streiten ---
+  { verb = "bestreiten", base = "streiten", prefix = "be", separable = false, meanings = ["to deny", "to dispute", "to contest"], example_de = "Er bestreitet alle Vorwürfe.", example_en = "He denies all the accusations.", level = "C1" },
+
+  # --- wägen ---
+  { verb = "abwägen", base = "wägen", prefix = "ab", separable = true, meanings = ["to weigh up", "to weigh"], example_de = "Man muss die Vor- und Nachteile abwägen.", example_en = "You have to weigh up the pros and cons.", level = "C1" },
+
+  # --- wenden ---
+  { verb = "einwenden", base = "wenden", prefix = "ein", separable = true, meanings = ["to object"], example_de = "Er wandte ein, das sei zu teuer.", example_en = "He objected that it was too expensive.", level = "C1" },
+
+  # --- fassen ---
+  { verb = "zusammenfassen", base = "fassen", prefix = "zusammen", separable = true, meanings = ["to summarise", "to summarize", "to sum up"], example_de = "Fassen Sie den Text kurz zusammen.", example_en = "Summarise the text briefly.", level = "C1" },
 ]
