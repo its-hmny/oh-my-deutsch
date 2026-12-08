@@ -62,6 +62,10 @@ Everything above is built. Next:
 - **Voice, a bigger model:** if the local recognizer turns out too forgiving
   of mistakes (it sometimes hears what you meant, not what you said), try a
   larger or cloud one. See [design/voice.md](docs/design/voice.md#risks).
+- **Another chat provider:** when one is added next to Claude Code, store each
+  chat's session ids together with the provider they belong to, so a chat
+  never tries to resume another provider's session. See
+  [design/chat.md](docs/design/chat.md).
 
 ## Prerequisites
 
