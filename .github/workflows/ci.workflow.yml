@@ -8,12 +8,18 @@ on:
 
 jobs:
   check:
-    # The app targets macOS, but none of these checks need it, and Linux runners pick up jobs much faster.
-    runs-on: ubuntu-latest
+    # The app runs on macOS, Windows and Linux; each has code the others don't compile.
+    strategy:
+      # One system failing shouldn't hide what the others found.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       # Headers GPUI's Linux backend and cpal's ALSA backend link against.
-      - run: |
+      - if: runner.os == 'Linux'
+        run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev libasound2-dev libfontconfig-dev libssl-dev pkg-config
 
@@ -21,7 +27,9 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --check
+      # Formatting doesn't depend on the system.
+      - if: runner.os == 'Linux'
+        run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       # The screenshots example only builds with its feature; keep it compiling.
       - run: cargo clippy --example screenshots --features screenshots -- -D warnings
