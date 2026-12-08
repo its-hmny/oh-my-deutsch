@@ -69,12 +69,28 @@ Everything above is built. Next:
 
 ## Prerequisites
 
-- **macOS 15 or later.** This is the only platform tested so far.
-- **Xcode Command Line Tools:** `xcode-select --install`. Full Xcode is *not*
-  required. GPUI Kit compiles its Metal shaders at runtime (`runtime_shaders`),
-  so you don't need the offline `metal` compiler.
+The app is built and used on macOS. CI also runs its checks on Windows and
+Linux, but nobody has used the app there yet.
+
 - **Rust 1.92 or later**, installed via [rustup](https://rustup.rs/). That is
   the MSRV of GPUI Kit's dependency graph. The crate uses edition 2024.
+- **macOS 15 or later**, with the **Xcode Command Line Tools**:
+  `xcode-select --install`. Full Xcode is *not* required. GPUI Kit compiles its
+  Metal shaders at runtime (`runtime_shaders`), so you don't need the offline
+  `metal` compiler.
+- **Windows 10 or 11**, with the [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+  and their *Desktop development with C++* workload, which rustup's default
+  MSVC toolchain needs. It includes the Windows SDK and its resource compiler,
+  which GPUI's build uses.
+- **Linux**, with the headers GPUI and the audio library link against. On
+  Debian or Ubuntu:
+
+  ```sh
+  sudo apt-get install libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+    libvulkan-dev libasound2-dev libfontconfig-dev libssl-dev pkg-config
+  ```
+
+  CI installs the same list (`.github/workflows/ci.workflow.yml`).
 
 ## Build and run
 
