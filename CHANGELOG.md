@@ -36,6 +36,9 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - On Windows, no console windows open next to the app or for Claude Code, and the
   taskbar groups the app's windows under its own name. On Linux, the window
   carries the app's id, so the taskbar groups it too.
+- Voice: when the microphone is off or fails, the message fits the system. On
+  Windows it says where to turn microphone access on and opens that settings
+  page; on Linux it points to the sound settings.
 
 ## [0.3.0] - 2026-12-07
 

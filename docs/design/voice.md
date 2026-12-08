@@ -280,7 +280,8 @@ retrying, turn failed, Tutor failed. Voice adds:
 | Models missing | Start screen: "Voice needs two downloads (760 MB)." *Set up Voice…* |
 | Download failed | In the setup sheet, on that model's row: "Download failed · Retry". Partial files resume. |
 | Checksum mismatch | "The download was damaged · Retry". The file is deleted. |
-| Microphone denied | Footer: "Microphone access is off." *Open System Settings* (opens `x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone`). |
+| Microphone denied | Footer: "Microphone access is off.", with where to turn it on. macOS: *Open System Settings* (`x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone`). Windows: *Open Settings* (`ms-settings:privacy-microphone`), naming "Let desktop apps access your microphone" too. `voice::mic` holds the texts. |
+| Recording failed | Footer: "Recording failed: …". On Linux, which has no per-app microphone access, it adds a pointer to the sound settings. |
 | No input device | Footer: "No microphone found." |
 | Empty transcript | Footer, briefly: "Didn't catch that. Hold Space and try again." |
 | No output device | The turn shows its text and "Couldn't play audio · Replay". |
@@ -455,6 +456,10 @@ unpacking. The spike pins the exact URLs and hashes.
   permission belongs to that app.
 - `Microphone` reports a denial as `SpeechError::PermissionDenied`, and the
   footer shows the denied state.
+- On Windows, `Microphone` never reports `PermissionDenied`: a denial comes
+  through cpal as an input error ending in "(os error -2147024891)",
+  `E_ACCESSDENIED`. `voice::mic` recognizes it by that number, since the text
+  before it is in the system's language. Not yet seen on a real machine.
 
 ## Using the chat engine
 

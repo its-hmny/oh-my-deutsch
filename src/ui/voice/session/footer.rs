@@ -17,10 +17,8 @@ use gpui_kit::*;
 use super::{Load, VoiceView};
 use crate::chat::Status;
 use crate::ui::kit;
+use crate::voice::mic;
 use crate::voice::turn::{Input as TurnInput, Phase};
-
-/// System Settings › Privacy & Security › Microphone.
-const MICROPHONE_SETTINGS: &str = "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone";
 
 impl VoiceView {
     pub(super) fn render_footer(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -140,24 +138,13 @@ impl VoiceView {
     }
 
     fn render_mic_error(&self, error: &SpeechError, cx: &mut Context<Self>) -> impl IntoElement {
-        let (text, settings) = match error {
-            SpeechError::PermissionDenied => (
-                "Microphone access is off. Turn it on in System Settings › Privacy & Security › Microphone."
-                    .to_string(),
-                true,
-            ),
-            SpeechError::NoInputDevice => ("No microphone found.".to_string(), false),
-            other => (format!("Recording failed: {other}."), false),
-        };
+        let help = mic::help(error, mic::System::current());
         h_flex()
             .gap_3()
-            .child(div().flex_1().text_sm().text_color(cx.theme().danger).child(text))
-            .when(settings, |this| {
+            .child(div().flex_1().text_sm().text_color(cx.theme().danger).child(help.text))
+            .when_some(help.settings, |this, (label, link)| {
                 this.child(
-                    Button::new("voice-open-settings")
-                        .small()
-                        .label("Open System Settings")
-                        .on_click(|_, _, cx| cx.open_url(MICROPHONE_SETTINGS)),
+                    Button::new("voice-open-settings").small().label(label).on_click(move |_, _, cx| cx.open_url(link)),
                 )
             })
             .child(Button::new("voice-mic-retry").small().label("Try again").on_click(cx.listener(

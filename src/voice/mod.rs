@@ -1,5 +1,6 @@
 //! Voice: speech in and speech out for the voice chat, all local.
 //!
+//! - [`mic`]: what to tell the learner when recording fails, per system;
 //! - [`models`]: the downloadable models and where they live;
 //! - [`stt`]: Parakeet speech-to-text behind GPUI Kit's `SpeechRecognizer`;
 //! - [`tts`]: Piper text-to-speech, sentence by sentence;
@@ -9,6 +10,7 @@
 //! No views and no SQL; `ui::voice` wires these to the chat engine. See
 //! `docs/design/voice.md`.
 
+pub mod mic;
 pub mod models;
 pub mod player;
 pub mod stt;
