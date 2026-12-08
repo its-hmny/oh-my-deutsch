@@ -9,8 +9,9 @@ Everything else reads it from there:
 
 - the app, at build time, through `env!("CARGO_PKG_VERSION")` (About Oh My
   Deutsch in the app menu);
-- `cargo bundle`, which writes it into the `.app`'s Info.plist;
-- the packaging scripts and the release workflow.
+- the packaging scripts (`scripts/package-*`), which write it into the `.app`'s
+  Info.plist, the Windows installer and `.exe`, the `.deb` and the file names;
+- the release workflow.
 
 Never type a version anywhere else. A release is a git tag `vX.Y.Z` on the
 commit that sets `version = "X.Y.Z"`; the Release workflow
@@ -82,7 +83,55 @@ pushes or publishes**.
    ```
 
 The tag starts the Release workflow, which checks the tag against
-`Cargo.toml`.
+`Cargo.toml`, then builds and publishes the packages, below.
+
+## Packages
+
+The Release workflow (`.github/workflows/release.workflow.yml`) runs one
+`scripts/package-*` script per system and attaches what they build to a
+**draft** GitHub Release for the tag:
+
+| File | Built on | |
+| --- | --- | --- |
+| `oh-my-deutsch-X.Y.Z-macos-arm64.dmg` | `macos-latest` (Apple Silicon) | ad-hoc signed `.app` |
+| `oh-my-deutsch-X.Y.Z-windows-x64-setup.exe` | `windows-latest` | Inno Setup installer, unsigned |
+| `oh-my-deutsch-X.Y.Z-windows-x64-portable.zip` | `windows-latest` | the `.exe` alone |
+| `oh-my-deutsch_X.Y.Z_amd64.deb` | `ubuntu-22.04` | `Depends` from `dpkg-shlibdeps` |
+| `oh-my-deutsch-X.Y.Z-linux-x64.tar.gz` | `ubuntu-22.04` | binary, desktop file, icons, `install.sh` |
+| `SHA256SUMS.txt` | | checksums of all of the above |
+
+Linux builds on the oldest Ubuntu runner on purpose: the binary needs the glibc
+it was built against or newer, so 22.04's 2.35 sets the floor. When GitHub
+retires that runner, build in an `ubuntu:22.04` container instead of moving to a
+newer runner.
+
+Each job also tries its package: it mounts the DMG and checks the signature,
+installs and uninstalls the Windows setup silently, and installs the `.deb`
+with apt, which fails if a `Depends` package doesn't exist. They launch the
+app for a few seconds too, but only report it, because a CI machine may have
+no GPU. The logs show the linked libraries (and the Windows `.exe`'s DLLs,
+which must not include the Visual C++ runtime) and the glibc floor.
+
+The release notes are the version's CHANGELOG section and a link to
+[INSTALL.md](INSTALL.md). Nothing is signed with a paid certificate (no Apple
+Developer ID, no Windows code signing): INSTALL.md walks users past the
+warnings that causes. Keep the identity `dev.hmny.oh-my-deutsch` (bundle id,
+Inno `AppId`) and the `.deb` name `oh-my-deutsch` unchanged, or an update
+installs as a second app.
+
+### Publishing the draft
+
+When the workflow is green, open the draft on the repository's Releases page.
+Download the file for your system, check it against `SHA256SUMS.txt`, install
+it over the previous version and open it. Then click **Publish release**.
+
+### Trying the packages without a release
+
+Actions → Release → **Run workflow** builds and tries the packages for any
+branch, without a tag and without making a Release. The files and their
+checksums are attached to the run as the `packages` artifact. Locally, the
+scripts work on their own system: `scripts/package-macos` on a Mac, and so on;
+they write to `dist/`.
 
 ### The first release
 

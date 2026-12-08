@@ -58,9 +58,17 @@ Principles:
 ```
 assets/
   icon.png                 # 1024px app icon, the source for the others
-  icon.icns                # generated from icon.png, used by `cargo bundle`
-  Info.plist.ext           # the microphone usage text, merged into the bundle's Info.plist
+  icon.icns                # generated from icon.png, the macOS app's icon
   logo-128.png             # sidebar header logo, embedded in app.rs
+packaging/                 # what scripts/package-* put around the binary (see Packaging below)
+  macos/Info.plist         # the .app's Info.plist, with the microphone usage text
+  windows/                 # Inno Setup script, the .ico (also embedded in the .exe by build.rs)
+  linux/                   # desktop file, .deb control template, icon sizes, the tarball's install.sh
+scripts/
+  package-macos            # .app in a .dmg
+  package-windows.ps1      # Inno Setup installer and portable zip
+  package-linux            # .tar.gz and .deb
+  make-icons               # regenerates packaging/'s icons from assets/icon.png
 content/
   drills/
     nouns.toml             # Articles drill (280 nouns)
@@ -184,17 +192,23 @@ GPUI Kit's speech traits). The chat and voice views each own a
 | `sherpa-onnx` | Running the speech models: Parakeet (speech-to-text) and Piper voices (text-to-speech). Downloads prebuilt static libraries at build time. |
 | `piper-phonemize` | German text to espeak-ng phonemes for the Piper voices, which sherpa-onnx 2 no longer does itself. |
 | `cpal` | Playing speech. The same 0.15 version GPUI Kit's microphone uses. |
+| `embed-resource` (Windows build only) | Embedding the icon and version info in the `.exe` (`build.rs`). |
 | `ureq`, `sha2` | Downloading the speech models and checking them. Unpacking uses the system `tar`. |
 
 Ask the owner before adding a crate.
 
-Packaging: `[package.metadata.bundle]` in `Cargo.toml` configures
-[cargo-bundle](https://github.com/burtonageo/cargo-bundle), an optional tool
-installed separately, not a dependency. `cargo bundle --release` builds
-`Oh My Deutsch.app` with `assets/icon.icns`. GPUI can't set the Dock icon at
-runtime, so `cargo run` shows a generic one. `assets/Info.plist.ext` adds
-`NSMicrophoneUsageDescription`, which macOS needs before it asks for microphone
-access from a bundled app.
+Packaging: one script per system in `scripts/` turns the release binary into
+what users download, from the files in `packaging/`; the Release workflow runs
+them on tags (docs/RELEASING.md, users' side in docs/INSTALL.md). The binary
+needs nothing next to it: content, themes and icons are embedded, and the
+speech libraries and SQLite are linked statically. On Windows the C runtime is
+too (`.cargo/config.toml`). The identity `dev.hmny.oh-my-deutsch` is the same
+everywhere: the macOS bundle id, the Inno Setup `AppId`, the Windows
+AppUserModelID and the Linux app id and desktop file. Keep it, or an upgrade
+installs a second app. GPUI can't set the Dock icon at runtime, so `cargo run`
+shows a generic one; the packaged app has its own. The `.app`'s Info.plist
+carries `NSMicrophoneUsageDescription`, which macOS needs before it asks for
+microphone access from a bundled app.
 
 ## Content
 

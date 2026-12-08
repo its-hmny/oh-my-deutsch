@@ -101,8 +101,7 @@ der Mann das Buch* was heard as *dem Mann*. This is the grammar-fixing risk,
 seen once in 12; the mitigations stay under [Later](#later).
 
 **Not tested yet:** a real microphone and the permission prompt, audible
-playback, resuming a voice chat, and the `.app` bundle's microphone text
-(cargo-bundle isn't installed on the build machine). These are in the
+playback, resuming a voice chat, and the `.app` bundle's microphone prompt. These are in the
 [manual checklist](#manual-checklist-owner-real-hardware).
 
 ## How it fits together
@@ -451,9 +450,8 @@ unpacking. The spike pins the exact URLs and hashes.
   refuses access without asking. Add it through cargo-bundle's
   `osx_info_plist_exts`, with this text: "Oh My Deutsch listens while you hold
   Space, to transcribe your German. Audio never leaves this Mac." As built:
-  `info_plist_exts = ["assets/Info.plist.ext"]` under
-  `[package.metadata.bundle.osx]`, the form in cargo-bundle's README. Not yet
-  checked with a real bundle.
+  first through cargo-bundle, now in `packaging/macos/Info.plist`, which
+  `scripts/package-macos` uses. Not yet checked with the real prompt.
 - Under `cargo run`, macOS asks on behalf of the **terminal app**, and the
   permission belongs to that app.
 - `Microphone` reports a denial as `SpeechError::PermissionDenied`, and the
@@ -615,8 +613,8 @@ to cherry-pick, as with the chat thread. As built:
    [As built](#as-built) for why `cpal` and `piper-phonemize` replace `rodio`).
    `rubato` and `objc2-av-foundation` from the first draft aren't needed,
    because GPUI Kit covers them.
-2. **Bundle:** `NSMicrophoneUsageDescription` through
-   `[package.metadata.bundle]` (see [Microphone permission](#microphone-permission)).
+2. **Bundle:** `NSMicrophoneUsageDescription` in the `.app`'s Info.plist, now
+   `packaging/macos/Info.plist` (see [Microphone permission](#microphone-permission)).
 3. **`app.rs` / `main.rs`:** a `Section::Voice` labelled "Voice", icon
    `IconName::Mic`, after Conversation, holding a `ChatPane` in spoken mode;
    `ui::voice::init` in `main.rs` sets the voice globals. A Go menu item on

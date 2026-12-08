@@ -11,6 +11,12 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ### Added
 
+- Downloads for every release: a disk image for Macs with Apple Silicon, an
+  installer and a portable zip for Windows, and a `.deb` and a tarball for Linux,
+  with their checksums. [docs/INSTALL.md](docs/INSTALL.md) says how to install
+  them and open them the first time.
+- On Windows the app has its icon in the taskbar, Alt+Tab and Explorer, and
+  needs no Visual C++ Redistributable.
 - Settings → Providers: whether Claude Code works (with Check again), where it is
   (or choose it by hand), and the model and effort chats use.
 - On Windows and Linux the window has a menu bar in its title bar, with the same
