@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- scripts/package-macos fills in @VERSION@ from Cargo.toml. Keep CFBundleIdentifier: macOS ties
+     the app's permissions (microphone) and its first-launch approval to it. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleDisplayName</key>
+  <string>Oh My Deutsch</string>
+  <key>CFBundleExecutable</key>
+  <string>oh-my-deutsch</string>
+  <key>CFBundleIconFile</key>
+  <string>oh-my-deutsch.icns</string>
+  <key>CFBundleIdentifier</key>
+  <string>dev.hmny.oh-my-deutsch</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>Oh My Deutsch</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>@VERSION@</string>
+  <key>CFBundleVersion</key>
+  <string>@VERSION@</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.education</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSHumanReadableCopyright</key>
+  <string>Copyright © 2026 Enea Guidi. MIT License.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Oh My Deutsch listens while you hold Space, to transcribe your German. The audio never leaves this Mac.</string>
+</dict>
+</plist>

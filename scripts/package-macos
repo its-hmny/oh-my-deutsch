@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Builds "Oh My Deutsch.app" and puts it in a .dmg, for the Mac this runs on (Apple Silicon in
+# the Release workflow):
+#   dist/macos/Oh My Deutsch.app
+#   dist/oh-my-deutsch-<version>-macos-<arch>.dmg
+# The app is ad-hoc signed, not Developer ID signed or notarized: docs/INSTALL.md says how to open it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+version=$(cargo pkgid)
+version=${version##*[#@]}
+arch=$(uname -m) # arm64 or x86_64
+app="dist/macos/Oh My Deutsch.app"
+dmg="dist/oh-my-deutsch-$version-macos-$arch.dmg"
+
+cargo build --release --locked
+
+rm -rf dist/macos "$dmg"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp target/release/oh-my-deutsch "$app/Contents/MacOS/oh-my-deutsch"
+cp assets/icon.icns "$app/Contents/Resources/oh-my-deutsch.icns"
+sed "s/@VERSION@/$version/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
+plutil -lint "$app/Contents/Info.plist"
+
+# Sign last: any change to the bundle afterwards breaks the seal. Apple Silicon refuses to run
+# unsigned code, and an ad-hoc signature ("-") is enough for that.
+codesign --force --deep --sign - "$app"
+codesign --verify --deep --strict --verbose=2 "$app"
+
+# The window shows the app next to a link to /Applications, to drag it there.
+mkdir -p dist/macos/dmg
+cp -R "$app" dist/macos/dmg/
+ln -s /Applications dist/macos/dmg/Applications
+hdiutil create -volname "Oh My Deutsch" -srcfolder dist/macos/dmg -ov -format UDZO "$dmg"
+rm -rf dist/macos/dmg
+
+echo "Built $dmg"

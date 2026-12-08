@@ -18,7 +18,8 @@ mod voice;
 
 use gpui_kit::*;
 
-/// The bundle identifier in `Cargo.toml`. Windows groups the taskbar by it, Linux by the window's `app_id`.
+/// The app's identity, also in `packaging/` (the macOS bundle id, the Linux desktop file's name).
+/// Windows groups the taskbar by it, Linux by the window's `app_id`.
 const APP_ID: &str = "dev.hmny.oh-my-deutsch";
 
 fn main() {

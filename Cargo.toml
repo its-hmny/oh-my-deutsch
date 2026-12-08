@@ -27,18 +27,6 @@ ureq = "3.5.2"
 [target.'cfg(windows)'.build-dependencies]
 embed-resource = "3.0.12"
 
-# Used by `cargo bundle --release` (https://github.com/burtonageo/cargo-bundle) to build a macOS .app.
-[package.metadata.bundle]
-name = "Oh My Deutsch"
-identifier = "dev.hmny.oh-my-deutsch"
-icon = ["assets/icon.icns", "assets/icon.png"]
-category = "Education"
-short_description = "Personal German practice: lessons and vocabulary drills."
-
-[package.metadata.bundle.osx]
-# Extra Info.plist keys: the microphone prompt's text, for Voice.
-info_plist_exts = ["assets/Info.plist.ext"]
-
 [features]
 # Builds `examples/screenshots.rs`, which renders the app's main screens to docs/screenshots/.
 screenshots = ["gpui-kit/test-support"]
