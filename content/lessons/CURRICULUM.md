@@ -3,8 +3,8 @@
 The course is split into small lessons grouped into themed units. Each unit
 mixes **grammar** (G), **vocabulary domains** (V) and **conversation**
 patterns (C), so new grammar is practised with the unit's words straight away.
-Every topic from the original `Syllabus/` is covered; the lesson it maps to is
-noted as `(was L#)`.
+Every topic from the original 26-lesson syllabus is covered; the lesson it
+mapped to is noted as `(was L#)`.
 
 ## A1
 

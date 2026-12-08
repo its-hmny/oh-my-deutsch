@@ -9,6 +9,10 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+### Removed
+
+- The old `Syllabus/` notes: `content/lessons/CURRICULUM.md` maps every topic.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

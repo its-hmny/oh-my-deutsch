@@ -193,7 +193,7 @@ pub struct Content {
     pub vocabulary: Vec<vocabulary::Word>,
     /// Position of each word in `vocabulary`, by key; Progress looks words up per attempt.
     word_index: HashMap<String, usize>,
-    /// Syllabus lessons, grouped into units.
+    /// Lessons, grouped into units.
     pub units: Vec<lessons::Unit>,
     /// Chat topics.
     pub topics: Vec<Topic>,

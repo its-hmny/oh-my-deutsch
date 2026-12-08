@@ -9,9 +9,9 @@ The [Roadmap](../README.md#roadmap) in the README says what isn't built yet.
 oh-my-deutsch is a personal desktop app for learning German, built in Rust with
 [GPUI Kit](https://gpui-kit.com/). It has five sections, plus Settings:
 
-- **Lessons** follow the course syllabus in `Syllabus/` (26 lessons, A1 to
-  B2/C1). Each lesson gets a set of practice exercises to do after studying it.
-  The syllabus is rough and will be split up and improved over time.
+- **Lessons** follow the curriculum in `content/lessons/CURRICULUM.md`: 114
+  lessons in 15 units, A1 to C1. Each lesson ends with practice exercises to do
+  after studying it.
 - **Drills** are lexical practice with many examples, for in-depth training:
   1. **Articles.** Shown a noun, answer `der`, `die` or `das`. Plurals take `die`.
   2. **Prefix verbs → meaning.** Shown a verb such as `umbringen`, type the
@@ -282,8 +282,7 @@ row rules are specified in
 
 `content/lessons.rs` embeds the folder with `include_dir!` and parses it into
 units, lessons and exercise groups; `content::lessons::tests::all_lessons_parse`
-checks every file. Lesson answers are checked by `practice::lesson`. The old
-notes in `Syllabus/` are deleted once a unit covers them.
+checks every file. Lesson answers are checked by `practice::lesson`.
 
 ### Vocabulary (`content/vocabulary.rs`)
 
