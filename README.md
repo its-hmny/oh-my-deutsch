@@ -6,7 +6,7 @@ Simple GUI tool to practice German with highly customized exercises. A personal
 desktop app built with [GPUI](https://www.gpui.rs/)
 via [GPUI Kit](https://gpui-kit.com/).
 
-The app follows the macOS light/dark appearance and switches live when it changes.
+The app follows the system's light/dark appearance and switches live when it changes.
 
 ## What it does
 
