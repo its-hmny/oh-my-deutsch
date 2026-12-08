@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Regenerates the packaged icons from assets/icon.png (1024 px):
+#   packaging/linux/icons/<size>.png    the hicolor sizes the .deb and the tarball install
+#   packaging/windows/oh-my-deutsch.ico the .exe's icon (build.rs) and the installer's
+# Runs on macOS (it uses sips). The output is committed, so only run it after changing the icon.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+source=assets/icon.png
+linux=packaging/linux/icons
+windows=packaging/windows/oh-my-deutsch.ico
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+
+mkdir -p "$linux" "$(dirname "$windows")"
+for size in 32 48 64 128 256 512; do
+  sips -z "$size" "$size" "$source" --out "$linux/$size.png" >/dev/null
+done
+
+# Windows picks the closest size for each place (title bar, taskbar, Explorer, Start).
+ico_sizes=(16 24 32 48 64 128 256)
+for size in "${ico_sizes[@]}"; do
+  sips -z "$size" "$size" "$source" --out "$scratch/$size.png" >/dev/null
+done
+
+# An .ico is a small directory of images; Windows Vista and later read PNG entries.
+python3 -I - "$windows" "${ico_sizes[@]/#/$scratch/}" <<'PY'
+import struct, sys
+
+out, pngs = sys.argv[1], [p + ".png" for p in sys.argv[2:]]
+images = [open(p, "rb").read() for p in pngs]
+header = struct.pack("<HHH", 0, 1, len(images))
+offset = len(header) + 16 * len(images)
+entries = b""
+for path, data in zip(pngs, images):
+    width, height = struct.unpack(">II", data[16:24])
+    # 0 means 256 in the one-byte size fields.
+    entries += struct.pack("<BBBBHHII", width % 256, height % 256, 0, 0, 1, 32, len(data), offset)
+    offset += len(data)
+with open(out, "wb") as f:
+    f.write(header + entries + b"".join(images))
+PY
+
+echo "Wrote $linux/*.png and $windows"
