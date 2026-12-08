@@ -5440,6 +5440,7 @@ dependencies = [
  "bzip2 0.6.1",
  "cpal",
  "dirs 7.0.0",
+ "embed-resource",
  "fastrand",
  "gpui-kit",
  "include_dir",

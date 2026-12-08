@@ -23,6 +23,10 @@ tar = "0.4.46"
 toml = "1.2.3"
 ureq = "3.5.2"
 
+# Embeds the .exe's icon and version info (build.rs).
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3.0.12"
+
 # Used by `cargo bundle --release` (https://github.com/burtonageo/cargo-bundle) to build a macOS .app.
 [package.metadata.bundle]
 name = "Oh My Deutsch"
