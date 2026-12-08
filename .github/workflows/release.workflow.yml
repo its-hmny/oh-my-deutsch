@@ -1,10 +1,18 @@
-# Runs on version tags. For now it only checks that the tag matches Cargo.toml's
-# version; building and publishing packages will be added here later.
+# Builds the packages for macOS, Windows and Linux with scripts/package-*, tries each one, and
+# attaches them with their SHA-256 checksums to a draft GitHub Release for the tag. Publishing
+# the draft is left to the owner (docs/RELEASING.md).
+#
+# Run it by hand (Actions → Release → Run workflow) to build and try the packages without
+# tagging: they're kept as the run's "packages" artifact instead, and no Release is made.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   check-version:
@@ -14,8 +22,155 @@ jobs:
       # Cargo.toml is the single source of truth (docs/RELEASING.md); a tag v1.2.3 must match version 1.2.3.
       - run: |
           version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "Not a tag: packaging version $version from $GITHUB_REF_NAME."
+          elif [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::Tag $GITHUB_REF_NAME doesn't match Cargo.toml's version $version (expected v$version)."
             exit 1
+          else
+            echo "Tag $GITHUB_REF_NAME matches Cargo.toml."
           fi
-          echo "Tag $GITHUB_REF_NAME matches Cargo.toml."
+
+  package:
+    needs: check-version
+    strategy:
+      # One system failing shouldn't hide what the others found.
+      fail-fast: false
+      matrix:
+        include:
+          # Apple Silicon.
+          - os: macos-latest
+          - os: windows-latest
+          # The oldest Ubuntu runner, so the binary runs on any glibc since its 2.35.
+          - os: ubuntu-22.04
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      # The build headers from the README, and dpkg-shlibdeps for the .deb's dependencies.
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev libasound2-dev libfontconfig-dev libssl-dev pkg-config dpkg-dev
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - uses: dtolnay/rust-toolchain@stable
+      # No build cache: a release builds from scratch, from Cargo.lock.
+
+      - if: runner.os == 'macOS'
+        run: scripts/package-macos
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/package-windows.ps1
+      - if: runner.os == 'Linux'
+        run: scripts/package-linux
+
+      # Try the packages the way a user installs them. Launching is only reported, not required:
+      # a CI machine may have no GPU for the window.
+      - name: Try the DMG
+        if: runner.os == 'macOS'
+        run: |
+          dmg=$(ls dist/*.dmg)
+          mount=$(hdiutil attach -nobrowse -readonly "$dmg" | awk -F'\t' '/Volumes/ {print $NF}')
+          cp -R "$mount/Oh My Deutsch.app" "$RUNNER_TEMP/"
+          hdiutil detach "$mount"
+          app="$RUNNER_TEMP/Oh My Deutsch.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          plutil -p "$app/Contents/Info.plist"
+          otool -L "$app/Contents/MacOS/oh-my-deutsch"
+          "$app/Contents/MacOS/oh-my-deutsch" & pid=$!
+          sleep 15
+          if kill -0 "$pid" 2>/dev/null; then echo "Still running after 15 s."; kill "$pid"; else echo "::warning::The app exited within 15 s."; fi
+          rm -rf "$app"
+      - name: Try the installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist\*-setup.exe).FullName
+          Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER' -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\Oh My Deutsch"
+          Get-ChildItem $dir
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Oh My Deutsch.lnk")) { throw 'No Start menu shortcut.' }
+          $app = Start-Process "$dir\oh-my-deutsch.exe" -PassThru
+          Start-Sleep 15
+          if ($app.HasExited) { Write-Host "::warning::The app exited within 15 s (code $($app.ExitCode))." } else { Write-Host 'Still running after 15 s.'; Stop-Process $app }
+          Start-Sleep 2
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          # The uninstaller hands over to a copy of itself and returns early; give it time.
+          for ($i = 0; $i -lt 30 -and (Test-Path "$dir\oh-my-deutsch.exe"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$dir\oh-my-deutsch.exe") { throw 'The uninstaller left the app behind.' }
+          Write-Host 'Installed, launched and uninstalled.'
+      - name: Try the .deb
+        if: runner.os == 'Linux'
+        run: |
+          # apt resolves the Depends line, so a wrong package name fails here.
+          sudo apt-get install -y ./dist/*.deb
+          # A software Vulkan driver and a virtual X server, to open the window without a GPU.
+          sudo apt-get install -y mesa-vulkan-drivers xvfb desktop-file-utils
+          desktop-file-validate /usr/share/applications/dev.hmny.oh-my-deutsch.desktop
+          xvfb-run -a oh-my-deutsch & sleep 20
+          if pid=$(pgrep -x oh-my-deutsch); then
+            echo "Still running after 20 s. Shared libraries it loaded:"
+            grep -o '/[^ ]*\.so[^ ]*' "/proc/$pid/maps" | sort -u
+            kill "$pid"
+          else
+            echo "::warning::The app exited within 20 s."
+          fi
+          sudo apt-get remove -y oh-my-deutsch
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ runner.os }}
+          path: |
+            dist/*.dmg
+            dist/*.exe
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*.deb
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      # A manual run keeps the packages and their checksums as one artifact.
+      - if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: dist/*
+      # A tag gets a draft Release: the files, this version's CHANGELOG section and how to install.
+      - name: Draft the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=${TAG#v}
+          {
+            awk -v v="$version" '/^## \[/ { if (found) exit; found = index($0, "## [" v "]") == 1; next } found' CHANGELOG.md
+            echo
+            echo "## Download"
+            echo
+            echo "Pick the file for your system, and see [Installing](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/INSTALL.md) for how to open it the first time. \`SHA256SUMS.txt\` has the files' checksums."
+          } > notes.md
+          cat notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --draft --verify-tag --title "Oh My Deutsch $version" --notes-file notes.md
+          fi
