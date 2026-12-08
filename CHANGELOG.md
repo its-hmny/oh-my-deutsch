@@ -29,6 +29,9 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 - Conversation and Voice find Claude Code on Windows (`claude.exe` from the native
   installer).
+- On Windows, no console windows open next to the app or for Claude Code, and the
+  taskbar groups the app's windows under its own name. On Linux, the window
+  carries the app's id, so the taskbar groups it too.
 
 ## [0.3.0] - 2026-12-07
 

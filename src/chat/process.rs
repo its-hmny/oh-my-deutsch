@@ -14,6 +14,20 @@ pub fn workdir() -> io::Result<PathBuf> {
     Ok(dir)
 }
 
+/// A command that runs `binary` without a window of its own. A Windows app
+/// without a console otherwise opens one for every console program it starts.
+pub fn command(binary: &Path) -> Command {
+    #[cfg_attr(not(windows), allow(unused_mut))]
+    let mut command = Command::new(binary);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt as _;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command
+}
+
 /// What the reader thread reports.
 pub enum Output {
     Event(ProviderEvent),
@@ -37,7 +51,7 @@ impl Process {
         cwd: &Path,
         mut on_output: impl FnMut(Output) + Send + 'static,
     ) -> io::Result<Self> {
-        let mut child = Command::new(binary)
+        let mut child = command(binary)
             .args(args)
             .current_dir(cwd)
             .stdin(Stdio::piped())

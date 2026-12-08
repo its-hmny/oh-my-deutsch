@@ -1,3 +1,6 @@
+// Windows: no console window next to the app. Debug builds keep it for `eprintln!`.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod app;
 mod chat;
 // The shared modules are consumed piece by piece as the drill UIs land.
@@ -15,8 +18,12 @@ mod voice;
 
 use gpui_kit::*;
 
+/// The bundle identifier in `Cargo.toml`. Windows groups the taskbar by it, Linux by the window's `app_id`.
+const APP_ID: &str = "dev.hmny.oh-my-deutsch";
+
 fn main() {
     application().with_assets(assets::Assets).run(|cx| {
+        cx.set_app_identity(APP_ID, "Oh My Deutsch");
         init(cx);
         ui::theme::init(cx);
         ui::drills::init(cx);
@@ -33,6 +40,7 @@ fn main() {
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::centered(None, size(px(1000.), px(680.)), cx)),
             titlebar: Some(TitlebarOptions { title: Some("Oh My Deutsch".into()), ..Default::default() }),
+            app_id: Some(APP_ID.into()),
             ..Default::default()
         };
 

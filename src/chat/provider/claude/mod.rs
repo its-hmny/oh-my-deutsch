@@ -4,11 +4,11 @@ mod protocol;
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use self::protocol::{Delta, Message, StreamEvent};
 use super::{Choice, Health, Provider, ProviderEvent, ProviderSettings, RoleSpec, TurnEnd};
-use crate::chat::ChatError;
+use crate::chat::{ChatError, process};
 
 pub struct ClaudeCode;
 
@@ -99,7 +99,7 @@ impl Provider for ClaudeCode {
     }
 
     fn check(&self, binary: &Path) -> Health {
-        let run = |args: &[&str]| Command::new(binary).args(args).stdin(Stdio::null()).output();
+        let run = |args: &[&str]| process::command(binary).args(args).stdin(Stdio::null()).output();
         let version = match run(&["--version"]) {
             Ok(output) => parse_version(&String::from_utf8_lossy(&output.stdout)),
             Err(err) => return Health::Broken { binary: binary.to_path_buf(), reason: err.to_string() },
