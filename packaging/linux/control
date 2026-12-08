@@ -1,0 +1,15 @@
+Package: oh-my-deutsch
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: Enea Guidi <50141843+its-hmny@users.noreply.github.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: @DEPENDS@
+Recommends: mesa-vulkan-drivers | vulkan-icd
+Section: education
+Priority: optional
+Homepage: https://github.com/its-hmny/oh-my-deutsch
+Description: Personal German practice: lessons and vocabulary drills
+ Oh My Deutsch is a desktop app for learning German: short lessons with
+ exercises from A1 to C1, drills for articles, prefix verbs, irregular verbs
+ and vocabulary, and progress stats. Conversation and Voice chat in German
+ with Claude and need the Claude Code CLI, signed in.

@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Builds the Linux packages, on Debian or Ubuntu, for the machine's architecture:
+#   dist/oh-my-deutsch-<version>-linux-<arch>.tar.gz  the binary, its desktop file and icons, install.sh
+#   dist/oh-my-deutsch_<version>_<debarch>.deb        the same, installed system-wide by apt
+# Needs dpkg-dev (dpkg-shlibdeps) besides the build packages in the README. The Release workflow
+# runs it on the oldest Ubuntu it builds on, so the binary works on any glibc since that one.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+version=$(cargo pkgid)
+version=${version##*[#@]}
+debarch=$(dpkg --print-architecture) # amd64, arm64
+case $(uname -m) in
+  x86_64) arch=x64 ;;
+  aarch64) arch=arm64 ;;
+  *) arch=$(uname -m) ;;
+esac
+id=dev.hmny.oh-my-deutsch
+bin=target/release/oh-my-deutsch
+linux=packaging/linux
+
+cargo build --release --locked
+
+echo "Linked libraries:"
+objdump -p "$bin" | awk '/NEEDED/ {print "  " $2}'
+echo "Needs glibc $(objdump -T "$bin" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1 | cut -d_ -f2) or later."
+
+rm -rf dist/linux
+mkdir -p dist/linux
+
+# Installs everything below `$1/share` and the binary as `$1/bin/oh-my-deutsch`.
+stage() {
+  install -Dm0755 "$bin" "$1/bin/oh-my-deutsch"
+  install -Dm0644 "$linux/$id.desktop" "$1/share/applications/$id.desktop"
+  for icon in "$linux"/icons/*.png; do
+    size=$(basename "$icon" .png)
+    install -Dm0644 "$icon" "$1/share/icons/hicolor/${size}x$size/apps/$id.png"
+  done
+  install -Dm0644 LICENSE "$1/share/doc/oh-my-deutsch/LICENSE"
+}
+
+# The tarball: unpack anywhere, then run ./install.sh to add it to the menu for the current user.
+name=oh-my-deutsch-$version-linux-$arch
+stage "dist/linux/$name"
+install -m0755 "$linux/install.sh" "dist/linux/$name/install.sh"
+tarball=dist/$name.tar.gz
+tar -czf "$tarball" -C dist/linux "$name"
+
+# The .deb: the same files under /usr, staged where dpkg-shlibdeps expects a package's files.
+build=dist/linux/deb
+root=$build/debian/oh-my-deutsch
+stage "$root/usr"
+mkdir -p "$root/DEBIAN"
+# dpkg-shlibdeps finds the packages of the libraries the binary links. GPUI opens Vulkan and
+# Wayland's client library at run time instead, so they're added by hand.
+printf 'Source: oh-my-deutsch\n\nPackage: oh-my-deutsch\nArchitecture: any\n' > "$build/debian/control"
+shlibs=$(cd "$build" && dpkg-shlibdeps -O debian/oh-my-deutsch/usr/bin/oh-my-deutsch)
+depends="${shlibs#shlibs:Depends=}, libvulkan1, libwayland-client0"
+sed -e "s/@VERSION@/$version/" -e "s/@ARCH@/$debarch/" -e "s/@DEPENDS@/$depends/" \
+  -e "s/@INSTALLED_SIZE@/$(du -sk "$root/usr" | cut -f1)/" "$linux/control" > "$root/DEBIAN/control"
+cat "$root/DEBIAN/control"
+deb=dist/oh-my-deutsch_${version}_$debarch.deb
+dpkg-deb --root-owner-group --build "$root" "$deb"
+dpkg-deb --contents "$deb"
+
+rm -rf dist/linux
+echo "Built $tarball and $deb"
