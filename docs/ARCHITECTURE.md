@@ -434,8 +434,9 @@ screen, the remembered choice and the counts then come for free.
 
 ## Progress and spaced repetition (`store`)
 
-`Store::open_default()` opens or creates
-`~/Library/Application Support/oh-my-deutsch/progress.db` (via `dirs::data_dir()`).
+`Store::open_default()` opens or creates `progress.db` in `store::data_dir()`:
+`oh-my-deutsch` in `dirs::data_dir()`, which is `~/Library/Application Support`
+on macOS, `%APPDATA%` on Windows and `~/.local/share` on Linux.
 `main.rs` registers the store as a gpui `Global`, so views use
 `cx.global::<Store>()` and `cx.global_mut::<Store>()`. Tests use
 `Store::open_in_memory()`. The database is never committed.

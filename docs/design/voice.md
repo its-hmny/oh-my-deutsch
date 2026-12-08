@@ -421,8 +421,10 @@ as soon as it's complete. `ReplyDelta` already provides the text for that.
 
 ### Storage and manifest
 
-Models live in `~/Library/Application Support/oh-my-deutsch/models/<id>/`,
-next to `progress.db`. That folder isn't in Caches, so macOS won't purge it.
+Models live in `models/<id>/` in the app's data folder, next to `progress.db`
+(`~/Library/Application Support/oh-my-deutsch` on macOS,
+`%APPDATA%\oh-my-deutsch` on Windows, `~/.local/share/oh-my-deutsch` on Linux). That folder isn't a cache folder, so the
+system won't purge it.
 `voice/models.rs` holds a manifest in code:
 
 | Id | What | Source | Size |

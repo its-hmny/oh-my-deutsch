@@ -14,8 +14,8 @@ Leitner box, lesson runs, drill setups, and the text and voice chats. If that
 file is lost, months of history go with it, and there is no way to move it to
 another computer.
 
-Backup answers both: the learner saves a copy wherever they like (iCloud
-Drive, a USB stick, another Mac) and restores it later or elsewhere.
+Backup answers both: the learner saves a copy wherever they like (a
+USB stick, a synced folder, another computer) and restores it later or elsewhere.
 
 What isn't in `progress.db` isn't backed up: the speech models (`models/`,
 large and downloaded again on demand) and Claude Code's own session files. A
@@ -102,7 +102,7 @@ which the owner found redundant.
 | Item | Shows | Button |
 | --- | --- | --- |
 | Your progress | `1,956 answers, 13 lesson runs and 8 chats, kept in ~/Library/Application Support/oh-my-deutsch.` | *Show in Finder* (reveals `progress.db`) |
-| Back up | `Last backup: December 3, 2026, 09:12, to Oh My Deutsch 2026-12-03.db.`, or `No backups yet. Save a copy somewhere safe, like iCloud Drive or a USB stick.` | *Back Up Now…* |
+| Back up | `Last backup: December 3, 2026, 09:12, to Oh My Deutsch 2026-12-03.db.`, or `No backups yet. Keep a copy somewhere.` | *Back Up Now…* |
 | Restore | `Replace your progress with a backup. Your current progress is saved first.` | *Restore from Backup…* |
 | Before the restore on *date* (one per safety copy, newest first) | what it holds | *Restore…*, through the same confirmation |
 

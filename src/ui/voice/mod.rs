@@ -24,6 +24,7 @@ use gpui_kit::*;
 
 pub use self::session::VoiceView;
 use crate::store::Store;
+use crate::ui::kit;
 use crate::voice::models::{self, InstallError, Model, Progress, RECOGNIZER, VOICES};
 use crate::voice::tts::Pace;
 
@@ -100,14 +101,6 @@ pub fn init(cx: &mut App) {
 /// A unique element id for one model's row or control.
 fn element_id(name: &str, model: &str) -> ElementId {
     ElementId::Name(format!("{name}-{model}").into())
-}
-
-/// `path` with the home folder shown as `~`.
-pub fn tilde(path: &std::path::Path) -> String {
-    match dirs::home_dir().and_then(|home| path.strip_prefix(home).ok().map(|rest| rest.to_owned())) {
-        Some(rest) => format!("~/{}", rest.display()),
-        None => path.display().to_string(),
-    }
 }
 
 /// The installed voices, in manifest order.
@@ -334,7 +327,7 @@ impl Render for VoiceSetup {
                                 .min_w_0()
                                 .text_xs()
                                 .text_color(muted)
-                                .child(format!("Stored in {}", tilde(&self.root))),
+                                .child(format!("Stored in {}", kit::short_path(&self.root))),
                         )
                         .children((!ready && !self.is_downloading()).then(|| {
                             Button::new("download-voice-models")

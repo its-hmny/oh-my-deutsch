@@ -638,7 +638,8 @@ impl Store {
     }
 }
 
-/// The app's folder in the platform data dir, e.g. `~/Library/Application Support/oh-my-deutsch`.
+/// The app's folder in the platform data dir: `~/Library/Application Support/oh-my-deutsch`
+/// on macOS, `%APPDATA%\oh-my-deutsch` on Windows, `~/.local/share/oh-my-deutsch` on Linux.
 pub fn data_dir() -> PathBuf {
     dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("oh-my-deutsch")
 }

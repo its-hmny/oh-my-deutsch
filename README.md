@@ -151,8 +151,10 @@ src/
     progress/              # Progress pane: tabs, range selector, charts
 ```
 
-Progress is stored in `~/Library/Application Support/oh-my-deutsch/progress.db`.
-Delete that file to start over. Voice's models live next to it, in
+Progress is stored in `progress.db` in the app's data folder:
+`~/Library/Application Support/oh-my-deutsch` on macOS,
+`%APPDATA%\oh-my-deutsch` on Windows and `~/.local/share/oh-my-deutsch` on
+Linux. Settings › Data shows where it is. Delete that file to start over. Voice's models live next to it, in
 `models/`; remove them from the setup card on the Voice start screen.
 
 ## Adding content

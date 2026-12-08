@@ -39,6 +39,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - Voice: when the microphone is off or fails, the message fits the system. On
   Windows it says where to turn microphone access on and opens that settings
   page; on Linux it points to the sound settings.
+- Settings and Voice show the full path to the app's folders on Windows, where
+  `~` means nothing. Settings › Data no longer suggests iCloud Drive for backups.
 
 ## [0.3.0] - 2026-12-07
 

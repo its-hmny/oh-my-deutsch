@@ -23,6 +23,7 @@ use crate::stats;
 use crate::store::Store;
 use crate::store::backup::{self, BackupInfo};
 use crate::ui::backup::{self as backup_ui, OnRestored, REVEAL};
+use crate::ui::kit;
 use crate::ui::providers::{self, ProviderStatus};
 use crate::ui::voice::{self, VoiceSettings, VoiceSetup, installed_voices};
 use crate::voice::models::VOICES;
@@ -137,7 +138,7 @@ impl SettingsPane {
         let location = crate::store::data_dir();
         let progress = row(
             "Your progress",
-            format!("{}, kept in {}.", data.contents, voice::tilde(&location)),
+            format!("{}, kept in {}.", data.contents, kit::short_path(&location)),
             button("show-progress-file", REVEAL)
                 .on_click(move |_, _, cx| cx.reveal_path(&location.join("progress.db"))),
             cx,
@@ -145,7 +146,7 @@ impl SettingsPane {
 
         let backed_up = match &data.last_backup {
             Some(last) => format!("Last backup: {last}."),
-            None => "No backups yet. Save a copy somewhere safe, like iCloud Drive or a USB stick.".to_string(),
+            None => "No backups yet. Keep a copy somewhere.".to_string(),
         };
         let back_up = row(
             "Back up",
@@ -308,8 +309,8 @@ impl SettingsPane {
             _ => None,
         };
         let location_text = match (&settings.binary, found) {
-            (Some(chosen), _) => format!("{}, chosen by hand.", voice::tilde(chosen)),
-            (None, Some(found)) => format!("{}, found automatically.", voice::tilde(&found)),
+            (Some(chosen), _) => format!("{}, chosen by hand.", kit::short_path(chosen)),
+            (None, Some(found)) => format!("{}, found automatically.", kit::short_path(&found)),
             (None, None) => "Not found. Choose the program if it's installed somewhere unusual.".to_string(),
         };
         let providers = self.providers.clone();

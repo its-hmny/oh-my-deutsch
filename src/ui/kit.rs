@@ -3,6 +3,7 @@
 
 use gpui_kit::component::{ActiveTheme as _, Icon, IconName, h_flex, kbd::Kbd, v_flex};
 use gpui_kit::*;
+use std::path::Path;
 
 /// A shortcut on the platform's main modifier: `secondary!("e")` is ⌘E on macOS
 /// and Ctrl+E on Windows and Linux. GPUI's own `secondary-` alias doesn't work
@@ -41,3 +42,20 @@ pub fn details(cx: &App) -> Div {
 pub fn detail(label: impl Into<SharedString>, value: impl IntoElement, cx: &App) -> Div {
     v_flex().gap_0p5().child(div().text_xs().text_color(cx.theme().muted_foreground).child(label.into())).child(value)
 }
+
+/// `path` as the learner reads it: the home folder as `~` on macOS and Linux,
+/// where that's how paths are written. Windows has no `~`, so it gets the full path.
+pub fn short_path(path: &Path) -> String {
+    short_path_in(path, dirs::home_dir().as_deref(), cfg!(windows))
+}
+
+fn short_path_in(path: &Path, home: Option<&Path>, windows: bool) -> String {
+    match home.and_then(|home| path.strip_prefix(home).ok()) {
+        Some(rest) if !windows => format!("~/{}", rest.display()),
+        _ => path.display().to_string(),
+    }
+}
+
+#[cfg(test)]
+#[path = "kit_tests.rs"]
+mod tests;

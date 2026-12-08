@@ -359,7 +359,7 @@ cwd: ~/Library/Application Support/oh-my-deutsch/chat/   (empty directory)
 - The owner's shell alias for `claude` doesn't apply to a spawned process.
 
 **Finding the binary.** A binary chosen in Settings › Providers wins. Otherwise,
-since an app launched from Finder doesn't get the shell's `PATH`, try in order:
+since an app launched from Finder or a desktop launcher doesn't get the shell's `PATH`, try in order:
 `claude` on the inherited `PATH`, `/opt/homebrew/bin/claude`,
 `/usr/local/bin/claude`, `~/.local/bin/claude`, `~/.claude/local/claude`. On
 Windows only `claude.exe` counts, on `PATH` or in `%USERPROFILE%\.local\bin`

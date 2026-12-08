@@ -103,7 +103,7 @@ impl Model {
     }
 }
 
-/// `~/Library/Application Support/oh-my-deutsch/models`, next to the progress database.
+/// `models` in the app's data folder ([`crate::store::data_dir`]), next to the progress database.
 pub fn default_root() -> PathBuf {
     dirs::data_dir().unwrap_or_else(std::env::temp_dir).join("oh-my-deutsch").join("models")
 }
