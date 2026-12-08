@@ -27,6 +27,14 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      # The speech crates unpack their prebuilt libraries into target/sherpa-onnx-prebuilt and
+      # target/piper-phonemize-prebuilt. The cache drops those folders but keeps the build
+      # scripts' output that points to them, so linking fails once their crates rebuild. When
+      # a folder is missing, clean its crates so the build script fetches the library again.
+      - shell: bash
+        run: |
+          test -d target/sherpa-onnx-prebuilt || cargo clean -p sherpa-onnx-sys
+          test -d target/piper-phonemize-prebuilt || cargo clean -p piper-phonemize-sys -p piper-phonemize
       # Formatting doesn't depend on the system.
       - if: runner.os == 'Linux'
         run: cargo fmt --check
