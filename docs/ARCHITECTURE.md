@@ -73,6 +73,7 @@ content/
 src/
   main.rs                  # bootstrap: open the Store, parse content, open the window
   app.rs                   # root view: sidebar navigation + active pane
+  menu.rs                  # menu bar, shortcuts and the app-level commands
   content/mod.rs           # serde models + embedded TOML, `content::get()`
   content/lessons.rs       # markdown lessons and their exercises
   content/vocabulary.rs    # the vocabulary drills' words, from the lessons' Wortschatz tables
@@ -150,7 +151,8 @@ src/
 | Module | Responsibility |
 | --- | --- |
 | `main.rs` | Starts GPUI Kit, sets the `Store` global, calls `content::get()` once so a malformed content file fails at launch, opens the window. |
-| `app.rs` | Root view. Owns the sidebar (with the embedded `assets/logo-128.png` in its header), the active `Section` and the `DrillsPane` entity, and follows the OS light/dark appearance. |
+| `app.rs` | Root view. Owns the sidebar (with the embedded `assets/logo-128.png` in its header), the active `Section` and the `DrillsPane` entity, and follows the OS light/dark appearance. On Windows and Linux (`IN_APP_MENU_BAR`) it also draws the window's title bar, a GPUI Kit `TitleBar` holding the `AppMenuBar`: those systems have no global menu bar, and GNOME under Wayland draws no title bar for apps. |
+| `menu.rs` | The menu bar and the commands in it, as app-level actions with their shortcuts. One list, `menus()`, feeds both the macOS menu bar and the in-app one. It follows each system's layout: on macOS an app menu with About, Settings and Quit, plus a Window menu; on Windows and Linux Settings and Exit/Quit under File, About under Help, and no items the title bar's own buttons cover. |
 | `content` | One serde struct per TOML schema below. The files are embedded with `include_str!` and parsed once into a `OnceLock`; `content::get()` returns `&'static Content` with `nouns`, `prefix_verbs`, `irregular_verbs`, the lesson `units` and the `vocabulary` read from them. No UI and no progress. |
 | `practice` | Logic shared by every drill, with no GPUI and no SQL: the `Drill` ids, answer checking and the session queue. |
 | `chat` | The conversation engine, with no GPUI and no SQL, shared by Conversation and Voice: two `claude -p` stream-json processes per chat (Partner and Tutor), their prompts, and the Tutor's feedback. Results arrive as `ChatEvent`s on a channel. `chat::transcript` keeps one chat's messages for both views: it starts or resumes the engine, applies its events and saves every message to the `Store`, as `practice::session` does for drills. |

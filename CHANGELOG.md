@@ -13,6 +13,10 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 - Settings → Providers: whether Claude Code works (with Check again), where it is
   (or choose it by hand), and the model and effort chats use.
+- On Windows and Linux the window has a menu bar in its title bar, with the same
+  commands and shortcuts as on macOS: File (Back Up, Restore, Settings, Exit),
+  Edit, Go and Help (About). The window draws its own title bar and buttons,
+  which GNOME under Wayland doesn't provide.
 
 ### Changed
 

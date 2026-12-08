@@ -1,6 +1,8 @@
 use gpui_kit::component::{
-    ActiveTheme as _, Collapsible as _, IconName, Theme, h_flex,
+    ActiveTheme as _, Collapsible as _, IconName, Theme, TitleBar, h_flex,
+    menu::AppMenuBar,
     sidebar::{Sidebar, SidebarHeader, SidebarItem as _, SidebarMenu, SidebarMenuItem},
+    v_flex,
 };
 use gpui_kit::*;
 use std::sync::{Arc, LazyLock};
@@ -62,9 +64,17 @@ impl Section {
     }
 }
 
-/// Root view: a sidebar on the left, the active section's pane on the right.
+/// Whether the window draws its own title bar with the menu bar in it. macOS
+/// has a system menu bar; Windows and Linux don't, and GNOME under Wayland
+/// doesn't draw title bars for apps either.
+pub const IN_APP_MENU_BAR: bool = !cfg!(target_os = "macos");
+
+/// Root view: a sidebar on the left, the active section's pane on the right,
+/// under the title bar on Windows and Linux.
 pub struct OhMyDeutsch {
     section: Section,
+    /// Only with [`IN_APP_MENU_BAR`].
+    menu_bar: Option<Entity<AppMenuBar>>,
     panes: Panes,
     /// The speech models' downloads, shared by Voice and Settings. Kept across a restore.
     voice_setup: Entity<VoiceSetup>,
@@ -141,6 +151,7 @@ impl OhMyDeutsch {
         let providers = cx.new(ProviderStatus::new);
         Self {
             section: Section::Lessons,
+            menu_bar: IN_APP_MENU_BAR.then(|| AppMenuBar::new(cx)),
             panes: Panes::new(&voice_setup, &providers, window, cx),
             voice_setup,
             providers,
@@ -156,6 +167,14 @@ impl OhMyDeutsch {
         self.providers.update(cx, |providers, cx| providers.check(cx));
         self.panes = Panes::new(&self.voice_setup, &self.providers, window, cx);
         cx.notify();
+    }
+
+    /// Shows the menus set with `GlobalState::set_app_menus` in the title bar.
+    #[cfg_attr(feature = "screenshots", allow(dead_code))]
+    pub fn reload_menu_bar(&mut self, cx: &mut Context<Self>) {
+        if let Some(menu_bar) = &self.menu_bar {
+            menu_bar.update(cx, |menu_bar, cx| menu_bar.reload(cx));
+        }
     }
 
     /// Rebuilds the panes, for a restore started from the File menu.
@@ -255,11 +274,18 @@ impl Render for OhMyDeutsch {
             Section::Settings => self.panes.settings.clone().into_any_element(),
         };
 
-        h_flex()
+        let workspace = h_flex()
+            .flex_1()
+            .min_h_0()
+            .w_full()
+            .child(self.render_sidebar(collapsed, window, cx))
+            .child(div().flex_1().min_w_0().h_full().child(pane));
+
+        v_flex()
             .size_full()
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
-            .child(self.render_sidebar(collapsed, window, cx))
-            .child(div().flex_1().min_w_0().h_full().child(pane))
+            .children(self.menu_bar.clone().map(|menu_bar| TitleBar::new().child(menu_bar)))
+            .child(workspace)
     }
 }

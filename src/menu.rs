@@ -1,10 +1,12 @@
-//! The menu bar and its shortcuts.
+//! The menu bar and its shortcuts. macOS shows it in the system menu bar;
+//! Windows and Linux in the window's title bar ([`crate::app::IN_APP_MENU_BAR`]).
 //!
 //! The commands are app-level actions aimed at the main window's root view, so
 //! they work whatever has focus. A listener on the root view's element would
 //! miss them when nothing is focused, because the action then starts at the
 //! window root, above that element.
 
+use gpui_kit::component::GlobalState;
 use gpui_kit::component::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
 use gpui_kit::*;
 
@@ -100,47 +102,78 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
         KeyBinding::new("alt-cmd-h", HideOthers, None),
         KeyBinding::new("cmd-m", Minimize, None),
     ]);
-    cx.set_menus([
-        Menu::new("Oh My Deutsch").items([
-            MenuItem::action("About Oh My Deutsch", About),
-            MenuItem::action("Settings…", OpenSettings),
-            MenuItem::separator(),
-            MenuItem::action("Hide Oh My Deutsch", Hide),
-            MenuItem::action("Hide Others", HideOthers),
-            MenuItem::action("Show All", ShowAll),
-            MenuItem::separator(),
-            MenuItem::action("Quit Oh My Deutsch", Quit),
-        ]),
-        Menu::new("File").items([
-            MenuItem::action("Back Up Now…", BackUpNow),
-            MenuItem::action("Restore from Backup…", RestoreFromBackup),
-        ]),
-        // The focused text field handles these; the OS actions keep the
-        // platform's own Edit items (dictation, emoji) alongside them.
-        Menu::new("Edit").items([
-            MenuItem::os_action("Undo", Undo, OsAction::Undo),
-            MenuItem::os_action("Redo", Redo, OsAction::Redo),
-            MenuItem::separator(),
-            MenuItem::os_action("Cut", Cut, OsAction::Cut),
-            MenuItem::os_action("Copy", Copy, OsAction::Copy),
-            MenuItem::os_action("Paste", Paste, OsAction::Paste),
-            MenuItem::os_action("Select All", SelectAll, OsAction::SelectAll),
-        ]),
-        Menu::new("Go").items([
-            MenuItem::action(Section::Lessons.label(), ShowLessons),
-            MenuItem::action(Section::Drills.label(), ShowDrills),
-            MenuItem::action(Section::Conversation.label(), ShowConversation),
-            MenuItem::action(Section::Voice.label(), ShowVoice),
-            MenuItem::action(Section::Progress.label(), ShowProgress),
-            MenuItem::separator(),
-            MenuItem::action("Articles Drill", StartArticles),
-            MenuItem::action("Prefix Verbs Drill", StartPrefixVerbs),
-            MenuItem::action("Irregular Verbs Drill", StartIrregularVerbs),
-            MenuItem::action("Vocabulary Drill (EN → DE)", StartVocabularyEnDe),
-            MenuItem::action("Vocabulary Drill (DE → EN)", StartVocabularyDeEn),
-        ]),
-        Menu::new("Window").items([MenuItem::action("Minimize", Minimize), MenuItem::action("Zoom", Zoom)]),
+    cx.set_menus(menus());
+    if crate::app::IN_APP_MENU_BAR {
+        GlobalState::global_mut(cx).set_app_menus(menus().into_iter().map(Menu::owned).collect());
+        root.update(cx, |root, cx| root.reload_menu_bar(cx));
+    }
+}
+
+/// The menu bar. macOS gets the Mac layout; Windows and Linux get theirs, with
+/// Settings and Quit under File and About under Help, and without the items
+/// their title bar's buttons already cover.
+fn menus() -> Vec<Menu> {
+    // The focused text field handles these; the OS actions keep the
+    // platform's own Edit items (dictation, emoji) alongside them.
+    let edit = Menu::new("Edit").items([
+        MenuItem::os_action("Undo", Undo, OsAction::Undo),
+        MenuItem::os_action("Redo", Redo, OsAction::Redo),
+        MenuItem::separator(),
+        MenuItem::os_action("Cut", Cut, OsAction::Cut),
+        MenuItem::os_action("Copy", Copy, OsAction::Copy),
+        MenuItem::os_action("Paste", Paste, OsAction::Paste),
+        MenuItem::os_action("Select All", SelectAll, OsAction::SelectAll),
     ]);
+    let go = Menu::new("Go").items([
+        MenuItem::action(Section::Lessons.label(), ShowLessons),
+        MenuItem::action(Section::Drills.label(), ShowDrills),
+        MenuItem::action(Section::Conversation.label(), ShowConversation),
+        MenuItem::action(Section::Voice.label(), ShowVoice),
+        MenuItem::action(Section::Progress.label(), ShowProgress),
+        MenuItem::separator(),
+        MenuItem::action("Articles Drill", StartArticles),
+        MenuItem::action("Prefix Verbs Drill", StartPrefixVerbs),
+        MenuItem::action("Irregular Verbs Drill", StartIrregularVerbs),
+        MenuItem::action("Vocabulary Drill (EN → DE)", StartVocabularyEnDe),
+        MenuItem::action("Vocabulary Drill (DE → EN)", StartVocabularyDeEn),
+    ]);
+    let back_up = MenuItem::action("Back Up Now…", BackUpNow);
+    let restore = MenuItem::action("Restore from Backup…", RestoreFromBackup);
+
+    if cfg!(target_os = "macos") {
+        vec![
+            Menu::new("Oh My Deutsch").items([
+                MenuItem::action("About Oh My Deutsch", About),
+                MenuItem::action("Settings…", OpenSettings),
+                MenuItem::separator(),
+                MenuItem::action("Hide Oh My Deutsch", Hide),
+                MenuItem::action("Hide Others", HideOthers),
+                MenuItem::action("Show All", ShowAll),
+                MenuItem::separator(),
+                MenuItem::action("Quit Oh My Deutsch", Quit),
+            ]),
+            Menu::new("File").items([back_up, restore]),
+            edit,
+            go,
+            Menu::new("Window").items([MenuItem::action("Minimize", Minimize), MenuItem::action("Zoom", Zoom)]),
+        ]
+    } else {
+        // Windows calls it Exit, Linux desktops Quit.
+        let quit = if cfg!(target_os = "windows") { "Exit" } else { "Quit" };
+        vec![
+            Menu::new("File").items([
+                back_up,
+                restore,
+                MenuItem::separator(),
+                MenuItem::action("Settings…", OpenSettings),
+                MenuItem::separator(),
+                MenuItem::action(quit, Quit),
+            ]),
+            edit,
+            go,
+            Menu::new("Help").items([MenuItem::action("About Oh My Deutsch", About)]),
+        ]
+    }
 }
 
 /// Shows the app's name and version, which comes from `Cargo.toml` (see

@@ -37,11 +37,20 @@ fn main() {
         // Parse the embedded content up front so a malformed file fails at launch.
         content::get();
 
+        let title = Some("Oh My Deutsch".into());
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::centered(None, size(px(1000.), px(680.)), cx)),
-            titlebar: Some(TitlebarOptions { title: Some("Oh My Deutsch".into()), ..Default::default() }),
             app_id: Some(APP_ID.into()),
-            ..Default::default()
+            ..if app::IN_APP_MENU_BAR {
+                // The root view draws the title bar, with the menu bar in it.
+                WindowOptions {
+                    titlebar: Some(TitlebarOptions { title, ..component::TitleBar::title_bar_options() }),
+                    window_decorations: cfg!(target_os = "linux").then_some(WindowDecorations::Client),
+                    ..component::TitleBar::window_options()
+                }
+            } else {
+                WindowOptions { titlebar: Some(TitlebarOptions { title, ..Default::default() }), ..Default::default() }
+            }
         };
 
         let (window, root) = open_window(options, cx, |window, cx| cx.new(|cx| app::OhMyDeutsch::new(window, cx)))
