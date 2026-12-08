@@ -1,3 +1,9 @@
 [alias]
 # Regenerate docs/screenshots/ after UI changes.
 screenshots = "run --example screenshots --features screenshots"
+
+# Windows: link the C runtime into the .exe, so it runs without the Visual C++ Redistributable
+# (vcruntime140.dll). The speech libraries are built against the static runtime too, so this
+# also keeps the linker from mixing the two (warning LNK4098).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
