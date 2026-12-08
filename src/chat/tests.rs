@@ -1,33 +1,19 @@
 use super::*;
-use std::os::unix::fs::PermissionsExt as _;
 use std::time::Duration;
 
-/// A stand-in for `claude`: answers each stdin line with init, a delta and a
-/// result. With `--resume missing` it fails like the real CLI does.
-const FAKE_CLAUDE: &str = r#"#!/bin/sh
-case "$*" in *"--resume missing"*)
-  read line
-  echo '{"type":"result","subtype":"error_during_execution","is_error":true}'
-  exit 1;;
-esac
-case "$*" in *--json-schema*) tutor=1;; *) tutor=0;; esac
-while read line; do
-  echo '{"type":"system","subtype":"init","session_id":"s-1"}'
-  if [ $tutor = 1 ]; then
-    echo '{"type":"result","subtype":"success","is_error":false,"structured_output":{"kind":"feedback","corrected":"Hallo!","issues":[]}}'
-  else
-    echo '{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Hal"}}}'
-    echo '{"type":"result","subtype":"success","is_error":false,"result":"Hallo!"}'
-  fi
-done
-"#;
-
+/// The `fake_cli` example, a stand-in for `claude`, and an empty folder to run it
+/// in. `cargo test` builds examples into `target/<profile>/examples`, a few
+/// folders above the test executable; how many depends on the cargo version.
 fn fake_binary() -> (PathBuf, PathBuf) {
+    let name = format!("fake_cli{}", std::env::consts::EXE_SUFFIX);
+    let exe = std::env::current_exe().unwrap();
+    let binary = exe
+        .ancestors()
+        .map(|dir| dir.join("examples").join(&name))
+        .find(|binary| binary.is_file())
+        .expect("the fake_cli example is missing; run `cargo test`, which builds it");
     let dir = std::env::temp_dir().join(format!("omd-chat-test-{}-{}", std::process::id(), fastrand::u32(..)));
     std::fs::create_dir_all(&dir).unwrap();
-    let binary = dir.join("claude");
-    std::fs::write(&binary, FAKE_CLAUDE).unwrap();
-    std::fs::set_permissions(&binary, std::fs::Permissions::from_mode(0o755)).unwrap();
     (binary, dir)
 }
 

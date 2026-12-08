@@ -555,9 +555,9 @@ the app. The round trip only proves the plumbing and native-speaker accuracy.
 
 A `SamplesInput: AudioInput` feeds Piper's audio into a real `SpeechState` in a
 `gpui::test`. It drives the full turn: hold → release → `Final(transcript)` →
-Enter → `Conversation` against the chat engine's existing fake `claude` script
-→ `ReplyDone` → Synthesizer → a `Player` writing to an in-memory sink instead
-of the speakers. It asserts the transcript, the reply, non-empty audio and the
+Enter → `Conversation` against the chat engine's `fake_cli` example, its
+stand-in for `claude` → `ReplyDone` → Synthesizer → a `Player` writing to an
+in-memory sink instead of the speakers. It asserts the transcript, the reply, non-empty audio and the
 state back at Idle. A second case barges in during playback and asserts that
 playback stopped and a new recording started.
 

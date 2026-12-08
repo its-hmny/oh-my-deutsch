@@ -555,6 +555,9 @@ There are no automatic backups. See [design/backup.md](design/backup.md).
   `#[path = "foo_tests.rs"] mod tests;` and the tests go in `foo_tests.rs`
   next to it (a `mod.rs` uses a plain `mod tests;` and `tests.rs`). As a child
   module, they can still reach private items.
+- Tests run on macOS, Linux and Windows: no shell scripts or Unix-only APIs.
+  A test that needs a helper program gets one as a Rust example, like
+  `examples/fake_cli.rs`, the chat tests' stand-in for `claude`.
 
 ### Ownership and workflow
 
