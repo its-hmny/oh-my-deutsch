@@ -1,6 +1,6 @@
 # Builds the packages for macOS, Windows and Linux with scripts/package-*, tries each one, and
-# attaches them with their SHA-256 checksums to a draft GitHub Release for the tag. Publishing
-# the draft is left to the owner (docs/RELEASING.md).
+# publishes them with their SHA-256 checksums as the GitHub Release for the tag, once all three
+# built and passed (docs/RELEASING.md).
 #
 # Run it by hand (Actions → Release → Run workflow) to build and try the packages without
 # tagging: they're kept as the run's "packages" artifact instead, and no Release is made.
@@ -153,8 +153,8 @@ jobs:
         with:
           name: packages
           path: dist/*
-      # A tag gets a draft Release: the files, this version's CHANGELOG section and how to install.
-      - name: Draft the release
+      # A tag gets a published Release: the files, this version's CHANGELOG section and how to install.
+      - name: Publish the release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -172,5 +172,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
           else
-            gh release create "$TAG" dist/* --draft --verify-tag --title "Oh My Deutsch $version" --notes-file notes.md
+            gh release create "$TAG" dist/* --verify-tag --latest --title "Oh My Deutsch $version" --notes-file notes.md
           fi

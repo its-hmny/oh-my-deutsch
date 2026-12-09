@@ -88,8 +88,8 @@ The tag starts the Release workflow, which checks the tag against
 ## Packages
 
 The Release workflow (`.github/workflows/release.workflow.yml`) runs one
-`scripts/package-*` script per system and attaches what they build to a
-**draft** GitHub Release for the tag:
+`scripts/package-*` script per system and publishes what they build as the
+GitHub Release for the tag, marked as the latest:
 
 | File | Built on | |
 | --- | --- | --- |
@@ -119,11 +119,13 @@ warnings that causes. Keep the identity `dev.hmny.oh-my-deutsch` (bundle id,
 Inno `AppId`) and the `.deb` name `oh-my-deutsch` unchanged, or an update
 installs as a second app.
 
-### Publishing the draft
+### When the Release appears
 
-When the workflow is green, open the draft on the repository's Releases page.
-Download the file for your system, check it against `SHA256SUMS.txt`, install
-it over the previous version and open it. Then click **Publish release**.
+The Release is only made once all three systems built and passed their checks:
+if one fails, nothing is published, and rerunning the failed job finishes the
+release. To try the packages before tagging, run the workflow by hand (below).
+After it's out, download the file for your system, check it against
+`SHA256SUMS.txt`, install it over the previous version and open it.
 
 ### Trying the packages without a release
 
