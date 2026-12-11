@@ -1,0 +1,6 @@
+packages:
+  - mobile
+
+# Jest's file watcher builds a fallback binary on install; its prebuilt ones cover CI and the laptop.
+ignoredBuiltDependencies:
+  - '@parcel/watcher'

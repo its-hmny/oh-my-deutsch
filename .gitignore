@@ -25,3 +25,6 @@ rustc-ice-*.txt
 
 # Packages built by desktop/scripts/package-*
 /dist/
+
+# pnpm workspace (mobile/)
+/node_modules/
