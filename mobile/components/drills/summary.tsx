@@ -50,7 +50,7 @@ export function SessionSummary({
           </Text>
           <Text>{sessionResult(session)}</Text>
           {selection && (
-            <Text variant="muted">
+            <Text variant="muted" className="text-muted-foreground">
               Your selection: {selection.items} items · {selection.seen} seen · {selection.mastered}{' '}
               mastered · {selection.due} due
             </Text>
@@ -62,12 +62,16 @@ export function SessionSummary({
           </CardHeader>
           <CardContent className="gap-3 px-5">
             {review.length === 0 ? (
-              <Text variant="muted">No mistakes this session.</Text>
+              <Text variant="muted" className="text-muted-foreground">
+                No mistakes this session.
+              </Text>
             ) : (
               review.map(([item, remember]) => (
                 <View key={item} className="gap-0.5">
                   <Text className="font-medium">{item}</Text>
-                  <Text variant="muted">{remember}</Text>
+                  <Text variant="muted" className="text-muted-foreground">
+                    {remember}
+                  </Text>
                 </View>
               ))
             )}

@@ -33,7 +33,7 @@ export function SetupForm({
     <Card className="py-5">
       <CardContent className="gap-5 px-5">
         <Field label="Level">
-          <Text variant="muted">
+          <Text variant="muted" className="text-muted-foreground">
             Practise items up to and including this level.
             {lessonLevel && ` Your lessons have reached ${lessonLevel}.`}
           </Text>

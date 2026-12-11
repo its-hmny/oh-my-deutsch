@@ -64,6 +64,8 @@ export function TypedSession({
       wrongArticle: result.wrongArticle,
       hinted: phase.hintShown,
     });
+    // Keep the keyboard up, so the return key goes on (React Native for the web blurs on submit).
+    requestAnimationFrame(() => input.current?.focus());
   };
 
   /** Records the item with its final outcome and shows the next one. */

@@ -52,8 +52,10 @@ export function SessionHeader({ session }: { session: Session }) {
   return (
     <View className="gap-2">
       <View className="flex-row justify-between">
-        <Text variant="muted">{session.remaining()} left</Text>
-        <Text variant="muted">
+        <Text variant="muted" className="text-muted-foreground">
+          {session.remaining()} left
+        </Text>
+        <Text variant="muted" className="text-muted-foreground">
           {session.correct} / {session.answered} correct
         </Text>
       </View>
@@ -124,7 +126,10 @@ export function VerdictLine({ correct, detail }: { correct: boolean; detail?: st
   );
 }
 
-/** Everything worth memorising about the item, after answering. */
+/**
+ * Everything worth memorising about the item, after answering. (A card sets its own text colour,
+ * which would override `variant="muted"`, hence the explicit `text-muted-foreground`.)
+ */
 export function DetailsCard({ details }: { details: Details }) {
   return (
     <Card className="gap-4 py-5">
@@ -136,17 +141,27 @@ export function DetailsCard({ details }: { details: Details }) {
               <Text>{details.tag}</Text>
             </Badge>
           )}
-          {details.aside && <Text variant="muted">{details.aside}</Text>}
+          {details.aside && (
+            <Text variant="muted" className="text-muted-foreground">
+              {details.aside}
+            </Text>
+          )}
         </View>
         {details.rows.map((row) => (
           <View key={row.label} className="gap-0.5">
-            <Text variant="muted">{row.label}</Text>
+            <Text variant="muted" className="text-muted-foreground">
+              {row.label}
+            </Text>
             <Text
               className={cn(row.italic && 'italic', row.muted && 'text-sm text-muted-foreground')}
             >
               {row.value}
             </Text>
-            {row.note && <Text variant="muted">{row.note}</Text>}
+            {row.note && (
+              <Text variant="muted" className="text-muted-foreground">
+                {row.note}
+              </Text>
+            )}
           </View>
         ))}
       </CardContent>

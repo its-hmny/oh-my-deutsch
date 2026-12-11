@@ -49,6 +49,8 @@ export function IrregularSession({ session, drill }: { session: Session; drill: 
     if (phase.type !== 'answering') return;
     const result = checkIrregular(verb, praeteritum, partizip2);
     setPhase({ type: 'feedback', result, hinted: phase.hintShown });
+    // Keep the keyboard up, so the return key goes on (React Native for the web blurs on submit).
+    requestAnimationFrame(() => second.current?.focus());
   };
 
   const correct = phase.type === 'feedback' && phase.result.praeteritum && phase.result.partizip2;
