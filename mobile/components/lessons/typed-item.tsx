@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import type { ExerciseKind, Item } from '@/lib/course';
-import { gapCount, type Answer } from '@/lib/practice/lesson';
+import { gapCount, isCorrect, type Answer } from '@/lib/practice/lesson';
+import { cn } from '@/lib/utils';
 
 type TypedItem = Extract<Item, { type: 'typed' }>;
 
@@ -78,7 +79,12 @@ export function TypedExercise({
           input.current = ref;
           inputRef(ref);
         }}
-        className="flex-1"
+        className={cn(
+          'flex-1',
+          // A checked answer stays readable, framed in its verdict's colour.
+          answered && 'bg-muted opacity-100 dark:bg-muted',
+          answered && (isCorrect({ item, answer }) ? 'border-success' : 'border-destructive'),
+        )}
         value={text}
         onChangeText={setText}
         onSelectionChange={(event) => (selection.current = event.nativeEvent.selection)}

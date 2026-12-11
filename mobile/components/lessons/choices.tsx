@@ -92,7 +92,8 @@ export function ChoiceExercise({
               key={index}
               label={option}
               tone={tone(index)}
-              onPress={() => onPick(index)}
+              // One pick per item: once picked, its options are only marked.
+              onPress={picked === null ? () => onPick(index) : undefined}
               className="min-w-20"
             />
           ))}
