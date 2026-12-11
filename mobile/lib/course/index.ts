@@ -1,8 +1,10 @@
-import type { ExerciseKind, Lesson, LessonKind, Level, Unit } from '@content/types';
+import { course } from './bundle';
+import type { ExerciseKind, Lesson, LessonKind, Level, Unit } from './types';
 
-import { bundle } from '@/lib/content';
+export { course };
+export type * from './types';
 
-const LESSONS = new Map(bundle.course.lessons.map((lesson) => [lesson.id, lesson]));
+const LESSONS = new Map(course.lessons.map((lesson) => [lesson.id, lesson]));
 
 /** The lesson with this id (its progress key), if the bundle has it. */
 export function lessonById(id: string): Lesson | undefined {
@@ -15,7 +17,7 @@ export function unitLessons(unit: Unit): Lesson[] {
 }
 
 export function unitById(id: string): Unit | undefined {
-  return bundle.course.units.find((unit) => unit.id === id);
+  return course.units.find((unit) => unit.id === id);
 }
 
 const KIND_LABELS: Record<LessonKind, string> = {
@@ -75,7 +77,7 @@ export function itemCount(lesson: Lesson): number {
 
 /** The lesson after this one in course order, crossing into the next unit. */
 export function nextLesson(id: string): Lesson | undefined {
-  const lessons = bundle.course.lessons;
+  const lessons = course.lessons;
   const index = lessons.findIndex((lesson) => lesson.id === id);
   return index < 0 ? undefined : lessons[index + 1];
 }

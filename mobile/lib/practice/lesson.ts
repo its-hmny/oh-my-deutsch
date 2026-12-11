@@ -10,7 +10,8 @@
  *
  * A `Run` is mutable, as on the desktop: a screen keeps one and re-renders after each change.
  */
-import type { ExerciseGroup, Item, Lesson } from '@content/types';
+
+import type { ExerciseGroup, Item, Lesson } from '@/lib/course';
 
 // TEMPORARY until mobile/lib/practice/check.ts lands: the verdict and the sentence check are
 // passed in. Then `checkTyped` calls `checkSentence` itself.

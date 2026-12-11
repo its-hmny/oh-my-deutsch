@@ -1,7 +1,4 @@
-import type { ExerciseGroup, ExerciseKind, Item } from '@content/types';
-
-import { bundle } from '@/lib/content';
-import { itemCount } from '@/lib/lessons';
+import { course, itemCount, type ExerciseGroup, type ExerciseKind, type Item } from '@/lib/course';
 import {
   gapCount,
   isComplete,
@@ -172,7 +169,7 @@ test('practice round of missed items', () => {
 });
 
 test('a full run covers every item', () => {
-  for (const lesson of bundle.course.lessons) {
+  for (const lesson of course.lessons) {
     const r = Run.full(lesson);
     expect(r.scored).toBe(true);
     expect(r.total()).toBe(itemCount(lesson));
