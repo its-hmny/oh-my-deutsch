@@ -1,14 +1,11 @@
 {
   "name": "oh-my-deutsch-mobile",
-  "version": "0.4.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
     "theme": "node scripts/theme.ts",
     "theme:check": "node scripts/theme.ts --check",
-    "version:sync": "node scripts/version.ts",
-    "version:check": "node scripts/version.ts --check",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

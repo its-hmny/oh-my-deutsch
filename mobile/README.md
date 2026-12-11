@@ -27,14 +27,13 @@ If the phone can't reach the computer (a guest network, a VPN, a firewall), star
 
 Run these in `mobile/`. CI runs the same ones (`.github/workflows/mobile.workflow.yml`).
 
-| Command              | What it checks                                                  |
-| -------------------- | --------------------------------------------------------------- |
-| `pnpm typecheck`     | TypeScript, strict                                              |
-| `pnpm lint`          | ESLint (Expo's rules), then Prettier; `pnpm format` fixes style |
-| `pnpm test`          | Jest, with `jest-expo`                                          |
-| `pnpm doctor`        | `expo-doctor`: dependency versions and config                   |
-| `pnpm theme:check`   | that the theme matches the desktop's                            |
-| `pnpm version:check` | that the version matches `Cargo.toml`'s                         |
+| Command            | What it checks                                                  |
+| ------------------ | --------------------------------------------------------------- |
+| `pnpm typecheck`   | TypeScript, strict                                              |
+| `pnpm lint`        | ESLint (Expo's rules), then Prettier; `pnpm format` fixes style |
+| `pnpm test`        | Jest, with `jest-expo`                                          |
+| `pnpm doctor`      | `expo-doctor`: dependency versions and config                   |
+| `pnpm theme:check` | that the theme matches the desktop's                            |
 
 Nothing here runs a simulator. As a smoke test, bundle the app for each system:
 
@@ -57,8 +56,9 @@ there and in the workflow's `paths`.
 
 ## Version
 
-The whole project has one version, the one in the root `Cargo.toml`. `pnpm version:sync` copies it
-into `package.json`, and `app.config.ts` gives it to the app; Settings shows it.
+The whole project has one version, the one in the root `Cargo.toml`. `app.config.ts` reads it
+from there each time Expo starts or builds the app, so there's nothing to keep in step: bump
+`Cargo.toml` and the app follows. Settings shows it.
 
 ## Layout
 
@@ -68,4 +68,4 @@ into `package.json`, and `app.config.ts` gives it to the app; Settings shows it.
 - `components/`: the app's own components.
 - `lib/db/`: the SQLite database (`expo-sqlite`). `migrations.ts` lists the schema's steps, as the
   desktop's store does; the app runs any missing ones on start.
-- `scripts/`: the theme and version scripts, TypeScript that Node runs as is.
+- `scripts/`: the theme script and the `Cargo.toml` version reader, TypeScript that Node runs as is.

@@ -8,6 +8,7 @@ on:
       - mobile/**
       # mobile/scripts/paths.ts names the files outside mobile/ the app is built from.
       - desktop/assets/themes/**
+      # app.config.ts reads the version from it.
       - Cargo.toml
       - pnpm-workspace.yaml
       - pnpm-lock.yaml
@@ -34,7 +35,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - run: pnpm theme:check
-      - run: pnpm version:check
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test

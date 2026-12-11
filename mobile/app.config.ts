@@ -1,8 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-import { version } from './package.json';
+import { cargoVersion } from './scripts/cargo-version.ts';
+import { CARGO_TOML } from './scripts/paths.ts';
 
-// The version is the project's, from Cargo.toml; scripts/version.ts copies it into package.json.
+// The project has one version, Cargo.toml's. Expo reads this file whenever it starts or builds
+// the app, so the app always has the version Cargo.toml has at that moment.
+const version = cargoVersion(readFileSync(join(__dirname, '..', CARGO_TOML), 'utf8'));
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Oh My Deutsch',
