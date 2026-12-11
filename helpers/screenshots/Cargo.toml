@@ -1,0 +1,15 @@
+[package]
+name = "screenshots"
+version = "0.0.0"
+edition = "2024"
+description = "Renders the desktop app's main screens to docs/screenshots/."
+publish = false
+
+# A dev tool, never released: `cargo release` skips it.
+[package.metadata.release]
+release = false
+
+[dependencies]
+fastrand = "2.5.0"
+gpui-kit = "=0.11.0"
+oh-my-deutsch = { path = "../../desktop", features = ["screenshots"] }

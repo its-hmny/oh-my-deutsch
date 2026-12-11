@@ -1,6 +1,6 @@
 # Config for `cargo release` (https://github.com/crate-ci/cargo-release): it bumps the
-# version in Cargo.toml, dates the changelog, commits and tags. It never pushes or
-# publishes; the owner pushes the commit and the tag. See docs/RELEASING.md.
+# workspace version in the root Cargo.toml, dates the changelog, commits and tags. It never
+# pushes or publishes; the owner pushes the commit and the tag. See docs/RELEASING.md.
 
 allow-branch = ["main"]
 publish = false
@@ -10,7 +10,8 @@ tag-message = "Release {{version}}"
 # Plain sentences, like the rest of the history.
 pre-release-commit-message = "Release {{version}}"
 
-# Turn the Unreleased section into this release's section, and start a new empty one.
+# Turn the Unreleased section into this release's section, and start a new empty one. The path
+# is relative to the released package, desktop/; the changelog is the project's, at the root.
 pre-release-replacements = [
-  { file = "CHANGELOG.md", search = "## \\[Unreleased\\]", replace = "## [Unreleased]\n\n## [{{version}}] - {{date}}", exactly = 1 },
+  { file = "../CHANGELOG.md", search = "## \\[Unreleased\\]", replace = "## [Unreleased]\n\n## [{{version}}] - {{date}}", exactly = 1 },
 ]

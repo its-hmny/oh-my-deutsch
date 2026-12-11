@@ -1,6 +1,6 @@
 [alias]
-# Regenerate docs/screenshots/ after UI changes.
-screenshots = "run --example screenshots --features screenshots"
+# Regenerate docs/screenshots/ after UI changes (helpers/screenshots).
+screenshots = "run --package screenshots"
 
 # Windows: link the C runtime into the .exe, so it runs without the Visual C++ Redistributable
 # (vcruntime140.dll). The speech libraries are built against the static runtime too, so this

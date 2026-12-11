@@ -1,36 +1,11 @@
-[package]
-name = "oh-my-deutsch"
+[workspace]
+resolver = "3"
+members = ["desktop", "helpers/screenshots"]
+# Plain `cargo build`, `cargo test` and `cargo clippy` stay on the desktop app: building the
+# screenshots tool turns on the app's `screenshots` feature, and features are shared within a build.
+default-members = ["desktop"]
+
+# The project's single version: the desktop app (and the mobile app, later) release together under it,
+# tagged v{{version}} (docs/RELEASING.md).
+[workspace.package]
 version = "0.4.0"
-edition = "2024"
-# Never published to crates.io; releases are git tags (docs/RELEASING.md).
-publish = false
-
-[dependencies]
-async-channel = "2.5.0"
-bzip2 = "0.6.1"
-cpal = "0.15.3"
-dirs = "7.0.0"
-fastrand = "2.5.0"
-gpui-kit = { version = "=0.11.0", features = ["speech"] }
-include_dir = "0.7.4"
-piper-phonemize = "1.6.1"
-rusqlite = { version = "0.43.0", features = ["backup", "bundled"] }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
-sha2 = "0.11.3"
-sherpa-onnx = "2.0.3"
-tar = "0.4.46"
-toml = "1.2.3"
-ureq = "3.5.2"
-
-# Embeds the .exe's icon and version info (build.rs).
-[target.'cfg(windows)'.build-dependencies]
-embed-resource = "3.0.12"
-
-[features]
-# Builds `examples/screenshots.rs`, which renders the app's main screens to docs/screenshots/.
-screenshots = ["gpui-kit/test-support"]
-
-[[example]]
-name = "screenshots"
-required-features = ["screenshots"]
