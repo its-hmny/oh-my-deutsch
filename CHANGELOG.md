@@ -9,6 +9,12 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+### Added
+
+- The phone app's Lessons tab: every unit and lesson, the reader, and the
+  exercises, scored and saved as on the desktop, with umlaut keys and the return
+  key moving to the next answer.
+
 ## [0.4.0] - 2026-12-09
 
 ### Added

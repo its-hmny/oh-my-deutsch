@@ -3,7 +3,7 @@
 The mobile app: Lessons, Drills, Progress and Settings, built with Expo and React Native. It runs in
 **Expo Go**, so it uses no native code of its own and needs no development build.
 
-For now its screens are empty. The content is already bundled (`lib/content.ts`, from `content/bundle/`), and the progress store and answer checking are ported; the lesson and drill screens come next.
+The Lessons tab works: every unit and lesson, the reader, and the exercises, saved to the progress store. Drills, Progress and the rest of Settings come next.
 
 ## Open it on your phone
 
@@ -43,12 +43,29 @@ pnpm exec expo export --platform ios
 pnpm exec expo export --platform android
 ```
 
+### On the web, for screenshots
+
+The app isn't meant for the web, but it bundles for it (`react-native-web`), which is the one way
+to see its screens without a phone. Export it and serve the folder with the two headers
+expo-sqlite's WebAssembly needs (`Cross-Origin-Opener-Policy: same-origin`,
+`Cross-Origin-Embedder-Policy: require-corp`), then open it in a browser at a phone's size:
+
+```sh
+pnpm exec expo export --platform web --output-dir /tmp/omd-web
+```
+
+Layout, colours, text and tapping through the lessons match the phone well. It isn't the phone:
+there's no keyboard (so no return key or keyboard avoidance), fonts are the browser's, and dark
+mode needs the `dark` class on `<html>`, since the browser's dark setting doesn't reach NativeWind.
+
 ## Ported logic
 
 Some of the desktop's Rust is ported to TypeScript here: answer checking
-(`lib/practice/check.ts`), and the store with its Leitner boxes (`lib/store/`). Each keeps the
-desktop's names, in camelCase, and its rules. Both apps run the cases in `helpers/parity/`, so
-the two can't drift: change one, and the other's tests say what to follow.
+(`lib/practice/check.ts`), a lesson's run through its exercises (`lib/practice/lesson.ts`, with
+`practice/lesson.rs`'s tests), and the store with its Leitner boxes (`lib/store/`). Each keeps the
+desktop's names, in camelCase, and its rules. For checking and the store, both apps run the cases
+in `helpers/parity/`, so the two can't drift: change one, and the other's tests say what to
+follow.
 
 ## Theme
 
@@ -73,16 +90,20 @@ from there each time Expo starts or builds the app, so there's nothing to keep i
 - `app/`: the screens, one file per route (Expo Router). `(tabs)/` holds the four tabs.
 - `components/ui/`: components from [react-native-reusables](https://reactnativereusables.com),
   shadcn/ui for React Native. Add more with `pnpm dlx @react-native-reusables/cli@latest add <name>`.
-- `components/`: the app's own components.
+- `components/`: the app's own components; `components/lessons/` holds the lesson screens: the
+  reader that renders a lesson's blocks, and the exercises.
 - `lib/content.ts`: the lessons, drills and chat entries, from `content/bundle/` (imported as
   `@content/…`), which `helpers/content-export` generates from `content/`.
+- `lib/course/`: the course as the screens see it: units, lessons, their blocks and exercise items
+  (`types.ts`). `bundle.ts` is the one file that maps the content bundle to them.
 - `lib/db/`: the SQLite database (`expo-sqlite`). Its schema is the repository's `migrations/`
   folder, which the desktop reads too, so a backup moves between the apps. `pnpm migrations` turns
   it into `migrations.generated.ts` (don't edit that); the app runs any missing steps on start.
 - `lib/store/`: the progress store, a port of the desktop's `store/`: answers and Leitner boxes,
   lesson runs, drill setups, settings and the queries behind Progress. Screens get the app's one
   store with `useStore()`, and reload with `useStoreQuery()` after every write.
-- `lib/practice/`: logic ported from the desktop's `practice/`: drill ids and answer checking.
+- `lib/practice/`: logic ported from the desktop's `practice/`: drill ids, answer checking and a
+  lesson's run.
 - `test/`: what the tests share. `sqlite.ts` gives Jest a real SQLite database, Node's own
   (`node:sqlite`), behind the part of expo-sqlite's API the app uses, since expo-sqlite's native
   module can't run in Jest.
