@@ -6,9 +6,9 @@ on:
     branches: [main]
     paths: &paths
       - mobile/**
-      # Outside mobile/, the app is built from these: mobile/scripts/paths.ts, and @content in tsconfig.json.
+      # Outside mobile/, the app is built from these: mobile/scripts/paths.ts, and lib/content reads content/.
       - desktop/assets/themes/**
-      - content/bundle/**
+      - content/**
       - migrations/**
       # Cases the mobile tests share with the desktop's.
       - helpers/parity/**

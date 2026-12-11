@@ -67,8 +67,9 @@ Some of the desktop's Rust is ported to TypeScript here: answer checking
 (`lib/practice/check.ts`), a lesson's run through its exercises (`lib/practice/lesson.ts`, with
 `practice/lesson.rs`'s tests), a drill's session queue and its setup (`lib/practice/session.ts`
 and `setup.ts`), the store with its Leitner boxes (`lib/store/`), and the numbers behind Progress
-(`lib/stats/`, from `stats/`). Each keeps the desktop's names, in camelCase, and its rules. For
-checking, sessions, setups, the store and the Progress reports, both apps run the cases in
+(`lib/stats/`, from `stats/`), and the content's parser (`lib/content/`, from `content/src/`).
+Each keeps the desktop's names, in camelCase, and its rules. For checking, sessions, setups, the
+store, the Progress reports and parsing the content, both apps run the cases in
 `helpers/parity/`, so the two can't drift: change one, and the other's tests say what to follow.
 
 ## Theme
@@ -100,12 +101,17 @@ from there each time Expo starts or builds the app, so there's nothing to keep i
   tabs. `components/charts/` draws bars and lines with `react-native-svg`, which Expo Go ships, so
   there's no chart library: a tap on a chart names the point under it, as the desktop's tooltip
   does.
-- `lib/content.ts`: the lessons, drills and chat entries, from `content/bundle/` (imported as
-  `@content/…`), which `helpers/content-export` generates from `content/`.
+- `lib/content/`: the content, read straight from the repository's `content/`, the files the
+  desktop embeds: Metro imports their `.md` and `.toml` as text (`text-transformer.js`), and
+  `lib/content` parses them as the desktop's `content` crate does, with its parser ported
+  (`lessons.ts`, `vocabulary.ts`), the drills' TOML read with smol-toml, and lesson Markdown turned
+  into the reader's blocks with micromark (`markdown.ts`). The lesson list reads only front matter;
+  a lesson's body and exercises are parsed when it's opened, and the drills when one is. A lesson
+  may use only the Markdown the reader draws: both apps' tests check every lesson.
 - `lib/course/`: the course as the screens see it: units, lessons, their blocks and exercise items
-  (`types.ts`). `bundle.ts` is the one file that maps the content bundle to them.
-- `lib/drills/`: the drills' content as the screens see it (`types.ts`, read from the bundle in
-  `bundle.ts` only), and per drill what the desktop's drill views decide: the catalog for the
+  (`types.ts`). `content.ts` is the one file that reads the lessons into them.
+- `lib/drills/`: the drills' content as the screens see it (`types.ts`, read in `content.ts`
+  only), and per drill what the desktop's drill views decide: the catalog for the
   setup, an item's prompt, hint and details card, and how an answer is checked.
 - `lib/db/`: the SQLite database (`expo-sqlite`). Its schema is the repository's `migrations/`
   folder, which the desktop reads too, so a backup moves between the apps. `pnpm migrations` turns
