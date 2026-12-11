@@ -7,7 +7,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 
-import { DATABASE_NAME, migrate } from '@/lib/db';
+import { DATABASE_NAME, forPlatform, migrate } from '@/lib/db';
 import { StoreProvider } from '@/lib/store';
 import { NAV_THEME } from '@/lib/theme';
 
@@ -16,7 +16,7 @@ export default function RootLayout() {
   const { colorScheme = 'light' } = useColorScheme();
   return (
     <ThemeProvider value={NAV_THEME[colorScheme]}>
-      <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrate}>
+      <SQLiteProvider databaseName={DATABASE_NAME} onInit={(db) => migrate(forPlatform(db))}>
         <StoreProvider>
           <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
           <Stack screenOptions={{ headerShown: false }} />

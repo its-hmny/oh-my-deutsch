@@ -3,3 +3,4 @@ export const DATABASE_NAME = 'progress.db';
 
 export type { BindValue, Database } from './database';
 export { migrate } from './migrate';
+export { forPlatform } from './open';

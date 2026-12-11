@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import { forPlatform } from '@/lib/db';
+
 import { Store } from './store';
 
 const StoreContext = createContext<Store | null>(null);
@@ -19,7 +21,7 @@ const StoreContext = createContext<Store | null>(null);
  */
 export function StoreProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
-  const [store] = useState(() => new Store(db));
+  const [store] = useState(() => new Store(forPlatform(db)));
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 
