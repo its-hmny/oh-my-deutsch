@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 
 import { DATABASE_NAME, migrate } from '@/lib/db';
+import { StoreProvider } from '@/lib/store';
 import { NAV_THEME } from '@/lib/theme';
 
 export default function RootLayout() {
@@ -16,9 +17,11 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={NAV_THEME[colorScheme]}>
       <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrate}>
-        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-        <Stack screenOptions={{ headerShown: false }} />
-        <PortalHost />
+        <StoreProvider>
+          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+          <Stack screenOptions={{ headerShown: false }} />
+          <PortalHost />
+        </StoreProvider>
       </SQLiteProvider>
     </ThemeProvider>
   );

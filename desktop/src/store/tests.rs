@@ -307,3 +307,45 @@ pub(super) mod legacy {
         conn
     }
 }
+
+/// The cases in helpers/parity/leitner.json, which the mobile app's port (mobile/lib/store/) runs too.
+#[test]
+fn leitner_parity_cases() {
+    let cases: serde_json::Value = serde_json::from_str(include_str!("../../../helpers/parity/leitner.json")).unwrap();
+    for case in cases["nextBox"].as_array().unwrap() {
+        let current = case["current"].as_u64().map(|leitner_box| leitner_box as u8);
+        let next = next_box(current, case["correct"].as_bool().unwrap());
+        assert_eq!(u64::from(next), case["box"].as_u64().unwrap(), "{case}");
+    }
+    for sequence in cases["sequences"].as_array().unwrap() {
+        let name = sequence["name"].as_str().unwrap();
+        let mut store = Store::open_in_memory().unwrap();
+        for answer in sequence["answers"].as_array().unwrap() {
+            let attempt = Attempt {
+                correct: answer["correct"].as_bool().unwrap(),
+                answer: "",
+                first_try: true,
+                ..Default::default()
+            };
+            let at = answer["at"].as_i64().unwrap();
+            let state = store.record_attempt_at(Drill::Articles, "Tisch", &attempt, at).unwrap();
+            let expected = (answer["box"].as_i64().unwrap(), answer["dueAt"].as_i64().unwrap());
+            assert_eq!((i64::from(state.leitner_box), state.due_at), expected, "{name}: {answer}");
+            let stored = store.item_state(Drill::Articles, "Tisch").unwrap().unwrap();
+            assert_eq!((i64::from(stored.leitner_box), stored.due_at), expected, "{name}: {answer}, stored");
+        }
+        for check in sequence["due"].as_array().unwrap() {
+            store.set_clock(check["now"].as_i64().unwrap());
+            assert_eq!(
+                store.stats(Drill::Articles).unwrap().due == 1,
+                check["due"].as_bool().unwrap(),
+                "{name}: {check}"
+            );
+        }
+        assert_eq!(
+            store.stats(Drill::Articles).unwrap().mastered == 1,
+            sequence["mastered"].as_bool().unwrap(),
+            "{name}"
+        );
+    }
+}

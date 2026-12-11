@@ -3,7 +3,7 @@
 The mobile app: Lessons, Drills, Progress and Settings, built with Expo and React Native. It runs in
 **Expo Go**, so it uses no native code of its own and needs no development build.
 
-For now its screens are empty. The content is already bundled (`lib/content.ts`, from `content/bundle/`); the lesson and drill screens come next.
+For now its screens are empty. The content is already bundled (`lib/content.ts`, from `content/bundle/`), and the progress store and answer checking are ported; the lesson and drill screens come next.
 
 ## Open it on your phone
 
@@ -43,6 +43,13 @@ pnpm exec expo export --platform ios
 pnpm exec expo export --platform android
 ```
 
+## Ported logic
+
+Some of the desktop's Rust is ported to TypeScript here: answer checking
+(`lib/practice/check.ts`), and the store with its Leitner boxes (`lib/store/`). Each keeps the
+desktop's names, in camelCase, and its rules. Both apps run the cases in `helpers/parity/`, so
+the two can't drift: change one, and the other's tests say what to follow.
+
 ## Theme
 
 The colours come from the desktop's GPUI Kit theme, so both apps look like one family.
@@ -72,5 +79,12 @@ from there each time Expo starts or builds the app, so there's nothing to keep i
 - `lib/db/`: the SQLite database (`expo-sqlite`). Its schema is the repository's `migrations/`
   folder, which the desktop reads too, so a backup moves between the apps. `pnpm migrations` turns
   it into `migrations.generated.ts` (don't edit that); the app runs any missing steps on start.
+- `lib/store/`: the progress store, a port of the desktop's `store/`: answers and Leitner boxes,
+  lesson runs, drill setups, settings and the queries behind Progress. Screens get the app's one
+  store with `useStore()`, and reload with `useStoreQuery()` after every write.
+- `lib/practice/`: logic ported from the desktop's `practice/`: drill ids and answer checking.
+- `test/`: what the tests share. `sqlite.ts` gives Jest a real SQLite database, Node's own
+  (`node:sqlite`), behind the part of expo-sqlite's API the app uses, since expo-sqlite's native
+  module can't run in Jest.
 - `scripts/`: the theme and migrations scripts and the `Cargo.toml` version reader, TypeScript
   that Node runs as is.

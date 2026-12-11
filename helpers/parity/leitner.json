@@ -1,0 +1,73 @@
+{
+  "_about": "Leitner cases that desktop/src/store/tests.rs and mobile/__tests__/leitner.test.ts both run. nextBox is the rule; each sequence answers one item at the given times (Unix seconds) and gives its box and due time after each answer, then whether it's due at a few times after the last one, and whether it's mastered.",
+  "nextBox": [
+    {"current": null, "correct": true, "box": 2},
+    {"current": null, "correct": false, "box": 1},
+    {"current": 1, "correct": true, "box": 2},
+    {"current": 1, "correct": false, "box": 1},
+    {"current": 2, "correct": true, "box": 3},
+    {"current": 2, "correct": false, "box": 1},
+    {"current": 3, "correct": true, "box": 4},
+    {"current": 3, "correct": false, "box": 1},
+    {"current": 4, "correct": true, "box": 5},
+    {"current": 4, "correct": false, "box": 1},
+    {"current": 5, "correct": true, "box": 5},
+    {"current": 5, "correct": false, "box": 1}
+  ],
+  "sequences": [
+    {
+      "name": "climbs one box per right answer, then stays in the top box",
+      "answers": [
+        {"at": 1765400000, "correct": true, "box": 2, "dueAt": 1765486400},
+        {"at": 1765486400, "correct": true, "box": 3, "dueAt": 1765745600},
+        {"at": 1765745600, "correct": true, "box": 4, "dueAt": 1766350400},
+        {"at": 1766350400, "correct": true, "box": 5, "dueAt": 1768164800},
+        {"at": 1768164800, "correct": true, "box": 5, "dueAt": 1769979200},
+        {"at": 1769979200, "correct": true, "box": 5, "dueAt": 1771793600}
+      ],
+      "due": [{"now": 1771793599, "due": false}, {"now": 1771793600, "due": true}, {"now": 1771793601, "due": true}],
+      "mastered": true
+    },
+    {
+      "name": "a wrong answer sends it back to box 1, due at once",
+      "answers": [
+        {"at": 1765400000, "correct": true, "box": 2, "dueAt": 1765486400},
+        {"at": 1765403600, "correct": true, "box": 3, "dueAt": 1765662800},
+        {"at": 1765486400, "correct": false, "box": 1, "dueAt": 1765486400}
+      ],
+      "due": [{"now": 1765486399, "due": false}, {"now": 1765486400, "due": true}],
+      "mastered": false
+    },
+    {
+      "name": "a first wrong answer starts in box 1, and a right one then moves it to 2",
+      "answers": [
+        {"at": 1765400000, "correct": false, "box": 1, "dueAt": 1765400000},
+        {"at": 1765400010, "correct": true, "box": 2, "dueAt": 1765486410}
+      ],
+      "due": [{"now": 1765486409, "due": false}, {"now": 1765486410, "due": true}],
+      "mastered": false
+    },
+    {
+      "name": "answering before it's due still moves it",
+      "answers": [
+        {"at": 1765400000, "correct": true, "box": 2, "dueAt": 1765486400},
+        {"at": 1765400060, "correct": true, "box": 3, "dueAt": 1765659260},
+        {"at": 1765400120, "correct": true, "box": 4, "dueAt": 1766004920}
+      ],
+      "due": [{"now": 1766004919, "due": false}, {"now": 1766004920, "due": true}],
+      "mastered": false
+    },
+    {
+      "name": "from the top box, one miss is back to the start",
+      "answers": [
+        {"at": 1765400000, "correct": true, "box": 2, "dueAt": 1765486400},
+        {"at": 1765400000, "correct": true, "box": 3, "dueAt": 1765659200},
+        {"at": 1765400000, "correct": true, "box": 4, "dueAt": 1766004800},
+        {"at": 1765400000, "correct": true, "box": 5, "dueAt": 1767214400},
+        {"at": 1765400000, "correct": false, "box": 1, "dueAt": 1765400000}
+      ],
+      "due": [{"now": 1765400000, "due": true}],
+      "mastered": false
+    }
+  ]
+}
