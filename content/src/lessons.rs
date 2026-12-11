@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 use super::Level;
 
-static LESSONS_DIR: Dir = include_dir!("$CARGO_MANIFEST_DIR/../content/lessons");
+static LESSONS_DIR: Dir = include_dir!("$CARGO_MANIFEST_DIR/lessons");
 
 const EXERCISES_HEADING: &str = "## Übungen";
 

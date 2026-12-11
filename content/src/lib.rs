@@ -256,13 +256,12 @@ pub fn get() -> &'static Content {
             scenarios: Vec<Scenario>,
         }
 
-        let nouns: Nouns = parse("drills/nouns.toml", include_str!("../../../content/drills/nouns.toml"));
-        let prefix: Verbs<PrefixVerb> =
-            parse("drills/prefix_verbs.toml", include_str!("../../../content/drills/prefix_verbs.toml"));
+        let nouns: Nouns = parse("drills/nouns.toml", include_str!("../drills/nouns.toml"));
+        let prefix: Verbs<PrefixVerb> = parse("drills/prefix_verbs.toml", include_str!("../drills/prefix_verbs.toml"));
         let irregular: Verbs<IrregularVerb> =
-            parse("drills/irregular_verbs.toml", include_str!("../../../content/drills/irregular_verbs.toml"));
-        let topics: Topics = parse("chat/topics.toml", include_str!("../../../content/chat/topics.toml"));
-        let scenarios: Scenarios = parse("chat/scenarios.toml", include_str!("../../../content/chat/scenarios.toml"));
+            parse("drills/irregular_verbs.toml", include_str!("../drills/irregular_verbs.toml"));
+        let topics: Topics = parse("chat/topics.toml", include_str!("../chat/topics.toml"));
+        let scenarios: Scenarios = parse("chat/scenarios.toml", include_str!("../chat/scenarios.toml"));
 
         let units = lessons::load().unwrap_or_else(|err| panic!("invalid lesson: {err}"));
         let vocabulary = vocabulary::from_lessons(&units, &nouns.nouns)

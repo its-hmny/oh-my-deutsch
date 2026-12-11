@@ -1,6 +1,7 @@
-// The shared `../content/` is embedded with `include_str!`/`include_dir!`; rebuild whenever it changes.
+// The content crate (../content/) embeds the content and rebuilds when it changes; this script
+// only reruns when it changes itself.
 fn main() {
-    println!("cargo:rerun-if-changed=../content");
+    println!("cargo:rerun-if-changed=build.rs");
     #[cfg(windows)]
     windows_resources();
 }

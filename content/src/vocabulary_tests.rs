@@ -1,5 +1,5 @@
 use super::*;
-use crate::content::lessons::LessonKind;
+use crate::lessons::LessonKind;
 
 fn lesson(id: &str, level: Level, topic: Option<&str>, body: &str) -> Lesson {
     Lesson {

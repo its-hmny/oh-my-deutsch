@@ -12,7 +12,7 @@ cpal = "0.15.3"
 dirs = "7.0.0"
 fastrand = "2.5.0"
 gpui-kit = { version = "=0.11.0", features = ["speech"] }
-include_dir = "0.7.4"
+oh-my-deutsch-content = { path = "../content" }
 piper-phonemize = "1.6.1"
 rusqlite = { version = "0.43.0", features = ["backup", "bundled"] }
 serde = { version = "1.0.229", features = ["derive"] }

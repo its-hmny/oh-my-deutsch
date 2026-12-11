@@ -1,9 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["desktop", "helpers/screenshots"]
-# Plain `cargo build`, `cargo test` and `cargo clippy` stay on the desktop app: building the
-# screenshots tool turns on the app's `screenshots` feature, and features are shared within a build.
-default-members = ["desktop"]
+members = ["desktop", "content", "helpers/screenshots"]
+# Plain `cargo build`, `cargo test` and `cargo clippy` leave out the screenshots tool: building it
+# turns on the app's `screenshots` feature, and features are shared within a build.
+default-members = ["desktop", "content"]
 
 # The project's single version: the desktop app (and the mobile app, later) release together under it,
 # tagged v{{version}} (docs/RELEASING.md).

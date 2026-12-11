@@ -3,13 +3,15 @@
 
 pub mod app;
 mod chat;
-pub mod content;
 mod menu;
 pub mod practice;
 mod stats;
 pub mod store;
 pub mod ui;
 pub mod voice;
+
+// The lessons, drills and chat, shared with helpers/content-export (content/src/).
+pub use oh_my_deutsch_content as content;
 
 use gpui_kit::*;
 
