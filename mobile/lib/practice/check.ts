@@ -7,7 +7,7 @@
 // whitespace is Rust's `char::is_whitespace` (JavaScript's `\s` adds U+FEFF and lacks U+0085),
 // "alphanumeric" is `char::is_alphanumeric`, and strings are walked by code point.
 
-import type { Auxiliary } from '@content/types';
+import type { Auxiliary } from '@/lib/drills/types';
 
 /**
  * Outcome of checking a typed answer.

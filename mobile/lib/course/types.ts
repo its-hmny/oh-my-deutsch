@@ -1,7 +1,7 @@
 /**
  * The course as the app uses it: units, lessons, their reading text and their exercises. The
  * screens and `lib/practice/lesson.ts` depend on these types only, not on where the course comes
- * from; `bundle.ts` is the one file that maps the content bundle to them.
+ * from; `content.ts` is the one file that reads the lesson files into them.
  */
 
 export type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';

@@ -146,7 +146,7 @@ fn lessons_use_markdown_the_phone_draws() {
         .collect();
     assert!(
         problems.is_empty(),
-        "map it in content/src/markdown.rs and mobile/lib/course/markdown.ts, and draw it in the app, first:\n{}",
+        "map it in content/src/markdown.rs and mobile/lib/content/markdown.ts, and draw it in the app, first:\n{}",
         problems.join("\n")
     );
 }

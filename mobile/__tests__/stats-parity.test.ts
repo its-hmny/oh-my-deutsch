@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { ExerciseKind } from '@content/types';
+import type { ExerciseKind } from '@/lib/course/types';
 
 import { parseDrill } from '../lib/practice/drill';
 import {

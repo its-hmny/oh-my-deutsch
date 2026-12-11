@@ -11,6 +11,16 @@ const transpile = [
   'nativewind',
   // expo-router's navigators, which the store reaches for useIsFocused.
   'standard-navigation',
+  // micromark and the mdast tree around it (lib/content/markdown.ts).
+  'micromark.*',
+  'mdast-.*',
+  'unist-.*',
+  'decode-named-character-reference',
+  'character-entities',
+  'devlop',
+  'markdown-table',
+  'longest-streak',
+  'zwitch',
 ];
 
 /** @type {import('jest').Config} */
@@ -19,6 +29,12 @@ module.exports = {
   transformIgnorePatterns: [
     `node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?(?:${transpile.join('|')}))`,
   ],
-  // Its React Native build is an .mjs file, which Jest doesn't compile; use its CommonJS one.
-  moduleNameMapper: { '^lucide-react-native$': require.resolve('lucide-react-native') },
+  // The content's .md and .toml files are imported as their text, as in Metro.
+  transform: { '\\.(md|toml)$': '<rootDir>/text-transformer.js' },
+  moduleNameMapper: {
+    // Its React Native build is an .mjs file, which Jest doesn't compile; use its CommonJS one.
+    '^lucide-react-native$': require.resolve('lucide-react-native'),
+    // Jest has no require.context: read the lesson files with fs.
+    '^@/lib/content/files$': '<rootDir>/test/content-files.ts',
+  },
 };

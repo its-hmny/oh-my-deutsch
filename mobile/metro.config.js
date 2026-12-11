@@ -5,8 +5,11 @@ const { withNativeWind } = require('nativewind/metro');
 
 const config = getDefaultConfig(__dirname);
 
-// The content bundle (content/bundle/, imported as @content/…) lives outside mobile/.
-config.watchFolders = [...config.watchFolders, path.resolve(__dirname, '../content/bundle')];
+// The app reads the lessons and drills straight from content/, outside mobile/: its `.md` and
+// `.toml` files are imported as their text (lib/content).
+config.watchFolders = [...config.watchFolders, path.resolve(__dirname, '../content')];
+config.resolver.sourceExts.push('md', 'toml');
+config.transformer.babelTransformerPath = require.resolve('./text-transformer');
 
 // On the web, used only to take screenshots, expo-sqlite runs SQLite as WebAssembly.
 config.resolver.assetExts.push('wasm');

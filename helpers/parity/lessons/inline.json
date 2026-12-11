@@ -1,0 +1,38 @@
+{
+  "note": "Strong inside emphasis and back, inside a word: CommonMark's delimiter rules, which marked doesn't follow. Entities and escapes are decoded. A row with too few cells gets empty ones.",
+  "lesson": {
+    "title": "Inline text",
+    "level": "A2",
+    "kind": "grammar",
+    "topic": "people",
+    "summary": "Nested emphasis, entities and escapes, and a short table row.",
+    "body": [
+      { "type": "heading", "level": 2, "content": ["Explanation"] },
+      {
+        "type": "paragraph",
+        "content": [
+          { "type": "emphasis", "content": ["Die Kinder spiel", { "type": "strong", "content": ["en"] }, "."] },
+          " → ",
+          { "type": "strong", "content": ["der nett", { "type": "emphasis", "content": ["en"] }, " Frau"] }
+        ]
+      },
+      { "type": "paragraph", "content": ["Menschen & Dinge, *kein Stern*, ein – Strich."] },
+      { "type": "table", "header": [["Wort"], ["English"]], "rows": [[["nur eins"], []]] }
+    ],
+    "exercises": [
+      {
+        "kind": "luecke",
+        "instructions": "Fill in",
+        "text": null,
+        "items": [
+          {
+            "type": "typed",
+            "prompt": "Ich ___ müde.",
+            "hint": [{ "type": "strong", "content": ["sein"] }, ", ", { "type": "emphasis", "content": ["ich"] }, "-Form"],
+            "accepted": ["bin"]
+          }
+        ]
+      }
+    ]
+  }
+}

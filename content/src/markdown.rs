@@ -1,5 +1,5 @@
 //! Test only: lesson Markdown as the mobile app reads it, a tree of [`Block`]s and
-//! [`Inline`]s. `mobile/lib/course/markdown.ts` builds the same tree with marked, and both are
+//! [`Inline`]s. `mobile/lib/content/markdown.ts` builds the same tree with micromark, and both are
 //! tested against the cases in `helpers/parity/lessons/`.
 //!
 //! Only what the lessons use is mapped: headings, paragraphs, emphasis, tables, lists, line

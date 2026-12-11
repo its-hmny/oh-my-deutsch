@@ -11,7 +11,7 @@
 // if it were UTC, divided by a day. SQLite applies the time zone, as on the desktop, so day
 // boundaries follow the learner's clock.
 
-import type { ExerciseKind } from '@content/types';
+import type { ExerciseKind } from '@/lib/course/types';
 
 import { migrate, type Database } from '@/lib/db';
 import { parseDrill, type Drill } from '@/lib/practice/drill';

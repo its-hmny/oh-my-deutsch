@@ -5,11 +5,9 @@
     "noUncheckedIndexedAccess": true,
     "allowImportingTsExtensions": true,
     "paths": {
-      "@/*": ["./*"],
-      "@content/*": ["../content/bundle/*"]
+      "@/*": ["./*"]
     },
-    "types": ["jest", "node"],
-    "resolveJsonModule": true
+    "types": ["jest", "node"]
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"]
 }

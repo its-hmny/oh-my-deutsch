@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { Auxiliary } from '@content/types';
+import type { Auxiliary } from '@/lib/drills/types';
 
 import {
   checkForm,

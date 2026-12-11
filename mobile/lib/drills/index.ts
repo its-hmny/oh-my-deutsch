@@ -14,7 +14,7 @@ import type { Drill } from '@/lib/practice/drill';
 import { loadSetup, type Catalog, type Setup } from '@/lib/practice/setup';
 import type { Parts, Store } from '@/lib/store';
 
-import { drillContent } from './bundle';
+import { drillContent } from './content';
 import type {
   Article,
   Auxiliary,
@@ -43,15 +43,28 @@ export const DRILL_TITLES: Readonly<Record<Drill, string>> = {
 const byKey = <T>(items: T[], key: (item: T) => string) =>
   new Map(items.map((item) => [key(item), item]));
 
-const NOUNS = byKey(drillContent.nouns, (noun) => noun.word);
-const PREFIX_VERBS = byKey(drillContent.prefixVerbs, (verb) => verb.verb);
-const IRREGULAR_VERBS = byKey(drillContent.irregularVerbs, (verb) => verb.infinitive);
-const WORDS = byKey(drillContent.vocabulary, (word) => word.key);
+/** A lookup by `key`, built when first used: the content is read only once a drill needs it. */
+const lookup = <T>(items: () => T[], key: (item: T) => string) => {
+  let map: Map<string, T> | undefined;
+  return (wanted: string): T | undefined => (map ??= byKey(items(), key)).get(wanted);
+};
 
-export const noun = (key: string): Noun | undefined => NOUNS.get(key);
-export const prefixVerb = (key: string): PrefixVerb | undefined => PREFIX_VERBS.get(key);
-export const irregularVerb = (key: string): IrregularVerb | undefined => IRREGULAR_VERBS.get(key);
-export const word = (key: string): Word | undefined => WORDS.get(key);
+export const noun = lookup(
+  (): Noun[] => drillContent.nouns,
+  (noun) => noun.word,
+);
+export const prefixVerb = lookup(
+  (): PrefixVerb[] => drillContent.prefixVerbs,
+  (verb) => verb.verb,
+);
+export const irregularVerb = lookup(
+  (): IrregularVerb[] => drillContent.irregularVerbs,
+  (verb) => verb.infinitive,
+);
+export const word = lookup(
+  (): Word[] => drillContent.vocabulary,
+  (word) => word.key,
+);
 
 // Catalogs.
 

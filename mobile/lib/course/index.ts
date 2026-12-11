@@ -1,4 +1,4 @@
-import { course } from './bundle';
+import { countItems, course } from './content';
 import type { ExerciseKind, Lesson, LessonKind, Level, Unit } from './types';
 
 export { course };
@@ -6,7 +6,7 @@ export type * from './types';
 
 const LESSONS = new Map(course.lessons.map((lesson) => [lesson.id, lesson]));
 
-/** The lesson with this id (its progress key), if the bundle has it. */
+/** The lesson with this id (its progress key), if the course has it. */
 export function lessonById(id: string): Lesson | undefined {
   return LESSONS.get(id);
 }
@@ -72,7 +72,7 @@ export function lessonNumber(lesson: Lesson): string {
 }
 
 export function itemCount(lesson: Lesson): number {
-  return lesson.exercises.reduce((sum, group) => sum + group.items.length, 0);
+  return countItems(lesson) ?? lesson.exercises.reduce((sum, group) => sum + group.items.length, 0);
 }
 
 /** The lesson after this one in course order, crossing into the next unit. */

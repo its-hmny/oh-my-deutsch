@@ -1,10 +1,10 @@
 // What Progress needs to know about the content: item counts, levels, articles, prefixes,
-// lesson titles. This is the one file that reads the content (the drills from the bundle, the
+// lesson titles. This is the one file that reads the content (the drills through lib/drills, the
 // course through lib/course), so the stats logic works on these types and doesn't change when the
-// content moves (from content/bundle/ to content/ itself).
+// content does.
 
-import { bundle } from '@/lib/content';
 import { course, unitLessons } from '@/lib/course';
+import { drillContent } from '@/lib/drills/content';
 
 export type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 export const LEVELS: readonly Level[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
@@ -83,7 +83,7 @@ let cached: StatsContent | null = null;
 /** The app's content, read once. */
 export function statsContent(): StatsContent {
   if (cached) return cached;
-  const { drills } = bundle;
+  const drills = drillContent;
   const topics = new Map(drills.topics.map((topic) => [topic.id, topic.label]));
   cached = {
     nouns: byKey(

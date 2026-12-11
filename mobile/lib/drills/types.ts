@@ -1,7 +1,7 @@
 /**
  * The drills' content as the app uses it: nouns, prefix verbs, irregular verbs, vocabulary and
  * topics. The drill logic and screens depend on these types only, not on where the content comes
- * from; `bundle.ts` is the one file that reads it. The lessons come from `lib/course`.
+ * from; `content.ts` is the one file that reads it. The lessons come from `lib/course`.
  *
  * They mirror the desktop's `content` crate (content/src/lib.rs and vocabulary.rs), in camelCase.
  */
