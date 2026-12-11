@@ -1,0 +1,81 @@
+import type { ExerciseKind, Lesson, LessonKind, Level, Unit } from '@content/types';
+
+import { bundle } from '@/lib/content';
+
+const LESSONS = new Map(bundle.course.lessons.map((lesson) => [lesson.id, lesson]));
+
+/** The lesson with this id (its progress key), if the bundle has it. */
+export function lessonById(id: string): Lesson | undefined {
+  return LESSONS.get(id);
+}
+
+/** A unit's lessons, in order. */
+export function unitLessons(unit: Unit): Lesson[] {
+  return unit.lessons.flatMap((id) => LESSONS.get(id) ?? []);
+}
+
+export function unitById(id: string): Unit | undefined {
+  return bundle.course.units.find((unit) => unit.id === id);
+}
+
+const KIND_LABELS: Record<LessonKind, string> = {
+  grammar: 'Grammar',
+  vocabulary: 'Vocabulary',
+  conversation: 'Conversation',
+};
+
+export function kindLabel(kind: LessonKind): string {
+  return KIND_LABELS[kind];
+}
+
+const EXERCISE_NAMES: Record<ExerciseKind, string> = {
+  luecke: 'Lücke',
+  auswahl: 'Auswahl',
+  uebersetze: 'Übersetze',
+  ordne: 'Ordne',
+  umformen: 'Umformen',
+  konjugiere: 'Konjugiere',
+  zuordnen: 'Zuordnen',
+  lesen: 'Lesen',
+};
+
+/** The exercise type's name, as the lessons' headings write it. */
+export function exerciseName(kind: ExerciseKind): string {
+  return EXERCISE_NAMES[kind];
+}
+
+/** `"01-erste-schritte"` → `"Unit 01"`. */
+export function unitNumber(unit: Unit): string {
+  return `Unit ${unit.id.split('-')[0]}`;
+}
+
+/** `"Erste Schritte (first steps)"` → `"Erste Schritte"`. */
+export function shortTitle(unit: Unit): string {
+  return (unit.title.split(' (')[0] ?? unit.title).trim();
+}
+
+const LEVELS: readonly Level[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
+
+/** `"A1"` or `"A1–A2"` for the levels a unit's lessons span. */
+export function levelRange(unit: Unit): string | undefined {
+  const levels = unitLessons(unit).map((lesson) => LEVELS.indexOf(lesson.level));
+  if (levels.length === 0) return undefined;
+  const [min, max] = [LEVELS[Math.min(...levels)], LEVELS[Math.max(...levels)]];
+  return min === max ? min : `${min}–${max}`;
+}
+
+/** `"01-erste-schritte/03-pronomen-und-sein"` → `"03"`, the lesson's number in its unit. */
+export function lessonNumber(lesson: Lesson): string {
+  return lesson.id.split('/').pop()?.split('-')[0] ?? '';
+}
+
+export function itemCount(lesson: Lesson): number {
+  return lesson.exercises.reduce((sum, group) => sum + group.items.length, 0);
+}
+
+/** The lesson after this one in course order, crossing into the next unit. */
+export function nextLesson(id: string): Lesson | undefined {
+  const lessons = bundle.course.lessons;
+  const index = lessons.findIndex((lesson) => lesson.id === id);
+  return index < 0 ? undefined : lessons[index + 1];
+}
