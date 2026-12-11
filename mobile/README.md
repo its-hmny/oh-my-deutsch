@@ -66,6 +66,8 @@ from there each time Expo starts or builds the app, so there's nothing to keep i
 - `components/ui/`: components from [react-native-reusables](https://reactnativereusables.com),
   shadcn/ui for React Native. Add more with `pnpm dlx @react-native-reusables/cli@latest add <name>`.
 - `components/`: the app's own components.
+- `lib/content.ts`: the lessons, drills and chat entries, from `content/bundle/` (imported as
+  `@content/…`), which `helpers/content-export` generates from `content/`.
 - `lib/db/`: the SQLite database (`expo-sqlite`). `migrations.ts` lists the schema's steps, as the
   desktop's store does; the app runs any missing ones on start.
 - `scripts/`: the theme script and the `Cargo.toml` version reader, TypeScript that Node runs as is.
