@@ -14,8 +14,6 @@ use crate::markdown::{self, Block, Inline};
 #[derive(Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct Bundle {
-    /// The project's version (`Cargo.toml`), shared by the desktop and the mobile app.
-    pub version: String,
     pub course: Course,
     pub drills: Drills,
     pub chat: Chat,
@@ -398,7 +396,6 @@ impl Bundle {
             })
             .collect();
         Ok(Bundle {
-            version: env!("CARGO_PKG_VERSION").to_string(),
             course: Course { units, lessons },
             drills: Drills {
                 nouns: nouns.iter().map(Noun::from).collect(),

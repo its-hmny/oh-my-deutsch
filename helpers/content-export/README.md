@@ -3,8 +3,9 @@
 Compiles `content/` into the mobile app's content bundle, so the app works
 offline and never parses Markdown or TOML:
 
-- `content/bundle/bundle.json`: every lesson, drill and chat entry, plus the
-  project's version.
+- `content/bundle/bundle.json`: every lesson, drill and chat entry. It has no
+  version: the mobile app reads the project's from `Cargo.toml`, so a release
+  doesn't make the bundle stale.
 - `content/bundle/types.ts`: its TypeScript types, generated with
   [ts-rs](https://github.com/Aleph-Alpha/ts-rs) from the Rust types in
   `src/bundle.rs`.
@@ -17,7 +18,7 @@ cargo run -p content-export -- --out DIR # write somewhere else
 
 Both files are committed. `cargo test` fails while they are stale, and when a
 lesson uses Markdown the bundle can't express, so after editing anything in
-`content/` (or bumping the version) run the first command and commit the result.
+`content/` run the first command and commit the result.
 
 ## How it works
 

@@ -1,5 +1,4 @@
 {
-  "version": "0.4.0",
   "course": {
     "units": [
       {"id":"01-erste-schritte","title":"Erste Schritte (first steps)","lessons":["01-erste-schritte/01-alphabet-und-aussprache","01-erste-schritte/02-hallo-und-tschuess","01-erste-schritte/03-pronomen-und-sein","01-erste-schritte/04-zahlen-0-20","01-erste-schritte/05-laender-und-sprachen","01-erste-schritte/06-regelmaessige-verben","01-erste-schritte/07-sich-vorstellen","01-erste-schritte/08-zahlen-21-100"]},
