@@ -162,8 +162,10 @@ desktop/                   # the desktop app, the `oh-my-deutsch` crate (a lib a
         mod.rs             # `ProgressPane`: tabs, range selector, cached report
         widgets.rs         # figures, sections, charts and tables shared by the tabs
         overview.rs, drill.rs, lessons.rs # one render function per tab
+migrations/                # the progress database's schema, one SQL file per step, read by both apps
 helpers/
   screenshots/             # renders docs/screenshots/ through the app's `screenshots` hooks
+  parity/                  # test cases the desktop and the mobile app's TypeScript ports both run
 ```
 
 | Module | Responsibility |
@@ -488,10 +490,14 @@ Tables:
 
 `item` is the entry's key field and times are Unix seconds.
 
-**Migrations.** The original `attempts`, `srs` and `lesson_runs` tables are
-created if missing; every later change is an entry of `store::MIGRATIONS`,
-applied in order and tracked by SQLite's `user_version`. Append new entries;
-never edit a shipped one. `Store::revision()` changes on every write, so views
+**Migrations.** The schema lives in `migrations/` at the repository root,
+shared with the mobile app ([migrations/README.md](../migrations/README.md)).
+The store embeds the folder with `include_dir!`. `0000_base.sql` creates the
+original `attempts`, `srs` and `lesson_runs` tables if missing, every time;
+every later change is a numbered file, an entry of `store::MIGRATIONS`, applied
+in order and tracked by SQLite's `user_version`. Add new files; never edit or
+renumber a shipped one. A test checks the numbering has no gaps, and another
+that databases made before the folder existed open unchanged. `Store::revision()` changes on every write, so views
 can cache what they derive.
 
 Migration 2 adds the chat history's three tables: `conversations` (one row per

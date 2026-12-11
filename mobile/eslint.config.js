@@ -7,6 +7,6 @@ module.exports = defineConfig([
   expoConfig,
   prettier,
   {
-    ignores: ['dist/*', '.expo/*', 'lib/theme.generated.ts'],
+    ignores: ['dist/*', '.expo/*', 'lib/theme.generated.ts', 'lib/db/migrations.generated.ts'],
   },
 ]);

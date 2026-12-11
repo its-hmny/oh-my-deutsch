@@ -6,6 +6,8 @@
     "start": "expo start",
     "theme": "node scripts/theme.ts",
     "theme:check": "node scripts/theme.ts --check",
+    "migrations": "node scripts/migrations.ts",
+    "migrations:check": "node scripts/migrations.ts --check",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

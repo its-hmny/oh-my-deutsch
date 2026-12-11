@@ -221,3 +221,26 @@ fn safety_copies_are_listed_newest_first() {
     assert_eq!(copies[2].made, (2026, 11, 28, "18:40".to_string()));
     assert!(safety_copies(&dir.join("missing")).is_empty());
 }
+
+/// A backup made before `migrations/` existed restores and migrates as it did.
+#[test]
+fn restores_a_backup_made_before_the_shared_migrations() {
+    let dir = TempDir::new();
+    for version in [3, MIGRATIONS.len()] {
+        let path = dir.join(&format!("old-{version}.db"));
+        let conn = crate::store::tests::legacy::database(version);
+        conn.execute(
+            "INSERT INTO attempts (drill, item, correct, answer, at) VALUES ('articles', 'Tisch', 1, 'der', 0)",
+            [],
+        )
+        .unwrap();
+        conn.execute("VACUUM INTO ?1", [path.to_str().unwrap()]).unwrap();
+        assert_eq!(inspect(&path).unwrap().schema as usize, version);
+
+        let mut store = Store::open_in_memory().unwrap();
+        store.restore_from(&path, &dir.join("safety")).unwrap();
+        assert_eq!(store.stats(Drill::Articles).unwrap().attempts, 1);
+        let user_version: u32 = store.conn.query_row("PRAGMA user_version", [], |row| row.get(0)).unwrap();
+        assert_eq!(user_version as usize, MIGRATIONS.len());
+    }
+}

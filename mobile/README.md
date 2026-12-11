@@ -27,13 +27,14 @@ If the phone can't reach the computer (a guest network, a VPN, a firewall), star
 
 Run these in `mobile/`. CI runs the same ones (`.github/workflows/mobile.workflow.yml`).
 
-| Command            | What it checks                                                  |
-| ------------------ | --------------------------------------------------------------- |
-| `pnpm typecheck`   | TypeScript, strict                                              |
-| `pnpm lint`        | ESLint (Expo's rules), then Prettier; `pnpm format` fixes style |
-| `pnpm test`        | Jest, with `jest-expo`                                          |
-| `pnpm doctor`      | `expo-doctor`: dependency versions and config                   |
-| `pnpm theme:check` | that the theme matches the desktop's                            |
+| Command                 | What it checks                                                  |
+| ----------------------- | --------------------------------------------------------------- |
+| `pnpm typecheck`        | TypeScript, strict                                              |
+| `pnpm lint`             | ESLint (Expo's rules), then Prettier; `pnpm format` fixes style |
+| `pnpm test`             | Jest, with `jest-expo`                                          |
+| `pnpm doctor`           | `expo-doctor`: dependency versions and config                   |
+| `pnpm theme:check`      | that the theme matches the desktop's                            |
+| `pnpm migrations:check` | that `lib/db/migrations.generated.ts` matches `migrations/`     |
 
 Nothing here runs a simulator. As a smoke test, bundle the app for each system:
 
@@ -68,6 +69,8 @@ from there each time Expo starts or builds the app, so there's nothing to keep i
 - `components/`: the app's own components.
 - `lib/content.ts`: the lessons, drills and chat entries, from `content/bundle/` (imported as
   `@content/…`), which `helpers/content-export` generates from `content/`.
-- `lib/db/`: the SQLite database (`expo-sqlite`). `migrations.ts` lists the schema's steps, as the
-  desktop's store does; the app runs any missing ones on start.
-- `scripts/`: the theme script and the `Cargo.toml` version reader, TypeScript that Node runs as is.
+- `lib/db/`: the SQLite database (`expo-sqlite`). Its schema is the repository's `migrations/`
+  folder, which the desktop reads too, so a backup moves between the apps. `pnpm migrations` turns
+  it into `migrations.generated.ts` (don't edit that); the app runs any missing steps on start.
+- `scripts/`: the theme and migrations scripts and the `Cargo.toml` version reader, TypeScript
+  that Node runs as is.

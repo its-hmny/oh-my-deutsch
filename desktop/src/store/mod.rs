@@ -9,8 +9,8 @@
 //!
 //! Drill attempts belong to a session (one sitting of up to 20 items); lesson
 //! runs get a session too, so Progress can tell first tries from retries and
-//! estimate time practised. The schema evolves through [`MIGRATIONS`], tracked
-//! by SQLite's `user_version`. Read-only queries for Progress live in [`stats`];
+//! estimate time practised. The schema evolves through [`MIGRATIONS`], the files of
+//! `migrations/` the mobile app reads too, tracked by SQLite's `user_version`. Read-only queries for Progress live in [`stats`];
 //! backing up and restoring the database in [`backup`].
 
 pub mod backup;
@@ -20,9 +20,11 @@ pub use stats::{AttemptRow, LessonRunRow};
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use gpui_kit::Global;
+use include_dir::{Dir, include_dir};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::content::lessons::ExerciseKind;
@@ -155,79 +157,30 @@ pub struct Store {
     clock: Option<i64>,
 }
 
-/// Schema changes after the original three tables, applied in order. Entry `i`
-/// moves the database to `user_version` `i + 1`. Never edit a shipped entry;
-/// append a new one.
-const MIGRATIONS: &[&str] = &[
-    // 1: sessions, first tries, hints, irregular verbs' parts, lesson group scores.
-    "CREATE TABLE sessions (
-         id          INTEGER PRIMARY KEY,
-         source      TEXT    NOT NULL,
-         started_at  INTEGER NOT NULL,
-         ended_at    INTEGER NOT NULL
-     );
-     ALTER TABLE attempts ADD COLUMN session_id INTEGER REFERENCES sessions (id);
-     ALTER TABLE attempts ADD COLUMN first_try INTEGER;
-     ALTER TABLE attempts ADD COLUMN hinted INTEGER;
-     ALTER TABLE attempts ADD COLUMN parts TEXT;
-     ALTER TABLE lesson_runs ADD COLUMN session_id INTEGER REFERENCES sessions (id);
-     CREATE TABLE lesson_run_groups (
-         run_id    INTEGER NOT NULL REFERENCES lesson_runs (id),
-         group_ix  INTEGER NOT NULL,
-         kind      TEXT    NOT NULL,
-         correct   INTEGER NOT NULL,
-         total     INTEGER NOT NULL,
-         PRIMARY KEY (run_id, group_ix)
-     );
-     CREATE INDEX attempts_by_time ON attempts (at);",
-    // 2: chat history. IF NOT EXISTS because pre-merge builds of the chat branch created these in `init`.
-    "CREATE TABLE IF NOT EXISTS conversations (
-         id              INTEGER PRIMARY KEY,
-         title           TEXT    NOT NULL,
-         mode            TEXT    NOT NULL,
-         topic           TEXT,
-         level           TEXT    NOT NULL,
-         partner_session TEXT,
-         tutor_session   TEXT,
-         created_at      INTEGER NOT NULL,
-         updated_at      INTEGER NOT NULL
-     );
-     CREATE TABLE IF NOT EXISTS chat_turns (
-         id              INTEGER PRIMARY KEY,
-         conversation_id INTEGER NOT NULL,
-         seq             INTEGER NOT NULL,
-         role            TEXT    NOT NULL,
-         text            TEXT    NOT NULL,
-         feedback        TEXT,
-         at              INTEGER NOT NULL
-     );
-     CREATE INDEX IF NOT EXISTS chat_turns_by_conversation ON chat_turns (conversation_id, seq);
-     CREATE TABLE IF NOT EXISTS chat_issues (
-         id             INTEGER PRIMARY KEY,
-         turn_id        INTEGER NOT NULL,
-         original       TEXT    NOT NULL,
-         suggestion     TEXT    NOT NULL,
-         category       TEXT    NOT NULL,
-         severity       TEXT    NOT NULL,
-         explanation_de TEXT    NOT NULL,
-         explanation_en TEXT    NOT NULL,
-         lemma          TEXT,
-         at             INTEGER NOT NULL
-     );
-     CREATE INDEX IF NOT EXISTS chat_issues_by_turn ON chat_issues (turn_id);",
-    // 3: each drill's last setup (filters and session length), as JSON.
-    "CREATE TABLE drill_setups (
-         drill  TEXT NOT NULL PRIMARY KEY,
-         setup  TEXT NOT NULL
-     );",
-    // 4: voice chats, listed apart from text chats.
-    "ALTER TABLE conversations ADD COLUMN spoken INTEGER NOT NULL DEFAULT 0;",
-    // 5: app settings (voice preferences, the last backup), as text per key.
-    "CREATE TABLE settings (
-         key    TEXT NOT NULL PRIMARY KEY,
-         value  TEXT NOT NULL
-     );",
-];
+/// The schema, shared with the mobile app: `migrations/` at the repository root.
+static MIGRATIONS_DIR: Dir = include_dir!("$CARGO_MANIFEST_DIR/../migrations");
+
+/// The original three tables, `0000_base.sql`: created if missing every time a database opens.
+static BASE: LazyLock<&'static str> = LazyLock::new(|| {
+    migration_files().find(|(name, _)| name.starts_with("0000_")).expect("migrations/ has 0000_base.sql").1
+});
+
+/// Schema changes after the original three tables, the files `0001_….sql`, `0002_….sql`, …
+/// of `migrations/`, applied in order. Entry `i` moves the database to `user_version` `i + 1`.
+/// Never edit a shipped file; add a new one.
+static MIGRATIONS: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
+    let mut files: Vec<_> = migration_files().filter(|(name, _)| !name.starts_with("0000_")).collect();
+    files.sort();
+    files.into_iter().map(|(_, sql)| sql).collect()
+});
+
+/// The `.sql` files of `migrations/`, as `(file name, contents)`.
+fn migration_files() -> impl Iterator<Item = (&'static str, &'static str)> {
+    MIGRATIONS_DIR.files().filter(|file| file.path().extension().is_some_and(|ext| ext == "sql")).map(|file| {
+        let name = file.path().file_name().and_then(|name| name.to_str()).expect("migration names are UTF-8");
+        (name, file.contents_utf8().expect("migrations are UTF-8"))
+    })
+}
 
 /// The Leitner box after an answer: up one when correct (new items start in box 1), else back to 1.
 pub fn next_box(current: Option<u8>, correct: bool) -> u8 {
@@ -255,31 +208,7 @@ impl Store {
     }
 
     fn init(conn: Connection) -> Result<Self> {
-        conn.execute_batch(
-            "CREATE TABLE IF NOT EXISTS attempts (
-                 id      INTEGER PRIMARY KEY,
-                 drill   TEXT    NOT NULL,
-                 item    TEXT    NOT NULL,
-                 correct INTEGER NOT NULL,
-                 answer  TEXT    NOT NULL,
-                 at      INTEGER NOT NULL
-             );
-             CREATE INDEX IF NOT EXISTS attempts_by_item ON attempts (drill, item);
-             CREATE TABLE IF NOT EXISTS srs (
-                 drill   TEXT    NOT NULL,
-                 item    TEXT    NOT NULL,
-                 box     INTEGER NOT NULL,
-                 due_at  INTEGER NOT NULL,
-                 PRIMARY KEY (drill, item)
-             );
-             CREATE TABLE IF NOT EXISTS lesson_runs (
-                 id      INTEGER PRIMARY KEY,
-                 lesson  TEXT    NOT NULL,
-                 correct INTEGER NOT NULL,
-                 total   INTEGER NOT NULL,
-                 at      INTEGER NOT NULL
-             );",
-        )?;
+        conn.execute_batch(&BASE)?;
         let mut store = Self { conn, revision: 0, clock: None };
         store.migrate()?;
         Ok(store)
@@ -287,7 +216,7 @@ impl Store {
 
     fn migrate(&mut self) -> Result<()> {
         let version: u32 = self.conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-        for (i, migration) in (0u32..).zip(MIGRATIONS).skip(version as usize) {
+        for (i, migration) in (0u32..).zip(MIGRATIONS.iter()).skip(version as usize) {
             let tx = self.conn.transaction()?;
             tx.execute_batch(migration)?;
             tx.pragma_update(None, "user_version", i + 1)?;

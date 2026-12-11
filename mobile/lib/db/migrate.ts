@@ -1,18 +1,19 @@
-import { MIGRATIONS } from './migrations';
-
-/** The part of expo-sqlite's `SQLiteDatabase` that migrating uses. */
-export type Database = {
-  getFirstAsync<T>(sql: string): Promise<T | null>;
-  execAsync(sql: string): Promise<void>;
-  withExclusiveTransactionAsync(task: (txn: Database) => Promise<void>): Promise<void>;
-};
+import type { Database } from './database';
+import { BASE, MIGRATIONS } from './migrations.generated';
 
 /**
- * Brings the database up to the latest schema. Each step and its new version are one
+ * Brings the database up to the latest schema, from the migrations/ folder the desktop reads
+ * too: `base` creates the original tables if they're missing, then each numbered step the
+ * database lacks runs, as on the desktop. Each step and its new `user_version` are one
  * transaction, so a failed step leaves the database as it was before it.
  */
-export async function migrate(db: Database, migrations: readonly string[] = MIGRATIONS) {
-  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+export async function migrate(
+  db: Database,
+  migrations: readonly string[] = MIGRATIONS,
+  base: string = BASE,
+) {
+  await db.execAsync(base);
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []);
   const current = row?.user_version ?? 0;
   if (current > migrations.length) {
     throw new Error(

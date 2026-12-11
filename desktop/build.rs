@@ -1,7 +1,8 @@
-// The content crate (../content/) embeds the content and rebuilds when it changes; this script
-// only reruns when it changes itself.
+// The content crate (../content/) embeds the content and rebuilds when it changes. The store embeds
+// ../migrations/ with `include_dir!`, which doesn't tell Cargo, so rebuild when it changes.
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=../migrations");
     #[cfg(windows)]
     windows_resources();
 }
