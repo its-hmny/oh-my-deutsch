@@ -14,6 +14,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - The phone app's Lessons tab: every unit and lesson, the reader, and the
   exercises, scored and saved as on the desktop, with umlaut keys and the return
   key moving to the next answer.
+- The phone app's Progress tab: the overview, lessons and each drill over 7,
+  30 or 90 days or all time, with the desktop's figures, charts and tables.
 
 ### Fixed
 
