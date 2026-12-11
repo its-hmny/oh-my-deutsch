@@ -19,6 +19,7 @@
     {"answer": "ging\u0085", "accepted": ["ging"], "verdict": "correct", "note": "U+0085 is whitespace in Rust, not in JavaScript's trim"},
     {"answer": "\ufeffging", "accepted": ["ging"], "verdict": "wrong", "note": "U+FEFF is whitespace in JavaScript's trim, not in Rust"},
     {"answer": "ging.", "accepted": ["ging"], "verdict": "wrong", "note": "forms keep punctuation"},
+    {"answer": "hab’s", "accepted": ["hab's"], "verdict": "correct", "note": "but ’ counts as ' (iOS smart punctuation)"},
     {"answer": "ging", "accepted": [], "verdict": "wrong"},
     {"answer": "   ", "accepted": [""], "verdict": "wrong", "note": "an empty answer is never right"}
   ],
@@ -79,7 +80,9 @@
     {"answer": "to the", "accepted": ["the"], "verdict": "wrong"},
     {"answer": "to-do", "accepted": ["to do"], "verdict": "correct"},
     {"answer": "kill, murder", "accepted": ["to kill"], "verdict": "wrong"},
-    {"answer": "one’s own", "accepted": ["one's own"], "verdict": "wrong", "note": "a typographic apostrophe is punctuation, unlike '"},
+    {"answer": "one’s own", "accepted": ["one's own"], "verdict": "correct", "note": "a typographic apostrophe (iOS smart punctuation) counts as '"},
+    {"answer": "one's own", "accepted": ["one’s own"], "verdict": "correct", "note": "on either side"},
+    {"answer": "‘tis", "accepted": ["'tis"], "verdict": "correct", "note": "the left quote too"},
     {"answer": "naïve", "accepted": ["naive"], "verdict": "wrong"},
     {"answer": "2 apples", "accepted": ["two apples"], "verdict": "wrong"},
     {"answer": "to look\u00a0after", "note": "a no-break space separates words", "accepted": ["to look after"], "verdict": "correct"},

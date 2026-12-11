@@ -15,6 +15,11 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   exercises, scored and saved as on the desktop, with umlaut keys and the return
   key moving to the next answer.
 
+### Fixed
+
+- A typed answer with a typographic apostrophe (’), as phones type it, counts
+  the same as one with '.
+
 ## [0.4.0] - 2026-12-09
 
 ### Added

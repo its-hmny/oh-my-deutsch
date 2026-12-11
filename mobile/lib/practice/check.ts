@@ -134,13 +134,18 @@ function normalizeSentence(s: string): string {
 }
 
 function foldGerman(s: string): string {
-  const folded = trim(s)
+  const folded = trim(foldApostrophes(s))
     .toLowerCase()
     .replaceAll('ä', 'ae')
     .replaceAll('ö', 'oe')
     .replaceAll('ü', 'ue')
     .replaceAll('ß', 'ss');
   return splitWhitespace(folded).join(' ');
+}
+
+/** Typographic apostrophes (’ ‘) as '. Phones type ’ for ' (iOS smart punctuation). */
+function foldApostrophes(s: string): string {
+  return s.replaceAll(/[\u2018\u2019]/g, "'");
 }
 
 const FILLER_WORDS = [
@@ -157,7 +162,9 @@ const FILLER_WORDS = [
 ];
 
 function normalizeMeaning(s: string): string {
-  const cleaned = mapChars(s.toLowerCase(), (c) => (isAlphanumeric(c) || c === "'" ? c : ' '));
+  const cleaned = mapChars(foldApostrophes(s).toLowerCase(), (c) =>
+    isAlphanumeric(c) || c === "'" ? c : ' ',
+  );
   const words = splitWhitespace(cleaned).filter((word) => !FILLER_WORDS.includes(word));
   if (words[0] === 'to') {
     words.shift();

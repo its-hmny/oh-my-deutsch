@@ -109,7 +109,8 @@ fn normalize_sentence(s: &str) -> String {
 }
 
 fn fold_german(s: &str) -> String {
-    s.trim()
+    fold_apostrophes(s)
+        .trim()
         .to_lowercase()
         .replace('ä', "ae")
         .replace('ö', "oe")
@@ -120,10 +121,15 @@ fn fold_german(s: &str) -> String {
         .join(" ")
 }
 
+/// Typographic apostrophes (’ ‘) as '. Phones type ’ for ' (iOS smart punctuation).
+fn fold_apostrophes(s: &str) -> String {
+    s.replace(['\u{2019}', '\u{2018}'], "'")
+}
+
 const FILLER_WORDS: &[&str] = &["something", "someone", "somebody", "sth", "sb", "oneself", "one's", "a", "an", "the"];
 
 fn normalize_meaning(s: &str) -> String {
-    let lowered = s.to_lowercase();
+    let lowered = fold_apostrophes(s).to_lowercase();
     let cleaned: String = lowered.chars().map(|c| if c.is_alphanumeric() || c == '\'' { c } else { ' ' }).collect();
     let mut words: Vec<&str> = cleaned.split_whitespace().filter(|w| !FILLER_WORDS.contains(w)).collect();
     if words.first() == Some(&"to") {
