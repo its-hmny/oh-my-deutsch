@@ -58,8 +58,8 @@ Layout, colours, text and tapping through the lessons match the phone well. It i
 there's no keyboard (so no return key or keyboard avoidance), fonts are the browser's, and dark
 mode needs the `dark` class on `<html>`, since the browser's dark setting doesn't reach NativeWind.
 
-expo-sqlite's web build has no `withExclusiveTransactionAsync`, which `migrate()` and the
-store's writes use, so on the web only `lib/db/open.ts` falls back to `withTransactionAsync`.
+The app doesn't use expo-sqlite's `withExclusiveTransactionAsync`, which the web build lacks:
+`lib/db/open.ts` runs transactions on the one connection and queues writes, on every platform.
 
 ## Ported logic
 

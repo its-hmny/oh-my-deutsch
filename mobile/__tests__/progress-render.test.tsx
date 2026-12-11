@@ -17,6 +17,7 @@ jest.mock('expo-sqlite', () => ({
 }));
 // The screen is always focused here: it reads the store once, as on its first visit.
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
 }));
 

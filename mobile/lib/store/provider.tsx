@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import {
   createContext,
@@ -9,11 +10,14 @@ import {
   type ReactNode,
 } from 'react';
 
-import { forPlatform } from '@/lib/db';
+import { appDatabase } from '@/lib/db';
 
 import { Store } from './store';
 
 const StoreContext = createContext<Store | null>(null);
+
+/** A subscription that never fires, for a screen out of view. */
+const unsubscribed = () => () => {};
 
 /**
  * Gives the screens below it one store, on the database of the `SQLiteProvider` above it, which
@@ -21,7 +25,7 @@ const StoreContext = createContext<Store | null>(null);
  */
 export function StoreProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
-  const [store] = useState(() => new Store(forPlatform(db)));
+  const [store] = useState(() => new Store(appDatabase(db)));
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 
@@ -41,8 +45,13 @@ export function useStoreRevision(): number {
 }
 
 /**
- * The result of `query`, run again after every write to the store and whenever `deps` change;
+ * The result of `query`, run again after writes to the store and whenever `deps` change;
  * `undefined` until the first run finishes. A failed query throws to the nearest error boundary.
+ *
+ * Only a screen in view re-runs on a write. One out of view (a tab behind another, a screen
+ * under the drill being practised) waits until it comes back into view, then runs once: on a
+ * phone, re-rendering every mounted screen after each answer kept the JS thread busy for
+ * seconds.
  *
  * ```tsx
  * const progress = useStoreQuery((store) => store.lessonProgress());
@@ -53,7 +62,13 @@ export function useStoreQuery<T>(
   deps: DependencyList = [],
 ): T | undefined {
   const store = useStore();
-  const revision = useStoreRevision();
+  // Subscribed only while in view; coming back into view subscribes again, which picks up the
+  // writes made meanwhile.
+  const revision = useSyncExternalStore(
+    useIsFocused() ? store.subscribe : unsubscribed,
+    store.revision,
+  );
+
   const [result, setResult] = useState<{ value: T } | undefined>(undefined);
   useEffect(() => {
     let current = true;

@@ -9,6 +9,8 @@ const transpile = [
   '@?react-navigation',
   '@rn-primitives',
   'nativewind',
+  // expo-router's navigators, which the store reaches for useIsFocused.
+  'standard-navigation',
 ];
 
 /** @type {import('jest').Config} */

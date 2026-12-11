@@ -9,6 +9,8 @@ import type { BindValue, Database } from '@/lib/db';
 export type TestDatabase = Database & {
   /** The connection itself, to set up or inspect what the API doesn't reach. */
   sqlite: DatabaseSync;
+  /** expo-sqlite's plain transaction, which `appDatabase` (the app's provider) builds on. */
+  withTransactionAsync(task: () => Promise<void>): Promise<void>;
 };
 
 /** Opens a database, in memory unless `path` names a file. */
@@ -30,9 +32,12 @@ export function openTestDatabase(path = ':memory:'): TestDatabase {
       return sqlite.prepare(sql).all(...params) as T[];
     },
     async withExclusiveTransactionAsync(task) {
+      await db.withTransactionAsync(() => task(db));
+    },
+    async withTransactionAsync(task) {
       sqlite.exec('BEGIN EXCLUSIVE');
       try {
-        await task(db);
+        await task();
         sqlite.exec('COMMIT');
       } catch (error) {
         sqlite.exec('ROLLBACK');

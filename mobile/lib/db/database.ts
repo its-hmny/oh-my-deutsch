@@ -10,6 +10,6 @@ export type Database = {
   runAsync(sql: string, params: BindValue[]): Promise<{ lastInsertRowId: number; changes: number }>;
   getFirstAsync<T>(sql: string, params: BindValue[]): Promise<T | null>;
   getAllAsync<T>(sql: string, params: BindValue[]): Promise<T[]>;
-  /** Runs `task` in a transaction no other query can join; `txn` is the one to query in it. */
+  /** Runs `task` in a transaction no other write can join; `txn` is the one to query in it. */
   withExclusiveTransactionAsync(task: (txn: Database) => Promise<void>): Promise<void>;
 };
