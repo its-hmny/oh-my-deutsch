@@ -1,13 +1,14 @@
 /**
  * The drills' content as the app uses it: nouns, prefix verbs, irregular verbs, vocabulary and
- * topics, plus the lessons' levels and titles. The drill logic and screens depend on these types
- * only, not on where the content comes from; `bundle.ts` is the one file that reads it.
+ * topics. The drill logic and screens depend on these types only, not on where the content comes
+ * from; `bundle.ts` is the one file that reads it. The lessons come from `lib/course`.
  *
  * They mirror the desktop's `content` crate (content/src/lib.rs and vocabulary.rs), in camelCase.
  */
 
-/** A CEFR level, lowest first in {@link LEVELS}. */
-export type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+import type { Level } from '@/lib/course/types';
+
+export type { Level };
 
 /** Every level, in order, as the desktop's `Level::ALL`. */
 export const LEVELS: readonly Level[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
@@ -113,13 +114,6 @@ export type Topic = {
   description: string;
 };
 
-/** What the drills need to know about a lesson: its level, and its title to name it. */
-export type LessonInfo = {
-  id: string;
-  title: string;
-  level: Level;
-};
-
 /** Everything the drills draw on. */
 export type DrillContent = {
   nouns: Noun[];
@@ -128,6 +122,4 @@ export type DrillContent = {
   vocabulary: Word[];
   /** In the desktop's order (`content::TOPICS`). */
   topics: Topic[];
-  /** Every lesson, in course order. */
-  lessons: LessonInfo[];
 };

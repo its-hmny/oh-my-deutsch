@@ -2,6 +2,7 @@
 // screen shows and how an answer is checked. The desktop keeps this in its drill views
 // (desktop/src/ui/drills/); here it's plain functions, so it's tested without a screen.
 
+import { course, lessonById } from '@/lib/course';
 import {
   checkForm,
   checkMeaning,
@@ -46,7 +47,6 @@ const NOUNS = byKey(drillContent.nouns, (noun) => noun.word);
 const PREFIX_VERBS = byKey(drillContent.prefixVerbs, (verb) => verb.verb);
 const IRREGULAR_VERBS = byKey(drillContent.irregularVerbs, (verb) => verb.infinitive);
 const WORDS = byKey(drillContent.vocabulary, (word) => word.key);
-const LESSONS = byKey(drillContent.lessons, (lesson) => lesson.id);
 
 export const noun = (key: string): Noun | undefined => NOUNS.get(key);
 export const prefixVerb = (key: string): PrefixVerb | undefined => PREFIX_VERBS.get(key);
@@ -142,7 +142,7 @@ export function catalog(drill: Drill): Catalog {
 
 /** The setup `drill` last started with, or the default, up to the level of the lessons. */
 export function drillSetup(store: Store, drill: Drill): Promise<Setup> {
-  return loadSetup(store, drill, catalog(drill), drillContent.lessons);
+  return loadSetup(store, drill, catalog(drill), course.lessons);
 }
 
 // Word forms, as the desktop's `IrregularVerb` and `Word` methods.
@@ -311,7 +311,7 @@ export function details(drill: Drill, key: string): Details | null {
       rows.push({ label: 'English', value: item.glosses.join('; ') });
       if (item.note) rows.push({ label: 'Note', value: item.note });
       for (const { column, value } of item.extra) rows.push({ label: column, value });
-      const lessons = item.lessons.flatMap((id) => LESSONS.get(id)?.title ?? []);
+      const lessons = item.lessons.flatMap((id) => lessonById(id)?.title ?? []);
       if (lessons.length > 0) {
         rows.push({
           label: lessons.length === 1 ? 'Lesson' : 'Lessons',

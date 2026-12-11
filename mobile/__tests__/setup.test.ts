@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { drillContent } from '../lib/drills/bundle';
+import { course } from '../lib/course';
 import type { Level } from '../lib/drills/types';
 import {
   choose,
@@ -193,7 +193,7 @@ describe('a setup', () => {
 
   it('defaults to the level of the lessons', async () => {
     const store = await openStore();
-    const lessons = drillContent.lessons;
+    const lessons = course.lessons;
     expect(await lessonLevel(store, lessons)).toBe('A1');
     const a2 = lessons.find((lesson) => lesson.level === 'A2')!;
     await store.recordLessonRun(a2.id, 0, []);
