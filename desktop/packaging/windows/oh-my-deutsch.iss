@@ -1,16 +1,16 @@
 ; The Windows installer, built with Inno Setup 6 (https://jrsoftware.org/isinfo.php).
-; scripts/package-windows.ps1 runs it as
+; desktop/scripts/package-windows.ps1 runs it as
 ;   ISCC.exe /DAppVersion=X.Y.Z /DSourceExe=<path to oh-my-deutsch.exe> /DOutputDir=<dist> oh-my-deutsch.iss
 ; Relative paths below are from this folder.
 
 #ifndef AppVersion
-  #error Pass /DAppVersion=X.Y.Z (scripts/package-windows.ps1 does)
+  #error Pass /DAppVersion=X.Y.Z (desktop/scripts/package-windows.ps1 does)
 #endif
 #ifndef SourceExe
   #error Pass /DSourceExe=<path to oh-my-deutsch.exe>
 #endif
 #ifndef OutputDir
-  #define OutputDir "..\..\dist"
+  #define OutputDir "..\..\..\dist"
 #endif
 
 #define AppName "Oh My Deutsch"
@@ -53,7 +53,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "{#AppExe}"; Flags: ignoreversion
-Source: "..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
 ; The same AppUserModelID the app sets at startup, so a pinned shortcut and the window share a taskbar button.

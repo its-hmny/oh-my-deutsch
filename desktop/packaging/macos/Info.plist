@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- scripts/package-macos fills in @VERSION@ from Cargo.toml. Keep CFBundleIdentifier: macOS ties
+<!-- desktop/scripts/package-macos fills in @VERSION@ from the root Cargo.toml. Keep CFBundleIdentifier: macOS ties
      the app's permissions (microphone) and its first-launch approval to it. -->
 <plist version="1.0">
 <dict>

@@ -1,15 +1,16 @@
 # Builds the Windows installer and a portable zip, on 64-bit Windows:
-#   dist\oh-my-deutsch-<version>-windows-x64-setup.exe     Inno Setup installer (packaging\windows)
+#   dist\oh-my-deutsch-<version>-windows-x64-setup.exe     Inno Setup installer (desktop\packaging\windows)
 #   dist\oh-my-deutsch-<version>-windows-x64-portable.zip  the .exe and its license, nothing to install
 # Needs Inno Setup 6 (ISCC.exe): `winget install JRSoftware.InnoSetup` or `choco install innosetup`.
 # Nothing is signed: docs/INSTALL.md explains the SmartScreen prompt this causes.
 $ErrorActionPreference = 'Stop'
-Set-Location (Join-Path $PSScriptRoot '..')
+# Run from the repository root: the workspace's target\ and the packages' dist\ are there.
+Set-Location (Join-Path $PSScriptRoot '..\..')
 
-$version = ((cargo pkgid) -split '[#@]')[-1]
+$version = ((cargo pkgid --package oh-my-deutsch) -split '[#@]')[-1]
 $exe = 'target\release\oh-my-deutsch.exe'
 
-cargo build --release --locked
+cargo build --release --locked --package oh-my-deutsch
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 # The C runtime is linked in (.cargo/config.toml), so the .exe must not need the Visual C++
@@ -38,7 +39,7 @@ if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) not found; install it first.' }
 
 New-Item -ItemType Directory -Force dist | Out-Null
 $dist = (Resolve-Path dist).Path
-& $iscc /Q "/DAppVersion=$version" "/DSourceExe=$((Resolve-Path $exe).Path)" "/DOutputDir=$dist" packaging\windows\oh-my-deutsch.iss
+& $iscc /Q "/DAppVersion=$version" "/DSourceExe=$((Resolve-Path $exe).Path)" "/DOutputDir=$dist" desktop\packaging\windows\oh-my-deutsch.iss
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 $portable = 'dist\windows-portable'

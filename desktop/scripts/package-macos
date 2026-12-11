@@ -5,21 +5,22 @@
 #   dist/oh-my-deutsch-<version>-macos-<arch>.dmg
 # The app is ad-hoc signed, not Developer ID signed or notarized: docs/INSTALL.md says how to open it.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+# Run from the repository root: the workspace's target/ and the packages' dist/ are there.
+cd "$(dirname "$0")/../.."
 
-version=$(cargo pkgid)
+version=$(cargo pkgid --package oh-my-deutsch)
 version=${version##*[#@]}
 arch=$(uname -m) # arm64 or x86_64
 app="dist/macos/Oh My Deutsch.app"
 dmg="dist/oh-my-deutsch-$version-macos-$arch.dmg"
 
-cargo build --release --locked
+cargo build --release --locked --package oh-my-deutsch
 
 rm -rf dist/macos "$dmg"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp target/release/oh-my-deutsch "$app/Contents/MacOS/oh-my-deutsch"
-cp assets/icon.icns "$app/Contents/Resources/oh-my-deutsch.icns"
-sed "s/@VERSION@/$version/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
+cp desktop/assets/icon.icns "$app/Contents/Resources/oh-my-deutsch.icns"
+sed "s/@VERSION@/$version/g" desktop/packaging/macos/Info.plist > "$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"
 
 # Sign last: any change to the bundle afterwards breaks the seal. Apple Silicon refuses to run

@@ -38,8 +38,10 @@ jobs:
             || { rm -rf target/sherpa-onnx-prebuilt && cargo clean -p sherpa-onnx-sys; }
           compgen -G 'target/piper-phonemize-prebuilt/*/lib/*piper_phonemize_core*' >/dev/null \
             || { rm -rf target/piper-phonemize-prebuilt && cargo clean -p piper-phonemize-sys -p piper-phonemize; }
-      - run: cargo fmt --check
+      - run: cargo fmt --all --check
+      # The workspace's default member, the desktop app, as it ships: without the screenshots feature.
       - run: cargo clippy --all-targets -- -D warnings
-      # The screenshots example only builds with its feature; keep it compiling.
-      - run: cargo clippy --example screenshots --features screenshots -- -D warnings
-      - run: cargo test
+      # Everything, including helpers/screenshots, which turns that feature on; keep both compiling.
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      # Not helpers/screenshots (no tests), so the app is tested without the feature, as it ships.
+      - run: cargo test --workspace --exclude screenshots

@@ -1,6 +1,6 @@
-# Builds the packages for macOS, Windows and Linux with scripts/package-*, tries each one, and
-# publishes them with their SHA-256 checksums as the GitHub Release for the tag, once all three
-# built and passed (docs/RELEASING.md).
+# Builds the packages for macOS, Windows and Linux with desktop/scripts/package-*, tries each
+# one, and publishes them with their SHA-256 checksums as the GitHub Release for the tag, once
+# all three built and passed (docs/RELEASING.md).
 #
 # Run it by hand (Actions → Release → Run workflow) to build and try the packages without
 # tagging: they're kept as the run's "packages" artifact instead, and no Release is made.
@@ -19,9 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Cargo.toml is the single source of truth (docs/RELEASING.md); a tag v1.2.3 must match version 1.2.3.
+      # The root Cargo.toml's workspace version is the single source of truth (docs/RELEASING.md);
+      # a tag v1.2.3 must match version 1.2.3. The desktop app inherits it.
       - run: |
-          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "oh-my-deutsch") | .version')
           if [ "$GITHUB_REF_TYPE" != tag ]; then
             echo "Not a tag: packaging version $version from $GITHUB_REF_NAME."
           elif [ "v$version" != "$GITHUB_REF_NAME" ]; then
@@ -59,12 +60,12 @@ jobs:
       # No build cache: a release builds from scratch, from Cargo.lock.
 
       - if: runner.os == 'macOS'
-        run: scripts/package-macos
+        run: desktop/scripts/package-macos
       - if: runner.os == 'Windows'
         shell: pwsh
-        run: ./scripts/package-windows.ps1
+        run: ./desktop/scripts/package-windows.ps1
       - if: runner.os == 'Linux'
-        run: scripts/package-linux
+        run: desktop/scripts/package-linux
 
       # Try the packages the way a user installs them. Launching is only reported, not required:
       # a CI machine may have no GPU for the window.

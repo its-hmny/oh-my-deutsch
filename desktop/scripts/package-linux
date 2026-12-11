@@ -5,9 +5,10 @@
 # Needs dpkg-dev (dpkg-shlibdeps) besides the build packages in the README. The Release workflow
 # runs it on the oldest Ubuntu it builds on, so the binary works on any glibc since that one.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+# Run from the repository root: the workspace's target/ and the packages' dist/ are there.
+cd "$(dirname "$0")/../.."
 
-version=$(cargo pkgid)
+version=$(cargo pkgid --package oh-my-deutsch)
 version=${version##*[#@]}
 debarch=$(dpkg --print-architecture) # amd64, arm64
 case $(uname -m) in
@@ -17,9 +18,9 @@ case $(uname -m) in
 esac
 id=dev.hmny.oh-my-deutsch
 bin=target/release/oh-my-deutsch
-linux=packaging/linux
+linux=desktop/packaging/linux
 
-cargo build --release --locked
+cargo build --release --locked --package oh-my-deutsch
 
 echo "Linked libraries:"
 objdump -p "$bin" | awk '/NEEDED/ {print "  " $2}'
