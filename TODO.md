@@ -1,0 +1,11 @@
+- Find a unified representation for Lessons and Drills that can be reused by both desktop and mobile
+- Find a way to keep version synched across the desktop and mobile projects
+- Unified migration or database folder where both service can centralize the DB schema and migration
+  - Proposed approach (from the mobile scaffold thread, 2026-12-11), not started:
+    - A top-level `migrations/` folder next to `content/`, read by both apps.
+    - `0000_base.sql`: the three tables `Store::init` creates today (`attempts`, `srs`, `lesson_runs`), with `IF NOT EXISTS`; runs every time and doesn't count towards the schema version.
+    - `0001_sessions.sql` … `0005_settings.sql`: the desktop's five `MIGRATIONS` entries, copied word for word. `user_version` keeps meaning "how many numbered files have run", so existing desktop databases and backups need no change. Never edit a shipped file, only add a new one.
+    - Desktop: `desktop/src/store/` embeds the folder with `include_dir`, plus a test that the files are numbered 1, 2, 3… with no gaps.
+    - Mobile: Metro can't import `.sql`, so a script generates `mobile/lib/db/migrations.generated.ts` from the folder, with `--check` in CI (like the theme). The mobile runner already takes a list of migrations.
+    - The phone gets the chat tables too: empty, but they let a backup move between the apps unchanged. This is also the main reason not to use Drizzle.
+    - Still written twice: each app's queries. Shared test cases (as for the drill logic) would cover them later.
