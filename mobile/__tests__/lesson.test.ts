@@ -1,16 +1,5 @@
 import { course, itemCount, type ExerciseGroup, type ExerciseKind, type Item } from '@/lib/course';
-import {
-  gapCount,
-  isComplete,
-  isCorrect,
-  Run,
-  type CheckSentence,
-  type Matching,
-} from '@/lib/practice/lesson';
-
-// TEMPORARY until check.ts lands: an exact match stands in for `checkSentence`.
-const check: CheckSentence = (answer, accepted) =>
-  accepted.includes(answer.trim()) ? 'correct' : 'wrong';
+import { gapCount, isComplete, isCorrect, Run, type Matching } from '@/lib/practice/lesson';
 
 function group(kind: ExerciseKind, items: Item[]): ExerciseGroup {
   return { kind, instructions: '', text: null, items };
@@ -53,17 +42,44 @@ test('typed answers get one attempt', () => {
   const r = run([group('luecke', [typed('Du ___ Deutsch.', ['sprichst'])])]);
   const item = () => r.groups[0]!.items[0]!;
 
-  expect(r.checkTyped(0, 0, '   ', check)).toBe(false); // a blank answer isn't checked
+  expect(r.checkTyped(0, 0, '   ')).toBe(false); // a blank answer isn't checked
   expect(item().answer).toEqual({ type: 'open' });
 
-  expect(r.checkTyped(0, 0, 'sprechst', check)).toBe(true);
+  expect(r.checkTyped(0, 0, 'sprechst')).toBe(true);
   expect(isCorrect(item())).toBe(false);
-  expect(r.checkTyped(0, 0, 'sprichst', check)).toBe(false); // a checked answer can't be retried
+  expect(r.checkTyped(0, 0, 'sprichst')).toBe(false); // a checked answer can't be retried
   expect(isCorrect(item())).toBe(false);
 
   r.overrideCorrect(0, 0);
   expect(isCorrect(item())).toBe(true);
   expect(r.correct()).toBe(1);
+});
+
+test('translations must match exactly', () => {
+  const r = run([
+    group(
+      'uebersetze',
+      Array(2).fill(typed('I would like a coffee.', ['Ich möchte einen Kaffee.'])),
+    ),
+  ]);
+  r.checkTyped(0, 0, 'ich moechte einen kaffee');
+  r.checkTyped(0, 1, 'Ich möchte einen Kafee');
+  expect(r.groups[0]!.items[0]!.answer).toEqual({
+    type: 'typed',
+    verdict: 'correct',
+    overridden: false,
+  });
+  expect(r.groups[0]!.items[1]!.answer).toEqual({
+    type: 'typed',
+    verdict: 'wrong',
+    overridden: false,
+  });
+});
+
+test("an iPhone's curly apostrophe matches a straight one", () => {
+  const r = run([group('luecke', [typed('Wie ___?', ["geht's"])])]);
+  r.checkTyped(0, 0, 'geht’s');
+  expect(isCorrect(r.groups[0]!.items[0]!)).toBe(true);
 });
 
 test('picks', () => {
@@ -138,15 +154,15 @@ test('practice round of missed items', () => {
     group('zuordnen', [pair('das Brot', 'bread'), pair('der Tee', 'tea')]),
     group('konjugiere', [typed('ich', ['bin'])]),
   ]);
-  r.checkTyped(0, 0, 'eins', check);
-  r.checkTyped(0, 1, 'drei', check);
+  r.checkTyped(0, 0, 'eins');
+  r.checkTyped(0, 1, 'drei');
   r.selectLeft(1, 0);
   r.selectRight(1, 1);
   r.selectLeft(1, 0);
   r.selectRight(1, 0);
   r.selectLeft(1, 1);
   r.selectRight(1, 1);
-  r.checkTyped(2, 0, 'bin', check);
+  r.checkTyped(2, 0, 'bin');
 
   const missed = r.missed();
   expect(missed.scored).toBe(false);
@@ -158,7 +174,7 @@ test('practice round of missed items', () => {
   );
   expect(missed.groups[1]!.matching).not.toBeNull();
 
-  missed.checkTyped(0, 0, 'zwei', check);
+  missed.checkTyped(0, 0, 'zwei');
   missed.current = 1;
   expect(missed.isLastGroup()).toBe(true);
   for (const i of [0, 1]) {

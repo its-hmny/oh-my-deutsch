@@ -5,11 +5,8 @@ import { Exercises } from '@/components/lessons/exercises';
 import { Reader } from '@/components/lessons/reader';
 import { Summary } from '@/components/lessons/summary';
 import type { Lesson } from '@/lib/course';
-import { Run, type CheckSentence } from '@/lib/practice/lesson';
-
-// TEMPORARY until check.ts lands: answers must match one accepted answer as written.
-const checkSentence: CheckSentence = (answer, accepted) =>
-  accepted.includes(answer.trim()) ? 'correct' : 'wrong';
+import { groupCorrect, Run } from '@/lib/practice/lesson';
+import { useStore } from '@/lib/store';
 
 type Step = 'reading' | 'exercises' | 'summary';
 
@@ -36,7 +33,11 @@ export function LessonView({
   /** The run was started and hasn't reached its summary yet. */
   const [inProgress, setInProgress] = useState(false);
   const [scored, setScored] = useState<[number, number] | null>(null);
-  const [error] = useState<string | null>(null);
+  /** Saving the last scored run failed. */
+  const [error, setError] = useState<string | null>(null);
+  /** When the current run started (Unix seconds), for the time practised in Progress. */
+  const [startedAt, setStartedAt] = useState(0);
+  const store = useStore();
 
   const start = (next: Run) => {
     setTexts(new Map());
@@ -44,6 +45,7 @@ export function LessonView({
     setRound((round) => round + 1);
     setStep('exercises');
     setInProgress(true);
+    setStartedAt(store.now());
   };
 
   const update = (change: (run: Run) => void) => {
@@ -54,7 +56,18 @@ export function LessonView({
 
   const finish = () => {
     if (!run) return;
-    if (run.scored) setScored([run.correct(), run.total()]);
+    if (run.scored) {
+      setScored([run.correct(), run.total()]);
+      setError(null);
+      const groups = run.groups.map((group) => ({
+        kind: group.group.kind,
+        correct: groupCorrect(group),
+        total: group.items.length,
+      }));
+      store
+        .recordLessonRun(lesson.id, startedAt, groups)
+        .catch((err: unknown) => setError(`Couldn't save the result: ${String(err)}`));
+    }
     setStep('summary');
     setInProgress(false);
   };
@@ -80,7 +93,7 @@ export function LessonView({
             run={run}
             texts={texts}
             update={update}
-            onCheck={(g, i, text) => update((run) => run.checkTyped(g, i, text, checkSentence))}
+            onCheck={(g, i, text) => update((run) => run.checkTyped(g, i, text))}
             onReading={() => setStep('reading')}
             onFinish={finish}
           />

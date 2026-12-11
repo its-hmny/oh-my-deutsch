@@ -12,11 +12,7 @@
  */
 
 import type { ExerciseGroup, Item, Lesson } from '@/lib/course';
-
-// TEMPORARY until mobile/lib/practice/check.ts lands: the verdict and the sentence check are
-// passed in. Then `checkTyped` calls `checkSentence` itself.
-export type Verdict = 'correct' | 'wrong';
-export type CheckSentence = (answer: string, accepted: readonly string[]) => Verdict;
+import { checkSentence, type Verdict } from '@/lib/practice/check';
 
 /** The number of `___` gaps in a typed item's prompt. */
 export function gapCount(item: Item): number {
@@ -159,7 +155,7 @@ export class Run {
    * Answers must match exactly, ignoring case, punctuation, and ae/oe/ue/ss for umlauts and ß.
    * Blank answers and items that were already answered aren't checked.
    */
-  checkTyped(g: number, i: number, text: string, checkSentence: CheckSentence): boolean {
+  checkTyped(g: number, i: number, text: string): boolean {
     const runItem = this.groups[g]!.items[i]!;
     if (runItem.answer.type !== 'open' || runItem.item.type !== 'typed') return false;
     if (text.trim() === '') return false;

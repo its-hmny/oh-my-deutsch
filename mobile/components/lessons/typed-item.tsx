@@ -100,6 +100,7 @@ export function TypedExercise({
         autoCapitalize="none"
         autoComplete="off"
         spellCheck={false}
+        smartInsertDelete={false}
         textContentType="none"
         returnKeyType={returnKeyType}
         submitBehavior="submit"
