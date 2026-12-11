@@ -3,7 +3,7 @@
 The mobile app: Lessons, Drills, Progress and Settings, built with Expo and React Native. It runs in
 **Expo Go**, so it uses no native code of its own and needs no development build.
 
-For now its screens are empty. Lessons and drills come from `content/` once its JSON bundle exists.
+For now its screens are empty. The content is already bundled (`lib/content.ts`, from `content/bundle/`); the lesson and drill screens come next.
 
 ## Open it on your phone
 
