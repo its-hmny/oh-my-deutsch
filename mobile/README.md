@@ -3,7 +3,7 @@
 The mobile app: Lessons, Drills, Progress and Settings, built with Expo and React Native. It runs in
 **Expo Go**, so it uses no native code of its own and needs no development build.
 
-The Lessons tab works: every unit and lesson, the reader, and the exercises, saved to the progress store. So does Progress: the desktop's overview, lessons and drill tabs, with their charts. Drills and the rest of Settings come next.
+Lessons, Drills and Progress work: every unit and lesson, the reader and the exercises; all five drills, from their setup screen to the end-of-session summary; and the desktop's Progress overview, lessons and drill tabs, with their charts, all saved to the progress store. The rest of Settings comes next.
 
 ## Open it on your phone
 
@@ -65,9 +65,10 @@ store's writes use, so on the web only `lib/db/open.ts` falls back to `withTrans
 
 Some of the desktop's Rust is ported to TypeScript here: answer checking
 (`lib/practice/check.ts`), a lesson's run through its exercises (`lib/practice/lesson.ts`, with
-`practice/lesson.rs`'s tests), the store with its Leitner boxes (`lib/store/`), and the numbers
-behind Progress (`lib/stats/`, from `stats/`). Each keeps the desktop's names, in camelCase, and
-its rules. For checking, the store and the Progress reports, both apps run the cases in
+`practice/lesson.rs`'s tests), a drill's session queue and its setup (`lib/practice/session.ts`
+and `setup.ts`), the store with its Leitner boxes (`lib/store/`), and the numbers behind Progress
+(`lib/stats/`, from `stats/`). Each keeps the desktop's names, in camelCase, and its rules. For
+checking, sessions, setups, the store and the Progress reports, both apps run the cases in
 `helpers/parity/`, so the two can't drift: change one, and the other's tests say what to follow.
 
 ## Theme
@@ -94,22 +95,26 @@ from there each time Expo starts or builds the app, so there's nothing to keep i
 - `components/ui/`: components from [react-native-reusables](https://reactnativereusables.com),
   shadcn/ui for React Native. Add more with `pnpm dlx @react-native-reusables/cli@latest add <name>`.
 - `components/`: the app's own components; `components/lessons/` holds the lesson screens: the
-  reader that renders a lesson's blocks, and the exercises. `components/progress/` holds the
-  Progress tabs. `components/charts/` draws bars and lines with `react-native-svg`, which Expo Go
-  ships, so there's no chart library: a tap on a chart names the point under it, as the desktop's
-  tooltip does.
+  reader that renders a lesson's blocks, and the exercises; `components/drills/` the drill screens:
+  the setup form, each drill's session and the summary. `components/progress/` holds the Progress
+  tabs. `components/charts/` draws bars and lines with `react-native-svg`, which Expo Go ships, so
+  there's no chart library: a tap on a chart names the point under it, as the desktop's tooltip
+  does.
 - `lib/content.ts`: the lessons, drills and chat entries, from `content/bundle/` (imported as
   `@content/…`), which `helpers/content-export` generates from `content/`.
 - `lib/course/`: the course as the screens see it: units, lessons, their blocks and exercise items
   (`types.ts`). `bundle.ts` is the one file that maps the content bundle to them.
+- `lib/drills/`: the drills' content as the screens see it (`types.ts`, read from the bundle in
+  `bundle.ts` only), and per drill what the desktop's drill views decide: the catalog for the
+  setup, an item's prompt, hint and details card, and how an answer is checked.
 - `lib/db/`: the SQLite database (`expo-sqlite`). Its schema is the repository's `migrations/`
   folder, which the desktop reads too, so a backup moves between the apps. `pnpm migrations` turns
   it into `migrations.generated.ts` (don't edit that); the app runs any missing steps on start.
 - `lib/store/`: the progress store, a port of the desktop's `store/`: answers and Leitner boxes,
   lesson runs, drill setups, settings and the queries behind Progress. Screens get the app's one
   store with `useStore()`, and reload with `useStoreQuery()` after every write.
-- `lib/practice/`: logic ported from the desktop's `practice/`: drill ids, answer checking and a
-  lesson's run.
+- `lib/practice/`: logic ported from the desktop's `practice/`: drill ids, answer checking, a
+  lesson's run, and a drill's session and setup.
 - `lib/stats/`: the Progress numbers, ported from the desktop's `stats/`: periods and buckets,
   streaks, first-try accuracy, time practised, the Leitner replay, and the drill and lesson
   reports. `content.ts` is the one file that reads the content for them.
