@@ -1,0 +1,71 @@
+# Oh My Deutsch for phones
+
+The mobile app: Lessons, Drills, Progress and Settings, built with Expo and React Native. It runs in
+**Expo Go**, so it uses no native code of its own and needs no development build.
+
+For now its screens are empty. Lessons and drills come from `content/` once its JSON bundle exists.
+
+## Open it on your phone
+
+You need Node 22.18 or later, pnpm 10, and the **Expo Go** app from the App Store or Google Play.
+The phone and the computer must be on the same Wi‑Fi.
+
+```sh
+pnpm install          # once, from the repository root or from mobile/
+cd mobile
+pnpm start
+```
+
+`pnpm start` prints a QR code. On iPhone, scan it with the Camera app; on Android, scan it from
+Expo Go. The app opens in Expo Go and reloads whenever you save a file. Shake the phone for the
+developer menu.
+
+If the phone can't reach the computer (a guest network, a VPN, a firewall), start it with
+`pnpm start --tunnel` instead. It's slower, and the first run installs `@expo/ngrok`.
+
+## Checks
+
+Run these in `mobile/`. CI runs the same ones (`.github/workflows/mobile.workflow.yml`).
+
+| Command              | What it checks                                                  |
+| -------------------- | --------------------------------------------------------------- |
+| `pnpm typecheck`     | TypeScript, strict                                              |
+| `pnpm lint`          | ESLint (Expo's rules), then Prettier; `pnpm format` fixes style |
+| `pnpm test`          | Jest, with `jest-expo`                                          |
+| `pnpm doctor`        | `expo-doctor`: dependency versions and config                   |
+| `pnpm theme:check`   | that the theme matches the desktop's                            |
+| `pnpm version:check` | that the version matches `Cargo.toml`'s                         |
+
+Nothing here runs a simulator. As a smoke test, bundle the app for each system:
+
+```sh
+pnpm exec expo export --platform ios
+pnpm exec expo export --platform android
+```
+
+## Theme
+
+The colours come from the desktop's GPUI Kit theme, so both apps look like one family.
+`pnpm theme` turns it into `global.css` (the CSS variables NativeWind and react-native-reusables
+use, light and dark) and `lib/theme.generated.ts` (the same colours, for code that can't take a
+class name). Don't edit those two; change the desktop theme and run `pnpm theme`.
+
+The app follows the phone's light or dark mode.
+
+`scripts/paths.ts` names the files outside `mobile/` the app is built from. If they move, change it
+there and in the workflow's `paths`.
+
+## Version
+
+The whole project has one version, the one in the root `Cargo.toml`. `pnpm version:sync` copies it
+into `package.json`, and `app.config.ts` gives it to the app; Settings shows it.
+
+## Layout
+
+- `app/`: the screens, one file per route (Expo Router). `(tabs)/` holds the four tabs.
+- `components/ui/`: components from [react-native-reusables](https://reactnativereusables.com),
+  shadcn/ui for React Native. Add more with `pnpm dlx @react-native-reusables/cli@latest add <name>`.
+- `components/`: the app's own components.
+- `lib/db/`: the SQLite database (`expo-sqlite`). `migrations.ts` lists the schema's steps, as the
+  desktop's store does; the app runs any missing ones on start.
+- `scripts/`: the theme and version scripts, TypeScript that Node runs as is.
