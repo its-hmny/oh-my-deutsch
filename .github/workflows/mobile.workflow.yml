@@ -9,6 +9,8 @@ on:
       # Outside mobile/, the app is built from these: mobile/scripts/paths.ts, and @content in tsconfig.json.
       - desktop/assets/themes/**
       - content/bundle/**
+      # Cases the mobile tests share with the desktop's.
+      - helpers/parity/**
       # app.config.ts reads the version from it.
       - Cargo.toml
       - pnpm-workspace.yaml

@@ -80,3 +80,69 @@ fn meanings_ignore_fillers_and_punctuation() {
     assert_eq!(check_meaning("the", ["the"]), Verdict::Wrong, "an answer of only fillers is empty");
     assert_eq!(check_meaning("to", ["to go"]), Verdict::Wrong);
 }
+
+/// The cases in helpers/parity/check.json, which the mobile app's port (mobile/lib/practice/check.ts) runs too.
+#[test]
+fn parity_cases() {
+    let cases: serde_json::Value = serde_json::from_str(include_str!("../../../helpers/parity/check.json")).unwrap();
+    let strings = |value: &serde_json::Value| -> Vec<String> {
+        value.as_array().unwrap().iter().map(|s| s.as_str().unwrap().to_string()).collect()
+    };
+    let verdict = |value: &serde_json::Value| match value.as_str().unwrap() {
+        "correct" => Verdict::Correct,
+        "wrong" => Verdict::Wrong,
+        other => panic!("unknown verdict {other}"),
+    };
+    let list = |name: &str| cases[name].as_array().unwrap_or_else(|| panic!("no {name} cases")).clone();
+    let mut failures = Vec::new();
+    let mut check = |name: &str, case: &serde_json::Value, ok: bool| {
+        if !ok {
+            failures.push(format!("{name}: {case}"));
+        }
+    };
+
+    for case in list("checkForm") {
+        let (answer, accepted) = (case["answer"].as_str().unwrap(), strings(&case["accepted"]));
+        check("checkForm", &case, check_form(answer, accepted.iter().map(String::as_str)) == verdict(&case["verdict"]));
+    }
+    for case in list("checkWord") {
+        let (answer, accepted) = (case["answer"].as_str().unwrap(), strings(&case["accepted"]));
+        let articles = strings(&case["articles"]);
+        let articles: Vec<&str> = articles.iter().map(String::as_str).collect();
+        let expected =
+            WordCheck { verdict: verdict(&case["verdict"]), wrong_article: case["wrongArticle"].as_bool().unwrap() };
+        check("checkWord", &case, check_word(answer, &articles, accepted.iter().map(String::as_str)) == expected);
+    }
+    for case in list("checkPartizip2") {
+        let (answer, accepted) = (case["answer"].as_str().unwrap(), strings(&case["accepted"]));
+        let auxiliary = match case["auxiliary"].as_str().unwrap() {
+            "haben" => Auxiliary::Haben,
+            "sein" => Auxiliary::Sein,
+            "both" => Auxiliary::Both,
+            other => panic!("unknown auxiliary {other}"),
+        };
+        let expected = (case["participle"].as_bool().unwrap(), case["auxiliaryOk"].as_bool());
+        check(
+            "checkPartizip2",
+            &case,
+            check_partizip2(answer, auxiliary, accepted.iter().map(String::as_str)) == expected,
+        );
+    }
+    for case in list("checkMeaning") {
+        let (answer, accepted) = (case["answer"].as_str().unwrap(), strings(&case["accepted"]));
+        check(
+            "checkMeaning",
+            &case,
+            check_meaning(answer, accepted.iter().map(String::as_str)) == verdict(&case["verdict"]),
+        );
+    }
+    for case in list("checkSentence") {
+        let (answer, accepted) = (case["answer"].as_str().unwrap(), strings(&case["accepted"]));
+        check(
+            "checkSentence",
+            &case,
+            check_sentence(answer, accepted.iter().map(String::as_str)) == verdict(&case["verdict"]),
+        );
+    }
+    assert!(failures.is_empty(), "parity cases failed:\n{}", failures.join("\n"));
+}
