@@ -1,4 +1,9 @@
+use serde_json::{Value, json};
+
 use super::*;
+use crate::content::lessons::ExerciseKind;
+use crate::practice::Drill;
+use crate::store::{Attempt, GroupScore, Parts, Store};
 
 /// 2026-11-30, a Monday.
 const TODAY: i64 = 20_787;
@@ -63,4 +68,198 @@ fn categories_sort_weakest_first() {
 fn civil_labels() {
     assert_eq!(civil_label(2026, 11, 28), "November 28, 2026");
     assert_eq!(civil_label(2026, 13, 1), "? 1, 2026");
+}
+
+/// The cases in helpers/parity/stats.json, which the mobile app's port (mobile/lib/stats/) runs too.
+#[test]
+fn parity_cases() {
+    let cases: Value = serde_json::from_str(include_str!("../../../helpers/parity/stats.json")).unwrap();
+    for case in cases["cases"].as_array().unwrap() {
+        let name = case["name"].as_str().unwrap();
+        let store = parity_store(case);
+        for check in case["checks"].as_array().unwrap() {
+            let range = match check["range"].as_str().unwrap() {
+                "week" => Range::Week,
+                "month" => Range::Month,
+                "quarter" => Range::Quarter,
+                _ => Range::All,
+            };
+            let actual = match check["report"].as_str().unwrap() {
+                "overview" => overview_json(&overview(&store, range).unwrap()),
+                "lessons" => lessons_json(&lessons::report(&store, range).unwrap()),
+                drill => drill_json(&drill::report(&store, Drill::parse(drill).unwrap(), range).unwrap()),
+            };
+            assert_eq!(actual, check["expected"], "{name}: {} over {}", check["report"], check["range"]);
+        }
+    }
+}
+
+/// A store with a case's sessions, attempts and lesson runs, its clock at the case's `now`.
+fn parity_store(case: &Value) -> Store {
+    // The case's times are local wall-clock times; SQLite turns them into Unix seconds in this
+    // machine's time zone, as the store reads them back into local days.
+    let sqlite = rusqlite::Connection::open_in_memory().unwrap();
+    let at = |time: &Value| -> i64 {
+        sqlite
+            .query_row("SELECT CAST(strftime('%s', ?1, 'utc') AS INTEGER)", [time.as_str().unwrap()], |row| row.get(0))
+            .unwrap()
+    };
+    let mut store = Store::open_in_memory().unwrap();
+    store.set_clock(at(&case["now"]));
+    let sessions: Vec<i64> = case["sessions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|session| store.start_session(session["source"].as_str().unwrap(), at(&session["startedAt"])).unwrap())
+        .collect();
+    for row in case["attempts"].as_array().unwrap() {
+        let parts = row.get("parts").filter(|parts| !parts.is_null()).map(|parts| Parts {
+            praeteritum: parts["praeteritum"].as_bool().unwrap(),
+            partizip2: parts["partizip2"].as_bool().unwrap(),
+            auxiliary: parts["auxiliary"].as_bool(),
+        });
+        let attempt = Attempt {
+            correct: row["correct"].as_bool().unwrap(),
+            answer: row["answer"].as_str().unwrap(),
+            session: row["session"].as_u64().map(|ix| sessions[ix as usize]),
+            first_try: row["firstTry"].as_bool().unwrap_or(true),
+            hinted: row["hinted"].as_bool().unwrap_or(false),
+            parts,
+        };
+        let drill = Drill::parse(row["drill"].as_str().unwrap()).unwrap();
+        store.record_attempt_at(drill, row["item"].as_str().unwrap(), &attempt, at(&row["at"])).unwrap();
+    }
+    for run in case["lessonRuns"].as_array().unwrap() {
+        let groups: Vec<GroupScore> = run["groups"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|group| GroupScore {
+                kind: match group["kind"].as_str().unwrap() {
+                    "luecke" => ExerciseKind::Luecke,
+                    "auswahl" => ExerciseKind::Auswahl,
+                    "uebersetze" => ExerciseKind::Uebersetze,
+                    "ordne" => ExerciseKind::Ordne,
+                    "umformen" => ExerciseKind::Umformen,
+                    "konjugiere" => ExerciseKind::Konjugiere,
+                    "zuordnen" => ExerciseKind::Zuordnen,
+                    _ => ExerciseKind::Lesen,
+                },
+                correct: group["correct"].as_u64().unwrap() as u32,
+                total: group["total"].as_u64().unwrap() as u32,
+            })
+            .collect();
+        let lesson = run["lesson"].as_str().unwrap();
+        store.record_lesson_run_at(lesson, at(&run["startedAt"]), &groups, at(&run["at"])).unwrap();
+    }
+    store
+}
+
+/// `"correct/answers"`.
+fn tally_json(tally: Tally) -> Value {
+    json!(format!("{}/{}", tally.correct, tally.answers))
+}
+
+/// `[label, tally]` of each category with answers; the others depend on the content alone.
+fn categories_json(categories: &[Category]) -> Value {
+    categories
+        .iter()
+        .filter(|category| category.tally.answers > 0)
+        .map(|c| json!([c.label, tally_json(c.tally)]))
+        .collect()
+}
+
+fn overview_json(overview: &Overview) -> Value {
+    json!({
+        "due": overview.due,
+        "streak": overview.streak,
+        "answers": overview.answers,
+        "accuracy": tally_json(overview.accuracy),
+        "activity": overview.activity.iter().map(|point| json!({
+            "label": point.bucket.label,
+            "title": point.bucket.title,
+            "answers": point.answers,
+            "accuracy": tally_json(point.accuracy),
+            // Whole seconds, so the comparison doesn't hang on float formatting.
+            "seconds": (f64::from(point.minutes) * 60.).round() as i64,
+        })).collect::<Vec<_>>(),
+        "vocabulary": overview.vocabulary.iter().map(|vocabulary| json!({
+            "drill": vocabulary.drill.as_str(),
+            "seen": vocabulary.seen,
+            "mastered": vocabulary.mastered,
+        })).collect::<Vec<_>>(),
+    })
+}
+
+fn drill_json(report: &drill::DrillReport) -> Value {
+    use drill::Detail;
+    let detail = match &report.detail {
+        Detail::Articles { confusion, by_article, by_rule } => json!({
+            "confusion": confusion,
+            "byArticle": categories_json(by_article),
+            "byRule": categories_json(by_rule),
+        }),
+        Detail::PrefixVerbs { by_prefix, separable, inseparable, families } => json!({
+            "byPrefix": categories_json(by_prefix),
+            "separable": tally_json(*separable),
+            "inseparable": tally_json(*inseparable),
+            "families": families
+                .iter()
+                .filter(|family| family.tally.answers > 0)
+                .map(|family| json!([family.base, tally_json(family.tally)]))
+                .collect::<Vec<_>>(),
+        }),
+        Detail::Vocabulary { by_part, by_topic } => json!({
+            "byPart": categories_json(by_part),
+            "byTopic": categories_json(by_topic),
+        }),
+        Detail::IrregularVerbs { parts, by_kind, by_ablaut } => json!({
+            "parts": categories_json(parts),
+            "byKind": categories_json(by_kind),
+            "byAblaut": categories_json(by_ablaut),
+        }),
+    };
+    json!({
+        "seen": report.seen,
+        "mastered": report.mastered,
+        "due": report.due,
+        "accuracy": tally_json(report.accuracy),
+        "boxes": report.boxes,
+        "mastery": report.mastery.iter().map(|(_, count)| count).collect::<Vec<_>>(),
+        "byLevel": categories_json(&report.by_level),
+        "trouble": report.trouble.iter().map(|item| json!({
+            "item": item.item,
+            "expected": item.expected,
+            "wrong": item.wrong,
+            "accuracy": tally_json(item.accuracy),
+            "box": item.leitner_box,
+            "lastWrong": item.last_wrong,
+        })).collect::<Vec<_>>(),
+        "detail": detail,
+    })
+}
+
+fn lessons_json(report: &lessons::LessonsReport) -> Value {
+    let score = |(correct, total): (u32, u32)| json!(format!("{correct}/{total}"));
+    json!({
+        "done": report.done,
+        "revisit": report.revisit.iter().map(|lesson| json!({
+            "title": lesson.title,
+            "best": score(lesson.best),
+            "lastRun": lesson.last_run,
+        })).collect::<Vec<_>>(),
+        "byExercise": categories_json(&report.by_exercise),
+        "byKind": categories_json(&report.by_kind),
+        // Only what was run: the rest is the course's list of lessons.
+        "units": report.units.iter().filter(|unit| unit.done > 0).map(|unit| json!({
+            "title": unit.title,
+            "done": unit.done,
+            "lessons": unit.lessons.iter().filter(|lesson| lesson.runs > 0).map(|lesson| json!({
+                "title": lesson.title,
+                "best": lesson.best.map(score),
+                "runs": lesson.runs,
+                "lastRun": lesson.last_run,
+            })).collect::<Vec<_>>(),
+        })).collect::<Vec<_>>(),
+    })
 }

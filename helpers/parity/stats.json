@@ -1,0 +1,714 @@
+{
+  "_about": "Progress cases that desktop/src/stats/tests.rs and mobile/__tests__/stats-parity.test.ts both run. Each case fills an empty store with drill sessions (referred to by index), attempts and lesson runs, sets the clock to `now`, and checks reports: the Overview, a drill's tab (by drill id) or Lessons, over a range (week, month, quarter, all). Times are local wall-clock times, so the cases hold in any time zone. Attempts are first tries, not hinted, outside a session and without parts unless they say otherwise. A tally is \"correct/answers\"; categories without answers are left out, as is everything that only restates the content (totals, lessons never run). `seconds` is a bucket's time practised.",
+  "cases": [
+    {
+      "name": "a new user",
+      "now": "2026-12-11 12:00:00",
+      "sessions": [],
+      "attempts": [],
+      "lessonRuns": [],
+      "checks": [
+        {
+          "report": "overview",
+          "range": "week",
+          "expected": {
+            "due": 0,
+            "streak": 0,
+            "answers": 0,
+            "accuracy": "0/0",
+            "activity": [
+              {"label": "Dec 5", "title": "Sat, Dec 5", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 6", "title": "Sun, Dec 6", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 7", "title": "Mon, Dec 7", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 8", "title": "Tue, Dec 8", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 9", "title": "Wed, Dec 9", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 10", "title": "Thu, Dec 10", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 11", "title": "Fri, Dec 11", "answers": 0, "accuracy": "0/0", "seconds": 0}
+            ],
+            "vocabulary": [
+              {"drill": "articles", "seen": 0, "mastered": 0},
+              {"drill": "prefix_verbs", "seen": 0, "mastered": 0},
+              {"drill": "irregular_verbs", "seen": 0, "mastered": 0},
+              {"drill": "vocabulary_en_de", "seen": 0, "mastered": 0},
+              {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0}
+            ]
+          }
+        },
+        {
+          "report": "overview",
+          "range": "all",
+          "expected": {
+            "due": 0,
+            "streak": 0,
+            "answers": 0,
+            "accuracy": "0/0",
+            "activity": [{"label": "Dec 11", "title": "Fri, Dec 11", "answers": 0, "accuracy": "0/0", "seconds": 0}],
+            "vocabulary": [
+              {"drill": "articles", "seen": 0, "mastered": 0},
+              {"drill": "prefix_verbs", "seen": 0, "mastered": 0},
+              {"drill": "irregular_verbs", "seen": 0, "mastered": 0},
+              {"drill": "vocabulary_en_de", "seen": 0, "mastered": 0},
+              {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0}
+            ]
+          }
+        },
+        {
+          "report": "articles",
+          "range": "month",
+          "expected": {
+            "seen": 0,
+            "mastered": 0,
+            "due": 0,
+            "accuracy": "0/0",
+            "boxes": [0, 0, 0, 0, 0],
+            "mastery": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "byLevel": [],
+            "trouble": [],
+            "detail": {"confusion": [[0, 0, 0], [0, 0, 0], [0, 0, 0]], "byArticle": [], "byRule": []}
+          }
+        },
+        {
+          "report": "lessons",
+          "range": "month",
+          "expected": {"done": 0, "revisit": [], "byExercise": [], "byKind": [], "units": []}
+        }
+      ]
+    },
+    {
+      "name": "the edges of a week, practised today",
+      "note": "Tisch reaches box 5 at midnight on the week's first day; the answer a second earlier is outside the week. Yesterday has no practice, so the streak is today alone.",
+      "now": "2026-12-11 08:00:00",
+      "sessions": [],
+      "attempts": [
+        {"drill": "articles", "item": "Tisch", "correct": true, "answer": "der", "at": "2026-12-02 23:59:59"},
+        {"drill": "articles", "item": "Tisch", "correct": true, "answer": "der", "at": "2026-12-03 23:59:59"},
+        {"drill": "articles", "item": "Tisch", "correct": true, "answer": "der", "at": "2026-12-04 23:59:59"},
+        {"drill": "articles", "item": "Tisch", "correct": true, "answer": "der", "at": "2026-12-05 00:00:00"},
+        {"drill": "articles", "item": "Tisch", "correct": false, "answer": "das", "at": "2026-12-11 07:59:00"}
+      ],
+      "lessonRuns": [],
+      "checks": [
+        {
+          "report": "overview",
+          "range": "week",
+          "expected": {
+            "due": 1,
+            "streak": 1,
+            "answers": 2,
+            "accuracy": "1/2",
+            "activity": [
+              {"label": "Dec 5", "title": "Sat, Dec 5", "answers": 1, "accuracy": "1/1", "seconds": 0},
+              {"label": "Dec 6", "title": "Sun, Dec 6", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 7", "title": "Mon, Dec 7", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 8", "title": "Tue, Dec 8", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 9", "title": "Wed, Dec 9", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 10", "title": "Thu, Dec 10", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 11", "title": "Fri, Dec 11", "answers": 1, "accuracy": "0/1", "seconds": 0}
+            ],
+            "vocabulary": [
+              {"drill": "articles", "seen": 1, "mastered": 0},
+              {"drill": "prefix_verbs", "seen": 0, "mastered": 0},
+              {"drill": "irregular_verbs", "seen": 0, "mastered": 0},
+              {"drill": "vocabulary_en_de", "seen": 0, "mastered": 0},
+              {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0}
+            ]
+          }
+        },
+        {
+          "report": "articles",
+          "range": "week",
+          "expected": {
+            "seen": 1,
+            "mastered": 0,
+            "due": 1,
+            "accuracy": "1/2",
+            "boxes": [1, 0, 0, 0, 0],
+            "mastery": [1, 1, 1, 1, 1, 1, 0],
+            "byLevel": [["A1", "1/2"]],
+            "trouble": [{"item": "Tisch", "expected": "der", "wrong": 1, "accuracy": "1/2", "box": 1, "lastWrong": "das"}],
+            "detail": {"confusion": [[1, 0, 1], [0, 0, 0], [0, 0, 0]], "byArticle": [["der", "1/2"]], "byRule": [["no rule", "1/2"]]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "practice over the year",
+      "note": "Today (Dec 11) has no practice yet, so the streak counts Dec 8 to 10; Dec 9 is active only through an answer at 23:59:30. Hund was mastered in September, before the 30 days, and lost on Dec 10. Retries count as answers but not towards accuracy; the hinted Mädchen doesn't count towards its gender rule.",
+      "now": "2026-12-11 12:00:00",
+      "sessions": [
+        {"source": "articles", "startedAt": "2026-12-10 09:00:00"},
+        {"source": "prefix_verbs", "startedAt": "2026-12-09 23:58:00"},
+        {"source": "irregular_verbs", "startedAt": "2026-12-01 18:00:00"},
+        {"source": "vocabulary_en_de", "startedAt": "2026-11-20 08:00:00"}
+      ],
+      "attempts": [
+        {"drill": "vocabulary_de_en", "item": "Zeit", "correct": true, "answer": "time", "at": "2026-04-02 12:00:00"},
+        {"drill": "articles", "item": "Hund", "correct": true, "answer": "der", "at": "2026-09-01 12:00:00"},
+        {"drill": "articles", "item": "Hund", "correct": true, "answer": "der", "at": "2026-09-02 12:00:00"},
+        {"drill": "articles", "item": "Hund", "correct": true, "answer": "der", "at": "2026-09-05 12:00:00"},
+        {"drill": "articles", "item": "Hund", "correct": true, "answer": "der", "at": "2026-09-12 12:00:00"},
+        {
+          "drill": "vocabulary_en_de",
+          "item": "Wasser",
+          "correct": false,
+          "answer": "der Wasser",
+          "at": "2026-11-20 08:00:20",
+          "session": 3
+        },
+        {
+          "drill": "vocabulary_en_de",
+          "item": "Wasser",
+          "correct": true,
+          "answer": "das Wasser",
+          "at": "2026-11-20 08:00:50",
+          "session": 3,
+          "firstTry": false
+        },
+        {
+          "drill": "vocabulary_en_de",
+          "item": "Wein",
+          "correct": true,
+          "answer": "der Wein",
+          "at": "2026-11-20 08:01:10",
+          "session": 3
+        },
+        {
+          "drill": "vocabulary_en_de",
+          "item": "Bier",
+          "correct": false,
+          "answer": "die Bier",
+          "at": "2026-11-20 08:30:00",
+          "session": 3
+        },
+        {
+          "drill": "irregular_verbs",
+          "item": "trinken",
+          "correct": false,
+          "answer": "trank | ist getrunken",
+          "at": "2026-12-01 18:00:40",
+          "session": 2,
+          "parts": {"praeteritum": true, "partizip2": true, "auxiliary": false}
+        },
+        {
+          "drill": "irregular_verbs",
+          "item": "gehen",
+          "correct": true,
+          "answer": "ging | ist gegangen",
+          "at": "2026-12-01 18:01:00",
+          "session": 2,
+          "parts": {"praeteritum": true, "partizip2": true, "auxiliary": true}
+        },
+        {
+          "drill": "irregular_verbs",
+          "item": "sein",
+          "correct": false,
+          "answer": "war | gewest",
+          "at": "2026-12-01 18:01:30",
+          "session": 2,
+          "parts": {"praeteritum": true, "partizip2": false, "auxiliary": null}
+        },
+        {
+          "drill": "irregular_verbs",
+          "item": "sein",
+          "correct": true,
+          "answer": "war | gewesen",
+          "at": "2026-12-01 18:01:45",
+          "session": 2,
+          "firstTry": false,
+          "parts": {"praeteritum": true, "partizip2": true, "auxiliary": null}
+        },
+        {
+          "drill": "prefix_verbs",
+          "item": "umbringen",
+          "correct": false,
+          "answer": "to bring",
+          "at": "2026-12-09 23:59:30",
+          "session": 1
+        },
+        {
+          "drill": "prefix_verbs",
+          "item": "verbringen",
+          "correct": true,
+          "answer": "to spend",
+          "at": "2026-12-10 00:00:30",
+          "session": 1
+        },
+        {
+          "drill": "prefix_verbs",
+          "item": "beibringen",
+          "correct": false,
+          "answer": "to bring along",
+          "at": "2026-12-10 00:01:00",
+          "session": 1
+        },
+        {
+          "drill": "prefix_verbs",
+          "item": "umbringen",
+          "correct": true,
+          "answer": "to kill",
+          "at": "2026-12-10 00:01:30",
+          "session": 1,
+          "firstTry": false
+        },
+        {
+          "drill": "articles",
+          "item": "Zeitung",
+          "correct": false,
+          "answer": "der",
+          "at": "2026-12-10 09:00:30",
+          "session": 0
+        },
+        {
+          "drill": "articles",
+          "item": "Zeitung",
+          "correct": true,
+          "answer": "die",
+          "at": "2026-12-10 09:00:40",
+          "session": 0,
+          "firstTry": false
+        },
+        {
+          "drill": "articles",
+          "item": "Tisch",
+          "correct": true,
+          "answer": "der",
+          "at": "2026-12-10 09:01:00",
+          "session": 0
+        },
+        {
+          "drill": "articles",
+          "item": "Hund",
+          "correct": false,
+          "answer": "die",
+          "at": "2026-12-10 09:02:00",
+          "session": 0
+        },
+        {
+          "drill": "articles",
+          "item": "Mädchen",
+          "correct": false,
+          "answer": "die",
+          "at": "2026-12-10 09:07:00",
+          "session": 0,
+          "hinted": true
+        },
+        {
+          "drill": "articles",
+          "item": "Lampe",
+          "correct": true,
+          "answer": "die",
+          "at": "2026-12-10 09:07:20",
+          "session": 0
+        }
+      ],
+      "lessonRuns": [
+        {
+          "lesson": "01-erste-schritte/01-alphabet-und-aussprache",
+          "startedAt": "2026-11-01 10:00:00",
+          "at": "2026-11-01 12:30:00",
+          "groups": [{"kind": "uebersetze", "correct": 9, "total": 10}]
+        },
+        {
+          "lesson": "01-erste-schritte/02-hallo-und-tschuess",
+          "startedAt": "2026-12-08 19:00:00",
+          "at": "2026-12-08 19:10:00",
+          "groups": [{"kind": "luecke", "correct": 2, "total": 5},{"kind": "auswahl", "correct": 5, "total": 5}]
+        },
+        {
+          "lesson": "01-erste-schritte/03-pronomen-und-sein",
+          "startedAt": "2026-12-10 20:00:00",
+          "at": "2026-12-10 20:15:00",
+          "groups": [{"kind": "zuordnen", "correct": 6, "total": 6}]
+        },
+        {
+          "lesson": "01-erste-schritte/02-hallo-und-tschuess",
+          "startedAt": "2026-12-10 21:00:00",
+          "at": "2026-12-10 21:05:00",
+          "groups": [{"kind": "luecke", "correct": 1, "total": 5},{"kind": "auswahl", "correct": 3, "total": 5}]
+        }
+      ],
+      "checks": [
+        {
+          "report": "overview",
+          "range": "week",
+          "expected": {
+            "due": 15,
+            "streak": 3,
+            "answers": 36,
+            "accuracy": "20/34",
+            "activity": [
+              {"label": "Dec 5", "title": "Sat, Dec 5", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 6", "title": "Sun, Dec 6", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 7", "title": "Mon, Dec 7", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 8", "title": "Tue, Dec 8", "answers": 10, "accuracy": "7/10", "seconds": 600},
+              {"label": "Dec 9", "title": "Wed, Dec 9", "answers": 1, "accuracy": "0/1", "seconds": 90},
+              {"label": "Dec 10", "title": "Thu, Dec 10", "answers": 25, "accuracy": "13/23", "seconds": 1580},
+              {"label": "Dec 11", "title": "Fri, Dec 11", "answers": 0, "accuracy": "0/0", "seconds": 0}
+            ],
+            "vocabulary": [
+              {"drill": "articles", "seen": 5, "mastered": 0},
+              {"drill": "prefix_verbs", "seen": 3, "mastered": 0},
+              {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
+              {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
+              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0}
+            ]
+          }
+        },
+        {
+          "report": "overview",
+          "range": "month",
+          "expected": {
+            "due": 15,
+            "streak": 3,
+            "answers": 44,
+            "accuracy": "22/40",
+            "activity": [
+              {"label": "Nov 12", "title": "Thu, Nov 12", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 13", "title": "Fri, Nov 13", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 14", "title": "Sat, Nov 14", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 15", "title": "Sun, Nov 15", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 16", "title": "Mon, Nov 16", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 17", "title": "Tue, Nov 17", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 18", "title": "Wed, Nov 18", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 19", "title": "Thu, Nov 19", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 20", "title": "Fri, Nov 20", "answers": 4, "accuracy": "1/3", "seconds": 190},
+              {"label": "Nov 21", "title": "Sat, Nov 21", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 22", "title": "Sun, Nov 22", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 23", "title": "Mon, Nov 23", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 24", "title": "Tue, Nov 24", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 25", "title": "Wed, Nov 25", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 26", "title": "Thu, Nov 26", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 27", "title": "Fri, Nov 27", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 28", "title": "Sat, Nov 28", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 29", "title": "Sun, Nov 29", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 30", "title": "Mon, Nov 30", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 1", "title": "Tue, Dec 1", "answers": 4, "accuracy": "1/3", "seconds": 105},
+              {"label": "Dec 2", "title": "Wed, Dec 2", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 3", "title": "Thu, Dec 3", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 4", "title": "Fri, Dec 4", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 5", "title": "Sat, Dec 5", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 6", "title": "Sun, Dec 6", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 7", "title": "Mon, Dec 7", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Dec 8", "title": "Tue, Dec 8", "answers": 10, "accuracy": "7/10", "seconds": 600},
+              {"label": "Dec 9", "title": "Wed, Dec 9", "answers": 1, "accuracy": "0/1", "seconds": 90},
+              {"label": "Dec 10", "title": "Thu, Dec 10", "answers": 25, "accuracy": "13/23", "seconds": 1580},
+              {"label": "Dec 11", "title": "Fri, Dec 11", "answers": 0, "accuracy": "0/0", "seconds": 0}
+            ],
+            "vocabulary": [
+              {"drill": "articles", "seen": 5, "mastered": 0},
+              {"drill": "prefix_verbs", "seen": 3, "mastered": 0},
+              {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
+              {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
+              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0}
+            ]
+          }
+        },
+        {
+          "report": "overview",
+          "range": "quarter",
+          "expected": {
+            "due": 15,
+            "streak": 3,
+            "answers": 54,
+            "accuracy": "31/50",
+            "activity": [
+              {"label": "Sep 13", "title": "Sep 13 – Sep 18", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Sep 19", "title": "Sep 19 – Sep 25", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Sep 26", "title": "Sep 26 – Oct 2", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Oct 3", "title": "Oct 3 – Oct 9", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Oct 10", "title": "Oct 10 – Oct 16", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Oct 17", "title": "Oct 17 – Oct 23", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Oct 24", "title": "Oct 24 – Oct 30", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Oct 31", "title": "Oct 31 – Nov 6", "answers": 10, "accuracy": "9/10", "seconds": 3600},
+              {"label": "Nov 7", "title": "Nov 7 – Nov 13", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 14", "title": "Nov 14 – Nov 20", "answers": 4, "accuracy": "1/3", "seconds": 190},
+              {"label": "Nov 21", "title": "Nov 21 – Nov 27", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 28", "title": "Nov 28 – Dec 4", "answers": 4, "accuracy": "1/3", "seconds": 105},
+              {"label": "Dec 5", "title": "Dec 5 – Dec 11", "answers": 36, "accuracy": "20/34", "seconds": 2270}
+            ],
+            "vocabulary": [
+              {"drill": "articles", "seen": 5, "mastered": 0},
+              {"drill": "prefix_verbs", "seen": 3, "mastered": 0},
+              {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
+              {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
+              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0}
+            ]
+          }
+        },
+        {
+          "report": "overview",
+          "range": "all",
+          "expected": {
+            "due": 15,
+            "streak": 3,
+            "answers": 59,
+            "accuracy": "36/55",
+            "activity": [
+              {"label": "Apr 2026", "title": "April 2026", "answers": 1, "accuracy": "1/1", "seconds": 0},
+              {"label": "May 2026", "title": "May 2026", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Jun 2026", "title": "June 2026", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Jul 2026", "title": "July 2026", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Aug 2026", "title": "August 2026", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Sep 2026", "title": "September 2026", "answers": 4, "accuracy": "4/4", "seconds": 0},
+              {"label": "Oct 2026", "title": "October 2026", "answers": 0, "accuracy": "0/0", "seconds": 0},
+              {"label": "Nov 2026", "title": "November 2026", "answers": 14, "accuracy": "10/13", "seconds": 3790},
+              {"label": "Dec 2026", "title": "December 2026", "answers": 40, "accuracy": "21/37", "seconds": 2375}
+            ],
+            "vocabulary": [
+              {"drill": "articles", "seen": 5, "mastered": 0},
+              {"drill": "prefix_verbs", "seen": 3, "mastered": 0},
+              {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
+              {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
+              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0}
+            ]
+          }
+        },
+        {
+          "report": "articles",
+          "range": "month",
+          "expected": {
+            "seen": 5,
+            "mastered": 0,
+            "due": 5,
+            "accuracy": "2/5",
+            "boxes": [2, 3, 0, 0, 0],
+            "mastery": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+            "byLevel": [["A1", "2/5"]],
+            "trouble": [
+              {"item": "Hund", "expected": "der", "wrong": 1, "accuracy": "0/1", "box": 1, "lastWrong": "die"},
+              {"item": "Mädchen", "expected": "das", "wrong": 1, "accuracy": "0/1", "box": 1, "lastWrong": "die"},
+              {"item": "Zeitung", "expected": "die", "wrong": 1, "accuracy": "0/1", "box": 2, "lastWrong": "der"}
+            ],
+            "detail": {
+              "confusion": [[1, 1, 0], [1, 1, 0], [0, 1, 0]],
+              "byArticle": [["der", "1/2"], ["die", "1/2"], ["das", "0/1"]],
+              "byRule": [["-ung", "0/1"], ["no rule", "2/3"]]
+            }
+          }
+        },
+        {
+          "report": "articles",
+          "range": "all",
+          "expected": {
+            "seen": 5,
+            "mastered": 0,
+            "due": 5,
+            "accuracy": "6/9",
+            "boxes": [2, 3, 0, 0, 0],
+            "mastery": [0, 0, 0, 0, 0, 1, 1, 1, 0],
+            "byLevel": [["A1", "6/9"]],
+            "trouble": [
+              {"item": "Mädchen", "expected": "das", "wrong": 1, "accuracy": "0/1", "box": 1, "lastWrong": "die"},
+              {"item": "Zeitung", "expected": "die", "wrong": 1, "accuracy": "0/1", "box": 2, "lastWrong": "der"},
+              {"item": "Hund", "expected": "der", "wrong": 1, "accuracy": "4/5", "box": 1, "lastWrong": "die"}
+            ],
+            "detail": {
+              "confusion": [[5, 1, 0], [1, 1, 0], [0, 1, 0]],
+              "byArticle": [["der", "5/6"], ["die", "1/2"], ["das", "0/1"]],
+              "byRule": [["no rule", "6/7"], ["-ung", "0/1"]]
+            }
+          }
+        },
+        {
+          "report": "prefix_verbs",
+          "range": "week",
+          "expected": {
+            "seen": 3,
+            "mastered": 0,
+            "due": 3,
+            "accuracy": "1/3",
+            "boxes": [1, 2, 0, 0, 0],
+            "mastery": [0, 0, 0, 0, 0, 0, 0],
+            "byLevel": [["A2", "1/2"], ["B1", "0/1"]],
+            "trouble": [
+              {
+                "item": "beibringen",
+                "expected": "to teach",
+                "wrong": 1,
+                "accuracy": "0/1",
+                "box": 1,
+                "lastWrong": "to bring along"
+              },
+              {
+                "item": "umbringen",
+                "expected": "to kill",
+                "wrong": 1,
+                "accuracy": "0/1",
+                "box": 2,
+                "lastWrong": "to bring"
+              }
+            ],
+            "detail": {
+              "byPrefix": [["um-", "0/1"], ["ver-", "1/1"]],
+              "separable": "0/2",
+              "inseparable": "1/1",
+              "families": [["bringen", "1/3"]]
+            }
+          }
+        },
+        {
+          "report": "irregular_verbs",
+          "range": "month",
+          "expected": {
+            "seen": 3,
+            "mastered": 0,
+            "due": 3,
+            "accuracy": "1/3",
+            "boxes": [1, 2, 0, 0, 0],
+            "mastery": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "byLevel": [["A1", "1/3"]],
+            "trouble": [
+              {
+                "item": "sein",
+                "expected": "war, ist gewesen",
+                "wrong": 1,
+                "accuracy": "0/1",
+                "box": 2,
+                "lastWrong": "war, gewest"
+              },
+              {
+                "item": "trinken",
+                "expected": "trank, hat getrunken",
+                "wrong": 1,
+                "accuracy": "0/1",
+                "box": 1,
+                "lastWrong": "trank, ist getrunken"
+              }
+            ],
+            "detail": {
+              "parts": [["Präteritum", "3/3"], ["Partizip II", "2/3"], ["Auxiliary", "1/2"]],
+              "byKind": [["Strong", "0/1"], ["Irregular", "1/2"]],
+              "byAblaut": [["i–a–u", "0/1"]]
+            }
+          }
+        },
+        {
+          "report": "vocabulary_en_de",
+          "range": "quarter",
+          "expected": {
+            "seen": 3,
+            "mastered": 0,
+            "due": 3,
+            "accuracy": "1/3",
+            "boxes": [1, 2, 0, 0, 0],
+            "mastery": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "byLevel": [["A1", "1/3"]],
+            "trouble": [
+              {"item": "Bier", "expected": "das Bier", "wrong": 1, "accuracy": "0/1", "box": 1, "lastWrong": "die Bier"},
+              {
+                "item": "Wasser",
+                "expected": "das Wasser",
+                "wrong": 1,
+                "accuracy": "0/1",
+                "box": 2,
+                "lastWrong": "der Wasser"
+              }
+            ],
+            "detail": {"byPart": [["Nouns", "1/3"]], "byTopic": [["Food", "1/3"]]}
+          }
+        },
+        {
+          "report": "vocabulary_de_en",
+          "range": "all",
+          "expected": {
+            "seen": 1,
+            "mastered": 0,
+            "due": 1,
+            "accuracy": "1/1",
+            "boxes": [0, 1, 0, 0, 0],
+            "mastery": [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "byLevel": [["A1", "1/1"]],
+            "trouble": [],
+            "detail": {"byPart": [["Nouns", "1/1"]], "byTopic": [["Time", "1/1"]]}
+          }
+        },
+        {
+          "report": "lessons",
+          "range": "month",
+          "expected": {
+            "done": 3,
+            "revisit": [
+              {
+                "title": "Das Alphabet & Aussprache – Alphabet and pronunciation",
+                "best": "9/10",
+                "lastRun": "40 days ago"
+              },
+              {"title": "Hallo & Tschüss – Greetings and goodbyes", "best": "7/10", "lastRun": "yesterday"}
+            ],
+            "byExercise": [["Lücke", "3/10"], ["Auswahl", "8/10"], ["Zuordnen", "6/6"]],
+            "byKind": [["Grammar", "6/6"], ["Conversation", "11/20"]],
+            "units": [
+              {
+                "title": "Unit 01 · Erste Schritte (first steps)",
+                "done": 3,
+                "lessons": [
+                  {
+                    "title": "Das Alphabet & Aussprache – Alphabet and pronunciation",
+                    "best": "9/10",
+                    "runs": 1,
+                    "lastRun": "40 days ago"
+                  },
+                  {
+                    "title": "Hallo & Tschüss – Greetings and goodbyes",
+                    "best": "7/10",
+                    "runs": 2,
+                    "lastRun": "yesterday"
+                  },
+                  {
+                    "title": "Personalpronomen & sein – Pronouns and \"to be\"",
+                    "best": "6/6",
+                    "runs": 1,
+                    "lastRun": "yesterday"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "report": "lessons",
+          "range": "week",
+          "expected": {
+            "done": 3,
+            "revisit": [
+              {
+                "title": "Das Alphabet & Aussprache – Alphabet and pronunciation",
+                "best": "9/10",
+                "lastRun": "40 days ago"
+              },
+              {"title": "Hallo & Tschüss – Greetings and goodbyes", "best": "7/10", "lastRun": "yesterday"}
+            ],
+            "byExercise": [["Lücke", "3/10"], ["Auswahl", "8/10"], ["Zuordnen", "6/6"]],
+            "byKind": [["Grammar", "6/6"], ["Conversation", "11/20"]],
+            "units": [
+              {
+                "title": "Unit 01 · Erste Schritte (first steps)",
+                "done": 3,
+                "lessons": [
+                  {
+                    "title": "Das Alphabet & Aussprache – Alphabet and pronunciation",
+                    "best": "9/10",
+                    "runs": 1,
+                    "lastRun": "40 days ago"
+                  },
+                  {
+                    "title": "Hallo & Tschüss – Greetings and goodbyes",
+                    "best": "7/10",
+                    "runs": 2,
+                    "lastRun": "yesterday"
+                  },
+                  {
+                    "title": "Personalpronomen & sein – Pronouns and \"to be\"",
+                    "best": "6/6",
+                    "runs": 1,
+                    "lastRun": "yesterday"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
