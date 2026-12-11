@@ -1,0 +1,165 @@
+{
+  "_about": "Session cases that desktop/src/practice/session_tests.rs and mobile/__tests__/session.test.ts both run. Each case first answers items outside any session, at the given times (Unix seconds), then pins the clock to `now` and builds a session from `keys`. In an expected queue a string is that key; a list is never-seen keys in any order, all of them; {\"some\": n, \"of\": [...]} is n distinct never-seen keys from the list, where the cut falls among them.",
+  "queues": [
+    {
+      "name": "due items first, most overdue first, then never-seen ones, then the rest",
+      "answers": [
+        {"item": "b", "correct": false, "at": 1765400500},
+        {"item": "e", "correct": false, "at": 1765400300},
+        {"item": "c", "correct": true, "at": 1765400900}
+      ],
+      "now": 1765401000,
+      "keys": ["a", "b", "c", "d", "e"],
+      "size": 10,
+      "queue": ["e", "b", ["a", "d"], "c"]
+    },
+    {
+      "name": "due at the same time: by key, in code point order",
+      "note": "U+FF21 comes before U+1D400 by code point, but after it in UTF-16 units, which JavaScript's < compares",
+      "answers": [
+        {"item": "Ü", "correct": false, "at": 1765400000},
+        {"item": "Z", "correct": false, "at": 1765400000},
+        {"item": "Apfel", "correct": false, "at": 1765400000},
+        {"item": "𝐀", "correct": false, "at": 1765400000},
+        {"item": "Ａ", "correct": false, "at": 1765400000}
+      ],
+      "now": 1765400010,
+      "keys": ["Ü", "Z", "Apfel", "𝐀", "Ａ"],
+      "size": 10,
+      "queue": ["Apfel", "Z", "Ü", "Ａ", "𝐀"]
+    },
+    {
+      "name": "the rest: lowest box first, then earliest due, then by key",
+      "answers": [
+        {"item": "x", "correct": true, "at": 1765400000},
+        {"item": "x", "correct": true, "at": 1765486400},
+        {"item": "y", "correct": true, "at": 1765405000},
+        {"item": "z", "correct": true, "at": 1765403000},
+        {"item": "w", "correct": true, "at": 1765403000}
+      ],
+      "now": 1765486500,
+      "keys": ["x", "y", "z", "w"],
+      "size": 10,
+      "queue": ["w", "z", "y", "x"]
+    },
+    {
+      "name": "due exactly now is due; a second later is not",
+      "answers": [
+        {"item": "late", "correct": true, "at": 1765400000},
+        {"item": "soon", "correct": true, "at": 1765400001}
+      ],
+      "now": 1765486400,
+      "keys": ["soon", "new", "late"],
+      "size": 10,
+      "queue": ["late", ["new"], "soon"]
+    },
+    {
+      "name": "cut to the size, after the due items",
+      "answers": [
+        {"item": "d", "correct": false, "at": 1765400000},
+        {"item": "e", "correct": false, "at": 1765400001}
+      ],
+      "now": 1765400100,
+      "keys": ["a", "b", "c", "d", "e"],
+      "size": 2,
+      "queue": ["d", "e"]
+    },
+    {
+      "name": "cut to the size, among the never-seen items",
+      "answers": [{"item": "d", "correct": false, "at": 1765400000}],
+      "now": 1765400100,
+      "keys": ["a", "b", "c", "d"],
+      "size": 3,
+      "queue": ["d", {"some": 2, "of": ["a", "b", "c"]}]
+    },
+    {
+      "name": "items outside the keys aren't queued, even when due",
+      "answers": [{"item": "q", "correct": false, "at": 1765400000}],
+      "now": 1765400100,
+      "keys": ["r"],
+      "size": 10,
+      "queue": [["r"]]
+    },
+    {
+      "name": "size 0 queues nothing",
+      "answers": [{"item": "a", "correct": false, "at": 1765400000}],
+      "now": 1765400100,
+      "keys": ["a", "b"],
+      "size": 0,
+      "queue": []
+    }
+  ],
+  "sessions": [
+    {
+      "name": "a wrong item comes back 3 items later, and its retry isn't a first try",
+      "answers": [
+        {"item": "b", "correct": false, "at": 1765400000},
+        {"item": "c", "correct": true, "at": 1765400000}
+      ],
+      "now": 1765400100,
+      "keys": ["a", "b", "c"],
+      "size": 10,
+      "steps": [
+        {"correct": false, "queue": ["a", "c", "b"]},
+        {"correct": true, "queue": ["c", "b"]},
+        {"correct": true, "queue": ["b"]},
+        {"correct": true, "queue": []}
+      ],
+      "answered": 4,
+      "right": 3,
+      "firstTry": 2,
+      "missed": ["b"],
+      "attempts": [["b", true], ["a", true], ["c", true], ["b", false]]
+    },
+    {
+      "name": "retries keep their gap, and a missed item is listed once",
+      "answers": [
+        {"item": "k1", "correct": false, "at": 1765400001},
+        {"item": "k2", "correct": false, "at": 1765400002},
+        {"item": "k3", "correct": false, "at": 1765400003},
+        {"item": "k4", "correct": false, "at": 1765400004},
+        {"item": "k5", "correct": false, "at": 1765400005},
+        {"item": "k6", "correct": false, "at": 1765400006}
+      ],
+      "now": 1765400100,
+      "keys": ["k1", "k2", "k3", "k4", "k5", "k6"],
+      "size": 10,
+      "steps": [
+        {"correct": false, "queue": ["k2", "k3", "k4", "k1", "k5", "k6"]},
+        {"correct": false, "queue": ["k3", "k4", "k1", "k2", "k5", "k6"]},
+        {"correct": true, "queue": ["k4", "k1", "k2", "k5", "k6"]},
+        {"correct": true, "queue": ["k1", "k2", "k5", "k6"]},
+        {"correct": false, "queue": ["k2", "k5", "k6", "k1"]},
+        {"correct": true, "queue": ["k5", "k6", "k1"]},
+        {"correct": true, "queue": ["k6", "k1"]},
+        {"correct": true, "queue": ["k1"]},
+        {"correct": true, "queue": []}
+      ],
+      "answered": 9,
+      "right": 6,
+      "firstTry": 4,
+      "missed": ["k1", "k2"],
+      "attempts": [
+        ["k1", true], ["k2", true], ["k3", true], ["k4", true], ["k1", false],
+        ["k2", false], ["k5", true], ["k6", true], ["k1", false]
+      ]
+    },
+    {
+      "name": "a wrong last item comes straight back",
+      "answers": [{"item": "a", "correct": false, "at": 1765400000}],
+      "now": 1765400100,
+      "keys": ["a"],
+      "size": 10,
+      "steps": [
+        {"correct": false, "queue": ["a"]},
+        {"correct": false, "queue": ["a"]},
+        {"correct": true, "queue": []}
+      ],
+      "answered": 3,
+      "right": 1,
+      "firstTry": 0,
+      "missed": ["a"],
+      "attempts": [["a", true], ["a", false], ["a", false]]
+    }
+  ]
+}

@@ -102,3 +102,109 @@ fn counts_a_selection() {
     let counts = counts(&store, d, &keys).unwrap();
     assert_eq!(counts, Counts { items: 3, seen: 2, mastered: 0, due: 1 });
 }
+
+/// The catalog of helpers/parity/setup.json. Its ids live for the whole test run.
+fn parity_catalog(value: &serde_json::Value) -> Catalog {
+    let leak = |value: &serde_json::Value| -> &'static str { value.as_str().unwrap().to_string().leak() };
+    let items = value["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| CatalogItem {
+            key: item["key"].as_str().unwrap().to_string(),
+            level: Level::parse(item["level"].as_str().unwrap()).unwrap(),
+            facets: item["facets"].as_array().unwrap().iter().map(|pair| (leak(&pair[0]), leak(&pair[1]))).collect(),
+        })
+        .collect();
+    let facets = value["facets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|facet| Facet {
+            id: leak(&facet["id"]),
+            label: leak(&facet["label"]),
+            options: facet["options"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|option| FacetOption { id: leak(&option["id"]), label: leak(&option["label"]) })
+                .collect(),
+            multiple: facet["multiple"].as_bool().unwrap(),
+        })
+        .collect();
+    Catalog { items, facets }
+}
+
+/// The cases in helpers/parity/setup.json, which the mobile app's port (mobile/lib/practice/setup.ts) runs too.
+#[test]
+fn parity_cases() {
+    let cases: serde_json::Value = serde_json::from_str(include_str!("../../../helpers/parity/setup.json")).unwrap();
+    let catalog = parity_catalog(&cases["catalog"]);
+    let setup_of = |value: &serde_json::Value| serde_json::from_value::<Setup>(value.clone()).unwrap();
+    let mut failures = Vec::new();
+
+    for case in cases["keys"].as_array().unwrap() {
+        let setup = setup_of(&case["setup"]);
+        let expected: Vec<&str> = case["keys"].as_array().unwrap().iter().map(|key| key.as_str().unwrap()).collect();
+        if setup.keys(&catalog) != expected || setup.describe(&catalog) != case["describe"].as_str().unwrap() {
+            failures.push(format!("keys: {case}: got {:?}, {:?}", setup.keys(&catalog), setup.describe(&catalog)));
+        }
+    }
+
+    for case in cases["choose"].as_array().unwrap() {
+        let mut setup = Setup::new(Level::B2);
+        for step in case["steps"].as_array().unwrap() {
+            let facet = catalog.facets.iter().find(|facet| facet.id == step["facet"].as_str().unwrap()).unwrap();
+            setup.choose(facet, step["option"].as_str());
+            let expected: BTreeMap<String, Vec<String>> = serde_json::from_value(step["choices"].clone()).unwrap();
+            if setup.choices != expected {
+                failures.push(format!("choose: {}: after {step}, got {:?}", case["name"], setup.choices));
+            }
+        }
+    }
+
+    for case in cases["load"].as_array().unwrap() {
+        let mut store = Store::open_in_memory().unwrap();
+        if let Some(saved) = case["saved"].as_str() {
+            store.set_drill_setup(Drill::Articles, saved).unwrap();
+        }
+        let loaded = load(&store, Drill::Articles, &catalog);
+        if loaded != setup_of(&case["setup"]) {
+            failures.push(format!("load: {case}: got {loaded:?}"));
+        }
+    }
+
+    for case in cases["save"].as_array().unwrap() {
+        let mut store = Store::open_in_memory().unwrap();
+        save(&mut store, Drill::Articles, &setup_of(&case["setup"])).unwrap();
+        let saved = store.drill_setup(Drill::Articles).unwrap().unwrap();
+        if saved != case["json"].as_str().unwrap() {
+            failures.push(format!("save: {case}: got {saved}"));
+        }
+    }
+
+    for case in cases["counts"].as_array().unwrap() {
+        let mut store = Store::open_in_memory().unwrap();
+        for answer in case["answers"].as_array().unwrap() {
+            let attempt =
+                store::Attempt { correct: answer["correct"].as_bool().unwrap(), answer: "", ..Default::default() };
+            let (item, at) = (answer["item"].as_str().unwrap(), answer["at"].as_i64().unwrap());
+            store.record_attempt_at(Drill::Articles, item, &attempt, at).unwrap();
+        }
+        store.set_clock(case["now"].as_i64().unwrap());
+        let keys: Vec<String> =
+            case["keys"].as_array().unwrap().iter().map(|key| key.as_str().unwrap().to_string()).collect();
+        let got = counts(&store, Drill::Articles, &keys).unwrap();
+        let expected = &case["counts"];
+        let expected = Counts {
+            items: expected["items"].as_u64().unwrap() as usize,
+            seen: expected["seen"].as_u64().unwrap() as usize,
+            mastered: expected["mastered"].as_u64().unwrap() as usize,
+            due: expected["due"].as_u64().unwrap() as usize,
+        };
+        if got != expected {
+            failures.push(format!("counts: {}: got {got:?}", case["name"]));
+        }
+    }
+    assert!(failures.is_empty(), "parity cases failed:\n{}", failures.join("\n"));
+}

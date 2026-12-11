@@ -1,0 +1,223 @@
+{
+  "_about": "Setup cases that desktop/src/practice/setup_tests.rs and mobile/__tests__/setup.test.ts both run, on the catalog below. Setups are written as the desktop saves them in drill_setups. `keys` filters the catalog, `choose` makes choices from a new setup up to B2, `load` reads a saved setup (null: none saved) on a store with no lesson runs, `save` gives the exact JSON saved, and `counts` answers items outside any session (Unix seconds) and counts a selection at `now`.",
+  "catalog": {
+    "items": [
+      {"key": "Brot", "level": "A1", "facets": [["topic", "food"], ["part", "noun"]]},
+      {"key": "Tisch", "level": "A1", "facets": [["topic", "home"], ["part", "noun"]]},
+      {"key": "Gericht", "level": "A2", "facets": [["topic", "food"], ["part", "noun"]]},
+      {"key": "Ernte", "level": "B1", "facets": [["topic", "food"], ["part", "noun"]]},
+      {"key": "essen", "level": "A1", "facets": [["topic", "food"], ["part", "verb"]]},
+      {"key": "kochen", "level": "A2", "facets": [["topic", "food"], ["topic", "home"], ["part", "verb"]]},
+      {"key": "hallo", "level": "A1", "facets": []},
+      {"key": "Zukunft", "level": "C1", "facets": [["topic", "time"], ["part", "noun"]]}
+    ],
+    "facets": [
+      {
+        "id": "topic",
+        "label": "Topics",
+        "multiple": true,
+        "options": [
+          {"id": "food", "label": "Food"},
+          {"id": "home", "label": "Home"},
+          {"id": "time", "label": "Time"}
+        ]
+      },
+      {
+        "id": "part",
+        "label": "Words",
+        "multiple": false,
+        "options": [
+          {"id": "noun", "label": "Nouns"},
+          {"id": "verb", "label": "Verbs"}
+        ]
+      }
+    ]
+  },
+  "keys": [
+    {
+      "setup": {"max_level": "A2", "length": 20, "choices": {}},
+      "keys": ["Brot", "Tisch", "Gericht", "essen", "kochen", "hallo"],
+      "describe": "Up to A2 · 20 per session"
+    },
+    {
+      "setup": {"max_level": "A2", "length": 20, "choices": {"topic": ["food"]}},
+      "keys": ["Brot", "Gericht", "essen", "kochen"],
+      "describe": "Up to A2 · Food · 20 per session"
+    },
+    {
+      "name": "options are described in the facet's order, not the order they were picked in",
+      "setup": {"max_level": "B2", "length": 40, "choices": {"topic": ["home", "food"]}},
+      "keys": ["Brot", "Tisch", "Gericht", "Ernte", "essen", "kochen"],
+      "describe": "Up to B2 · Food, Home · 40 per session"
+    },
+    {
+      "setup": {"max_level": "C1", "length": 10, "choices": {}},
+      "keys": ["Brot", "Tisch", "Gericht", "Ernte", "essen", "kochen", "hallo", "Zukunft"],
+      "describe": "Up to C1 · 10 per session"
+    },
+    {
+      "setup": {"max_level": "A1", "length": 20, "choices": {"part": ["verb"]}},
+      "keys": ["essen"],
+      "describe": "Up to A1 · Verbs · 20 per session"
+    },
+    {
+      "name": "every facet must match",
+      "setup": {"max_level": "B2", "length": 20, "choices": {"topic": ["home"], "part": ["verb"]}},
+      "keys": ["kochen"],
+      "describe": "Up to B2 · Home · Verbs · 20 per session"
+    },
+    {
+      "name": "an empty choice matches everything",
+      "setup": {"max_level": "A1", "length": 20, "choices": {"topic": []}},
+      "keys": ["Brot", "Tisch", "essen", "hallo"],
+      "describe": "Up to A1 · 20 per session"
+    },
+    {
+      "name": "nothing matches",
+      "setup": {"max_level": "A1", "length": 20, "choices": {"topic": ["time"]}},
+      "keys": [],
+      "describe": "Up to A1 · Time · 20 per session"
+    }
+  ],
+  "choose": [
+    {
+      "name": "a multiple facet toggles, and unselecting the last option selects all",
+      "steps": [
+        {"facet": "topic", "option": "food", "choices": {"topic": ["food"]}},
+        {"facet": "topic", "option": "home", "choices": {"topic": ["food", "home"]}},
+        {"facet": "topic", "option": "food", "choices": {"topic": ["home"]}},
+        {"facet": "topic", "option": "home", "choices": {}}
+      ]
+    },
+    {
+      "name": "all clears a facet",
+      "steps": [
+        {"facet": "topic", "option": "home", "choices": {"topic": ["home"]}},
+        {"facet": "part", "option": "noun", "choices": {"part": ["noun"], "topic": ["home"]}},
+        {"facet": "topic", "option": null, "choices": {"part": ["noun"]}}
+      ]
+    },
+    {
+      "name": "a single facet replaces its option, and picking it again keeps it",
+      "steps": [
+        {"facet": "part", "option": "noun", "choices": {"part": ["noun"]}},
+        {"facet": "part", "option": "verb", "choices": {"part": ["verb"]}},
+        {"facet": "part", "option": "verb", "choices": {"part": ["verb"]}},
+        {"facet": "part", "option": null, "choices": {}}
+      ]
+    }
+  ],
+  "load": [
+    {"saved": null, "setup": {"max_level": "A1", "length": 20, "choices": {}}},
+    {
+      "saved": "{\"max_level\":\"B1\",\"length\":40,\"choices\":{\"topic\":[\"home\"]}}",
+      "setup": {"max_level": "B1", "length": 40, "choices": {"topic": ["home"]}}
+    },
+    {
+      "name": "a stale setup drops what the catalog no longer has and snaps the length",
+      "saved": "{\"max_level\":\"A2\",\"length\":7,\"choices\":{\"topic\":[\"home\",\"gone\"],\"old\":[\"x\"]}}",
+      "setup": {"max_level": "A2", "length": 20, "choices": {"topic": ["home"]}}
+    },
+    {
+      "name": "a single facet keeps its first option",
+      "saved": "{\"max_level\":\"A1\",\"length\":10,\"choices\":{\"part\":[\"verb\",\"noun\"]}}",
+      "setup": {"max_level": "A1", "length": 10, "choices": {"part": ["verb"]}}
+    },
+    {
+      "name": "a facet left with no known option is dropped",
+      "saved": "{\"max_level\":\"B2\",\"length\":20,\"choices\":{\"topic\":[\"gone\"]}}",
+      "setup": {"max_level": "B2", "length": 20, "choices": {}}
+    },
+    {
+      "name": "choices may be missing",
+      "saved": "{\"max_level\":\"B2\",\"length\":10}",
+      "setup": {"max_level": "B2", "length": 10, "choices": {}}
+    },
+    {
+      "name": "unknown fields are ignored",
+      "saved": "{\"max_level\":\"A2\",\"length\":20,\"choices\":{},\"extra\":1}",
+      "setup": {"max_level": "A2", "length": 20, "choices": {}}
+    },
+    {
+      "name": "length 0 reads, then snaps",
+      "saved": "{\"max_level\":\"A2\",\"length\":0,\"choices\":{}}",
+      "setup": {"max_level": "A2", "length": 20, "choices": {}}
+    },
+    {"saved": "not json", "setup": {"max_level": "A1", "length": 20, "choices": {}}},
+    {
+      "name": "no length",
+      "saved": "{\"max_level\":\"A2\",\"choices\":{}}",
+      "setup": {"max_level": "A1", "length": 20, "choices": {}}
+    },
+    {
+      "name": "no level",
+      "saved": "{\"length\":40,\"choices\":{}}",
+      "setup": {"max_level": "A1", "length": 20, "choices": {}}
+    },
+    {
+      "name": "an unknown level",
+      "saved": "{\"max_level\":\"D1\",\"length\":40,\"choices\":{}}",
+      "setup": {"max_level": "A1", "length": 20, "choices": {}}
+    },
+    {
+      "name": "levels are case-sensitive",
+      "saved": "{\"max_level\":\"a2\",\"length\":40,\"choices\":{}}",
+      "setup": {"max_level": "A1", "length": 20, "choices": {}}
+    },
+    {
+      "name": "a negative length",
+      "saved": "{\"max_level\":\"A2\",\"length\":-5,\"choices\":{}}",
+      "setup": {"max_level": "A1", "length": 20, "choices": {}}
+    },
+    {
+      "name": "a length as a string",
+      "saved": "{\"max_level\":\"A2\",\"length\":\"20\",\"choices\":{}}",
+      "setup": {"max_level": "A1", "length": 20, "choices": {}}
+    },
+    {
+      "name": "a choice that isn't a list",
+      "saved": "{\"max_level\":\"A2\",\"length\":20,\"choices\":{\"topic\":\"food\"}}",
+      "setup": {"max_level": "A1", "length": 20, "choices": {}}
+    },
+    {
+      "name": "choices as null",
+      "saved": "{\"max_level\":\"A2\",\"length\":20,\"choices\":null}",
+      "setup": {"max_level": "A1", "length": 20, "choices": {}}
+    }
+  ],
+  "save": [
+    {
+      "name": "facets in key order, options in the order they were picked",
+      "setup": {"max_level": "B1", "length": 40, "choices": {"topic": ["home", "food"], "part": ["noun"]}},
+      "json": "{\"max_level\":\"B1\",\"length\":40,\"choices\":{\"part\":[\"noun\"],\"topic\":[\"home\",\"food\"]}}"
+    },
+    {
+      "setup": {"max_level": "A1", "length": 20, "choices": {}},
+      "json": "{\"max_level\":\"A1\",\"length\":20,\"choices\":{}}"
+    }
+  ],
+  "counts": [
+    {
+      "name": "seen, mastered and due, over the selection only",
+      "answers": [
+        {"item": "Brot", "correct": false, "at": 1765400000},
+        {"item": "Tisch", "correct": true, "at": 1766436700},
+        {"item": "Ernte", "correct": false, "at": 1765400000},
+        {"item": "Haus", "correct": true, "at": 1765400000},
+        {"item": "Haus", "correct": true, "at": 1765486400},
+        {"item": "Haus", "correct": true, "at": 1765745600},
+        {"item": "Haus", "correct": true, "at": 1766350400}
+      ],
+      "now": 1766436800,
+      "keys": ["Brot", "Tisch", "Gericht", "Haus"],
+      "counts": {"items": 4, "seen": 3, "mastered": 1, "due": 1}
+    },
+    {
+      "name": "due exactly now counts",
+      "answers": [{"item": "Brot", "correct": true, "at": 1765400000}],
+      "now": 1765486400,
+      "keys": ["Brot"],
+      "counts": {"items": 1, "seen": 1, "mastered": 0, "due": 1}
+    }
+  ]
+}
