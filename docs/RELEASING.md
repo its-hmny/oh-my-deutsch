@@ -4,19 +4,22 @@ How Oh My Deutsch is versioned and how a release is cut.
 
 ## One source of truth
 
-The version lives in one place: `version` in [`Cargo.toml`](../Cargo.toml).
-Everything else reads it from there:
+The version lives in one place: `version` under `[workspace.package]` in the
+root [`Cargo.toml`](../Cargo.toml). It is the whole project's version: the apps
+in the workspace inherit it (`version.workspace = true`) and release together
+under one tag. Everything else reads it from there:
 
 - the app, at build time, through `env!("CARGO_PKG_VERSION")` (About Oh My
   Deutsch in the app menu);
-- the packaging scripts (`scripts/package-*`), which write it into the `.app`'s
+- the packaging scripts (`desktop/scripts/package-*`), which write it into the `.app`'s
   Info.plist, the Windows installer and `.exe`, the `.deb` and the file names;
 - the release workflow.
 
 Never type a version anywhere else. A release is a git tag `vX.Y.Z` on the
 commit that sets `version = "X.Y.Z"`; the Release workflow
 (`.github/workflows/release.workflow.yml`) fails when a tag and `Cargo.toml`
-disagree.
+disagree. The dev tools in `helpers/` have their own `0.0.0` and are never
+released.
 
 ## What changes the version
 
@@ -68,7 +71,7 @@ pushes or publishes**.
    cargo release patch      # or minor, or major
    ```
 
-4. Release. This sets the version in `Cargo.toml` and `Cargo.lock`, dates the
+4. Release. This sets the version in the root `Cargo.toml` and `Cargo.lock`, dates the
    changelog, commits `Release X.Y.Z` and tags `vX.Y.Z`:
 
    ```sh
@@ -88,7 +91,7 @@ The tag starts the Release workflow, which checks the tag against
 ## Packages
 
 The Release workflow (`.github/workflows/release.workflow.yml`) runs one
-`scripts/package-*` script per system and publishes what they build as the
+`desktop/scripts/package-*` script per system and publishes what they build as the
 GitHub Release for the tag, marked as the latest:
 
 | File | Built on | |
@@ -132,8 +135,9 @@ After it's out, download the file for your system, check it against
 Actions → Release → **Run workflow** builds and tries the packages for any
 branch, without a tag and without making a Release. The files and their
 checksums are attached to the run as the `packages` artifact. Locally, the
-scripts work on their own system: `scripts/package-macos` on a Mac, and so on;
-they write to `dist/`.
+scripts work on their own system: `desktop/scripts/package-macos` on a Mac, and
+so on; they run from the repository root, whatever the current folder, and
+write to `dist/` there.
 
 ### The first release
 

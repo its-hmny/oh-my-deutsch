@@ -56,19 +56,7 @@ Principles:
 ## Module layout
 
 ```
-assets/
-  icon.png                 # 1024px app icon, the source for the others
-  icon.icns                # generated from icon.png, the macOS app's icon
-  logo-128.png             # sidebar header logo, embedded in app.rs
-packaging/                 # what scripts/package-* put around the binary (see Packaging below)
-  macos/Info.plist         # the .app's Info.plist, with the microphone usage text
-  windows/                 # Inno Setup script, the .ico (also embedded in the .exe by build.rs)
-  linux/                   # desktop file, .deb control template, icon sizes, the tarball's install.sh
-scripts/
-  package-macos            # .app in a .dmg
-  package-windows.ps1      # Inno Setup installer and portable zip
-  package-linux            # .tar.gz and .deb
-  make-icons               # regenerates packaging/'s icons from assets/icon.png
+Cargo.toml                 # the workspace (desktop, helpers/*) and the project's version
 content/
   drills/
     nouns.toml             # Articles drill (280 nouns)
@@ -78,87 +66,106 @@ content/
   chat/
     topics.toml            # chat topics (Topic mode, topic of the day)
     scenarios.toml         # chat role-play scenarios
-src/
-  main.rs                  # bootstrap: open the Store, parse content, open the window
-  app.rs                   # root view: sidebar navigation + active pane
-  menu.rs                  # menu bar, shortcuts and the app-level commands
-  content/mod.rs           # serde models + embedded TOML, `content::get()`
-  content/lessons.rs       # markdown lessons and their exercises
-  content/vocabulary.rs    # the vocabulary drills' words, from the lessons' Wortschatz tables
-  practice/
-    mod.rs                 # `Drill` enum (persisted ids)
-    check.rs               # answer checking: `check_form`, `check_word`, `check_partizip2`, `check_meaning`
-    lesson.rs              # lesson exercise checking and `Run`: a run's answers, matching board and score
-    session.rs             # `Session`: the queue of items for one practice run
-    setup.rs               # `Catalog`, `Facet`, `Setup`: what a session draws from, saved per drill
-  store/
-    mod.rs                 # SQLite progress DB + Leitner SRS + chat history, a gpui `Global`
-    stats.rs               # read-only queries behind Progress
-    backup.rs              # backing up, checking and restoring the database
-  stats/                   # Progress numbers: periods, overview, drill and lesson reports
-  store/mod.rs             # SQLite progress DB + Leitner SRS + chat history, a gpui `Global`
-  chat/                    # conversation engine: drives a provider's CLI, no GPUI views, no SQL
-    mod.rs                 # `Conversation`, `ChatConfig`, `ChatEvent`, topic of the day
-    process.rs             # spawning the CLI, reading its output
-    provider/
-      mod.rs               # `Provider` trait, `ProviderSettings`, `Health`, `Backend`; the list of providers
-      claude/mod.rs        # Claude Code: finding and checking `claude`, its arguments, its events
-      claude/protocol.rs   # stream-json message types
-    prompts.rs             # Partner and Tutor prompts, the Tutor's JSON schema
-    feedback.rs            # `Feedback`, `Issue`, `Category`; locating issues in the text (`Located`)
-    transcript.rs          # `Transcript`: one chat's messages and engine, saved to the `Store` as events arrive
-  voice/                   # speech engine: models, STT, TTS, playback, no GPUI views, no SQL
-    mod.rs                 # timing log, round-trip sentences and tests
-    models.rs              # model manifest, download + SHA-256 check + unpack, removal
-    stt.rs                 # Parakeet through sherpa-onnx, as a GPUI Kit `SpeechRecognizer`
-    tts.rs                 # Piper voices through sherpa-onnx + piper-phonemize, `Pace`
-    player.rs              # `Clip` and `Player`: plays a growing clip through cpal
-    turn.rs                # `Phase`: the push-to-talk state machine, pure
-  ui/
-    mod.rs                 # shared `page` frame (title + description)
-    backup.rs              # Back Up Now… / Restore from Backup…: dialogs, confirmation, result
-    settings.rs            # `SettingsPane`: the Data, Voice and Providers pages
-    providers.rs           # `ProviderConfigs` (saved provider settings), `ProviderStatus` (shared health check)
-    kit.rs                 # building blocks shared by drills and chat (kbd, judgement, details)
-    lessons/
-      mod.rs               # `LessonsPane`: units, then a unit's lessons
-      lesson.rs            # `LessonView`: the reader, one exercise group per page, the summary
-      exercise.rs          # a `practice::lesson::Run` with the text inputs of its typed items
-    drills/
-      mod.rs               # `DrillsPane`: drill list with stats, setup screen, open drill
-      setup.rs             # `SetupView`: the setup screen, generic over a drill's `Catalog`
-      articles.rs          # Articles drill view
-      prefix_verbs.rs      # Prefix verbs drill view
-      irregular_verbs.rs   # Irregular verbs drill view
-      vocabulary.rs        # Vocabulary drill view, both directions
-    chat/
-      mod.rs               # `ChatPane`: start screen and past chats, `Opening`, `ConversationEvent`
-      start.rs             # the start screen's new-chat form and Recent list
-      kit.rs               # shared by both chat views: event pump, scroller sync, title row, alerts, retry lines
-      feedback.rs          # underlined text, verdicts, issue cards, drill links
-      conversation/
-        mod.rs             # `ConversationView`: one open chat, its header, composer and help answers
-        messages.rs        # the message rows
-        panel.rs           # the Feedback panel and "Wie sagt man…?"
-    voice/
-      mod.rs               # `VoiceSettings`, `VoiceSetup`: the model download card
-      session/
-        mod.rs             # `VoiceView`: one open voice chat, its engine events and layout
-        turn.rs            # feeding keys, clicks and speech to the turn `Phase`, performing its effects
-        playback.rs        # loading the models, speaking replies, replays
-        header.rs          # title row, Corrections toggle, pace / voice / hide text
-        rows.rs            # the turn rows
-        footer.rs          # the footer for each phase, review, microphone errors
-        corrections.rs     # the Corrections panel
-    progress/
-      mod.rs               # `ProgressPane`: tabs, range selector, cached report
-      widgets.rs           # figures, sections, charts and tables shared by the tabs
-      overview.rs, drill.rs, lessons.rs   # one render function per tab
+desktop/                   # the desktop app, the `oh-my-deutsch` crate (a lib and a thin main.rs)
+  build.rs                 # rebuilds when ../content changes; the .exe's icon and version info
+  assets/
+    icon.png               # 1024px app icon, the source for the others
+    icon.icns              # generated from icon.png, the macOS app's icon
+    logo-128.png           # sidebar header logo, embedded in app.rs
+  packaging/               # what scripts/package-* put around the binary (see Packaging below)
+    macos/Info.plist       # the .app's Info.plist, with the microphone usage text
+    windows/               # Inno Setup script, the .ico (also embedded in the .exe by build.rs)
+    linux/                 # desktop file, .deb control template, icon sizes, the tarball's install.sh
+  scripts/
+    package-macos          # .app in a .dmg
+    package-windows.ps1    # Inno Setup installer and portable zip
+    package-linux          # .tar.gz and .deb
+    make-icons             # regenerates packaging/'s icons from assets/icon.png
+  examples/fake_cli.rs     # the chat tests' stand-in for `claude`
+  src/
+    main.rs                # calls `run()`
+    lib.rs                 # `run()`, the bootstrap: open the Store, parse content, open the window
+    app.rs                 # root view: sidebar navigation + active pane
+    menu.rs                # menu bar, shortcuts and the app-level commands
+    content/mod.rs         # serde models + embedded TOML, `content::get()`
+    content/lessons.rs     # markdown lessons and their exercises
+    content/vocabulary.rs  # the vocabulary drills' words, from the lessons' Wortschatz tables
+    practice/
+      mod.rs               # `Drill` enum (persisted ids)
+      check.rs             # answer checking: `check_form`, `check_word`, `check_partizip2`, `check_meaning`
+      lesson.rs            # lesson exercise checking and `Run`: a run's answers, matching board and score
+      session.rs           # `Session`: the queue of items for one practice run
+      setup.rs             # `Catalog`, `Facet`, `Setup`: what a session draws from, saved per drill
+    store/
+      mod.rs               # SQLite progress DB + Leitner SRS + chat history, a gpui `Global`
+      stats.rs             # read-only queries behind Progress
+      backup.rs            # backing up, checking and restoring the database
+    stats/                 # Progress numbers: periods, overview, drill and lesson reports
+    store/mod.rs           # SQLite progress DB + Leitner SRS + chat history, a gpui `Global`
+    chat/                  # conversation engine: drives a provider's CLI, no GPUI views, no SQL
+      mod.rs               # `Conversation`, `ChatConfig`, `ChatEvent`, topic of the day
+      process.rs           # spawning the CLI, reading its output
+      provider/
+        mod.rs             # `Provider` trait, `ProviderSettings`, `Health`, `Backend`; the list of providers
+        claude/mod.rs      # Claude Code: finding and checking `claude`, its arguments, its events
+        claude/protocol.rs # stream-json message types
+      prompts.rs           # Partner and Tutor prompts, the Tutor's JSON schema
+      feedback.rs          # `Feedback`, `Issue`, `Category`; locating issues in the text (`Located`)
+      transcript.rs        # `Transcript`: one chat's messages and engine, saved to the `Store` as events arrive
+    voice/                 # speech engine: models, STT, TTS, playback, no GPUI views, no SQL
+      mod.rs               # timing log, round-trip sentences and tests
+      models.rs            # model manifest, download + SHA-256 check + unpack, removal
+      stt.rs               # Parakeet through sherpa-onnx, as a GPUI Kit `SpeechRecognizer`
+      tts.rs               # Piper voices through sherpa-onnx + piper-phonemize, `Pace`
+      player.rs            # `Clip` and `Player`: plays a growing clip through cpal
+      turn.rs              # `Phase`: the push-to-talk state machine, pure
+    ui/
+      mod.rs               # shared `page` frame (title + description)
+      backup.rs            # Back Up Now… / Restore from Backup…: dialogs, confirmation, result
+      settings.rs          # `SettingsPane`: the Data, Voice and Providers pages
+      providers.rs         # `ProviderConfigs` (saved provider settings), `ProviderStatus` (shared health check)
+      kit.rs               # building blocks shared by drills and chat (kbd, judgement, details)
+      lessons/
+        mod.rs             # `LessonsPane`: units, then a unit's lessons
+        lesson.rs          # `LessonView`: the reader, one exercise group per page, the summary
+        exercise.rs        # a `practice::lesson::Run` with the text inputs of its typed items
+      drills/
+        mod.rs             # `DrillsPane`: drill list with stats, setup screen, open drill
+        setup.rs           # `SetupView`: the setup screen, generic over a drill's `Catalog`
+        articles.rs        # Articles drill view
+        prefix_verbs.rs    # Prefix verbs drill view
+        irregular_verbs.rs # Irregular verbs drill view
+        vocabulary.rs      # Vocabulary drill view, both directions
+      chat/
+        mod.rs             # `ChatPane`: start screen and past chats, `Opening`, `ConversationEvent`
+        start.rs           # the start screen's new-chat form and Recent list
+        kit.rs             # shared by both chat views: event pump, scroller sync, title row, alerts, retry lines
+        feedback.rs        # underlined text, verdicts, issue cards, drill links
+        conversation/
+          mod.rs           # `ConversationView`: one open chat, its header, composer and help answers
+          messages.rs      # the message rows
+          panel.rs         # the Feedback panel and "Wie sagt man…?"
+      voice/
+        mod.rs             # `VoiceSettings`, `VoiceSetup`: the model download card
+        session/
+          mod.rs           # `VoiceView`: one open voice chat, its engine events and layout
+          turn.rs          # feeding keys, clicks and speech to the turn `Phase`, performing its effects
+          playback.rs      # loading the models, speaking replies, replays
+          header.rs        # title row, Corrections toggle, pace / voice / hide text
+          rows.rs          # the turn rows
+          footer.rs        # the footer for each phase, review, microphone errors
+          corrections.rs   # the Corrections panel
+      progress/
+        mod.rs             # `ProgressPane`: tabs, range selector, cached report
+        widgets.rs         # figures, sections, charts and tables shared by the tabs
+        overview.rs, drill.rs, lessons.rs # one render function per tab
+helpers/
+  screenshots/             # renders docs/screenshots/ through the app's `screenshots` hooks
 ```
 
 | Module | Responsibility |
 | --- | --- |
-| `main.rs` | Starts GPUI Kit, sets the `Store` global, calls `content::get()` once so a malformed content file fails at launch, opens the window. |
+| `lib.rs`, `main.rs` | `main.rs` only calls `lib.rs`'s `run()`, which starts GPUI Kit, sets the `Store` global, calls `content::get()` once so a malformed content file fails at launch, opens the window. The modules `helpers/screenshots` drives are public; `chat`, `stats` and `menu` stay private. |
 | `app.rs` | Root view. Owns the sidebar (with the embedded `assets/logo-128.png` in its header), the active `Section` and the `DrillsPane` entity, and follows the OS light/dark appearance. On Windows and Linux (`IN_APP_MENU_BAR`) it also draws the window's title bar, a GPUI Kit `TitleBar` holding the `AppMenuBar`: those systems have no global menu bar, and GNOME under Wayland draws no title bar for apps. |
 | `menu.rs` | The menu bar and the commands in it, as app-level actions with their shortcuts. One list, `menus()`, feeds both the macOS menu bar and the in-app one. It follows each system's layout: on macOS an app menu with About, Settings and Quit, plus a Window menu; on Windows and Linux Settings and Exit/Quit under File, About under Help, and no items the title bar's own buttons cover. |
 | `content` | One serde struct per TOML schema below. The files are embedded with `include_str!` and parsed once into a `OnceLock`; `content::get()` returns `&'static Content` with `nouns`, `prefix_verbs`, `irregular_verbs`, the lesson `units` and the `vocabulary` read from them. No UI and no progress. |
@@ -197,8 +204,8 @@ GPUI Kit's speech traits). The chat and voice views each own a
 
 Ask the owner before adding a crate.
 
-Packaging: one script per system in `scripts/` turns the release binary into
-what users download, from the files in `packaging/`; the Release workflow runs
+Packaging: one script per system in `desktop/scripts/` turns the release binary into
+what users download, from the files in `desktop/packaging/`; the Release workflow runs
 them on tags (docs/RELEASING.md, users' side in docs/INSTALL.md). The binary
 needs nothing next to it: content, themes and icons are embedded, and the
 speech libraries and SQLite are linked statically. On Windows the C runtime is
@@ -451,12 +458,12 @@ screen, the remembered choice and the counts then come for free.
 `Store::open_default()` opens or creates `progress.db` in `store::data_dir()`:
 `oh-my-deutsch` in `dirs::data_dir()`, which is `~/Library/Application Support`
 on macOS, `%APPDATA%` on Windows and `~/.local/share` on Linux.
-`main.rs` registers the store as a gpui `Global`, so views use
+`lib.rs` registers the store as a gpui `Global`, so views use
 `cx.global::<Store>()` and `cx.global_mut::<Store>()`. Tests use
 `Store::open_in_memory()`. The database is never committed.
 
 Code that needs the current time asks the store, `store.now()`, never the system
-clock directly: `Store::set_clock` pins it, which `examples/screenshots.rs` uses
+clock directly: `Store::set_clock` pins it, which `helpers/screenshots` uses
 (along with `TZ=UTC`) so the Progress screenshots show the same dates on any day.
 
 Tables:
@@ -553,11 +560,11 @@ There are no automatic backups. See [design/backup.md](design/backup.md).
   generics until an abstraction has a second user.
 - For UI work, follow the GPUI Kit Coding and Design Guides (the `gpui-kit`,
   `gpui-kit-design-guides` and `gpui-kit-field-notes` skills).
-- Run `cargo fmt`, `cargo clippy --all-targets` and `cargo test` before
+- Run `cargo fmt`, `cargo clippy --workspace --all-targets` and `cargo test` before
   committing; all three must be clean.
 - After any visible UI change, run `cargo screenshots` and commit the updated
   `docs/screenshots/` in the same change, so they never go stale. A new screen
-  gets a scene in `examples/screenshots.rs`; drive it through the views'
+  gets a scene in `helpers/screenshots`; drive it through the views'
   `#[cfg(feature = "screenshots")]` navigation hooks, not by clicking coordinates.
 - Keep logic that decides an outcome (checking, scoring, scheduling, what comes
   next) out of `ui/`, in `content`, `practice`, `store` or `stats`, and give it
@@ -574,17 +581,17 @@ There are no automatic backups. See [design/backup.md](design/backup.md).
   module, they can still reach private items.
 - Tests run on macOS, Linux and Windows: no shell scripts or Unix-only APIs.
   A test that needs a helper program gets one as a Rust example, like
-  `examples/fake_cli.rs`, the chat tests' stand-in for `claude`.
+  `desktop/examples/fake_cli.rs`, the chat tests' stand-in for `claude`.
 
 ### Ownership and workflow
 
 - The **coordinator** owns the shared modules and the structure: `content/`,
-  `practice/`, `store/`, `ui/drills/mod.rs`, `main.rs`, `app.rs`, the content
+  `practice/`, `store/`, `ui/drills/mod.rs`, `lib.rs`, `main.rs`, `app.rs`, the content
   schemas and this document.
 - Each drill's UI is built in its own T3 Code thread on its own branch
   (`ui/articles`, `ui/prefix-verbs`, `ui/irregular-verbs`). A drill thread edits
-  only its own file, `src/ui/drills/<drill>.rs`, or a submodule
-  `src/ui/drills/<drill>/` if it outgrows one file.
+  only its own file, `desktop/src/ui/drills/<drill>.rs`, or a submodule
+  `desktop/src/ui/drills/<drill>/` if it outgrows one file.
 - A drill view module exposes `catalog()` and a view with `new(setup, window, cx)`
   and a `Render` impl, which is what `DrillsPane` expects, and builds its screens from `ui/drills/kit.rs` so all
   drills share one layout and key map.

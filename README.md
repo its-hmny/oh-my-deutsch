@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/icon.png" width="160" alt="Oh My Deutsch"></p>
+<p align="center"><img src="desktop/assets/icon.png" width="160" alt="Oh My Deutsch"></p>
 
 # oh-my-deutsch
 
@@ -114,13 +114,13 @@ cargo run --release   # faster, smoother UI
 dark mode. They're generated, not taken by hand: after a UI change, run
 
 ```sh
-cargo screenshots   # alias for: cargo run --example screenshots --features screenshots
+cargo screenshots   # alias for: cargo run --package screenshots
 ```
 
 and commit the updated images with the change. The window renders offscreen with
 an in-memory progress database and a fixed random seed, so the output is
 identical between runs and doesn't need screen-recording permission. The steps
-live in [`examples/screenshots.rs`](examples/screenshots.rs).
+live in [`helpers/screenshots`](helpers/screenshots/src/main.rs).
 
 ### Packages
 
@@ -129,21 +129,21 @@ setting the app icon at runtime. The packaged app has its own. Each system has
 a script that builds the release binary and packages it into `dist/`:
 
 ```sh
-scripts/package-macos          # macOS: Oh My Deutsch.app in a .dmg, ad-hoc signed
-scripts/package-windows.ps1    # Windows: Inno Setup installer and a portable zip (needs Inno Setup 6)
-scripts/package-linux          # Debian/Ubuntu: a .tar.gz and a .deb (needs dpkg-dev)
+desktop/scripts/package-macos          # macOS: Oh My Deutsch.app in a .dmg, ad-hoc signed
+desktop/scripts/package-windows.ps1    # Windows: Inno Setup installer and a portable zip (needs Inno Setup 6)
+desktop/scripts/package-linux          # Debian/Ubuntu: a .tar.gz and a .deb (needs dpkg-dev)
 ```
 
-What goes around the binary lives in [`packaging/`](packaging/): the `.app`'s
+What goes around the binary lives in [`desktop/packaging/`](desktop/packaging/): the `.app`'s
 Info.plist with the text macOS shows when Voice first asks for the microphone,
 the Inno Setup script, the desktop file and the `.deb` control template, and
-the icons, generated from `assets/icon.png` by `scripts/make-icons`. The
+the icons, generated from `desktop/assets/icon.png` by `desktop/scripts/make-icons`. The
 Release workflow runs the scripts for every release; see
 [docs/RELEASING.md](docs/RELEASING.md).
 
 ### Releases
 
-The version is `version` in `Cargo.toml`, shown under About Oh My Deutsch.
+The version is the workspace `version` in the root `Cargo.toml`, shown under About Oh My Deutsch.
 Releases are `vX.Y.Z` tags cut with `cargo release`; the Release workflow
 builds the packages for them. The policy and the steps are in
 [docs/RELEASING.md](docs/RELEASING.md), the changes in
@@ -152,38 +152,43 @@ builds the packages for them. The policy and the steps are in
 ## Layout
 
 ```
-assets/                    # icon.png (1024px source), icon.icns (app bundle), logo-128.png (sidebar)
+Cargo.toml                 # the Cargo workspace (desktop, helpers/*) and the project's version
 content/
   drills/                  # one TOML file per drill
   lessons/                 # markdown lessons with exercises, one folder per unit
   chat/                    # conversation topics and role-play scenarios
+desktop/                   # the desktop app, the `oh-my-deutsch` crate
+  assets/                  # icon.png (1024px source), icon.icns (app bundle), logo-128.png (sidebar)
+  examples/fake_cli.rs     # the chat tests' stand-in for `claude`
+  packaging/               # Info.plist, Inno Setup script, desktop file, .deb control, icons
+  scripts/                 # package-macos, package-windows.ps1, package-linux, make-icons
+  src/
+    main.rs                # calls lib.rs's run()
+    lib.rs                 # bootstrap: open the progress DB, load content, open the window
+    app.rs                 # root view: sidebar navigation + active pane
+    content/               # serde models for content/*.toml, embedded at compile time
+    practice/              # drill ids, answer checking, session queue, drill setups
+    store/                 # SQLite progress + Leitner spaced repetition
+    stats/                 # Progress numbers derived from the store and content
+    chat/                  # conversation engine: drives the `claude` CLI
+    voice/                 # speech engine: model downloads, speech-to-text, text-to-speech, playback
+    ui/
+      mod.rs               # shared page frame (title + description)
+      kit.rs               # building blocks shared by drills and chat
+      lessons/             # Lessons pane: units, reader, exercises
+      drills/
+        mod.rs             # Drills pane: list with stats, setup screen, opens a drill
+        setup.rs           # the setup screen shown before every drill
+        kit.rs             # shared drill layout: header, hint, verdict, details card, summary
+        <drill>.rs         # one view per drill
+      chat/                # Conversation pane: start screen, past chats, open chat
+      voice/               # Voice: model setup card and the open voice chat
+      progress/            # Progress pane: tabs, range selector, charts
 docs/
   INSTALL.md               # for users: downloading, opening the first time, uninstalling
   screenshots/             # generated by `cargo screenshots`
-examples/screenshots.rs    # renders docs/screenshots/
-packaging/                 # Info.plist, Inno Setup script, desktop file, .deb control, icons
-scripts/                   # package-macos, package-windows.ps1, package-linux, make-icons
-src/
-  main.rs                  # bootstrap: open the progress DB, load content, open the window
-  app.rs                   # root view: sidebar navigation + active pane
-  content/                 # serde models for content/*.toml, embedded at compile time
-  practice/                # drill ids, answer checking, session queue, drill setups
-  store/                   # SQLite progress + Leitner spaced repetition
-  stats/                   # Progress numbers derived from the store and content
-  chat/                    # conversation engine: drives the `claude` CLI
-  voice/                   # speech engine: model downloads, speech-to-text, text-to-speech, playback
-  ui/
-    mod.rs                 # shared page frame (title + description)
-    kit.rs                 # building blocks shared by drills and chat
-    lessons/               # Lessons pane: units, reader, exercises
-    drills/
-      mod.rs               # Drills pane: list with stats, setup screen, opens a drill
-      setup.rs             # the setup screen shown before every drill
-      kit.rs               # shared drill layout: header, hint, verdict, details card, summary
-      <drill>.rs           # one view per drill
-    chat/                  # Conversation pane: start screen, past chats, open chat
-    voice/                 # Voice: model setup card and the open voice chat
-    progress/              # Progress pane: tabs, range selector, charts
+helpers/
+  screenshots/             # renders docs/screenshots/ (`cargo screenshots`)
 ```
 
 Progress is stored in `progress.db` in the app's data folder:
