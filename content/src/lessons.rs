@@ -206,7 +206,7 @@ struct FrontMatter {
     summary: String,
 }
 
-fn parse_lesson(id: String, source: &str) -> Result<Lesson, String> {
+pub(crate) fn parse_lesson(id: String, source: &str) -> Result<Lesson, String> {
     let source = source.replace("\r\n", "\n");
     let rest = source.strip_prefix("+++\n").ok_or("missing `+++` front matter")?;
     let (front, rest) = rest.split_once("\n+++\n").ok_or("unterminated `+++` front matter")?;

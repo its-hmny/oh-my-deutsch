@@ -1,0 +1,80 @@
+{
+  "note": "Every block a body may use: headings 2 to 4, emphasis, a soft break read as a space, a hard break, tables, both lists, Tipp boxes (the label on its own line too), a quote whose bold start isn't a one-word label, a plain quote. `~~` isn't strikethrough, as on the desktop.",
+  "lesson": {
+    "title": "The body",
+    "level": "B1",
+    "kind": "grammar",
+    "topic": "home",
+    "summary": "Every kind of block and inline a lesson body may use.",
+    "body": [
+      { "type": "heading", "level": 2, "content": ["Explanation"] },
+      { "type": "heading", "level": 3, "content": ["sein"] },
+      {
+        "type": "paragraph",
+        "content": [
+          { "type": "emphasis", "content": ["sein"] },
+          " is ",
+          { "type": "strong", "content": ["irregular"] },
+          ", just learn it."
+        ]
+      },
+      { "type": "heading", "level": 4, "content": ["Forms"] },
+      {
+        "type": "table",
+        "header": [["Person"], ["Form"]],
+        "rows": [
+          [["ich"], [{ "type": "strong", "content": ["bin"] }]],
+          [["du"], ["bist"]]
+        ]
+      },
+      {
+        "type": "list",
+        "ordered": true,
+        "items": [[{ "type": "paragraph", "content": ["first"] }], [{ "type": "paragraph", "content": ["second"] }]]
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          [{ "type": "paragraph", "content": ["one"] }],
+          [{ "type": "paragraph", "content": ["two, with ", { "type": "emphasis", "content": ["emphasis"] }] }]
+        ]
+      },
+      {
+        "type": "tip",
+        "content": [{ "type": "paragraph", "content": [{ "type": "emphasis", "content": ["ihr"] }, " has its own form."] }]
+      },
+      { "type": "tip", "content": [{ "type": "paragraph", "content": ["On its own line."] }] },
+      {
+        "type": "quote",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [{ "type": "strong", "content": ["Köln-Ehrenfeld:"] }, " Helle 3-Zi.-Whg., 75 m², ab sofort."]
+          }
+        ]
+      },
+      { "type": "quote", "content": [{ "type": "paragraph", "content": ["Ein Zitat ohne Label."] }] },
+      {
+        "type": "paragraph",
+        "content": [
+          "Ein Satz mit Zeilenumbruch",
+          { "type": "break" },
+          "hier, und ~~",
+          { "type": "emphasis", "content": ["durchgestrichen"] },
+          "~~ bleibt Text."
+        ]
+      },
+      { "type": "heading", "level": 2, "content": ["Beispiele"] },
+      { "type": "table", "header": [["Deutsch"], ["English"]], "rows": [[["Ich bin müde."], ["I am tired."]]] }
+    ],
+    "exercises": [
+      {
+        "kind": "luecke",
+        "instructions": "Fill in",
+        "text": null,
+        "items": [{ "type": "typed", "prompt": "Ich ___ müde.", "hint": null, "accepted": ["bin"] }]
+      }
+    ]
+  }
+}

@@ -5472,7 +5472,9 @@ name = "oh-my-deutsch-content"
 version = "0.4.0"
 dependencies = [
  "include_dir",
+ "pulldown-cmark",
  "serde",
+ "serde_json",
  "toml 1.2.3+spec-1.1.0",
 ]
 

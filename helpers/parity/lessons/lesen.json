@@ -1,0 +1,45 @@
+{
+  "note": "A Lesen text keeps one line per `>` line; a blank `>` line ends the paragraph and `> - ` lines are a list. Only a lowercase richtig or falsch is a true/false question.",
+  "lesson": {
+    "title": "Reading",
+    "level": "A2",
+    "kind": "conversation",
+    "topic": "leisure",
+    "summary": "A Lesen group: its text, and true/false, choice and typed questions.",
+    "body": [
+      { "type": "heading", "level": 2, "content": ["Explanation"] },
+      { "type": "paragraph", "content": ["Reading."] }
+    ],
+    "exercises": [
+      {
+        "kind": "lesen",
+        "instructions": "Read the dialogue and answer",
+        "text": [
+          {
+            "type": "paragraph",
+            "content": [
+              { "type": "strong", "content": ["Tom:"] },
+              " Hallo, Lena!",
+              { "type": "break" },
+              { "type": "strong", "content": ["Lena:"] },
+              " Hi, Tom. Trinkst du einen Kaffee?"
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [[{ "type": "paragraph", "content": ["Kaffee"] }], [{ "type": "paragraph", "content": ["Tee"] }]]
+          }
+        ],
+        "items": [
+          { "type": "trueFalse", "prompt": "Tom trinkt Kaffee.", "answer": false },
+          { "type": "trueFalse", "prompt": "Lena sagt Hallo.", "answer": true },
+          { "type": "choice", "prompt": "Wer fragt?", "options": ["Lena", "Tom"], "correct": 0 },
+          { "type": "typed", "prompt": "Was trinkt Tom?", "hint": null, "accepted": ["Tee", "einen Tee"] },
+          { "type": "typed", "prompt": "Wie heißt sie?", "hint": ["Vorname"], "accepted": ["Lena"] },
+          { "type": "typed", "prompt": "Ist das so?", "hint": null, "accepted": ["Richtig"] }
+        ]
+      }
+    ]
+  }
+}

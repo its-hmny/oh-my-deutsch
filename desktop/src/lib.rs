@@ -10,7 +10,7 @@ pub mod store;
 pub mod ui;
 pub mod voice;
 
-// The lessons, drills and chat, shared with helpers/content-export (content/src/).
+// The lessons, drills and chat (content/src/); the mobile app reads the same files.
 pub use oh_my_deutsch_content as content;
 
 use gpui_kit::*;

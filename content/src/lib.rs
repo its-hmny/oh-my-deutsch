@@ -285,4 +285,9 @@ fn parse<T: serde::de::DeserializeOwned>(name: &str, source: &str) -> T {
 }
 
 #[cfg(test)]
+mod markdown;
+#[cfg(test)]
+#[path = "parity_tests.rs"]
+mod parity;
+#[cfg(test)]
 mod tests;

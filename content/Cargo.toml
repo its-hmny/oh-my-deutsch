@@ -3,12 +3,18 @@ name = "oh-my-deutsch-content"
 version.workspace = true
 edition = "2024"
 publish = false
-description = "The lessons, drills and chat content, and their parser; shared by the desktop app and helpers/content-export."
+description = "The lessons, drills and chat content, and their parser. The desktop app embeds them; the mobile app reads the same files."
 
 [dependencies]
 include_dir = "0.7.4"
 serde = { version = "1.0.229", features = ["derive"] }
 toml = "1.2.3"
+
+# The tests check that lessons use only the Markdown the mobile app draws, and run the parity
+# cases in helpers/parity/ that the mobile app's parser runs too.
+[dev-dependencies]
+pulldown-cmark = { version = "0.13.6", default-features = false }
+serde_json = "1.0.154"
 
 # Released with the desktop app under the workspace version; `cargo release` tags only that.
 [package.metadata.release]

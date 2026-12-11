@@ -1,0 +1,36 @@
+{
+  "note": "Choice items, with the bold option anywhere and a choice prompt keeping its parentheses; pairs split at the first ` = `.",
+  "lesson": {
+    "title": "Choices and pairs",
+    "level": "A1",
+    "kind": "vocabulary",
+    "topic": "food",
+    "summary": "Auswahl and Zuordnen items.",
+    "body": [
+      { "type": "heading", "level": 2, "content": ["Explanation"] },
+      { "type": "paragraph", "content": ["Choices."] }
+    ],
+    "exercises": [
+      {
+        "kind": "auswahl",
+        "instructions": "Choose the article",
+        "text": null,
+        "items": [
+          { "type": "choice", "prompt": "___ Mädchen spielt.", "options": ["der", "die", "das"], "correct": 2 },
+          { "type": "choice", "prompt": "___ Apfel", "options": ["der", "die", "das"], "correct": 0 },
+          { "type": "choice", "prompt": "Er ___ nach Hause. (gehen)", "options": ["geht", "gehen"], "correct": 0 }
+        ]
+      },
+      {
+        "kind": "zuordnen",
+        "instructions": "Match the words",
+        "text": null,
+        "items": [
+          { "type": "pair", "left": "das Brot", "right": "bread" },
+          { "type": "pair", "left": "groß", "right": "klein" },
+          { "type": "pair", "left": "Guten Morgen!", "right": "Good morning!" }
+        ]
+      }
+    ]
+  }
+}

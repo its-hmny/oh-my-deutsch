@@ -1,0 +1,61 @@
+{
+  "note": "Typed items: a hint in parentheses, with Markdown or a lone `3.` that mustn't read as a list; empty or mid-prompt parentheses that aren't hints; alternatives with ` | `, several gaps, `->`, an arrow inside the prompt, a two-digit number.",
+  "lesson": {
+    "title": "Typed answers",
+    "level": "A1",
+    "kind": "grammar",
+    "topic": "people",
+    "summary": "Lücke, Übersetze, Ordne, Umformen and Konjugiere items.",
+    "body": [
+      { "type": "heading", "level": 2, "content": ["Explanation"] },
+      { "type": "paragraph", "content": ["Typed answers."] }
+    ],
+    "exercises": [
+      {
+        "kind": "luecke",
+        "instructions": "Fill in the verb",
+        "text": null,
+        "items": [
+          { "type": "typed", "prompt": "Du ___ Deutsch.", "hint": ["sprechen"], "accepted": ["sprichst"] },
+          { "type": "typed", "prompt": "Ich ___ aus Rom und ___ Italiener.", "hint": null, "accepted": ["komme, bin", "wohne, bin"] },
+          { "type": "typed", "prompt": "Er ___ müde.", "hint": null, "accepted": ["ist"] },
+          { "type": "typed", "prompt": "A → B: Das ___ ein Pfeil.", "hint": null, "accepted": ["ist"] },
+          { "type": "typed", "prompt": "Wir ___ gern.", "hint": [{ "type": "emphasis", "content": ["spielen"] }, ", wir-Form"], "accepted": ["spielen"] },
+          { "type": "typed", "prompt": "Das ist der ___ Tag.", "hint": ["3."], "accepted": ["dritte"] },
+          { "type": "typed", "prompt": "Sie ___ ()", "hint": null, "accepted": ["kommt"] },
+          { "type": "typed", "prompt": "Er ___ (kommen) heute.", "hint": null, "accepted": ["kommt"] }
+        ]
+      },
+      {
+        "kind": "uebersetze",
+        "instructions": "Translate into German",
+        "text": null,
+        "items": [
+          { "type": "typed", "prompt": "I am tired.", "hint": null, "accepted": ["Ich bin müde.", "Ich bin erschöpft."] },
+          { "type": "typed", "prompt": "It is late.", "hint": null, "accepted": ["Es ist spät."] }
+        ]
+      },
+      {
+        "kind": "ordne",
+        "instructions": "Put the words in order",
+        "text": null,
+        "items": [{ "type": "typed", "prompt": "müde / bin / ich", "hint": null, "accepted": ["Ich bin müde."] }]
+      },
+      {
+        "kind": "umformen",
+        "instructions": "Rewrite the sentence",
+        "text": null,
+        "items": [{ "type": "typed", "prompt": "Ich esse Brot.", "hint": ["Perfekt"], "accepted": ["Ich habe Brot gegessen."] }]
+      },
+      {
+        "kind": "konjugiere",
+        "instructions": "sein (Präsens)",
+        "text": null,
+        "items": [
+          { "type": "typed", "prompt": "ich", "hint": null, "accepted": ["bin"] },
+          { "type": "typed", "prompt": "er/sie/es", "hint": null, "accepted": ["ist"] }
+        ]
+      }
+    ]
+  }
+}

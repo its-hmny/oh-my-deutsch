@@ -1,0 +1,4 @@
+{
+  "note": "A paragraph starting with a number reads as a list; one not starting at 1 has no rendering.",
+  "error": "a list starting at 3"
+}

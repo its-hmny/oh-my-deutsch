@@ -1,0 +1,4 @@
+{
+  "note": "Inline HTML; the first tag is named.",
+  "error": "unsupported Markdown: HTML `<b>`"
+}

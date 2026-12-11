@@ -203,7 +203,7 @@ fn lessons_follow_the_layout() {
         for line in lesson.body.lines() {
             let label = line.strip_prefix("> **").and_then(|rest| rest.split_once(":**")).map(|(label, _)| label);
             if let Some(label) = label.filter(|label| label.chars().all(char::is_alphabetic))
-                && !CALLOUTS.contains(&label)
+                && !super::markdown::CALLOUTS.contains(&label)
             {
                 problems.push(format!("{}: unknown callout `{label}`", lesson.id));
             }
@@ -211,9 +211,6 @@ fn lessons_follow_the_layout() {
     }
     assert!(problems.is_empty(), "see content/lessons/README.md:\n{}", problems.join("\n"));
 }
-
-/// The `> **Label:**` boxes lessons may use.
-const CALLOUTS: [&str; 1] = ["Tipp"];
 
 #[test]
 fn cross_references_point_to_lessons() {
