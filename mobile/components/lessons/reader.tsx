@@ -1,7 +1,7 @@
 import { ScrollView, View } from 'react-native';
 
 import { Blocks } from '@/components/lessons/blocks';
-import { Footer } from '@/components/lessons/footer';
+import { Footer } from '@/components/footer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';

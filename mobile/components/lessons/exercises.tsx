@@ -10,7 +10,7 @@ import {
 
 import { Blocks } from '@/components/lessons/blocks';
 import { ChoiceExercise, MatchingExercise } from '@/components/lessons/choices';
-import { Footer } from '@/components/lessons/footer';
+import { Footer } from '@/components/footer';
 import { TypedExercise } from '@/components/lessons/typed-item';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

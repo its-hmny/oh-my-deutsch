@@ -1,7 +1,7 @@
 import { BookOpen } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 
-import { Footer } from '@/components/lessons/footer';
+import { Footer } from '@/components/footer';
 import { ProgressBar } from '@/components/progress-bar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

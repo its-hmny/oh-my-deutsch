@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-/** The action bar pinned below a lesson's page, above the home indicator. */
+/** The action bar pinned below a page, above the home indicator (or the keyboard). */
 export function Footer({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   return (

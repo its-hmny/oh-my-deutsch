@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
-import { Pressable, View, type ReturnKeyTypeOptions, type TextInputInstance } from 'react-native';
+import { View, type ReturnKeyTypeOptions, type TextInputInstance } from 'react-native';
 
 import { Inlines } from '@/components/lessons/blocks';
 import { Status } from '@/components/lessons/status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
+import { KeyButton, UmlautKeys } from '@/components/umlaut-keys';
 import type { ExerciseKind, Item } from '@/lib/course';
 import { gapCount, isCorrect, type Answer } from '@/lib/practice/lesson';
 import { cn } from '@/lib/utils';
@@ -27,9 +28,6 @@ type TypedItemProps = {
   onOverride: () => void;
   onFocus: () => void;
 };
-
-/** Letters a keyboard without a German layout hides behind a long press. */
-const UMLAUTS = ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'];
 
 /**
  * A typed item: its prompt and hint, the answer field with a Check button, and once checked its
@@ -115,18 +113,12 @@ export function TypedExercise({
     </View>
   );
 
-  const keys = focused && !answered && (
-    <View className="flex-row flex-wrap gap-1.5">
-      {UMLAUTS.map((letter) => (
-        <Key key={letter} label={letter} onPress={() => insert(letter)} />
-      ))}
-    </View>
-  );
+  const keys = focused && !answered && <UmlautKeys onInsert={insert} />;
 
   const words = kind === 'ordne' && !answered && (
     <View className="flex-row flex-wrap gap-1.5">
       {item.prompt.split(' / ').map((word, index) => (
-        <Key
+        <KeyButton
           key={index}
           label={word}
           onPress={() => {
@@ -172,19 +164,6 @@ export function TypedExercise({
         {verdict}
       </View>
     </View>
-  );
-}
-
-function Key({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      role="button"
-      aria-label={`Insert ${label}`}
-      className="min-h-9 min-w-9 items-center justify-center rounded-md border border-border bg-muted px-2.5 active:bg-accent"
-    >
-      <Text className="text-base">{label}</Text>
-    </Pressable>
   );
 }
 
