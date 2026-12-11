@@ -26,7 +26,7 @@ import type {
   Word,
 } from './types';
 
-export type * from './types';
+export * from './types';
 export { drillContent };
 
 /** Each drill's title, as the desktop's drill list has it. */
