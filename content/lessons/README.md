@@ -46,7 +46,7 @@ a test checks.
 
 ## Wortschatz rows
 
-The vocabulary drills (`desktop/src/content/vocabulary.rs`) read every table under
+The vocabulary drills (`content/src/vocabulary.rs`) read every table under
 `## Wortschatz`, up to the next `##` heading, so its rows must be checkable
 answers. `cargo test` lists every row that breaks these rules.
 
@@ -75,7 +75,7 @@ answers. `cargo test` lists every row that breaks these rules.
 - A word in several lessons is one item; a noun with two genders (*der/die
   Deutsche*) takes one row per article. Repeat the same English cell in every
   lesson; a word with two real senses (*sein*: to be, his) is listed in
-  `POLYSEMOUS` in `desktop/src/content/tests.rs`. A noun has the same plural in every
+  `POLYSEMOUS` in `content/src/tests.rs`. A noun has the same plural in every
   lesson, `–` included. Nouns also in `content/drills/nouns.toml` must agree with
   it on article and plural, no plural included (tests check all of this).
 - **Topic.** Every lesson sets `topic` in the front matter, a grammar lesson

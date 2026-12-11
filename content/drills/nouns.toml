@@ -2,7 +2,7 @@
 # article: der | die | das   plural: plural form without article; omit if no plural in common use
 # level: A1 | A2 | B1 | B2 | C1   hint: optional, only where a gender rule applies
 # topic: people | things | time | leisure | food | home | body | work | travel | nature | feelings | education | society
-#        (the lesson units' domains, see TOPICS in src/content/mod.rs)
+#        (the lesson units' domains, see TOPICS in content/src/lib.rs)
 # rule: required with hint; a short stable name grouping nouns by rule in Progress (e.g. "-ung")
 nouns = [
   # ── A1 · der ──

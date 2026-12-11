@@ -1,5 +1,5 @@
 //! The Oh My Deutsch desktop app. `main.rs` only calls [`run`]; the modules are public so
-//! `helpers/screenshots` can drive the app and later tools can reuse the content parser.
+//! `helpers/screenshots` can drive the app. `content` is the shared `oh-my-deutsch-content` crate.
 
 pub mod app;
 mod chat;
