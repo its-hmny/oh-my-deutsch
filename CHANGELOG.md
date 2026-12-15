@@ -27,6 +27,9 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - On Linux with GNOME, the window has GNOME's own title bar, with its close,
   minimise and maximise buttons, and the menus sit below it. The app opens
   through XWayland for this, because GNOME gives Wayland apps no title bar.
+- In the phone app, a lesson's tables fit the screen instead of scrolling
+  sideways: a table that doesn't fit is set in smaller type, and one that still
+  doesn't is drawn as cards, a row each, with every column labelled.
 
 ### Fixed
 

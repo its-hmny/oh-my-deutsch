@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SQLiteProvider } from 'expo-sqlite';
 
-import { Blocks, columnWidths, plainText } from '@/components/lessons/blocks';
+import { Blocks, plainText } from '@/components/lessons/blocks';
+import { COMPACT, pieceEms, REGULAR, tableLayout } from '@/components/lessons/table';
 import { Exercises } from '@/components/lessons/exercises';
 import { LessonView } from '@/components/lessons/lesson-view';
 import { course, lessonById, type Block } from '@/lib/course';
@@ -55,16 +56,89 @@ describe('the reader', () => {
     },
   );
 
-  it('fits tables to a phone when their columns can wrap, and scrolls the others', () => {
-    const tables = lessons
-      .flatMap((lesson) => lesson.body)
-      .filter((block): block is Extract<Block, { type: 'table' }> => block.type === 'table');
-    const width = (table: (typeof tables)[number]) =>
-      columnWidths(table.header, table.rows, 358).reduce((sum, column) => sum + column, 0);
-    const scrolling = tables.filter((table) => width(table) > 358 + 0.5);
-    // Two columns (German and English examples) always fit; wider ones scroll if they must.
-    expect(scrolling.every((table) => table.header.length >= 3)).toBe(true);
-    expect(scrolling.some((table) => table.header.length === 10)).toBe(true);
+  it('draws a table that is too wide for a grid as cards', async () => {
+    // Its Wortschatz has words like Krankenpflegerinnen: four columns of them don't fit a phone.
+    const lesson = lessonById('07-arbeit/01-berufe')!;
+    await render(<Blocks blocks={lesson.body} />);
+    expect(screen.getAllByText('Artikel').length).toBeGreaterThan(10);
+    expect(screen.getByText('nurse (woman)')).toBeTruthy();
+  });
+});
+
+type Table = Extract<Block, { type: 'table' }>;
+const tables = lessons
+  .flatMap((lesson) => lesson.body)
+  .filter((block): block is Table => block.type === 'table');
+const table = (id: string, first: string) =>
+  lessonById(id)!.body.find(
+    (block): block is Table => block.type === 'table' && plainText(block.header[0] ?? []) === first,
+  )!;
+const kind = (t: Table, width: number) => {
+  const layout = tableLayout(t.header, t.rows, width);
+  if (layout.kind === 'cards') return 'cards';
+  return layout.type === REGULAR ? 'grid' : 'compact';
+};
+
+describe('a lesson table', () => {
+  it('is a grid as wide as the text when it fits', () => {
+    for (const t of tables) {
+      const layout = tableLayout(t.header, t.rows, 356);
+      if (layout.kind === 'grid') {
+        expect(layout.widths.reduce((sum, width) => sum + width, 0)).toBeCloseTo(356);
+      }
+    }
+    // Two columns (German and English examples) always fit at the usual size.
+    expect(tables.filter((t) => t.header.length === 2).every((t) => kind(t, 356) === 'grid')).toBe(
+      true,
+    );
+  });
+
+  it('shrinks its type, then turns into cards, as the screen narrows', () => {
+    const order = ['grid', 'compact', 'cards'];
+    for (const t of tables) {
+      const kinds = [600, 396, 356, 326, 280].map((width) => order.indexOf(kind(t, width)));
+      expect(kinds).toEqual([...kinds].sort((a, b) => a - b));
+    }
+    const wortschatz = table('07-arbeit/01-berufe', 'Wort');
+    expect(kind(wortschatz, 600)).toBe('grid');
+    expect(kind(wortschatz, 356)).toBe('cards');
+    // The ten pronouns don't fit a phone even in small type.
+    expect(kind(table('05-wohnen/04-dativ', 'Nominativ'), 396)).toBe('cards');
+    // The articles do, in small type.
+    expect(kind(table('05-wohnen/04-dativ', ''), 356)).toBe('compact');
+  });
+
+  it("never squeezes a grid's column below its longest word", () => {
+    for (const t of tables) {
+      const layout = tableLayout(t.header, t.rows, 356);
+      if (layout.kind !== 'grid') continue;
+      const { type, widths } = layout;
+      widths.forEach((width, column) => {
+        const cells = [
+          { content: t.header[column] ?? [], bold: true },
+          ...t.rows.map((row) => ({ content: row[column] ?? [], bold: false })),
+        ];
+        const word = Math.max(
+          ...cells.flatMap(({ content, bold }) => pieceEms(content, bold, true)),
+        );
+        expect(width).toBeGreaterThanOrEqual(word * type.font + type.padding - 0.01);
+      });
+    }
+    expect(COMPACT.font).toBeLessThan(REGULAR.font);
+  });
+
+  it('measures words as a line can break them', () => {
+    // At spaces and after a hyphen inside a word, but not after a slash.
+    expect(pieceEms(['E-Mail Adresse'], false, true)).toHaveLength(3);
+    expect(pieceEms(['der/die/das'], false, true)).toHaveLength(1);
+    expect(pieceEms(['-in'], false, true)).toHaveLength(1);
+    expect(pieceEms(['eins zwei', { type: 'break' }, 'drei'], false, false)).toHaveLength(2);
+    // Bold text is wider, and only the bold part counts as bold.
+    const [plain] = pieceEms(['Mannes'], false, true);
+    const [ending] = pieceEms(['Mann', { type: 'strong', content: ['es'] }], false, true);
+    const [bold] = pieceEms(['Mannes'], true, true);
+    expect(plain!).toBeLessThan(ending!);
+    expect(ending!).toBeLessThan(bold!);
   });
 });
 
