@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 
 import {
@@ -8,6 +8,7 @@ import {
   SessionHeader,
   VerdictLine,
 } from '@/components/drills/kit';
+import { useAnswerStep } from '@/components/drills/use-answer-step';
 import type { DrillSession } from '@/components/drills/use-drill-session';
 import { Footer } from '@/components/footer';
 import { Text } from '@/components/ui/text';
@@ -15,54 +16,25 @@ import { ARTICLES, details, noun, prompt, type Article } from '@/lib/drills';
 import type { Session } from '@/lib/practice/session';
 import { cn } from '@/lib/utils';
 
-type Phase =
-  | { type: 'answering'; hintShown: boolean }
-  | { type: 'feedback'; chosen: Article; hinted: boolean };
-
 /** The Articles drill: a noun, three big buttons for der / die / das, then why. */
 export function ArticlesSession({ session, drill }: { session: Session; drill: DrillSession }) {
-  const [phase, setPhase] = useState<Phase>({ type: 'answering', hintShown: false });
   const scroll = useRef<ScrollViewInstance>(null);
+  const step = useAnswerStep<{ chosen: Article }>(drill, scroll);
+  const { phase } = step;
   const key = session.current()!;
   const item = noun(key);
   const shown = prompt('articles', key);
   if (!item || !shown) return null;
 
-  const choose = (chosen: Article) => {
-    if (phase.type !== 'answering') return;
-    setPhase({ type: 'feedback', chosen, hinted: phase.hintShown });
-  };
-
-  const next = async () => {
-    if (phase.type !== 'feedback') return;
-    const saved = await drill.finish({
-      correct: phase.chosen === item.article,
-      answer: phase.chosen,
-      hinted: phase.hinted,
-    });
-    if (!saved) return;
-    setPhase({ type: 'answering', hintShown: false });
-    scroll.current?.scrollTo({ y: 0, animated: false });
-  };
+  const next = () =>
+    step.next(({ chosen }) => ({ correct: chosen === item.article, answer: chosen }));
 
   const info = phase.type === 'feedback' ? details('articles', key) : null;
   return (
     <View className="flex-1">
       <ScrollView ref={scroll} contentContainerClassName="gap-6 p-4 pb-10">
         <SessionHeader session={session} />
-        <PromptView
-          text={shown.text}
-          level={shown.level}
-          hint={
-            phase.type === 'answering'
-              ? {
-                  text: shown.hint,
-                  revealed: phase.hintShown,
-                  onReveal: () => setPhase({ type: 'answering', hintShown: true }),
-                }
-              : null
-          }
-        />
+        <PromptView text={shown.text} level={shown.level} hint={step.hint(shown.hint)} />
         <View className="flex-row gap-3">
           {ARTICLES.map((article) => (
             <ArticleButton
@@ -77,7 +49,7 @@ export function ArticlesSession({ session, drill }: { session: Session; drill: D
                       ? 'wrong'
                       : 'other'
               }
-              onPress={() => choose(article)}
+              onPress={() => step.answer({ chosen: article })}
             />
           ))}
         </View>

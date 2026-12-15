@@ -1,28 +1,23 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { FileQuestion, Play } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TopBar } from '@/components/drills/kit';
 import { SetupForm } from '@/components/drills/setup-form';
+import { useDrillCounts } from '@/components/drills/use-drill-counts';
+import { useSavedSetup } from '@/components/drills/use-saved-setup';
 import { EmptyState } from '@/components/empty-state';
 import { Footer } from '@/components/footer';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { course } from '@/lib/course';
-import { catalog, DRILL_TITLES, drillSetup, type Level } from '@/lib/drills';
+import { catalog, DRILL_TITLES, type Level } from '@/lib/drills';
 import { parseDrill, type Drill } from '@/lib/practice/drill';
-import {
-  counts,
-  lessonLevel,
-  saveSetup,
-  setupKeys,
-  setupToJson,
-  type Setup,
-} from '@/lib/practice/setup';
-import { useStore, useStoreQuery } from '@/lib/store';
+import { lessonLevel, saveSetup, setupToJson, type Setup } from '@/lib/practice/setup';
+import { useStore } from '@/lib/store';
 
 /** A drill's setup screen, `/drill/<drill id>`: what to practise, then Start session. */
 export default function DrillSetupScreen() {
@@ -47,21 +42,20 @@ export default function DrillSetupScreen() {
 function SetupScreen({ drill }: { drill: Drill }) {
   const store = useStore();
   const items = catalog(drill);
-  const [setup, setSetup] = useState<Setup | null>(null);
+  const saved = useSavedSetup(drill);
+  const [changed, setSetup] = useState<Setup | null>(null);
+  const setup = changed ?? saved;
   const [lessons, setLessons] = useState<Level>();
 
-  // Loaded once: later writes to the store mustn't undo the learner's changes.
   useEffect(() => {
     let current = true;
-    drillSetup(store, drill).then((saved) => current && setSetup(saved));
     lessonLevel(store, course.lessons).then((level) => current && setLessons(level));
     return () => {
       current = false;
     };
-  }, [store, drill]);
+  }, [store]);
 
-  const keys = useMemo(() => (setup ? setupKeys(setup, items) : []), [setup, items]);
-  const selection = useStoreQuery((store) => counts(store, drill, keys), [drill, keys]);
+  const { keys, counts: selection } = useDrillCounts(drill, setup);
 
   if (!setup) return <View className="flex-1" />;
 

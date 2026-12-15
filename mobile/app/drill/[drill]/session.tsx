@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { FileQuestion } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,11 +10,11 @@ import { ErrorNote, TopBar } from '@/components/drills/kit';
 import { SessionSummary } from '@/components/drills/summary';
 import { TypedSession } from '@/components/drills/typed-session';
 import { useDrillSession } from '@/components/drills/use-drill-session';
+import { useSavedSetup } from '@/components/drills/use-saved-setup';
 import { EmptyState } from '@/components/empty-state';
-import { catalog, DRILL_TITLES, drillSetup } from '@/lib/drills';
+import { catalog, DRILL_TITLES } from '@/lib/drills';
 import { parseDrill, type Drill } from '@/lib/practice/drill';
 import { parseSetup, type Setup } from '@/lib/practice/setup';
-import { useStore } from '@/lib/store';
 
 /**
  * A drill's session, `/drill/<drill id>/session?setup=<JSON>`, started from its setup screen with
@@ -23,22 +23,12 @@ import { useStore } from '@/lib/store';
 export default function DrillSessionScreen() {
   const params = useLocalSearchParams<{ drill: string; setup?: string }>();
   const drill = parseDrill(params.drill);
-  const store = useStore();
   // The setup the setup screen started with, or else the saved one.
   const given = useMemo(
     () => (drill && params.setup ? parseSetup(params.setup, catalog(drill)) : null),
     [drill, params.setup],
   );
-  const [saved, setSaved] = useState<Setup | null>(null);
-
-  useEffect(() => {
-    if (!drill || given) return;
-    let current = true;
-    drillSetup(store, drill).then((setup) => current && setSaved(setup));
-    return () => {
-      current = false;
-    };
-  }, [drill, given, store]);
+  const saved = useSavedSetup(given ? null : drill);
   const setup = given ?? saved;
 
   const toSetup = () =>

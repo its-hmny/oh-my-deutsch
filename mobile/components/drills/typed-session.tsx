@@ -9,6 +9,7 @@ import {
   SessionHeader,
   VerdictLine,
 } from '@/components/drills/kit';
+import { useAnswerStep } from '@/components/drills/use-answer-step';
 import type { DrillSession } from '@/components/drills/use-drill-session';
 import { Footer } from '@/components/footer';
 import { Button } from '@/components/ui/button';
@@ -16,10 +17,6 @@ import { Text } from '@/components/ui/text';
 import { checkTyped, details, prompt, word } from '@/lib/drills';
 import type { Drill } from '@/lib/practice/drill';
 import type { Session } from '@/lib/practice/session';
-
-type Phase =
-  | { type: 'answering'; hintShown: boolean }
-  | { type: 'feedback'; answer: string; correct: boolean; wrongArticle: boolean; hinted: boolean };
 
 /** The typed drills with one field: Prefix verbs, and Vocabulary in either direction. */
 export type TypedDrill = Extract<Drill, 'prefix_verbs' | 'vocabulary_en_de' | 'vocabulary_de_en'>;
@@ -43,10 +40,18 @@ export function TypedSession({
   session: Session;
   drill: DrillSession;
 }) {
-  const [phase, setPhase] = useState<Phase>({ type: 'answering', hintShown: false });
   const [text, setText] = useState('');
   const input = useRef<AnswerInputHandle>(null);
   const scroll = useRef<ScrollViewInstance>(null);
+  const step = useAnswerStep<{ answer: string; correct: boolean; wrongArticle: boolean }>(
+    drill,
+    scroll,
+    () => {
+      setText('');
+      input.current?.focus();
+    },
+  );
+  const { phase } = step;
   const key = session.current()!;
   const shown = prompt(kind, key);
   if (!shown) return null;
@@ -57,27 +62,17 @@ export function TypedSession({
     if (answer === '') return;
     const result = checkTyped(kind, key, answer);
     if (!result) return;
-    setPhase({
-      type: 'feedback',
+    step.answer({
       answer,
       correct: result.verdict === 'correct',
       wrongArticle: result.wrongArticle,
-      hinted: phase.hintShown,
     });
     // Keep the keyboard up, so the return key goes on (React Native for the web blurs on submit).
     requestAnimationFrame(() => input.current?.focus());
   };
 
   /** Records the item with its final outcome and shows the next one. */
-  const next = async (correct: boolean) => {
-    if (phase.type !== 'feedback') return;
-    const saved = await drill.finish({ correct, answer: phase.answer, hinted: phase.hinted });
-    if (!saved) return;
-    setPhase({ type: 'answering', hintShown: false });
-    setText('');
-    scroll.current?.scrollTo({ y: 0, animated: false });
-    input.current?.focus();
-  };
+  const next = (correct: boolean) => step.next(({ answer }) => ({ correct, answer }));
 
   const onReturn = () => (phase.type === 'answering' ? check() : next(phase.correct));
 
@@ -91,19 +86,7 @@ export function TypedSession({
         contentContainerClassName="gap-6 p-4 pb-10"
       >
         <SessionHeader session={session} />
-        <PromptView
-          text={shown.text}
-          level={shown.level}
-          hint={
-            phase.type === 'answering'
-              ? {
-                  text: shown.hint,
-                  revealed: phase.hintShown,
-                  onReveal: () => setPhase({ type: 'answering', hintShown: true }),
-                }
-              : null
-          }
-        />
+        <PromptView text={shown.text} level={shown.level} hint={step.hint(shown.hint)} />
         <AnswerInput
           ref={input}
           value={text}

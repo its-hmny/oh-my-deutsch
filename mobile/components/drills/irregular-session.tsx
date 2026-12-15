@@ -10,6 +10,7 @@ import {
   SessionHeader,
   VerdictLine,
 } from '@/components/drills/kit';
+import { useAnswerStep } from '@/components/drills/use-answer-step';
 import type { DrillSession } from '@/components/drills/use-drill-session';
 import { Footer } from '@/components/footer';
 import { Button } from '@/components/ui/button';
@@ -25,21 +26,22 @@ import {
 } from '@/lib/drills';
 import type { Session } from '@/lib/practice/session';
 
-type Phase =
-  | { type: 'answering'; hintShown: boolean }
-  | { type: 'feedback'; result: IrregularResult; hinted: boolean };
-
 /**
  * The Irregular verbs drill: type the Präteritum (er/sie/es) and the Partizip II. Return in the
  * first field goes to the second while it's empty; return in either checks, then goes on.
  */
 export function IrregularSession({ session, drill }: { session: Session; drill: DrillSession }) {
-  const [phase, setPhase] = useState<Phase>({ type: 'answering', hintShown: false });
   const [praeteritum, setPraeteritum] = useState('');
   const [partizip2, setPartizip2] = useState('');
   const first = useRef<AnswerInputHandle>(null);
   const second = useRef<AnswerInputHandle>(null);
   const scroll = useRef<ScrollViewInstance>(null);
+  const step = useAnswerStep<{ result: IrregularResult }>(drill, scroll, () => {
+    setPraeteritum('');
+    setPartizip2('');
+    first.current?.focus();
+  });
+  const { phase } = step;
   const key = session.current()!;
   const verb = irregularVerb(key);
   const shown = prompt('irregular_verbs', key);
@@ -47,8 +49,7 @@ export function IrregularSession({ session, drill }: { session: Session; drill: 
 
   const check = () => {
     if (phase.type !== 'answering') return;
-    const result = checkIrregular(verb, praeteritum, partizip2);
-    setPhase({ type: 'feedback', result, hinted: phase.hintShown });
+    step.answer({ result: checkIrregular(verb, praeteritum, partizip2) });
     // Keep the keyboard up, so the return key goes on (React Native for the web blurs on submit).
     requestAnimationFrame(() => second.current?.focus());
   };
@@ -56,22 +57,13 @@ export function IrregularSession({ session, drill }: { session: Session; drill: 
   const correct = phase.type === 'feedback' && phase.result.praeteritum && phase.result.partizip2;
 
   /** Records the verb with its final outcome and moves on. */
-  const next = async (correct: boolean) => {
-    if (phase.type !== 'feedback') return;
-    const saved = await drill.finish({
+  const next = (correct: boolean) =>
+    step.next(({ result }) => ({
       correct,
       answer: `${praeteritum} | ${partizip2}`,
-      hinted: phase.hinted,
       // "I was right" vouches for every part.
-      parts: correct ? vouchedParts(phase.result.parts) : phase.result.parts,
-    });
-    if (!saved) return;
-    setPhase({ type: 'answering', hintShown: false });
-    setPraeteritum('');
-    setPartizip2('');
-    scroll.current?.scrollTo({ y: 0, animated: false });
-    first.current?.focus();
-  };
+      parts: correct ? vouchedParts(result.parts) : result.parts,
+    }));
 
   const onReturn = (fromFirst: boolean) => {
     if (phase.type === 'feedback') return next(correct);
@@ -89,19 +81,7 @@ export function IrregularSession({ session, drill }: { session: Session; drill: 
         contentContainerClassName="gap-6 p-4 pb-10"
       >
         <SessionHeader session={session} />
-        <PromptView
-          text={shown.text}
-          level={shown.level}
-          hint={
-            phase.type === 'answering'
-              ? {
-                  text: shown.hint,
-                  revealed: phase.hintShown,
-                  onReveal: () => setPhase({ type: 'answering', hintShown: true }),
-                }
-              : null
-          }
-        />
+        <PromptView text={shown.text} level={shown.level} hint={step.hint(shown.hint)} />
         <View className="gap-4">
           <Field label="Präteritum" detail="er/sie/es" correct={results?.praeteritum}>
             <AnswerInput
