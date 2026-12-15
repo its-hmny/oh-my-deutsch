@@ -21,7 +21,17 @@ const APP_ID: &str = "dev.hmny.oh-my-deutsch";
 
 /// Opens the main window and runs the app until it quits.
 pub fn run() {
-    application().with_assets(assets::Assets).run(|cx| {
+    let app = application().with_assets(assets::Assets);
+    #[cfg(target_os = "linux")]
+    let app = {
+        let mut display = GraphicalEnvironment::detect();
+        let has_x11 = display.x11_display.as_ref().is_some_and(|name| !name.is_empty());
+        if prefers_x11(display.desktop_environment().as_deref(), has_x11) {
+            display.wayland_display = None;
+        }
+        app.with_windowing(WindowingRequest::Windowed(display))
+    };
+    app.run(|cx| {
         cx.set_app_identity(APP_ID, "Oh My Deutsch");
         init(cx);
         ui::theme::init(cx);
@@ -41,10 +51,12 @@ pub fn run() {
             window_bounds: Some(WindowBounds::centered(None, size(px(1000.), px(680.)), cx)),
             app_id: Some(APP_ID.into()),
             ..if app::IN_APP_MENU_BAR {
-                // The root view draws the title bar, with the menu bar in it.
+                // The root view draws the title bar, with the menu bar in it. On Linux
+                // the window asks the desktop for its own title bar (the default) and
+                // the root view's keeps just the menus; where the desktop draws none,
+                // as GNOME doesn't under Wayland, the root view's adds the window buttons.
                 WindowOptions {
                     titlebar: Some(TitlebarOptions { title, ..component::TitleBar::title_bar_options() }),
-                    window_decorations: cfg!(target_os = "linux").then_some(WindowDecorations::Client),
                     ..component::TitleBar::window_options()
                 }
             } else {
@@ -58,3 +70,16 @@ pub fn run() {
         cx.activate(true);
     });
 }
+
+/// Whether to connect through XWayland rather than Wayland, so the desktop draws
+/// the window's title bar. GNOME draws none for Wayland apps, only for X11 ones;
+/// other desktops (KDE, Sway) draw one for either. `desktop` is
+/// `XDG_CURRENT_DESKTOP`, such as `ubuntu:GNOME`.
+#[cfg(any(target_os = "linux", test))]
+fn prefers_x11(desktop: Option<&str>, has_x11: bool) -> bool {
+    has_x11 && desktop.is_some_and(|desktop| desktop.split(':').any(|name| name.eq_ignore_ascii_case("gnome")))
+}
+
+#[cfg(test)]
+#[path = "lib_tests.rs"]
+mod tests;

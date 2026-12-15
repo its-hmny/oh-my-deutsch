@@ -32,6 +32,8 @@ use crate::voice::tts::Pace;
 /// Asks the root view to rebuild the panes, after a restore from this pane.
 pub struct Restored;
 
+/// Width of the header and the page below it, centred in the pane.
+const COLUMN_WIDTH: Pixels = px(760.);
 const PAGES: [&str; 3] = ["Data", "Voice", "Providers"];
 const VOICE: usize = 1;
 const PROVIDERS: usize = 2;
@@ -449,21 +451,22 @@ impl Render for SettingsPane {
 
         v_flex()
             .size_full()
-            .child(
+            .child(kit::column(
+                COLUMN_WIDTH,
                 v_flex()
                     .px_8()
                     .pt_8()
                     .gap_4()
                     .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child("Settings"))
                     .child(tabs),
-            )
+            ))
             .child(
                 div()
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scrollbar()
                     .id(SharedString::from(format!("settings-{}", PAGES[self.page].to_lowercase())))
-                    .child(div().px_8().py_6().max_w(px(760.)).child(body)),
+                    .child(kit::column(COLUMN_WIDTH, div().px_8().py_6().child(body))),
             )
     }
 }

@@ -1,5 +1,5 @@
-//! Building blocks shared by the drills and the chat, so judgements and
-//! "what to remember" cards look the same everywhere.
+//! Building blocks shared by the drills, the chat, the lessons and Settings, so
+//! judgements, "what to remember" cards and page columns look the same everywhere.
 
 use gpui_kit::component::{ActiveTheme as _, Icon, IconName, h_flex, kbd::Kbd, v_flex};
 use gpui_kit::*;
@@ -42,6 +42,12 @@ pub fn details(cx: &App) -> Div {
 /// A labelled line inside [`details`].
 pub fn detail(label: impl Into<SharedString>, value: impl IntoElement, cx: &App) -> Div {
     v_flex().gap_0p5().child(div().text_xs().text_color(cx.theme().muted_foreground).child(label.into())).child(value)
+}
+
+/// A page's column: `content` at most `max_width` wide, centred in the pane, so
+/// a wide window leaves even space on both sides rather than all of it on the right.
+pub fn column(max_width: impl Into<Length> + Clone, content: impl IntoElement) -> Div {
+    v_flex().w_full().items_center().child(v_flex().w_full().max_w(max_width).child(content))
 }
 
 /// `path` as the learner reads it: the home folder as `~` on macOS and Linux,

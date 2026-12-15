@@ -18,10 +18,11 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::exercise::{Answer, Run, RunGroup, RunItem};
-use super::{kind_label, scroll_page};
+use super::{COLUMN_WIDTH, kind_label, scroll_page};
 use crate::content::lessons::{ExerciseKind, Item, Lesson};
 use crate::practice::check::Verdict;
 use crate::store::{GroupScore, Store};
+use crate::ui::kit::column;
 
 pub enum LessonEvent {
     /// The learner finished and wants the following lesson.
@@ -186,13 +187,12 @@ impl LessonView {
             .child(div().text_sm().text_color(cx.theme().muted_foreground).child(lesson.summary.clone()));
         let body = v_flex()
             .gap_6()
-            .max_w(rems(48.))
             .child(header)
             .child(TextView::markdown(SharedString::from(format!("{}-body", lesson.id)), lesson.body.clone()));
 
         let groups = lesson.exercises.len();
         let footer = (groups > 0).then(|| {
-            footer_bar(cx)
+            footer_bar()
                 .child(div().text_sm().text_color(cx.theme().muted_foreground).child(format!(
                     "{} exercises in {} groups",
                     lesson.item_count(),
@@ -211,11 +211,7 @@ impl LessonView {
                 })
         });
 
-        v_flex()
-            .size_full()
-            .child(scroll_page(SharedString::from(format!("{}-reader", lesson.id)), body))
-            .children(footer)
-            .into_any_element()
+        page(SharedString::from(format!("{}-reader", lesson.id)), body, footer, cx)
     }
 
     fn render_exercises(&self, run: &Run, cx: &mut Context<Self>) -> AnyElement {
@@ -257,11 +253,11 @@ impl LessonView {
                 .into_any_element(),
         };
 
-        let body = v_flex().gap_6().max_w(rems(48.)).child(header).children(reading).child(items);
+        let body = v_flex().gap_6().child(header).children(reading).child(items);
 
         let answered = group.items.iter().filter(|item| item.is_answered()).count();
         let complete = group.is_complete();
-        let footer = footer_bar(cx)
+        let footer = footer_bar()
             .child(
                 Button::new("back-to-reading")
                     .ghost()
@@ -304,11 +300,7 @@ impl LessonView {
                     ),
             );
 
-        v_flex()
-            .size_full()
-            .child(scroll_page(SharedString::from(format!("{}-run{}-group{g}", self.lesson.id, self.round)), body))
-            .child(footer)
-            .into_any_element()
+        page(SharedString::from(format!("{}-run{}-group{g}", self.lesson.id, self.round)), body, Some(footer), cx)
     }
 
     fn render_item(&self, g: usize, i: usize, run_item: &RunItem, group: &RunGroup, cx: &mut Context<Self>) -> Div {
@@ -564,7 +556,7 @@ impl LessonView {
                 .label("Next lesson")
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(LessonEvent::OpenNext)))
         });
-        let footer = footer_bar(cx)
+        let footer = footer_bar()
             .child(
                 Button::new("summary-to-reading")
                     .ghost()
@@ -593,11 +585,7 @@ impl LessonView {
                     .children(next),
             );
 
-        v_flex()
-            .size_full()
-            .child(scroll_page(SharedString::from(format!("{}-summary{}", self.lesson.id, self.round)), body))
-            .child(footer)
-            .into_any_element()
+        page(SharedString::from(format!("{}-summary{}", self.lesson.id, self.round)), body, Some(footer), cx)
     }
 }
 
@@ -611,9 +599,21 @@ impl Render for LessonView {
     }
 }
 
-/// The action bar pinned below a page.
-fn footer_bar(cx: &App) -> Div {
-    h_flex().justify_between().gap_4().px_8().py_3().border_t_1().border_color(cx.theme().border)
+/// A lesson page: `body` scrolls above `footer`, the action bar pinned below
+/// it, and both keep to the lesson column.
+fn page(id: impl Into<ElementId>, body: Div, footer: Option<Div>, cx: &App) -> AnyElement {
+    v_flex()
+        .size_full()
+        .child(scroll_page(id, column(COLUMN_WIDTH, body)))
+        .children(footer.map(|footer| {
+            div().px_8().py_3().border_t_1().border_color(cx.theme().border).child(column(COLUMN_WIDTH, footer))
+        }))
+        .into_any_element()
+}
+
+/// The contents of a page's action bar: one group at each end.
+fn footer_bar() -> Div {
+    h_flex().justify_between().gap_4()
 }
 
 /// The inline verdict, coloured like the drills' (`ui::drills::kit::verdict`).

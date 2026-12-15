@@ -109,6 +109,11 @@ one. `vulkaninfo --summary`, from `vulkan-tools`, shows whether yours works.
 It runs on distributions from about 2022 on: it needs glibc 2.35 or later
 (Ubuntu 22.04, Debian 12, Fedora 36 and later).
 
+On GNOME it opens through XWayland, so GNOME gives the window its own title bar
+and buttons, which it doesn't do for Wayland apps. With fractional scaling
+(125%, 150%) that can make the window a little blurry. Without XWayland the
+app draws its own title bar.
+
 ### .deb (Debian, Ubuntu)
 
 ```sh

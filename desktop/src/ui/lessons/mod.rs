@@ -26,6 +26,7 @@ use crate::content::{
     lessons::{Lesson, LessonKind, Unit, next_lesson},
 };
 use crate::store::{LessonProgress, Store};
+use crate::ui::kit::column;
 use lesson::LessonEvent;
 pub use lesson::LessonView;
 
@@ -54,6 +55,10 @@ fn level_range(unit: &Unit) -> Option<String> {
 fn lesson_progress(cx: &App) -> HashMap<String, LessonProgress> {
     cx.global::<Store>().lesson_progress().unwrap_or_default()
 }
+
+/// Width of a lesson's column: lines of about 90 characters, as long as
+/// reads comfortably. The breadcrumb and action bar line up with it.
+const COLUMN_WIDTH: Rems = rems(48.);
 
 /// A scrolling page body: the scroll owner fills the pane, the inset sits inside it.
 ///
@@ -275,12 +280,17 @@ impl Render for LessonsPane {
                 let unit_data = &content::get().units[unit];
                 v_flex()
                     .size_full()
-                    .child(top_bar(
-                        "back-to-unit",
-                        short_title(unit_data).to_string(),
-                        cx.listener(move |this, _, _, cx| this.show(Screen::Unit(unit), cx)),
-                        format!("{} · Lesson {} of {}", unit_number(unit_data), index + 1, unit_data.lessons.len()),
-                        cx,
+                    // The bar's inset is 1rem to the page's 2rem; 4rem wider keeps the back
+                    // button 1rem left of the lesson column, as it sits in a narrow window.
+                    .child(column(
+                        rems(COLUMN_WIDTH.0 + 4.),
+                        top_bar(
+                            "back-to-unit",
+                            short_title(unit_data).to_string(),
+                            cx.listener(move |this, _, _, cx| this.show(Screen::Unit(unit), cx)),
+                            format!("{} · Lesson {} of {}", unit_number(unit_data), index + 1, unit_data.lessons.len()),
+                            cx,
+                        ),
                     ))
                     .child(div().flex_1().min_h_0().child(view.clone()))
                     .into_any_element()

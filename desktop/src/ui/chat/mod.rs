@@ -30,6 +30,7 @@ use crate::chat::{self, Category, ChatConfig, Mode};
 use crate::content::{self, Level};
 use crate::practice::{Drill, setup};
 use crate::store::{self, ConversationSummary, Store};
+use crate::ui::kit::column;
 
 actions!(chat_start, [StartChat]);
 
@@ -359,11 +360,11 @@ impl Render for ChatPane {
             .track_focus(&self.focus_handle)
             .key_context(CONTEXT)
             .on_action(cx.listener(Self::on_start))
-            .child(
+            .child(column(
+                px(760.),
                 v_flex()
                     .p_8()
                     .gap_4()
-                    .max_w(px(760.))
                     .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child(title))
                     .child(div().text_sm().text_color(cx.theme().muted_foreground).child(description))
                     .children(alerts.into_iter().flatten())
@@ -371,7 +372,7 @@ impl Render for ChatPane {
                     .children(self.setup.clone().filter(|setup| !setup.read(cx).is_ready()))
                     .child(self.render_form(cx))
                     .child(self.render_recent(cx)),
-            )
+            ))
             .into_any_element()
     }
 }

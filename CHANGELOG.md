@@ -19,6 +19,15 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - The phone app's Progress tab: the overview, lessons and each drill over 7,
   30 or 90 days or all time, with the desktop's figures, charts and tables.
 
+### Changed
+
+- In a wide window, lessons, Settings and the Conversation and Voice start pages
+  sit in the middle of the window instead of against its left edge. A lesson's
+  back button and its action bar line up with the text.
+- On Linux with GNOME, the window has GNOME's own title bar, with its close,
+  minimise and maximise buttons, and the menus sit below it. The app opens
+  through XWayland for this, because GNOME gives Wayland apps no title bar.
+
 ### Fixed
 
 - A typed answer with a typographic apostrophe (’), as phones type it, counts

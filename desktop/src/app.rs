@@ -65,8 +65,9 @@ impl Section {
 }
 
 /// Whether the window draws its own title bar with the menu bar in it. macOS
-/// has a system menu bar; Windows and Linux don't, and GNOME under Wayland
-/// doesn't draw title bars for apps either.
+/// has a system menu bar; Windows and Linux don't. On Linux the desktop's own
+/// title bar sits above it where there is one (see `prefers_x11` in `lib.rs`),
+/// and this bar then holds just the menus.
 pub const IN_APP_MENU_BAR: bool = !cfg!(target_os = "macos");
 
 /// Root view: a sidebar on the left, the active section's pane on the right,
