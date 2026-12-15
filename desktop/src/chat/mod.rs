@@ -1,34 +1,37 @@
 //! The conversation engine: a German chat partner plus a tutor that corrects
-//! the learner, both driven through a coding-agent CLI (a [`provider`]). No GPUI
+//! the learner, both written by a chat model that runs on this computer. No GPUI
 //! and no SQL, so the voice feature can reuse it as is. See `docs/design/chat.md`.
 //!
-//! Each [`Conversation`] runs two long-lived CLI processes:
+//! Each [`Conversation`] asks the model for two kinds of reply:
 //!
 //! - the **Partner** converses and streams its reply as plain text;
-//! - the **Tutor** returns schema-validated [`Feedback`] on every learner message,
-//!   and answers "Wie sagt man…?" questions.
+//! - the **Tutor** returns [`Feedback`] on every learner message, held to a JSON
+//!   schema, and answers "Wie sagt man…?" questions.
 //!
-//! Results arrive as [`ChatEvent`]s on the channel returned by [`Conversation::start`].
-//! Each process has a FIFO of pending turns; the CLI answers them in order.
+//! The model is loaded once, on the [`engine`]'s thread, and answers every open
+//! conversation's requests in order. Results arrive as [`ChatEvent`]s on the
+//! channel returned by [`Conversation::start`].
 
+mod engine;
 pub mod feedback;
-mod process;
+mod history;
+mod llama;
 pub mod prompts;
-pub mod provider;
 pub mod transcript;
 
 use std::collections::VecDeque;
 use std::fmt;
-use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, Weak};
 
 use async_channel::{Receiver, Sender};
 
 use crate::content::{self, Level, Scenario, Topic};
+use engine::{Author, Engine, Job, Request};
 pub use feedback::{Category, Feedback, Help, Issue, Located, Severity, Verdict};
 use feedback::{TutorOutput, parse_tutor_output};
-use process::{Output, Process};
-use provider::{Backend, ProviderEvent, RoleSpec, TurnEnd};
+use history::History;
 
 /// Identifies a turn within one [`Conversation`]: a learner message (both
 /// roles answer it), the Partner's opening line, or a help question.
@@ -103,13 +106,6 @@ pub fn topic_of_the_day(level: Level, day: i64) -> Option<Mode> {
     pool.get(index as usize).copied()
 }
 
-/// The provider's session ids, for resuming.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct SessionIds {
-    pub partner: Option<String>,
-    pub tutor: Option<String>,
-}
-
 #[derive(Clone, Debug)]
 pub struct ChatConfig {
     pub level: Level,
@@ -118,63 +114,48 @@ pub struct ChatConfig {
     pub focus: Vec<Category>,
     /// The voice feature: spoken replies, transcribed input.
     pub spoken: bool,
-    /// Sessions to resume; `None` starts a new one.
-    pub sessions: SessionIds,
-    /// The conversation so far. Seeds a new Partner session when there's none to resume.
+    /// The conversation so far, when a saved chat is reopened.
     pub history: Vec<(Speaker, String)>,
 }
 
 impl ChatConfig {
     pub fn new(level: Level, mode: Mode) -> Self {
-        Self { level, mode, focus: Vec::new(), spoken: false, sessions: SessionIds::default(), history: Vec::new() }
+        Self { level, mode, focus: Vec::new(), spoken: false, history: Vec::new() }
     }
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ChatError {
-    /// The provider's CLI isn't installed.
-    CliMissing,
-    NotLoggedIn,
-    /// Usage limit reached; `resets_at` in Unix seconds.
-    RateLimited {
-        resets_at: Option<i64>,
-    },
-    Overloaded,
-    ProcessExited,
+    /// The chat model isn't downloaded.
+    ModelMissing,
+    /// The chat model wouldn't load, e.g. too little memory.
+    LoadFailed(String),
+    /// The model's thread stopped.
+    Stopped,
     Failed(String),
 }
 
 impl fmt::Display for ChatError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ChatError::CliMissing => write!(f, "The provider isn't installed; see Settings › Providers."),
-            ChatError::NotLoggedIn => write!(f, "The provider isn't signed in."),
-            ChatError::RateLimited { .. } => write!(f, "Usage limit reached."),
-            ChatError::Overloaded => write!(f, "The model is overloaded right now."),
-            ChatError::ProcessExited => write!(f, "The provider stopped unexpectedly."),
+            ChatError::ModelMissing => write!(f, "The chat model isn't downloaded yet."),
+            ChatError::LoadFailed(reason) => write!(f, "Couldn't load the chat model ({reason})."),
+            ChatError::Stopped => write!(f, "The chat model stopped unexpectedly."),
             ChatError::Failed(reason) => write!(f, "Something went wrong ({reason})."),
         }
     }
 }
 
-/// Connection state worth showing, separate from any one turn.
+/// Engine state worth showing, separate from any one turn.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Status {
     Ok,
-    /// The CLI is retrying an API call.
-    Retrying,
-    RateLimited {
-        resets_at: Option<i64>,
-    },
+    /// The model is loading, before the first reply.
+    Loading,
 }
 
 #[derive(Clone, Debug)]
 pub enum ChatEvent {
-    /// A role's session id, to store for resuming.
-    Session {
-        role: Role,
-        id: String,
-    },
     /// The next piece of the Partner's reply.
     ReplyDelta {
         turn: TurnId,
@@ -201,142 +182,45 @@ pub enum ChatEvent {
     Status(Status),
 }
 
-/// One running conversation. Dropping it stops both processes.
+/// The longest Partner reply, in tokens; it's asked for one to three sentences.
+const REPLY_TOKENS: usize = 300;
+/// The longest Tutor answers, in tokens.
+const CHECK_TOKENS: usize = 800;
+const HELP_TOKENS: usize = 200;
+
+/// One running conversation. Dropping it drops its replies still to come.
 pub struct Conversation {
-    partner: Arc<RoleProcess>,
-    tutor: Arc<RoleProcess>,
+    engine: Arc<Engine>,
+    shared: Arc<Shared>,
     next_turn: TurnId,
 }
 
-impl Conversation {
-    /// Starts both processes, so the CLI's startup time is hidden while the learner reads.
-    pub fn start(backend: &Backend, config: &ChatConfig) -> Result<(Self, Receiver<ChatEvent>), ChatError> {
-        let binary = backend.binary().ok_or(ChatError::CliMissing)?;
-        let workdir = process::workdir().map_err(|err| ChatError::Failed(err.to_string()))?;
-        Self::start_with(backend, binary, workdir, config)
-    }
-
-    fn start_with(
-        backend: &Backend,
-        binary: PathBuf,
-        workdir: PathBuf,
-        config: &ChatConfig,
-    ) -> Result<(Self, Receiver<ChatEvent>), ChatError> {
-        let (events, receiver) = async_channel::unbounded();
-        let partner = RoleSpec { system_prompt: prompts::partner(config), schema: None, stream: true };
-        let tutor =
-            RoleSpec { system_prompt: prompts::tutor(config), schema: Some(prompts::TUTOR_SCHEMA), stream: false };
-
-        let role = |role, spec, session: &Option<String>| {
-            Arc::new(RoleProcess {
-                role,
-                backend: backend.clone(),
-                binary: binary.clone(),
-                workdir: workdir.clone(),
-                spec,
-                events: events.clone(),
-                state: Mutex::new(RoleState { session_id: session.clone(), ..RoleState::default() }),
-            })
-        };
-        let conversation = Self {
-            partner: role(Role::Partner, partner, &config.sessions.partner),
-            tutor: role(Role::Tutor, tutor, &config.sessions.tutor),
-            next_turn: 1,
-        };
-        conversation.partner.warm_up()?;
-        conversation.tutor.warm_up()?;
-        Ok((conversation, receiver))
-    }
-
-    fn user_message(&self, text: &str) -> String {
-        self.partner.backend.provider.user_message(text)
-    }
-
-    fn next_turn(&mut self) -> TurnId {
-        self.next_turn += 1;
-        self.next_turn - 1
-    }
-
-    /// Asks the Partner for the opening line of a new chat.
-    pub fn open(&mut self) -> TurnId {
-        let turn = self.next_turn();
-        self.partner.send(turn, self.user_message(prompts::OPENING));
-        turn
-    }
-
-    /// Sends a learner message to both roles under one turn id. `partner_said`
-    /// is the Partner's previous line, which gives the Tutor context.
-    pub fn send(&mut self, partner_said: Option<&str>, text: &str) -> TurnId {
-        let turn = self.next_turn();
-        self.partner.send(turn, self.user_message(text));
-        self.tutor.send(turn, self.user_message(&prompts::check_request(partner_said, text)));
-        turn
-    }
-
-    /// Asks the Partner alone to reply to `text`, e.g. to retry a failed reply.
-    pub fn reply(&mut self, text: &str) -> TurnId {
-        let turn = self.next_turn();
-        self.partner.send(turn, self.user_message(text));
-        turn
-    }
-
-    /// Asks the Tutor alone to check a learner message, e.g. to retry failed feedback.
-    pub fn check(&mut self, partner_said: Option<&str>, text: &str) -> TurnId {
-        let turn = self.next_turn();
-        self.tutor.send(turn, self.user_message(&prompts::check_request(partner_said, text)));
-        turn
-    }
-
-    /// Asks the Tutor how to say `english` in German.
-    pub fn ask_help(&mut self, english: &str) -> TurnId {
-        let turn = self.next_turn();
-        self.tutor.send(turn, self.user_message(&prompts::help_request(english)));
-        turn
-    }
-
-    /// Stops the Partner's reply in progress. It ends with [`ChatEvent::ReplyDone`] and the partial text.
-    pub fn interrupt(&self) {
-        self.partner.interrupt();
-    }
-
-    /// Whether the Partner has replies still to come.
-    pub fn is_replying(&self) -> bool {
-        !self.partner.lock().pending.is_empty()
-    }
-}
-
-/// One role's CLI process, shared with its reader thread.
-struct RoleProcess {
-    role: Role,
-    backend: Backend,
-    binary: PathBuf,
-    workdir: PathBuf,
-    spec: RoleSpec,
+/// What the conversation's jobs need while they wait on the engine's thread.
+struct Shared {
+    partner_prompt: String,
+    tutor_prompt: String,
     events: Sender<ChatEvent>,
-    state: Mutex<RoleState>,
+    state: Mutex<State>,
 }
 
-#[derive(Default)]
-struct RoleState {
-    process: Option<Process>,
-    /// Bumped on every spawn, so output from an earlier process is ignored.
-    generation: u64,
-    session_id: Option<String>,
-    /// The current process was started resuming a session.
-    resumed: bool,
-    /// The current process has sent [`ProviderEvent::Started`], so its session loaded.
-    initialised: bool,
-    /// Turns sent and not answered yet, oldest first, with the stdin line to replay after a respawn.
-    pending: VecDeque<(TurnId, String)>,
-    /// The Partner's reply so far.
-    reply: String,
-    /// An error reported during the current turn, for its result.
-    error: Option<ChatError>,
-    interrupted: bool,
+struct State {
+    history: History,
+    /// Partner replies asked for and not finished, oldest first, with their stop flags.
+    replies: VecDeque<(TurnId, Arc<AtomicBool>)>,
+    /// [`Status::Loading`] was sent, and [`Status::Ok`] is still due.
+    loading: bool,
 }
 
-impl RoleProcess {
-    fn lock(&self) -> std::sync::MutexGuard<'_, RoleState> {
+impl State {
+    /// Asks again for a reply to `text`, leaving alone the messages still waiting for one.
+    fn retry(&mut self, turn: TurnId, text: &str) {
+        let pending: Vec<TurnId> = self.replies.iter().map(|(turn, _)| *turn).collect();
+        self.history.retry(turn, text, &pending);
+    }
+}
+
+impl Shared {
+    fn lock(&self) -> std::sync::MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
@@ -345,148 +229,255 @@ impl RoleProcess {
         let _ = self.events.try_send(event);
     }
 
-    fn warm_up(self: &Arc<Self>) -> Result<(), ChatError> {
+    /// Notes that the model answered, so it has loaded.
+    fn answered(&self) {
         let mut state = self.lock();
-        self.spawn_and_replay(&mut state)
-    }
-
-    fn send(self: &Arc<Self>, turn: TurnId, line: String) {
-        let mut state = self.lock();
-        state.pending.push_back((turn, line.clone()));
-        let running = state.process.as_mut().is_some_and(Process::is_running);
-        let result = if running {
-            let process = state.process.as_mut().expect("checked above");
-            process.write_line(&line).map_err(|_| ChatError::ProcessExited)
-        } else {
-            self.spawn_and_replay(&mut state)
-        };
-        if let Err(error) = result {
-            self.fail_pending(&mut state, error);
-        }
-    }
-
-    fn interrupt(&self) {
-        let mut state = self.lock();
-        let Some(&(turn, _)) = state.pending.front() else { return };
-        state.interrupted = true;
-        let line = self.backend.provider.interrupt(&format!("interrupt-{turn}"));
-        if let Some(process) = state.process.as_mut() {
-            let _ = process.write_line(&line);
-        }
-    }
-
-    /// Starts a new process (resuming the session if there is one) and writes every pending turn to it.
-    fn spawn_and_replay(self: &Arc<Self>, state: &mut RoleState) -> Result<(), ChatError> {
-        state.process = None;
-        state.generation += 1;
-        state.initialised = false;
-        state.reply.clear();
-        state.error = None;
-        state.interrupted = false;
-
-        state.resumed = state.session_id.is_some();
-        let provider = self.backend.provider;
-        let args = provider.args(&self.spec, &self.backend.settings, state.session_id.as_deref());
-
-        let generation = state.generation;
-        let this = Arc::downgrade(self);
-        let mut process = Process::spawn(provider, &self.binary, &args, &self.workdir, move |output| {
-            if let Some(this) = this.upgrade() {
-                this.on_output(generation, output);
-            }
-        })
-        .map_err(|err| match err.kind() {
-            std::io::ErrorKind::NotFound => ChatError::CliMissing,
-            _ => ChatError::Failed(err.to_string()),
-        })?;
-        for (_, line) in &state.pending {
-            process.write_line(line).map_err(|_| ChatError::ProcessExited)?;
-        }
-        state.process = Some(process);
-        Ok(())
-    }
-
-    fn fail_pending(&self, state: &mut RoleState, error: ChatError) {
-        for (turn, _) in state.pending.drain(..) {
-            self.emit(ChatEvent::TurnFailed { turn, role: self.role, error: error.clone() });
-        }
-    }
-
-    /// Runs on the reader thread.
-    fn on_output(self: &Arc<Self>, generation: u64, output: Output) {
-        let mut state = self.lock();
-        if generation != state.generation {
-            return;
-        }
-        match output {
-            Output::Exited => {
-                state.process = None;
-                let error = state.error.take().unwrap_or(ChatError::ProcessExited);
-                self.fail_pending(&mut state, error);
-            }
-            Output::Event(ProviderEvent::Started { session }) => {
-                state.initialised = true;
-                if let Some(id) = session
-                    && state.session_id.as_ref() != Some(&id)
-                {
-                    state.session_id = Some(id.clone());
-                    self.emit(ChatEvent::Session { role: self.role, id });
-                }
-            }
-            Output::Event(ProviderEvent::Retrying) => self.emit(ChatEvent::Status(Status::Retrying)),
-            Output::Event(ProviderEvent::TextDelta(text)) => {
-                if let Some(&(turn, _)) = state.pending.front() {
-                    state.reply.push_str(&text);
-                    self.emit(ChatEvent::ReplyDelta { turn, text });
-                }
-            }
-            Output::Event(ProviderEvent::Error(error)) => {
-                if let ChatError::RateLimited { resets_at } = error {
-                    self.emit(ChatEvent::Status(Status::RateLimited { resets_at }));
-                }
-                state.error = Some(error);
-            }
-            Output::Event(ProviderEvent::TurnEnd(end)) => self.finish_turn(&mut state, end),
-        }
-    }
-
-    fn finish_turn(self: &Arc<Self>, state: &mut RoleState, end: TurnEnd) {
-        if state.resumed && !state.initialised {
-            // Resuming failed (the session file is gone): start a fresh
-            // session, seeded from the history, and replay what's pending.
-            state.session_id = None;
-            if let Err(error) = self.spawn_and_replay(state) {
-                self.fail_pending(state, error);
-            }
-            return;
-        }
-
-        let Some((turn, _)) = state.pending.pop_front() else { return };
-        let reply = std::mem::take(&mut state.reply);
-        let error = state.error.take();
-        let interrupted = std::mem::take(&mut state.interrupted);
-
-        let event = if end.success {
+        if std::mem::take(&mut state.loading) {
+            drop(state);
             self.emit(ChatEvent::Status(Status::Ok));
-            match self.role {
-                Role::Partner => ChatEvent::ReplyDone { turn, text: end.text.unwrap_or(reply) },
-                Role::Tutor => {
-                    match end.structured.ok_or_else(|| "no structured output".to_string()).and_then(parse_tutor_output)
-                    {
-                        Ok(TutorOutput::Feedback(feedback)) => ChatEvent::Feedback { turn, feedback },
-                        Ok(TutorOutput::Help(help)) => ChatEvent::Help { turn, help },
-                        Err(reason) => {
-                            ChatEvent::TurnFailed { turn, role: self.role, error: ChatError::Failed(reason) }
-                        }
-                    }
-                }
-            }
-        } else if interrupted && self.role == Role::Partner {
-            ChatEvent::ReplyDone { turn, text: reply }
-        } else {
-            ChatEvent::TurnFailed { turn, role: self.role, error: error.unwrap_or(ChatError::Failed(end.reason)) }
+        }
+    }
+}
+
+impl Conversation {
+    /// Starts a conversation on the chat model at `model`, a GGUF file. The model
+    /// loads in the background; the first replies wait for it.
+    pub fn start(model: &Path, config: &ChatConfig) -> Result<(Self, Receiver<ChatEvent>), ChatError> {
+        if !model.is_file() {
+            return Err(ChatError::ModelMissing);
+        }
+        let engine = Engine::shared(model, || llama::loader(model.to_path_buf()));
+        Ok(Self::start_with(engine, config))
+    }
+
+    fn start_with(engine: Arc<Engine>, config: &ChatConfig) -> (Self, Receiver<ChatEvent>) {
+        let (events, receiver) = async_channel::unbounded();
+        let loading = !engine.is_loaded();
+        let shared = Arc::new(Shared {
+            partner_prompt: prompts::partner(config),
+            tutor_prompt: prompts::tutor(config),
+            events,
+            state: Mutex::new(State { history: History::new(&config.history), replies: VecDeque::new(), loading }),
+        });
+        if loading {
+            shared.emit(ChatEvent::Status(Status::Loading));
+        }
+        (Self { engine, shared, next_turn: 1 }, receiver)
+    }
+
+    fn next_turn(&mut self) -> TurnId {
+        self.next_turn += 1;
+        self.next_turn - 1
+    }
+
+    /// Asks the Partner for the reply to `turn`, whose message is in the history.
+    fn ask_partner(&self, turn: TurnId) {
+        let stop = Arc::new(AtomicBool::new(false));
+        self.shared.lock().replies.push_back((turn, stop.clone()));
+        let job = PartnerJob { shared: Arc::downgrade(&self.shared), turn, stop, reply: String::new(), done: false };
+        self.engine.submit(Box::new(job));
+    }
+
+    fn ask_tutor(&self, turn: TurnId, user: String, check: Option<&str>) {
+        let grammar = match check {
+            Some(_) => prompts::check_grammar(),
+            None => prompts::help_grammar(),
         };
-        self.emit(event);
+        let grammar = match grammar {
+            Ok(grammar) => grammar,
+            Err(reason) => {
+                self.shared.emit(ChatEvent::TurnFailed { turn, role: Role::Tutor, error: ChatError::Failed(reason) });
+                return;
+            }
+        };
+        let request = Request {
+            role: Role::Tutor,
+            turns: vec![(Author::System, self.shared.tutor_prompt.clone()), (Author::User, user)],
+            grammar: Some(grammar),
+            max_tokens: if check.is_some() { CHECK_TOKENS } else { HELP_TOKENS },
+        };
+        let job = TutorJob {
+            shared: Arc::downgrade(&self.shared),
+            turn,
+            request: Some(request),
+            learner_wrote: check.map(str::to_string),
+            done: false,
+        };
+        self.engine.submit(Box::new(job));
+    }
+
+    /// Asks the Partner for the opening line of a new chat, or again after it failed.
+    pub fn open(&mut self) -> TurnId {
+        let turn = self.next_turn();
+        self.shared.lock().retry(turn, prompts::OPENING);
+        self.ask_partner(turn);
+        turn
+    }
+
+    /// Sends a learner message to both roles under one turn id. `partner_said`
+    /// is the Partner's previous line, which gives the Tutor context.
+    pub fn send(&mut self, partner_said: Option<&str>, text: &str) -> TurnId {
+        let turn = self.next_turn();
+        self.shared.lock().history.push(turn, text);
+        self.ask_partner(turn);
+        self.ask_tutor(turn, prompts::check_request(partner_said, text), Some(text));
+        turn
+    }
+
+    /// Asks the Partner alone to reply to `text`, e.g. to retry a failed reply.
+    pub fn reply(&mut self, text: &str) -> TurnId {
+        let turn = self.next_turn();
+        self.shared.lock().retry(turn, text);
+        self.ask_partner(turn);
+        turn
+    }
+
+    /// Asks the Tutor alone to check a learner message, e.g. to retry failed feedback.
+    pub fn check(&mut self, partner_said: Option<&str>, text: &str) -> TurnId {
+        let turn = self.next_turn();
+        self.ask_tutor(turn, prompts::check_request(partner_said, text), Some(text));
+        turn
+    }
+
+    /// Asks the Tutor how to say `english` in German.
+    pub fn ask_help(&mut self, english: &str) -> TurnId {
+        let turn = self.next_turn();
+        self.ask_tutor(turn, prompts::help_request(english), None);
+        turn
+    }
+
+    /// Stops the Partner's reply in progress. It ends with [`ChatEvent::ReplyDone`] and the partial text.
+    pub fn interrupt(&self) {
+        if let Some((_, stop)) = self.shared.lock().replies.front() {
+            stop.store(true, Ordering::Relaxed);
+        }
+    }
+
+    /// Whether the Partner has replies still to come.
+    pub fn is_replying(&self) -> bool {
+        !self.shared.lock().replies.is_empty()
+    }
+}
+
+/// A Partner reply.
+struct PartnerJob {
+    shared: Weak<Shared>,
+    turn: TurnId,
+    stop: Arc<AtomicBool>,
+    reply: String,
+    done: bool,
+}
+
+impl PartnerJob {
+    /// Ends the reply with `event`, unless the conversation closed.
+    fn end(&mut self, text: Option<&str>, event: ChatEvent) {
+        self.done = true;
+        let Some(shared) = self.shared.upgrade() else { return };
+        let mut state = shared.lock();
+        state.replies.retain(|(turn, _)| *turn != self.turn);
+        if let Some(text) = text {
+            state.history.answer(self.turn, text);
+        }
+        drop(state);
+        shared.emit(event);
+    }
+}
+
+impl Job for PartnerJob {
+    fn request(&mut self) -> Option<Request> {
+        let shared = self.shared.upgrade()?;
+        let turns = shared.lock().history.request(&shared.partner_prompt, self.turn)?;
+        Some(Request { role: Role::Partner, turns, grammar: None, max_tokens: REPLY_TOKENS })
+    }
+
+    fn keep_going(&self) -> bool {
+        self.shared.strong_count() > 0 && !self.stop.load(Ordering::Relaxed)
+    }
+
+    fn piece(&mut self, text: &str) {
+        let Some(shared) = self.shared.upgrade() else { return };
+        shared.answered();
+        self.reply.push_str(text);
+        shared.emit(ChatEvent::ReplyDelta { turn: self.turn, text: text.to_string() });
+    }
+
+    fn finish(mut self: Box<Self>, result: Result<String, ChatError>) {
+        if let Some(shared) = self.shared.upgrade() {
+            shared.answered();
+        }
+        let turn = self.turn;
+        match result {
+            // Stopped early, it's the partial reply; the learner saw it, so the Partner remembers it too.
+            Ok(text) => self.end(Some(&text), ChatEvent::ReplyDone { turn, text: text.clone() }),
+            Err(error) => self.end(None, ChatEvent::TurnFailed { turn, role: Role::Partner, error }),
+        }
+    }
+}
+
+impl Drop for PartnerJob {
+    fn drop(&mut self) {
+        if !self.done {
+            let error = ChatEvent::TurnFailed { turn: self.turn, role: Role::Partner, error: ChatError::Stopped };
+            self.end(None, error);
+        }
+    }
+}
+
+/// A Tutor check or help answer.
+struct TutorJob {
+    shared: Weak<Shared>,
+    turn: TurnId,
+    request: Option<Request>,
+    /// The message checked; `None` for a help question.
+    learner_wrote: Option<String>,
+    done: bool,
+}
+
+impl TutorJob {
+    fn event(&self, result: Result<String, ChatError>) -> ChatEvent {
+        let failed = |error| ChatEvent::TurnFailed { turn: self.turn, role: Role::Tutor, error };
+        let output = result.and_then(|text| {
+            let value = serde_json::from_str(&text).map_err(|err| ChatError::Failed(err.to_string()))?;
+            parse_tutor_output(value).map_err(ChatError::Failed)
+        });
+        match (output, &self.learner_wrote) {
+            (Ok(TutorOutput::Feedback(feedback)), Some(text)) => {
+                ChatEvent::Feedback { turn: self.turn, feedback: feedback.tidy(text) }
+            }
+            (Ok(TutorOutput::Help(help)), None) => ChatEvent::Help { turn: self.turn, help },
+            (Ok(_), _) => failed(ChatError::Failed("the answer is of the wrong kind".into())),
+            (Err(error), _) => failed(error),
+        }
+    }
+}
+
+impl Job for TutorJob {
+    fn request(&mut self) -> Option<Request> {
+        self.shared.upgrade()?;
+        self.request.take()
+    }
+
+    fn keep_going(&self) -> bool {
+        self.shared.strong_count() > 0
+    }
+
+    fn piece(&mut self, _: &str) {}
+
+    fn finish(mut self: Box<Self>, result: Result<String, ChatError>) {
+        self.done = true;
+        let Some(shared) = self.shared.upgrade() else { return };
+        shared.answered();
+        shared.emit(self.event(result));
+    }
+}
+
+impl Drop for TutorJob {
+    fn drop(&mut self) {
+        if !self.done
+            && let Some(shared) = self.shared.upgrade()
+        {
+            shared.emit(ChatEvent::TurnFailed { turn: self.turn, role: Role::Tutor, error: ChatError::Stopped });
+        }
     }
 }
 

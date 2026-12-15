@@ -98,7 +98,7 @@ impl VoiceView {
             .justify_center()
             .border_t_1()
             .border_color(cx.theme().border)
-            .when(self.transcript.status == Status::Retrying, |this| this.child(hint("Retrying…")))
+            .when(self.transcript.status == Status::Loading, |this| this.child(hint("Loading the model…")))
             .children(self.notice.clone().map(|notice| div().text_sm().text_color(cx.theme().warning).child(notice)))
             .child(body)
     }

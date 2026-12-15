@@ -57,3 +57,30 @@ fn located_feedback_keeps_a_span_list_per_issue() {
     let located = Located::new("Ich möchte ein Kaffee.", feedback);
     assert_eq!(located.spans, vec![vec![12..15], vec![]]);
 }
+
+#[test]
+fn tidy_drops_issues_that_change_nothing_or_are_missing() {
+    let with = |original: &str, suggestion: &str| Issue { suggestion: suggestion.into(), ..issue(original) };
+    let feedback = Feedback {
+        corrected: "Ich trinke einen Kaffee.".into(),
+        natural: Some("Ich trinke einen Kaffee.".into()),
+        issues: vec![with("ein", "einen"), with("trinke", "trinke"), with("Tee", "Kaffee"), with("ein", "einen")],
+    };
+    let tidy = feedback.tidy("Ich trinke ein Kaffee und ein Kuchen.");
+    assert_eq!(tidy.issues, [with("ein", "einen"), with("ein", "einen")]);
+    assert_eq!(tidy.natural, None);
+}
+
+#[test]
+fn an_empty_lemma_is_none() {
+    let value = json!({
+        "kind": "feedback",
+        "corrected": "Hallo!",
+        "issues": [{ "original": "Halo", "suggestion": "Hallo", "category": "spelling", "severity": "error",
+                     "explanation_de": "", "explanation_en": "", "lemma": " " }],
+        "natural": ""
+    });
+    let Ok(TutorOutput::Feedback(feedback)) = parse_tutor_output(value) else { panic!("not feedback") };
+    assert_eq!(feedback.issues[0].lemma, None);
+    assert_eq!(feedback.natural, None);
+}

@@ -18,11 +18,12 @@ Intel Macs and ARM Linux aren't supported yet.
 **Lessons, Drills and Progress work right away**, offline, with nothing else
 installed.
 
-**Conversation and Voice** chat with Claude, so they need
-[Claude Code](https://claude.com/claude-code) installed and signed in to your
-account. The app finds it on its own; Settings → Providers shows whether it
-works and lets you pick it by hand. The first time you open Voice, it offers a
-one-time download of its speech models (about 600 MB).
+**Conversation and Voice** run on a chat model on your computer, so nothing
+you write or say leaves it. The first time you open either, it offers a
+one-time download of the model (Gemma 3 4B, about 2.5 GB); Settings → Chat model
+shows it and can remove it. The model needs about 4 GB of free memory while a
+chat is open. The first time you open Voice, it also offers a one-time download
+of its speech models (about 600 MB).
 
 ## The warnings, and why
 

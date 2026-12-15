@@ -1,25 +1,66 @@
 use super::*;
+use engine::{Llm, Loader};
 use std::time::Duration;
 
-/// The `fake_cli` example, a stand-in for `claude`, and an empty folder to run it
-/// in. `cargo test` builds examples into `target/<profile>/examples`, a few
-/// folders above the test executable; how many depends on the cargo version.
-fn fake_binary() -> (PathBuf, PathBuf) {
-    let name = format!("fake_cli{}", std::env::consts::EXE_SUFFIX);
-    let exe = std::env::current_exe().unwrap();
-    let binary = exe
-        .ancestors()
-        .map(|dir| dir.join("examples").join(&name))
-        .find(|binary| binary.is_file())
-        .expect("the fake_cli example is missing; run `cargo test`, which builds it");
-    let dir = std::env::temp_dir().join(format!("omd-chat-test-{}-{}", std::process::id(), fastrand::u32(..)));
-    std::fs::create_dir_all(&dir).unwrap();
-    (binary, dir)
+/// A stand-in for the model. The Partner says "Hallo!" in three pieces, with
+/// `gate` one piece per message on it; the Tutor corrects "Halo" or translates.
+/// Every request is recorded.
+#[derive(Clone, Default)]
+struct Fake {
+    requests: Arc<Mutex<Vec<Request>>>,
+    gate: Option<Arc<Mutex<std::sync::mpsc::Receiver<()>>>>,
 }
 
-fn backend() -> Backend {
-    let provider = provider::all()[0];
-    Backend { provider, settings: provider::ProviderSettings::new(provider) }
+impl Llm for Fake {
+    fn generate(&mut self, request: &Request, on_piece: &mut dyn FnMut(&str) -> bool) -> Result<String, String> {
+        self.requests.lock().unwrap().push(request.clone());
+        let user = &request.turns.last().unwrap().1;
+        let reply = match request.role {
+            Role::Partner => {
+                let mut reply = String::new();
+                for piece in ["Hal", "lo", "!"] {
+                    if let Some(gate) = &self.gate {
+                        gate.lock().unwrap().recv().map_err(|err| err.to_string())?;
+                    }
+                    reply.push_str(piece);
+                    if !on_piece(piece) {
+                        break;
+                    }
+                }
+                return Ok(reply);
+            }
+            Role::Tutor if user.contains("\"check\"") => serde_json::json!({
+                "kind": "feedback",
+                "corrected": "Hallo!",
+                "issues": [{ "original": "Halo", "suggestion": "Hallo", "category": "spelling", "severity": "error",
+                             "explanation_de": "Mit zwei l.", "explanation_en": "With two l.", "lemma": "" }],
+                "natural": "Hallo!"
+            }),
+            Role::Tutor => {
+                serde_json::json!({ "kind": "help", "german": "Guten Appetit!", "note_de": "", "note_en": "" })
+            }
+        };
+        on_piece(&reply.to_string());
+        Ok(reply.to_string())
+    }
+}
+
+impl Fake {
+    fn loader(&self) -> Loader {
+        let mut fake = self.clone();
+        Box::new(move |serve| {
+            serve(&mut fake);
+            Ok(())
+        })
+    }
+
+    fn requests(&self, role: Role) -> Vec<Request> {
+        self.requests.lock().unwrap().iter().filter(|request| request.role == role).cloned().collect()
+    }
+}
+
+fn start(fake: &Fake, config: &ChatConfig) -> (Conversation, Receiver<ChatEvent>) {
+    Conversation::start_with(Engine::start(fake.loader()), config)
 }
 
 fn next(receiver: &Receiver<ChatEvent>) -> ChatEvent {
@@ -33,43 +74,153 @@ fn next(receiver: &Receiver<ChatEvent>) -> ChatEvent {
     panic!("no event");
 }
 
-fn events_for(receiver: &Receiver<ChatEvent>, count: usize) -> Vec<ChatEvent> {
-    let mut events: Vec<_> = (0..count).map(|_| next(receiver)).collect();
-    // The two roles run concurrently; sort for stable assertions.
-    events.sort_by_key(|event| format!("{event:?}"));
+/// The events up to the end of `turn`'s reply and its feedback or help.
+fn until_done(receiver: &Receiver<ChatEvent>, turn: TurnId, ends: usize) -> Vec<ChatEvent> {
+    let mut events = Vec::new();
+    let mut ended = 0;
+    while ended < ends {
+        let event = next(receiver);
+        if matches!(&event,
+            ChatEvent::ReplyDone { turn: t, .. } | ChatEvent::Feedback { turn: t, .. } | ChatEvent::Help { turn: t, .. }
+            | ChatEvent::TurnFailed { turn: t, .. } if *t == turn)
+        {
+            ended += 1;
+        }
+        events.push(event);
+    }
     events
 }
 
 #[test]
-fn a_turn_streams_the_reply_and_returns_feedback() {
-    let (binary, dir) = fake_binary();
-    let config = ChatConfig::new(Level::A1, Mode::Free);
-    let (mut conversation, events) = Conversation::start_with(&backend(), binary, dir, &config).unwrap();
+fn a_turn_streams_the_reply_and_returns_tidy_feedback() {
+    let fake = Fake::default();
+    let (mut conversation, events) = start(&fake, &ChatConfig::new(Level::A1, Mode::Free));
     let turn = conversation.send(None, "Halo!");
+    let events = until_done(&events, turn, 2);
 
-    let events = events_for(&events, 5);
-    let kinds: Vec<_> = events.iter().map(|e| format!("{e:?}").split([' ', '{']).next().unwrap().to_string()).collect();
-    assert_eq!(kinds, ["Feedback", "ReplyDelta", "ReplyDone", "Session", "Session"]);
-    assert!(
-        matches!(&events[0], ChatEvent::Feedback { turn: t, feedback } if *t == turn && feedback.corrected == "Hallo!")
-    );
-    assert!(matches!(&events[2], ChatEvent::ReplyDone { text, .. } if text == "Hallo!"));
+    let deltas: String = events
+        .iter()
+        .filter_map(|event| match event {
+            ChatEvent::ReplyDelta { text, .. } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(deltas, "Hallo!");
+    assert!(events.iter().any(|e| matches!(e, ChatEvent::ReplyDone { text, .. } if text == "Hallo!")));
+    let feedback = events.iter().find_map(|event| match event {
+        ChatEvent::Feedback { feedback, .. } => Some(feedback),
+        _ => None,
+    });
+    let feedback = feedback.expect("feedback");
+    assert_eq!(feedback.corrected, "Hallo!");
+    assert_eq!(feedback.issues[0].lemma, None);
+    // `natural` only repeated `corrected`.
+    assert_eq!(feedback.natural, None);
+
+    let check = &fake.requests(Role::Tutor)[0];
+    assert!(check.grammar.as_deref().is_some_and(|grammar| grammar.contains("root")));
+    assert_eq!(check.turns.len(), 2);
 }
 
 #[test]
-fn a_failed_resume_starts_a_fresh_session() {
-    let (binary, dir) = fake_binary();
+fn the_partner_reads_the_conversation_so_far() {
+    let fake = Fake::default();
+    let (mut conversation, events) = start(&fake, &ChatConfig::new(Level::A1, Mode::Free));
+    let opening = conversation.open();
+    until_done(&events, opening, 1);
+    let turn = conversation.send(None, "Halo!");
+    until_done(&events, turn, 2);
+
+    let requests = fake.requests(Role::Partner);
+    let authors = |request: &Request| request.turns.iter().map(|(author, _)| *author).collect::<Vec<_>>();
+    assert_eq!(authors(&requests[0]), [Author::System, Author::User]);
+    assert_eq!(requests[0].turns[1].1, prompts::OPENING);
+    assert_eq!(authors(&requests[1]), [Author::System, Author::User, Author::Model, Author::User]);
+    assert_eq!(requests[1].turns[2].1, "Hallo!");
+    // The second request starts like the first, so the model only reads the new part.
+    assert_eq!(requests[1].turns[..2], requests[0].turns[..]);
+}
+
+#[test]
+fn a_reopened_chat_carries_its_history() {
+    let fake = Fake::default();
     let config = ChatConfig {
-        sessions: SessionIds { partner: Some("missing".into()), tutor: None },
+        history: vec![(Speaker::Partner, "Guten Tag!".into()), (Speaker::Learner, "Tag!".into())],
         ..ChatConfig::new(Level::A1, Mode::Free)
     };
-    let (mut conversation, events) = Conversation::start_with(&backend(), binary, dir, &config).unwrap();
-    conversation.open();
+    let (mut conversation, events) = start(&fake, &config);
+    let turn = conversation.reply("Tag!");
+    until_done(&events, turn, 1);
+    let texts: Vec<String> = fake.requests(Role::Partner)[0].turns[1..].iter().map(|(_, t)| t.clone()).collect();
+    assert_eq!(texts, [prompts::OPENING, "Guten Tag!", "Tag!"]);
+}
 
-    let events = events_for(&events, 3);
-    assert!(matches!(&events[0], ChatEvent::ReplyDelta { .. }));
-    assert!(matches!(&events[1], ChatEvent::ReplyDone { text, .. } if text == "Hallo!"));
-    assert!(matches!(&events[2], ChatEvent::Session { role: Role::Partner, id } if id == "s-1"));
+#[test]
+fn an_interrupted_reply_ends_with_its_partial_text() {
+    let (go, gate) = std::sync::mpsc::channel();
+    let fake = Fake { gate: Some(Arc::new(Mutex::new(gate))), ..Fake::default() };
+    let (mut conversation, events) = start(&fake, &ChatConfig::new(Level::A1, Mode::Free));
+    let turn = conversation.open();
+    go.send(()).unwrap();
+    assert!(matches!(next(&events), ChatEvent::ReplyDelta { text, .. } if text == "Hal"));
+    assert!(conversation.is_replying());
+    conversation.interrupt();
+    // The piece in progress still comes; then the reply stops.
+    go.send(()).unwrap();
+    let events = until_done(&events, turn, 1);
+    assert!(matches!(events.last(), Some(ChatEvent::ReplyDone { text, .. }) if text == "Hallo"));
+    assert!(!conversation.is_replying());
+}
+
+#[test]
+fn a_help_question_gets_an_answer() {
+    let fake = Fake::default();
+    let (mut conversation, events) = start(&fake, &ChatConfig::new(Level::A1, Mode::Free));
+    let turn = conversation.ask_help("enjoy your meal");
+    let events = until_done(&events, turn, 1);
+    assert!(matches!(&events[0], ChatEvent::Help { help, .. } if help.german == "Guten Appetit!"));
+    assert!(fake.requests(Role::Tutor)[0].turns[1].1.contains("enjoy your meal"));
+}
+
+#[test]
+fn loading_is_reported_until_the_first_answer() {
+    let fake = Fake::default();
+    let (mut conversation, events) = start(&fake, &ChatConfig::new(Level::A1, Mode::Free));
+    let turn = conversation.open();
+    let mut statuses = Vec::new();
+    for _ in 0..500 {
+        match events.try_recv() {
+            Ok(ChatEvent::Status(status)) => statuses.push(status),
+            Ok(ChatEvent::ReplyDone { turn: t, .. }) if t == turn => break,
+            Ok(_) => {}
+            Err(_) => std::thread::sleep(Duration::from_millis(10)),
+        }
+    }
+    // The fake loads at once, so the engine may already be loaded when the chat starts.
+    assert!(statuses.is_empty() || statuses == [Status::Loading, Status::Ok], "{statuses:?}");
+}
+
+#[test]
+fn a_model_that_wont_load_fails_the_turns() {
+    let engine = Engine::start(Box::new(|_| Err("out of memory".into())));
+    let (mut conversation, events) = Conversation::start_with(engine, &ChatConfig::new(Level::A1, Mode::Free));
+    let turn = conversation.send(None, "Halo!");
+    let events = until_done(&events, turn, 2);
+    let failed = |role| {
+        events.iter().any(|event| {
+            matches!(event, ChatEvent::TurnFailed { role: r, error: ChatError::LoadFailed(reason), .. }
+                if *r == role && reason == "out of memory")
+        })
+    };
+    assert!(failed(Role::Partner) && failed(Role::Tutor));
+    assert!(!conversation.is_replying());
+}
+
+#[test]
+fn a_missing_model_is_reported() {
+    let missing = Path::new("/nonexistent/model.gguf");
+    let result = Conversation::start(missing, &ChatConfig::new(Level::A1, Mode::Free));
+    assert!(matches!(result, Err(ChatError::ModelMissing)));
 }
 
 #[test]

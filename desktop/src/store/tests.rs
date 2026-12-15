@@ -88,8 +88,6 @@ fn writes_bump_the_revision() {
 fn conversations() {
     let mut store = Store::open_in_memory().unwrap();
     let id = store.create_conversation("Im Café", "role_play", Some("cafe"), "A1", false).unwrap();
-    store.set_chat_sessions(id, Some("p-1"), None).unwrap();
-    store.set_chat_sessions(id, None, Some("t-1")).unwrap();
 
     store.append_chat_turn(id, "partner", "Guten Tag!").unwrap();
     let turn = store.append_chat_turn(id, "learner", "Ich möchte ein Kaffee.").unwrap();
@@ -110,7 +108,6 @@ fn conversations() {
     assert_eq!(list.len(), 1);
     let summary = &list[0];
     assert_eq!((summary.turns, summary.issues), (1, 1));
-    assert_eq!((summary.partner_session.as_deref(), summary.tutor_session.as_deref()), (Some("p-1"), Some("t-1")));
 
     let turns = store.chat_turns(id).unwrap();
     assert_eq!(turns.iter().map(|t| t.role.as_str()).collect::<Vec<_>>(), ["partner", "learner"]);

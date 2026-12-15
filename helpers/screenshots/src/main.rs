@@ -21,7 +21,7 @@ use oh_my_deutsch::practice::Drill;
 use oh_my_deutsch::ui::kit::secondary;
 use oh_my_deutsch::ui::progress::Tab;
 use oh_my_deutsch::voice::turn::Phase;
-use oh_my_deutsch::{content, practice, store, ui, voice};
+use oh_my_deutsch::{content, models, practice, store, ui};
 
 const SIZE: (f32, f32) = (1000., 800.);
 /// The pinned "now" (2026-11-30 12:00 UTC), so Progress shows the same dates on any day.
@@ -62,22 +62,11 @@ fn scenes() -> Vec<Vec<Step>> {
             Key("enter"),
             Shot("lesson-exercises"),
         ],
-        // Conversation: the start screen (past chats are empty in a fresh store).
-        vec![
-            Do(|root, _, cx| {
-                show(root, Section::Conversation, cx);
-                root.read(cx).providers().update(cx, |providers, cx| providers.assume_ready(cx));
-            }),
-            Shot("conversation"),
-        ],
+        // Conversation: the start screen before the chat model is downloaded (past chats are
+        // empty in a fresh store).
+        vec![Do(|root, _, cx| show(root, Section::Conversation, cx)), Shot("conversation")],
         // Voice: the start screen before setup, and a voice chat while reviewing and speaking.
-        vec![
-            Do(|root, _, cx| {
-                show(root, Section::Voice, cx);
-                root.read(cx).providers().update(cx, |providers, cx| providers.assume_ready(cx));
-            }),
-            Shot("voice"),
-        ],
+        vec![Do(|root, _, cx| show(root, Section::Voice, cx)), Shot("voice")],
         vec![Do(|root, window, cx| open_voice(root, Phase::Review, window, cx)), Shot("voice-review")],
         vec![
             Do(|root, window, cx| {
@@ -201,10 +190,9 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![
             Do(|root, window, cx| {
                 root.update(cx, |root, cx| root.select(Section::Settings, window, cx));
-                root.read(cx).providers().update(cx, |providers, cx| providers.assume_ready(cx));
-                root.read(cx).settings().update(cx, |settings, cx| settings.show_providers(cx));
+                root.read(cx).settings().update(cx, |settings, cx| settings.show_chat_model(cx));
             }),
-            Shot("settings-providers"),
+            Shot("settings-chat-model"),
         ],
     ]
 }
@@ -376,12 +364,12 @@ fn main() {
         ui::theme::init(cx);
         ui::drills::init(cx);
         ui::chat::init(cx);
+        ui::models::init(cx);
         ui::voice::init(cx);
         ui::backup::init(cx);
-        ui::providers::init(cx);
-        // A models folder that's never created, so Voice looks the same on every machine.
-        let models = voice::models::default_root().with_file_name("screenshot-models");
-        cx.set_global(ui::voice::ModelsRoot(models));
+        // A models folder that's never created, so Conversation and Voice look the same on every machine.
+        let root = models::default_root().with_file_name("screenshot-models");
+        cx.set_global(ui::models::ModelsRoot(root));
         // A blinking caret is visible in some shots and not others; keep it steady.
         Theme::update(cx, |theme| theme.cursor_blink = gpui_kit::component::input::CursorBlink::steady());
 

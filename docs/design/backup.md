@@ -17,11 +17,10 @@ another computer.
 Backup answers both: the learner saves a copy wherever they like (a
 USB stick, a synced folder, another computer) and restores it later or elsewhere.
 
-What isn't in `progress.db` isn't backed up: the speech models (`models/`,
-large and downloaded again on demand) and Claude Code's own session files. A
-restored chat on another computer still shows its whole transcript. Resuming
-it falls back to fresh sessions seeded with the last turns, as
-[chat.md](chat.md#resuming-a-chat) already describes.
+What isn't in `progress.db` isn't backed up: the speech and chat models
+(`models/`, large and downloaded again on demand). A restored chat on another
+computer still shows its whole transcript, and resumes from it, since the chat
+model reads the saved messages anyway ([chat.md](chat.md#resuming-a-chat)).
 
 ## Decisions
 

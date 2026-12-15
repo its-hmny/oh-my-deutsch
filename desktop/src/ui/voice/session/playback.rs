@@ -7,8 +7,8 @@ use std::time::{Duration, Instant};
 use gpui_kit::*;
 
 use super::{Load, VoiceView};
+use crate::models::Model;
 use crate::ui::voice::{VoiceSettings, installed_voices, models_root};
-use crate::voice::models::Model;
 use crate::voice::player::Clip;
 use crate::voice::stt::Transcriber;
 use crate::voice::timing;

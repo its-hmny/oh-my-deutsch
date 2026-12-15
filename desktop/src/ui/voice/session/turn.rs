@@ -76,9 +76,7 @@ impl VoiceView {
     }
 
     pub(super) fn can_send(&self, cx: &App) -> bool {
-        self.phase == Phase::Review
-            && !self.transcript.is_rate_limited()
-            && !self.review.read(cx).value().trim().is_empty()
+        self.phase == Phase::Review && !self.review.read(cx).value().trim().is_empty()
     }
 
     /// Sends the reviewed transcript, as the text chat sends a typed message.

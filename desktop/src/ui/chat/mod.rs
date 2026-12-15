@@ -1,10 +1,12 @@
-//! Conversation section: chat in German with Claude, with every message checked.
+//! Conversation section: chat in German with a model on this computer, with every
+//! message checked.
 //!
 //! The pane shows the start screen (new chat form and past chats) or one open
 //! [`ConversationView`]. The engine lives in [`crate::chat`]; see
 //! `docs/design/chat.md` for the design.
 //!
-//! The Voice section uses the same pane in spoken mode: the start screen adds the
+//! Until the chat model is downloaded, the start screen shows its setup card. The
+//! Voice section uses the same pane in spoken mode: the start screen adds the
 //! speech model setup, lists only voice chats, and opens a [`VoiceView`].
 //!
 //! Keyboard: Enter on the start screen starts the chat.
@@ -14,18 +16,12 @@ pub mod feedback;
 pub mod kit;
 mod start;
 
-use gpui_kit::component::{
-    ActiveTheme as _, Sizable as _, WindowExt as _,
-    alert::Alert,
-    button::{Button, ButtonVariant, ButtonVariants as _},
-    h_flex, v_flex,
-};
+use gpui_kit::component::{ActiveTheme as _, WindowExt as _, alert::Alert, button::ButtonVariant, v_flex};
 use gpui_kit::*;
 
 use self::conversation::ConversationView;
-use super::providers::ProviderStatus;
-use super::voice::{VoiceSetup, VoiceView};
-use crate::chat::provider::Health;
+use super::models::ModelSetup;
+use super::voice::VoiceView;
 use crate::chat::{self, Category, ChatConfig, Mode};
 use crate::content::{self, Level};
 use crate::practice::{Drill, setup};
@@ -74,8 +70,6 @@ pub enum Opening {
 pub enum ChatPaneEvent {
     /// Open a drill with this item first.
     OpenDrill { drill: Drill, key: String },
-    /// Open Settings › Providers.
-    OpenSettings,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -119,9 +113,9 @@ pub struct ChatPane {
     /// The Voice section's pane: voice chats only.
     spoken: bool,
     /// The speech model setup, in spoken mode.
-    setup: Option<Entity<VoiceSetup>>,
-    /// Whether the provider's CLI works, shared with Settings.
-    providers: Entity<ProviderStatus>,
+    setup: Option<Entity<ModelSetup>>,
+    /// The chat model's setup, shared with Settings and the other chat pane.
+    chat_setup: Entity<ModelSetup>,
     level: Level,
     mode: ModeChoice,
     /// Selected topic or scenario key, for Topic and Role-play.
@@ -131,7 +125,7 @@ pub struct ChatPane {
     recent: Vec<ConversationSummary>,
     error: Option<SharedString>,
     open: Option<Open>,
-    _providers_subscription: Subscription,
+    _chat_setup_subscription: Subscription,
     _open_subscription: Option<Subscription>,
     _setup_subscription: Option<Subscription>,
 }
@@ -141,19 +135,19 @@ impl EventEmitter<ChatPaneEvent> for ChatPane {}
 impl ChatPane {
     /// A Conversation pane, or with `setup` (the speech models, shared with Settings) the Voice pane.
     pub fn new(
-        setup: Option<Entity<VoiceSetup>>,
-        providers: Entity<ProviderStatus>,
+        setup: Option<Entity<ModelSetup>>,
+        chat_setup: Entity<ModelSetup>,
         _: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         let spoken = setup.is_some();
         let setup_subscription = setup.as_ref().map(|setup| cx.subscribe(setup, |_, _, _, cx| cx.notify()));
-        let providers_subscription = cx.subscribe(&providers, |_, _, _, cx| cx.notify());
+        let chat_setup_subscription = cx.subscribe(&chat_setup, |_, _, _, cx| cx.notify());
         let mut this = Self {
             focus_handle: cx.focus_handle(),
             spoken,
             setup,
-            providers,
+            chat_setup,
             level: setup::lesson_level(cx.global::<Store>()),
             mode: ModeChoice::Topic,
             topic: None,
@@ -161,7 +155,7 @@ impl ChatPane {
             recent: Vec::new(),
             error: None,
             open: None,
-            _providers_subscription: providers_subscription,
+            _chat_setup_subscription: chat_setup_subscription,
             _open_subscription: None,
             _setup_subscription: setup_subscription,
         };
@@ -177,12 +171,10 @@ impl ChatPane {
         cx.notify();
     }
 
-    /// Gives the start screen keyboard focus, e.g. when the section is selected,
-    /// and checks the provider again if it didn't work last time.
+    /// Gives the start screen keyboard focus, e.g. when the section is selected.
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
         if self.open.is_none() {
             self.focus_handle.focus(window, cx);
-            self.providers.update(cx, |providers, cx| providers.check_unless_ready(cx));
         }
     }
 
@@ -216,9 +208,9 @@ impl ChatPane {
         }
     }
 
-    /// Whether the speech models are installed, or this is the text chat.
+    /// Whether the chat model is installed, and for Voice the speech models.
     fn models_ready(&self, cx: &App) -> bool {
-        self.setup.as_ref().is_none_or(|setup| setup.read(cx).is_ready())
+        self.chat_setup.read(cx).is_ready() && self.setup.as_ref().is_none_or(|setup| setup.read(cx).is_ready())
     }
 
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -236,7 +228,7 @@ impl ChatPane {
     }
 
     fn open_view(&mut self, opening: Opening, window: &mut Window, cx: &mut Context<Self>) {
-        if self.spoken && !self.models_ready(cx) {
+        if !self.models_ready(cx) {
             return;
         }
         let on_event =
@@ -304,48 +296,7 @@ impl Render for ChatPane {
             Some(Open::Voice(view)) => return view.clone().into_any_element(),
             None => {}
         }
-        let (provider, health) = self.providers.read(cx).active(cx);
-        let name = provider.name();
-        if let Some(health @ (Health::NotInstalled | Health::Broken { .. })) = health {
-            let message = match health {
-                Health::Broken { reason, .. } => format!("{name} didn't start ({reason})."),
-                _ => format!("{name} isn't installed. {}", provider.install_hint()),
-            };
-            let providers = self.providers.clone();
-            return v_flex()
-                .size_full()
-                .items_center()
-                .justify_center()
-                .gap_4()
-                .child(div().text_color(cx.theme().muted_foreground).child(message))
-                .child(
-                    h_flex()
-                        .gap_2()
-                        .child(
-                            Button::new("chat-check-again")
-                                .outline()
-                                .small()
-                                .label("Check again")
-                                .on_click(move |_, _, cx| providers.update(cx, |providers, cx| providers.check(cx))),
-                        )
-                        .child(
-                            Button::new("chat-open-settings")
-                                .ghost()
-                                .small()
-                                .label("Open Settings")
-                                .on_click(cx.listener(|_, _, _, cx| cx.emit(ChatPaneEvent::OpenSettings))),
-                        ),
-                )
-                .into_any_element();
-        }
-
-        let alerts = [
-            self.error.clone().map(|error| Alert::error("chat-pane-error", error).into_any_element()),
-            matches!(health, Some(Health::SignedOut { .. })).then(|| {
-                let text = format!("{name} isn't signed in. {} Then come back here.", provider.sign_in_hint());
-                Alert::warning("chat-login", text).into_any_element()
-            }),
-        ];
+        let alerts = self.error.clone().map(|error| Alert::error("chat-pane-error", error).into_any_element());
 
         let (title, description) = if self.spoken {
             ("Voice", "Talk in German, out loud. Hold Space to speak; everything you say gets checked.")
@@ -367,8 +318,9 @@ impl Render for ChatPane {
                     .gap_4()
                     .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child(title))
                     .child(div().text_sm().text_color(cx.theme().muted_foreground).child(description))
-                    .children(alerts.into_iter().flatten())
-                    // Once Voice is set up, the models are managed in Settings › Voice.
+                    .children(alerts)
+                    // Once set up, the models are managed in Settings › Chat model and Settings › Voice.
+                    .children(Some(self.chat_setup.clone()).filter(|setup| !setup.read(cx).is_ready()))
                     .children(self.setup.clone().filter(|setup| !setup.read(cx).is_ready()))
                     .child(self.render_form(cx))
                     .child(self.render_recent(cx)),
