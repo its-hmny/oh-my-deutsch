@@ -11,9 +11,9 @@ use gpui_kit::component::{
 use gpui_kit::*;
 
 use super::{Load, VoiceView};
+use crate::models::Model;
 use crate::ui::chat::{ConversationEvent, kit};
 use crate::ui::voice::{VoiceSettings, installed_voices};
-use crate::voice::models::Model;
 use crate::voice::tts::Pace;
 
 impl VoiceView {

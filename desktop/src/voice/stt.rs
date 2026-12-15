@@ -14,8 +14,8 @@ use gpui_kit::App;
 use gpui_kit::component::speech::{RecognitionSession, SpeechError, SpeechRecognizer, SpeechSink};
 use sherpa_onnx::{OfflineRecognizer, OfflineRecognizerConfig, OfflineTransducerModelConfig};
 
-use super::models::RECOGNIZER;
 use super::timing;
+use crate::models::RECOGNIZER;
 
 /// 16 kHz mono, what `Microphone` delivers and Parakeet expects.
 pub const SAMPLE_RATE: u32 = 16_000;

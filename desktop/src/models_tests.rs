@@ -6,8 +6,18 @@ const TINY: Model = Model {
     url: "https://example.invalid/tiny.tar.bz2",
     sha256: "",
     size: 0,
-    archive_dir: "tiny-model",
+    format: Format::TarBz2 { dir: "tiny-model" },
     files: &["model.onnx", "tokens.txt"],
+};
+
+const TINY_FILE: Model = Model {
+    id: "tiny-file",
+    title: "Tiny file",
+    url: "https://example.invalid/tiny.gguf",
+    sha256: "",
+    size: 0,
+    format: Format::File,
+    files: &["model.gguf"],
 };
 
 fn scratch(name: &str) -> PathBuf {
@@ -45,6 +55,19 @@ fn unpacks_into_the_model_folder() {
 }
 
 #[test]
+fn a_single_file_moves_into_the_model_folder() {
+    let root = scratch("place");
+    let partial = TINY_FILE.partial(&root);
+    fs::write(&partial, b"gguf").unwrap();
+    unpack(&TINY_FILE, &partial, &root).unwrap();
+    assert!(TINY_FILE.is_installed(&root));
+    assert_eq!(fs::read(TINY_FILE.file(&root, "model.gguf")).unwrap(), b"gguf");
+    assert!(!partial.exists());
+    remove(&TINY_FILE, &root).unwrap();
+    assert!(!TINY_FILE.is_installed(&root));
+}
+
+#[test]
 fn a_broken_archive_is_damaged() {
     let root = scratch("broken");
     let archive = root.join("tiny.tar.bz2");
@@ -78,12 +101,12 @@ fn append_resumes_and_stops_on_cancel() {
 }
 
 /// Installs every model into the app's models folder, downloading what's missing
-/// (about 670 MB). Run with `cargo test --release -- --ignored install_all_models`.
+/// (about 3.2 GB). Run with `cargo test --release -- --ignored install_all_models`.
 #[test]
 #[ignore]
 fn install_all_models() {
     let root = default_root();
-    for model in std::iter::once(&RECOGNIZER).chain(VOICES) {
+    for model in [&RECOGNIZER, &CHAT].into_iter().chain(VOICES) {
         if !model.is_installed(&root) {
             eprintln!("Installing {} ({})…", model.title, megabytes(model.size));
             install(model, &root, &Progress::default()).unwrap();
@@ -94,9 +117,11 @@ fn install_all_models() {
 
 #[test]
 fn manifest_ids_are_unique() {
-    let mut ids: Vec<&str> = std::iter::once(&RECOGNIZER).chain(VOICES).map(|model| model.id).collect();
+    let mut ids: Vec<&str> = [&RECOGNIZER, &CHAT].into_iter().chain(VOICES).map(|model| model.id).collect();
     ids.sort();
     ids.dedup();
-    assert_eq!(ids.len(), VOICES.len() + 1);
+    assert_eq!(ids.len(), VOICES.len() + 2);
     assert_eq!(Model::find(VOICES[0].id), Some(&VOICES[0]));
+    assert_eq!(Model::find(CHAT.id), Some(&CHAT));
+    assert_eq!(CHAT.files.len(), 1, "a single-file model has one file");
 }

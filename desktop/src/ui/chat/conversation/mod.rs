@@ -82,14 +82,13 @@ impl ConversationView {
         ];
         input.update(cx, |input, cx| input.focus(window, cx));
 
-        let backend = crate::ui::providers::backend(cx);
+        let model = crate::ui::models::chat_model_path(cx);
         let (transcript, helps, events) = match opening {
             Opening::New { config, of_the_day } => {
-                let (transcript, events) =
-                    Transcript::start_new(cx.global_mut::<Store>(), &backend, &config, of_the_day);
+                let (transcript, events) = Transcript::start_new(cx.global_mut::<Store>(), &model, &config, of_the_day);
                 (transcript, Vec::new(), events)
             }
-            Opening::Resume(summary) => Transcript::resume(cx.global::<Store>(), &backend, &summary, false),
+            Opening::Resume(summary) => Transcript::resume(cx.global::<Store>(), &model, &summary, false),
         };
         let mut this = Self {
             transcript,
@@ -123,7 +122,7 @@ impl ConversationView {
 
     fn send(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let text = self.input.read(cx).value().trim().to_string();
-        if text.is_empty() || self.transcript.is_rate_limited() {
+        if text.is_empty() {
             return;
         }
         let Some(change) = self.transcript.send(cx.global_mut::<Store>(), text) else { return };
@@ -165,7 +164,6 @@ impl ConversationView {
 
     fn on_event(&mut self, event: ChatEvent, cx: &mut Context<Self>) {
         match event {
-            ChatEvent::Session { role, id } => self.transcript.save_session(cx.global_mut::<Store>(), role, &id),
             ChatEvent::ReplyDelta { turn, text } => {
                 if let Some(index) = self.transcript.reply_delta(turn, &text) {
                     self.sync(Change::Changed(index), cx);
@@ -229,14 +227,14 @@ impl ConversationView {
 
     fn render_composer(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let replying = self.transcript.conversation.as_ref().is_some_and(Conversation::is_replying);
-        let disabled = self.transcript.conversation.is_none() || self.transcript.is_rate_limited();
+        let disabled = self.transcript.conversation.is_none();
         v_flex()
             .gap_1()
             .p_3()
             .border_t_1()
             .border_color(cx.theme().border)
-            .when(self.transcript.status == Status::Retrying, |this| {
-                this.child(div().text_xs().text_color(cx.theme().muted_foreground).child("Retrying…"))
+            .when(self.transcript.status == Status::Loading, |this| {
+                this.child(div().text_xs().text_color(cx.theme().muted_foreground).child("Loading the model…"))
             })
             .child(
                 h_flex()
@@ -274,7 +272,7 @@ impl Render for ConversationView {
                 .min_h_0()
                 .into_any_element()
         };
-        let alerts = kit::alerts("chat", &self.transcript, cx);
+        let alerts = kit::alerts("chat", &self.transcript);
 
         v_flex()
             .size_full()

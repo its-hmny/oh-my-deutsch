@@ -11,9 +11,9 @@ use std::time::Instant;
 
 use sherpa_onnx::{GenerationConfig, OfflineTts, OfflineTtsConfig, OfflineTtsModelConfig, OfflineTtsVitsModelConfig};
 
-use super::models::Model;
 use super::player::Clip;
 use super::timing;
+use crate::models::Model;
 
 /// espeak-ng keeps global state, so phonemize one text at a time.
 static PHONEMIZER: Mutex<()> = Mutex::new(());

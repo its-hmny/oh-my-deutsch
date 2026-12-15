@@ -201,6 +201,21 @@ impl Feedback {
     pub fn from_json(json: &str) -> Option<Self> {
         serde_json::from_str(json).ok()
     }
+
+    /// Drops what a small model gets wrong in form, for the learner's `text`: issues
+    /// that change nothing, issues whose words aren't in the message, and a
+    /// `natural` that only repeats `corrected`.
+    pub fn tidy(mut self, text: &str) -> Self {
+        let spans = locate(text, &self.issues);
+        self.issues = (self.issues.into_iter().zip(spans))
+            .filter(|(issue, spans)| issue.original.trim() != issue.suggestion.trim() && !spans.is_empty())
+            .map(|(issue, _)| issue)
+            .collect();
+        if self.natural.as_deref().is_some_and(|natural| natural.trim() == self.corrected.trim()) {
+            self.natural = None;
+        }
+        self
+    }
 }
 
 /// The answer to a "Wie sagt man…?" question.
@@ -217,7 +232,8 @@ pub enum TutorOutput {
     Help(Help),
 }
 
-/// Reads the Tutor's structured output (see [`super::prompts::TUTOR_SCHEMA`]).
+/// Reads the Tutor's structured output (see [`super::prompts::CHECK_SCHEMA`] and
+/// [`super::prompts::HELP_SCHEMA`]).
 pub fn parse_tutor_output(value: Value) -> Result<TutorOutput, String> {
     #[derive(Deserialize)]
     struct Raw {
@@ -237,7 +253,8 @@ pub fn parse_tutor_output(value: Value) -> Result<TutorOutput, String> {
         "feedback" => Ok(TutorOutput::Feedback(Feedback {
             corrected: raw.corrected.ok_or("feedback without `corrected`")?,
             natural: non_empty(raw.natural),
-            issues: raw.issues,
+            // The schema asks for every field, so a word-less issue has an empty lemma.
+            issues: raw.issues.into_iter().map(|issue| Issue { lemma: non_empty(issue.lemma), ..issue }).collect(),
         })),
         "help" => Ok(TutorOutput::Help(Help {
             german: raw.german.ok_or("help without `german`")?,

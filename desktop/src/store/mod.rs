@@ -117,8 +117,6 @@ pub struct ConversationSummary {
     /// Topic or scenario key; `None` for a free chat.
     pub topic: Option<String>,
     pub level: String,
-    pub partner_session: Option<String>,
-    pub tutor_session: Option<String>,
     pub updated_at: i64,
     /// Learner messages.
     pub turns: u32,
@@ -391,17 +389,6 @@ impl Store {
         Ok(self.conn.last_insert_rowid())
     }
 
-    /// Saves the Claude Code session ids used to resume the conversation. `None` keeps the stored one.
-    pub fn set_chat_sessions(&mut self, id: i64, partner: Option<&str>, tutor: Option<&str>) -> Result<()> {
-        self.conn.execute(
-            "UPDATE conversations SET partner_session = COALESCE(?2, partner_session),
-                                      tutor_session = COALESCE(?3, tutor_session)
-             WHERE id = ?1",
-            params![id, partner, tutor],
-        )?;
-        Ok(())
-    }
-
     /// Appends a message to a conversation and returns the turn id.
     pub fn append_chat_turn(&mut self, conversation: i64, role: &str, text: &str) -> Result<i64> {
         let now = self.now();
@@ -454,7 +441,7 @@ impl Store {
     /// The text chats (`spoken = false`) or the voice chats, most recently active first.
     pub fn conversations(&self, spoken: bool) -> Result<Vec<ConversationSummary>> {
         let mut stmt = self.conn.prepare(
-            "SELECT c.id, c.title, c.mode, c.topic, c.level, c.partner_session, c.tutor_session, c.updated_at,
+            "SELECT c.id, c.title, c.mode, c.topic, c.level, c.updated_at,
                     (SELECT COUNT(*) FROM chat_turns t WHERE t.conversation_id = c.id AND t.role = 'learner'),
                     (SELECT COUNT(*) FROM chat_issues i JOIN chat_turns t ON t.id = i.turn_id
                      WHERE t.conversation_id = c.id)
@@ -467,11 +454,9 @@ impl Store {
                 mode: row.get(2)?,
                 topic: row.get(3)?,
                 level: row.get(4)?,
-                partner_session: row.get(5)?,
-                tutor_session: row.get(6)?,
-                updated_at: row.get(7)?,
-                turns: row.get(8)?,
-                issues: row.get(9)?,
+                updated_at: row.get(5)?,
+                turns: row.get(6)?,
+                issues: row.get(7)?,
             })
         })?
         .collect()

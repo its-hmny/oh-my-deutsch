@@ -4,6 +4,7 @@
 pub mod app;
 mod chat;
 mod menu;
+pub mod models;
 pub mod practice;
 mod stats;
 pub mod store;
@@ -37,12 +38,11 @@ pub fn run() {
         ui::theme::init(cx);
         ui::drills::init(cx);
         ui::chat::init(cx);
+        ui::models::init(cx);
         ui::voice::init(cx);
         ui::backup::init(cx);
-        ui::providers::init(cx);
         cx.set_global(store::Store::open_default().expect("failed to open the progress database"));
         ui::voice::load_settings(cx);
-        ui::providers::load_settings(cx);
         // Parse the embedded content up front so a malformed file fails at launch.
         content::get();
 

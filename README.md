@@ -14,7 +14,8 @@ Installers for macOS (Apple Silicon), Windows and Linux are on the
 [releases page](https://github.com/its-hmny/oh-my-deutsch/releases/latest).
 [docs/INSTALL.md](docs/INSTALL.md) says which file to pick and how to open it
 the first time, since the app isn't signed with a paid certificate. Lessons
-and drills work right away; Conversation and Voice need Claude Code.
+and drills work right away; Conversation and Voice download a chat model
+first (about 2.5 GB).
 
 ## What it does
 
@@ -45,10 +46,13 @@ The app has five sections:
     level of your lessons), the drill's own filters (topics, separable
     or inseparable verbs, nouns/verbs/other words, units and exercise types) and the session length, then press Enter. The
     choice is remembered per drill.
-- **Conversation** is a chat in German with Claude: free chat, a topic, a
-  role-play, or the topic of the day. Every message you write is checked, with
-  mistakes underlined and explained. It needs the
-  [Claude Code](https://claude.com/claude-code) CLI, signed in.
+- **Conversation** is a chat in German: free chat, a topic, a role-play, or the
+  topic of the day. Every message you write is checked, with mistakes
+  underlined and explained. It runs on a chat model on your computer
+  ([Gemma 3 4B](https://ai.google.dev/gemma), through
+  [llama.cpp](https://github.com/ggml-org/llama.cpp), which is built into the
+  app); the first visit offers a one-time download of about 2.5 GB, and nothing
+  you write leaves your computer.
 - **Voice** is the same chat, out loud: hold Space to speak, check what was
   heard, and listen to the reply, at a slower pace if you like. Speech
   recognition ([Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3))
@@ -76,10 +80,9 @@ Everything above is built. Next:
 - **Voice, a bigger model:** if the local recognizer turns out too forgiving
   of mistakes (it sometimes hears what you meant, not what you said), try a
   larger or cloud one. See [design/voice.md](docs/design/voice.md#risks).
-- **Another chat provider:** when one is added next to Claude Code, store each
-  chat's session ids together with the provider they belong to, so a chat
-  never tries to resume another provider's session. See
-  [design/chat.md](docs/design/chat.md).
+- **The local chat model:** try Gemma 3 4B on real chats, pin its download,
+  and move to a bigger model or the GPU on Windows and Linux if needed. See
+  [docs/local-model-todo.md](docs/local-model-todo.md).
 
 ## Prerequisites
 
@@ -106,6 +109,12 @@ The app is built and used on macOS and Linux. CI also runs its checks on Windows
   sudo apt-get install libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
     libvulkan-dev libasound2-dev libfontconfig-dev libssl-dev pkg-config
   ```
+- **CMake** and **libclang**, which build llama.cpp into the app (the chat
+  model): on macOS `brew install cmake` (libclang comes with the Command Line
+  Tools); on Windows the Build Tools' C++ workload includes CMake, and
+  `winget install LLVM.LLVM` adds libclang; on Debian or Ubuntu
+  `sudo apt-get install cmake clang`. The first build compiles llama.cpp, a
+  couple of minutes; later builds reuse it.
 
   CI installs the same list (`.github/workflows/ci.workflow.yml`).
   On Arch, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#system-libraries).
@@ -170,7 +179,6 @@ content/                   # the content, and the crate that parses it (src/); t
   chat/                    # conversation topics and role-play scenarios
 desktop/                   # the desktop app, the `oh-my-deutsch` crate
   assets/                  # icon.png (1024px source), icon.icns (app bundle), logo-128.png (sidebar)
-  examples/fake_cli.rs     # the chat tests' stand-in for `claude`
   packaging/               # Info.plist, Inno Setup script, desktop file, .deb control, icons
   scripts/                 # package-macos, package-windows.ps1, package-linux, make-icons
   src/
@@ -180,8 +188,9 @@ desktop/                   # the desktop app, the `oh-my-deutsch` crate
     practice/              # drill ids, answer checking, session queue, drill setups
     store/                 # SQLite progress + Leitner spaced repetition
     stats/                 # Progress numbers derived from the store and content
-    chat/                  # conversation engine: drives the `claude` CLI
-    voice/                 # speech engine: model downloads, speech-to-text, text-to-speech, playback
+    models.rs              # the downloaded models (speech and chat): download, checksum, install
+    chat/                  # conversation engine: the local chat model (llama.cpp), prompts, feedback
+    voice/                 # speech engine: speech-to-text, text-to-speech, playback
     ui/
       mod.rs               # shared page frame (title + description)
       kit.rs               # building blocks shared by drills and chat

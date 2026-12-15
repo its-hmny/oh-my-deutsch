@@ -70,18 +70,19 @@ fn an_empty_reply_is_removed_and_a_talked_over_one_kept() {
 fn failures_mark_the_message_and_the_chat() {
     let (mut transcript, mut store) = saved_chat();
     transcript.push_learner(&mut store, "Hallo".into(), 1);
-    assert_eq!(transcript.turn_failed(1, Role::Tutor, ChatError::NotLoggedIn), Some(0));
-    assert!(matches!(transcript.messages[0].kind, Kind::Learner(FeedbackState::Failed(ChatError::NotLoggedIn))));
-    assert_eq!(transcript.banner, Some(ChatError::NotLoggedIn));
+    let load_failed = ChatError::LoadFailed("out of memory".into());
+    assert_eq!(transcript.turn_failed(1, Role::Tutor, load_failed.clone()), Some(0));
+    assert!(matches!(transcript.messages[0].kind, Kind::Learner(FeedbackState::Failed(ChatError::LoadFailed(_)))));
+    assert_eq!(transcript.banner, Some(load_failed));
 
-    assert_eq!(transcript.turn_failed(1, Role::Partner, ChatError::RateLimited { resets_at: Some(60) }), Some(1));
+    assert_eq!(transcript.turn_failed(1, Role::Partner, ChatError::Stopped), Some(1));
     assert!(matches!(transcript.messages[1].kind, Kind::Partner { reply: Reply::Failed(_), .. }));
-    assert!(transcript.is_rate_limited());
     // A help question has no message.
-    assert_eq!(transcript.turn_failed(2, Role::Tutor, ChatError::Overloaded), None);
+    assert_eq!(transcript.turn_failed(2, Role::Tutor, ChatError::Failed("bad JSON".into())), None);
 
+    assert!(transcript.set_status(Status::Loading));
+    assert!(!transcript.set_status(Status::Loading));
     assert!(transcript.set_status(Status::Ok));
-    assert!(!transcript.set_status(Status::Ok));
     transcript.push_partner(&mut store, Some(3));
     transcript.reply_done(&mut store, 3, "Hallo!", false);
     assert_eq!(transcript.banner, None);
@@ -108,7 +109,6 @@ fn context_comes_from_the_messages_before() {
 fn a_saved_chat_is_restored_with_its_history_and_help() {
     let mut store = Store::open_in_memory().unwrap();
     let id = store.create_conversation("Im Café", "role_play", Some("cafe"), "A2", true).unwrap();
-    store.set_chat_sessions(id, Some("p-1"), Some("t-1")).unwrap();
     store.append_chat_turn(id, "partner", "Guten Tag!").unwrap();
     let learner = store.append_chat_turn(id, "learner", "Ich möchte ein Kaffee.").unwrap();
     store.set_chat_feedback(learner, &feedback().to_json(), &[]).unwrap();
@@ -127,7 +127,6 @@ fn a_saved_chat_is_restored_with_its_history_and_help() {
     assert!(matches!(transcript.messages[1].kind, Kind::Learner(FeedbackState::Ready(_))));
     assert!(matches!(transcript.messages[2].kind, Kind::Learner(FeedbackState::Failed(_))));
     assert_eq!(config.history.len(), 3);
-    assert_eq!(config.sessions, SessionIds { partner: Some("p-1".into()), tutor: Some("t-1".into()) });
     assert!(config.spoken);
     assert_eq!(helps, [("bill".to_string(), help)]);
 }

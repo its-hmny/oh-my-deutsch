@@ -58,6 +58,17 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   sideways: a table that doesn't fit is set in smaller type, and one that still
   doesn't is drawn as cards, a row each, with every column labelled.
 
+### Changed
+
+- Conversation and Voice run on a chat model on your own computer, Gemma 3 4B
+  through a built-in llama.cpp, instead of Claude Code: a one-time download of
+  about 2.5 GB, no account, and nothing you write leaves the computer.
+  Settings › Providers is now Settings › Chat model.
+
+### Removed
+
+- The Claude Code provider and its settings (location, model, effort).
+
 ### Fixed
 
 - A typed answer with a typographic apostrophe (’), as phones type it, counts

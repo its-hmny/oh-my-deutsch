@@ -1,31 +1,32 @@
-//! System prompts for the Partner and the Tutor, and the Tutor's output schema.
+//! System prompts for the Partner and the Tutor, and the Tutor's output schemas.
 //!
 //! The prompts are German, like the conversation. Messages in square brackets
-//! come from the app, not the learner.
+//! come from the app, not the learner. The model is small, so the Tutor's
+//! prompt shows a worked example, and its replies are held to a grammar made
+//! from the schema: every reply parses, and the fields come in the order the
+//! schema lists them.
 
 use std::fmt::Write as _;
+use std::sync::OnceLock;
 
 use serde_json::json;
 
-use super::{ChatConfig, Mode, Speaker};
+use super::{ChatConfig, Mode};
 use crate::content::Level;
 
 /// The Partner's first message on a new chat, sent by the app.
 pub const OPENING: &str = "[Das Gespräch beginnt. Sprich den Lernenden zuerst an.]";
 
-/// How many earlier turns go into a re-seeded Partner prompt.
-const SEED_TURNS: usize = 20;
-
-/// JSON schema for the Tutor's output, passed with `--json-schema`.
-pub const TUTOR_SCHEMA: &str = r#"{
+/// JSON schema for the Tutor's answer to a check. Every field is required, so the
+/// order is fixed: the corrected message first, then the issues that differ from it.
+pub const CHECK_SCHEMA: &str = r#"{
   "type": "object",
   "properties": {
-    "kind": { "enum": ["feedback", "help"] },
-    "verdict": { "enum": ["perfect", "suggestions", "errors"] },
+    "kind": { "const": "feedback" },
     "corrected": { "type": "string" },
-    "natural": { "type": "string" },
     "issues": {
       "type": "array",
+      "maxItems": 8,
       "items": {
         "type": "object",
         "properties": {
@@ -39,15 +40,41 @@ pub const TUTOR_SCHEMA: &str = r#"{
           "explanation_en": { "type": "string" },
           "lemma": { "type": "string" }
         },
-        "required": ["original", "suggestion", "category", "severity", "explanation_de", "explanation_en"]
+        "required": ["original", "suggestion", "category", "severity", "explanation_de", "explanation_en", "lemma"]
       }
     },
+    "natural": { "type": "string" }
+  },
+  "required": ["kind", "corrected", "issues", "natural"]
+}"#;
+
+/// JSON schema for the Tutor's answer to a "Wie sagt man…?" question.
+pub const HELP_SCHEMA: &str = r#"{
+  "type": "object",
+  "properties": {
+    "kind": { "const": "help" },
     "german": { "type": "string" },
     "note_de": { "type": "string" },
     "note_en": { "type": "string" }
   },
-  "required": ["kind"]
+  "required": ["kind", "german", "note_de", "note_en"]
 }"#;
+
+/// The grammar for [`CHECK_SCHEMA`], made once.
+pub fn check_grammar() -> Result<String, String> {
+    static GRAMMAR: OnceLock<Result<String, String>> = OnceLock::new();
+    GRAMMAR.get_or_init(|| grammar(CHECK_SCHEMA)).clone()
+}
+
+/// The grammar for [`HELP_SCHEMA`], made once.
+pub fn help_grammar() -> Result<String, String> {
+    static GRAMMAR: OnceLock<Result<String, String>> = OnceLock::new();
+    GRAMMAR.get_or_init(|| grammar(HELP_SCHEMA)).clone()
+}
+
+fn grammar(schema: &str) -> Result<String, String> {
+    llama_cpp_2::json_schema_to_grammar(schema).map_err(|err| err.to_string())
+}
 
 fn level_guide(level: Level) -> &'static str {
     match level {
@@ -133,17 +160,6 @@ pub fn partner(config: &ChatConfig) -> String {
         prompt.push_str("- Schreib schlichten Text ohne Markdown und ohne Emojis.\n");
     }
 
-    let seed = &config.history[config.history.len().saturating_sub(SEED_TURNS)..];
-    if !seed.is_empty() {
-        prompt.push_str("\nBisheriges Gespräch (mach genau dort weiter):\n");
-        for (speaker, text) in seed {
-            let who = match speaker {
-                Speaker::Partner => "Du",
-                Speaker::Learner => "Lernender",
-            };
-            let _ = writeln!(prompt, "{who}: {text}");
-        }
-    }
     prompt
 }
 
@@ -152,32 +168,55 @@ pub fn tutor(config: &ChatConfig) -> String {
     let mut prompt = format!(
         "Du bist eine genaue, freundliche Deutschlehrerin. Du unterhältst dich nicht: Du prüfst nur die \
          Nachrichten eines Deutschlernenden (Niveau {level}) und beantwortest seine Übersetzungsfragen. \
-         Antworte immer über das strukturierte Ausgabeformat.\n\n\
+         Antworte immer nur mit einem JSON-Objekt.\n\n\
          Jede Anfrage ist ein JSON-Objekt:\n\
          1. {{\"kind\":\"check\",\"partner_said\":…,\"learner_wrote\":…}}: Prüfe `learner_wrote`. \
             `partner_said` ist die vorherige Nachricht des Gesprächspartners, nur als Kontext; prüfe sie nicht. \
             Antworte mit kind = \"feedback\":\n\
-            - issues: jeder echte Fehler mit severity = \"error\"; korrekte, aber unnatürliche Formulierungen \
-              mit severity = \"suggestion\". Markiere nichts, was richtig ist, und schreib den Stil des \
-              Lernenden nicht um, wenn er in Ordnung ist.\n\
+            - corrected: zuerst die ganze Nachricht, korrigiert. Ohne Fehler: die Nachricht unverändert.\n\
+            - issues: dann jede Stelle, an der corrected von der Nachricht abweicht. Ein echter Fehler hat \
+              severity = \"error\"; eine korrekte, aber unnatürliche Formulierung severity = \"suggestion\". \
+              Markiere nichts, was richtig ist, und schreib den Stil des Lernenden nicht um, wenn er in Ordnung \
+              ist. Ohne Fehler: eine leere Liste.\n\
             - original: genau die Wörter, wie der Lernende sie geschrieben hat, als wörtlicher Ausschnitt \
               seiner Nachricht. Bei getrennten Teilen wie „habe … gegangen“ trenne die Teile mit „…“.\n\
-            - suggestion: die korrigierte Form dieser Wörter.\n\
+            - suggestion: die korrigierte Form dieser Wörter, anders als original.\n\
             - explanation_de: ein kurzer Satz auf Deutsch, auf dem Niveau des Lernenden. \
               explanation_en: derselbe Satz auf Englisch.\n\
             - lemma: die Grundform des betroffenen Wortes (Nomen im Nominativ Singular, Verben im Infinitiv), \
-              wenn es um ein bestimmtes Wort geht.\n\
-            - corrected: die ganze Nachricht, korrigiert. Ohne Fehler: die Nachricht unverändert.\n\
+              wenn es um ein bestimmtes Wort geht; sonst leer.\n\
             - natural: dieselbe Aussage des Lernenden, so formuliert, wie ein Muttersprachler sie sagen würde. \
               Keine Antwort auf das Gespräch und kein neuer Inhalt. Nur wenn das deutlich anders ist als \
-              corrected; sonst leer lassen.\n\
-            - verdict: \"perfect\" ohne issues, \"errors\" bei mindestens einem Fehler, sonst \"suggestions\".\n\
+              corrected; sonst leer.\n\
             - Englische Wörter in der Nachricht sind ein Fehler der Kategorie vocabulary, mit dem deutschen \
               Wort als suggestion.\n\
          2. {{\"kind\":\"help\",\"english\":…}}: Der Lernende fragt, wie man etwas auf Deutsch sagt. Antworte \
             mit kind = \"help\": german = eine natürliche deutsche Formulierung auf seinem Niveau; note_de und \
-            note_en = optional ein kurzer Hinweis (z. B. Artikel oder Kasus), sonst leer.\n",
-        level = config.level.as_str()
+            note_en = optional ein kurzer Hinweis (z. B. Artikel oder Kasus), sonst leer.\n\n\
+         Beispiel:\n\
+         Anfrage: {example_check}\n\
+         Antwort: {example_feedback}\n\
+         Anfrage: {example_perfect}\n\
+         Antwort: {example_perfect_feedback}\n",
+        level = config.level.as_str(),
+        example_check = check_request(Some("Was hast du am Wochenende gemacht?"), "Ich habe ins Kino gegangen."),
+        example_feedback = json!({
+            "kind": "feedback",
+            "corrected": "Ich bin ins Kino gegangen.",
+            "issues": [{
+                "original": "habe … gegangen",
+                "suggestion": "bin … gegangen",
+                "category": "auxiliary",
+                "severity": "error",
+                "explanation_de": "„Gehen“ bildet das Perfekt mit „sein“.",
+                "explanation_en": "“Gehen” forms the perfect tense with “sein”.",
+                "lemma": "gehen"
+            }],
+            "natural": ""
+        }),
+        example_perfect = check_request(Some("Wie geht es dir?"), "Mir geht es gut, danke."),
+        example_perfect_feedback =
+            json!({ "kind": "feedback", "corrected": "Mir geht es gut, danke.", "issues": [], "natural": "" }),
     );
     if config.spoken {
         prompt.push_str(

@@ -29,9 +29,10 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
      with a run, mixed across lessons and types, checked by the lesson checker.
      After a break of 3 or more days, opening a new lesson offers a short
      review first. The design is in [design/lesson-review.md](design/lesson-review.md).
-- **Conversation** is a chat in German with Claude, through the Claude Code
-  CLI. A Partner replies and keeps the conversation going; a Tutor checks every
-  learner message, underlines the mistakes and explains them. The design is in
+- **Conversation** is a chat in German with a model that runs on the learner's
+  computer (Gemma 3 4B on llama.cpp, downloaded on first use). A Partner replies
+  and keeps the conversation going; a Tutor checks every learner message,
+  underlines the mistakes and explains them. The design is in
   [design/chat.md](design/chat.md).
 - **Voice** is the same chat, spoken: the learner holds Space to talk, checks
   the transcript, and hears the Partner's reply. Speech recognition and the
@@ -42,8 +43,8 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
   shows information. The design is in [design/stats.md](design/stats.md).
 - **Settings** (⌘,, at the bottom of the sidebar) has three pages: **Data**
   (what's stored, backing up and restoring), **Voice** (voice, pace, hidden
-  text, the speech models) and **Providers** (the coding-agent CLI Conversation
-  and Voice run on: status, location, model, effort). The designs are in
+  text, the speech models) and **Chat model** (the model Conversation and Voice
+  run on, and its download). The designs are in
   [design/backup.md](design/backup.md) and [design/chat.md](design/chat.md).
 
 Principles:
@@ -93,12 +94,12 @@ desktop/                   # the desktop app, the `oh-my-deutsch` crate (a lib a
     package-windows.ps1    # Inno Setup installer and portable zip
     package-linux          # .tar.gz and .deb
     make-icons             # regenerates packaging/'s icons from assets/icon.png
-  examples/fake_cli.rs     # the chat tests' stand-in for `claude`
   src/
     main.rs                # calls `run()`
     lib.rs                 # `run()`, the bootstrap: open the Store, parse content, open the window
     app.rs                 # root view: sidebar navigation + active pane
     menu.rs                # menu bar, shortcuts and the app-level commands
+    models.rs              # downloaded models (speech and chat): manifest, download + SHA-256 check + install, removal
     practice/
       mod.rs               # `Drill` enum (persisted ids)
       check.rs             # answer checking: `check_form`, `check_word`, `check_partizip2`, `check_meaning`
@@ -112,19 +113,16 @@ desktop/                   # the desktop app, the `oh-my-deutsch` crate (a lib a
       backup.rs            # backing up, checking and restoring the database
     stats/                 # Progress numbers: periods, overview, drill and lesson reports
     store/mod.rs           # SQLite progress DB + Leitner SRS + chat history, a gpui `Global`
-    chat/                  # conversation engine: drives a provider's CLI, no GPUI views, no SQL
-      mod.rs               # `Conversation`, `ChatConfig`, `ChatEvent`, topic of the day
-      process.rs           # spawning the CLI, reading its output
-      provider/
-        mod.rs             # `Provider` trait, `ProviderSettings`, `Health`, `Backend`; the list of providers
-        claude/mod.rs      # Claude Code: finding and checking `claude`, its arguments, its events
-        claude/protocol.rs # stream-json message types
-      prompts.rs           # Partner and Tutor prompts, the Tutor's JSON schema
-      feedback.rs          # `Feedback`, `Issue`, `Category`; locating issues in the text (`Located`)
+    chat/                  # conversation engine: runs the local chat model, no GPUI views, no SQL
+      mod.rs               # `Conversation`, `ChatConfig`, `ChatEvent`, topic of the day; the Partner and Tutor jobs
+      engine.rs            # `Engine`: the model's thread and job queue, shared by open chats; the `Llm` trait
+      llama.rs             # `Llm` on llama.cpp: loading, chat template, kept prompts per role, sampling, grammar
+      history.rs           # `History`: the Partner's messages and the window each request sends
+      prompts.rs           # Partner and Tutor prompts, the Tutor's JSON schemas and their grammars
+      feedback.rs          # `Feedback`, `Issue`, `Category`; locating issues in the text (`Located`), tidying
       transcript.rs        # `Transcript`: one chat's messages and engine, saved to the `Store` as events arrive
-    voice/                 # speech engine: models, STT, TTS, playback, no GPUI views, no SQL
+    voice/                 # speech engine: STT, TTS, playback, no GPUI views, no SQL
       mod.rs               # timing log, round-trip sentences and tests
-      models.rs            # model manifest, download + SHA-256 check + unpack, removal
       stt.rs               # Parakeet through sherpa-onnx, as a GPUI Kit `SpeechRecognizer`
       tts.rs               # Piper voices through sherpa-onnx + piper-phonemize, `Pace`
       player.rs            # `Clip` and `Player`: plays a growing clip through cpal
@@ -132,8 +130,8 @@ desktop/                   # the desktop app, the `oh-my-deutsch` crate (a lib a
     ui/
       mod.rs               # shared `page` frame (title + description)
       backup.rs            # Back Up Now… / Restore from Backup…: dialogs, confirmation, result
-      settings.rs          # `SettingsPane`: the Data, Voice and Providers pages
-      providers.rs         # `ProviderConfigs` (saved provider settings), `ProviderStatus` (shared health check)
+      settings.rs          # `SettingsPane`: the Data, Voice and Chat model pages
+      models.rs            # `ModelSetup`: the download card for the chat model and for Voice; `ModelsRoot`
       kit.rs               # building blocks shared by drills and chat (kbd, judgement, details)
       lessons/
         mod.rs             # `LessonsPane`: units, then a unit's lessons
@@ -183,8 +181,9 @@ helpers/
 | `menu.rs` | The menu bar and the commands in it, as app-level actions with their shortcuts. One list, `menus()`, feeds both the macOS menu bar and the in-app one. It follows each system's layout: on macOS an app menu with About, Settings and Quit, plus a Window menu; on Windows and Linux Settings and Exit/Quit under File, About under Help, and no items the title bar's own buttons cover. |
 | `content` | One serde struct per TOML schema below. The files are embedded with `include_str!` and parsed once into a `OnceLock`; `content::get()` returns `&'static Content` with `nouns`, `prefix_verbs`, `irregular_verbs`, the lesson `units` and the `vocabulary` read from them. No UI and no progress. |
 | `practice` | Logic shared by every drill, with no GPUI and no SQL: the `Drill` ids, answer checking and the session queue. |
-| `chat` | The conversation engine, with no GPUI and no SQL, shared by Conversation and Voice: two `claude -p` stream-json processes per chat (Partner and Tutor), their prompts, and the Tutor's feedback. Results arrive as `ChatEvent`s on a channel. `chat::transcript` keeps one chat's messages for both views: it starts or resumes the engine, applies its events and saves every message to the `Store`, as `practice::session` does for drills. |
-| `voice` | The speech engine, with no GPUI views and no SQL: the model manifest and installer, speech-to-text, text-to-speech, playback and the turn state machine. It implements GPUI Kit's `SpeechRecognizer` trait, so the UI records through GPUI Kit's `SpeechState`. |
+| `chat` | The conversation engine, with no GPUI and no SQL, shared by Conversation and Voice: one local chat model on its own thread, answering each chat's Partner and Tutor in turn, their prompts, and the Tutor's feedback. Results arrive as `ChatEvent`s on a channel. `chat::transcript` keeps one chat's messages for both views: it starts or resumes the engine, applies its events and saves every message to the `Store`, as `practice::session` does for drills. |
+| `models` | The models the app downloads once, speech and chat: the manifest, the resumable download, the SHA-256 check, unpacking and removal. |
+| `voice` | The speech engine, with no GPUI views and no SQL: speech-to-text, text-to-speech, playback and the turn state machine. It implements GPUI Kit's `SpeechRecognizer` trait, so the UI records through GPUI Kit's `SpeechState`. |
 | `store` | The progress database: records attempts, sessions and lesson runs, updates Leitner boxes, and reports item states, per-drill stats and the raw rows Progress needs. |
 | `stats` | Turns store rows and content into what a Progress tab shows: time buckets, streak, accuracy by category, the Leitner replay. No GPUI and no SQL. |
 | `ui` | GPUI views only. A drill view reads `content::get()`, checks answers with `practice::check`, and drives a `practice::session::Session` against the `Store` global. No answer checking or SQL in UI code. |
@@ -206,14 +205,15 @@ GPUI Kit's speech traits). The chat and voice views each own a
 | `rusqlite` (`bundled`, `backup`) | Progress database, with SQLite compiled in; `backup` is SQLite's online backup API, for restoring a backup into the open database. |
 | `dirs` | Finding the platform data directory. |
 | `fastrand` | Shuffling unseen items in a session. |
-| `serde_json` | The Claude Code CLI's stream-json protocol, and chat feedback stored in the database. |
-| `async-channel` | Delivering chat engine events from its reader threads to the UI. |
+| `serde_json` | The Tutor's JSON answers, and chat feedback stored in the database. |
+| `async-channel` | Delivering chat engine events from its thread to the UI. |
+| `llama-cpp-2` (`common`) | Running the chat model in-process: llama.cpp compiled with CMake and linked statically, with Metal on Apple Silicon and the CPU elsewhere; `common` adds the JSON-schema-to-grammar converter. Needs CMake and a C++ compiler to build. |
 | `gpui-kit` feature `speech` | Recording from the microphone (`SpeechState`, `Microphone`) and the waveform. |
 | `sherpa-onnx` | Running the speech models: Parakeet (speech-to-text) and Piper voices (text-to-speech). Downloads prebuilt static libraries at build time. |
 | `piper-phonemize` | German text to espeak-ng phonemes for the Piper voices, which sherpa-onnx 2 no longer does itself. |
 | `cpal` | Playing speech. The same 0.15 version GPUI Kit's microphone uses. |
 | `embed-resource` (Windows build only) | Embedding the icon and version info in the `.exe` (`build.rs`). |
-| `ureq`, `sha2` | Downloading the speech models and checking them. Unpacking uses the system `tar`. |
+| `ureq`, `sha2` | Downloading the speech and chat models and checking them. |
 
 Ask the owner before adding a crate.
 
@@ -221,8 +221,9 @@ Packaging: one script per system in `desktop/scripts/` turns the release binary 
 what users download, from the files in `desktop/packaging/`; the Release workflow runs
 them on tags (docs/RELEASING.md, users' side in docs/INSTALL.md). The binary
 needs nothing next to it: content, themes and icons are embedded, and the
-speech libraries and SQLite are linked statically. On Windows the C runtime is
-too (`.cargo/config.toml`). The identity `dev.hmny.oh-my-deutsch` is the same
+speech libraries, llama.cpp and SQLite are linked statically. On Windows the C
+runtime is too (`.cargo/config.toml`, which also sets `LLAMA_STATIC_CRT` so
+llama.cpp follows). The identity `dev.hmny.oh-my-deutsch` is the same
 everywhere: the macOS bundle id, the Inno Setup `AppId`, the Windows
 AppUserModelID and the Linux app id and desktop file. Keep it, or an upgrade
 installs a second app. GPUI can't set the Dock icon at runtime, so `cargo run`
@@ -555,7 +556,8 @@ that databases made before the folder existed open unchanged. `Store::revision()
 can cache what they derive.
 
 Migration 2 adds the chat history's three tables: `conversations` (one row per
-chat, with the Claude Code session ids used to resume it), `chat_turns` (every
+chat; its `partner_session` and `tutor_session` columns held Claude Code
+session ids and are unused since the local model), `chat_turns` (every
 message, in order, with the Tutor's feedback JSON on learner messages) and
 `chat_issues` (one row per mistake, for recurring-mistake queries). See
 [design/chat.md](design/chat.md#tables) for the columns and methods.
@@ -643,8 +645,9 @@ There are no automatic backups. See [design/backup.md](design/backup.md).
   next to it (a `mod.rs` uses a plain `mod tests;` and `tests.rs`). As a child
   module, they can still reach private items.
 - Tests run on macOS, Linux and Windows: no shell scripts or Unix-only APIs.
-  A test that needs a helper program gets one as a Rust example, like
-  `desktop/examples/fake_cli.rs`, the chat tests' stand-in for `claude`.
+  A test that needs a helper program gets one as a Rust example. Code that
+  needs a downloaded model sits behind a trait with a fake for the tests, like
+  the chat engine's `Llm`; the real model gets an `#[ignore]`d test.
 
 ### Ownership and workflow
 

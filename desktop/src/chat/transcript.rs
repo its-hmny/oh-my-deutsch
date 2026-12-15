@@ -5,14 +5,13 @@
 //! engine's events. What only one view has (help answers, playback, the turn's
 //! phase) stays in that view. No GPUI.
 
+use std::path::Path;
 use std::rc::Rc;
 
 use async_channel::Receiver;
 
-use super::provider::Backend;
 use super::{
-    ChatConfig, ChatError, ChatEvent, Conversation, Feedback, Help, Located, Mode, Role, SessionIds, Speaker, Status,
-    TurnId,
+    ChatConfig, ChatError, ChatEvent, Conversation, Feedback, Help, Located, Mode, Role, Speaker, Status, TurnId,
 };
 use crate::content::Level;
 use crate::store::{self, ChatIssue, ConversationSummary, Store};
@@ -77,7 +76,7 @@ pub struct Transcript {
     pub messages: Vec<ChatMessage>,
     next_key: u64,
     pub status: Status,
-    /// A problem that affects the whole chat, e.g. not signed in.
+    /// A problem that affects the whole chat, e.g. the model wouldn't load.
     pub banner: Option<ChatError>,
     pub store_error: Option<String>,
 }
@@ -100,16 +99,17 @@ impl Transcript {
         }
     }
 
-    /// Starts a new chat: the engine, its row in the store, and the Partner's opening line.
-    /// Returns the engine's events, or `None` with [`Self::start_error`] set.
+    /// Starts a new chat on the chat model at `model`: the engine, its row in the store,
+    /// and the Partner's opening line. Returns the engine's events, or `None` with
+    /// [`Self::start_error`] set.
     pub fn start_new(
         store: &mut Store,
-        backend: &Backend,
+        model: &Path,
         config: &ChatConfig,
         of_the_day: bool,
     ) -> (Self, Option<Receiver<ChatEvent>>) {
         let mut this = Self::new(config.mode.title(), config.level, config.mode);
-        let Some(events) = this.start_engine(backend, config) else { return (this, None) };
+        let Some(events) = this.start_engine(model, config) else { return (this, None) };
         let created = store.create_conversation(
             &this.title,
             stored_mode(config.mode, of_the_day),
@@ -123,15 +123,16 @@ impl Transcript {
         (this, Some(events))
     }
 
-    /// Reopens a saved chat and resumes its sessions. Also returns its help answers, newest first.
+    /// Reopens a saved chat, with the Partner reading its messages so far. Also returns
+    /// its help answers, newest first.
     pub fn resume(
         store: &Store,
-        backend: &Backend,
+        model: &Path,
         summary: &ConversationSummary,
         spoken: bool,
     ) -> (Self, Vec<(String, Help)>, Option<Receiver<ChatEvent>>) {
         let (mut this, config, helps) = Self::restore(store, summary, spoken);
-        let events = this.start_engine(backend, &config);
+        let events = this.start_engine(model, &config);
         (this, helps, events)
     }
 
@@ -175,17 +176,12 @@ impl Transcript {
             this.messages.push(ChatMessage { key, stored: Some(turn.id), turn: None, text: turn.text, kind });
         }
 
-        let config = ChatConfig {
-            spoken,
-            sessions: SessionIds { partner: summary.partner_session.clone(), tutor: summary.tutor_session.clone() },
-            history,
-            ..ChatConfig::new(level, mode)
-        };
+        let config = ChatConfig { spoken, history, ..ChatConfig::new(level, mode) };
         (this, config, helps)
     }
 
-    fn start_engine(&mut self, backend: &Backend, config: &ChatConfig) -> Option<Receiver<ChatEvent>> {
-        match Conversation::start(backend, config) {
+    fn start_engine(&mut self, model: &Path, config: &ChatConfig) -> Option<Receiver<ChatEvent>> {
+        match Conversation::start(model, config) {
             Ok((conversation, events)) => {
                 self.conversation = Some(conversation);
                 Some(events)
@@ -223,7 +219,7 @@ impl Transcript {
 
     /// Adds an empty Partner message that the reply for `turn` fills in.
     fn push_partner(&mut self, store: &mut Store, turn: Option<TurnId>) {
-        let reply = if turn.is_some() { Reply::Pending } else { Reply::Failed(ChatError::ProcessExited) };
+        let reply = if turn.is_some() { Reply::Pending } else { Reply::Failed(ChatError::Stopped) };
         self.push(store, "partner", String::new(), turn, Kind::Partner { reply, interrupted: false });
     }
 
@@ -239,10 +235,6 @@ impl Transcript {
     pub fn push_demo(&mut self, text: &str, kind: Kind) {
         let key = self.next_key();
         self.messages.push(ChatMessage { key, stored: None, turn: None, text: text.to_string(), kind });
-    }
-
-    pub fn is_rate_limited(&self) -> bool {
-        matches!(self.status, Status::RateLimited { .. })
     }
 
     pub fn position(&self, key: u64) -> Option<usize> {
@@ -334,17 +326,6 @@ impl Transcript {
 
     // ── Events ───────────────────────────────────────────────────────────
 
-    /// [`ChatEvent::Session`]: saves the session id for resuming.
-    pub fn save_session(&mut self, store: &mut Store, role: Role, session: &str) {
-        let Some(id) = self.id else { return };
-        let (partner, tutor) = match role {
-            Role::Partner => (Some(session), None),
-            Role::Tutor => (None, Some(session)),
-        };
-        let result = store.set_chat_sessions(id, partner, tutor);
-        self.saved(result);
-    }
-
     /// [`ChatEvent::ReplyDelta`]: appends to the reply. Returns its index.
     pub fn reply_delta(&mut self, turn: TurnId, text: &str) -> Option<usize> {
         let index = self.find(turn, true)?;
@@ -403,11 +384,8 @@ impl Transcript {
     /// with the whole chat. Returns the message's index; `None` for a turn with no message,
     /// e.g. a help question.
     pub fn turn_failed(&mut self, turn: TurnId, role: Role, error: ChatError) -> Option<usize> {
-        if matches!(error, ChatError::NotLoggedIn | ChatError::CliMissing) {
+        if matches!(error, ChatError::ModelMissing | ChatError::LoadFailed(_)) {
             self.banner = Some(error.clone());
-        }
-        if let ChatError::RateLimited { resets_at } = error {
-            self.status = Status::RateLimited { resets_at };
         }
         let index = self.find(turn, role == Role::Partner)?;
         let message = &mut self.messages[index];

@@ -87,12 +87,11 @@ impl VoiceView {
         let mut this = Self::build(window, cx);
         this.load_transcriber(cx);
         this.load_voice(cx);
-        let backend = crate::ui::providers::backend(cx);
+        let model = crate::ui::models::chat_model_path(cx);
         let events = match opening {
             Opening::New { config, of_the_day } => {
                 let config = ChatConfig { spoken: true, ..config };
-                let (transcript, events) =
-                    Transcript::start_new(cx.global_mut::<Store>(), &backend, &config, of_the_day);
+                let (transcript, events) = Transcript::start_new(cx.global_mut::<Store>(), &model, &config, of_the_day);
                 this.transcript = transcript;
                 if events.is_some() {
                     // The Partner speaks first.
@@ -101,7 +100,7 @@ impl VoiceView {
                 events
             }
             Opening::Resume(summary) => {
-                let (transcript, _, events) = Transcript::resume(cx.global::<Store>(), &backend, &summary, true);
+                let (transcript, _, events) = Transcript::resume(cx.global::<Store>(), &model, &summary, true);
                 this.transcript = transcript;
                 events
             }
@@ -221,7 +220,6 @@ impl VoiceView {
 
     fn on_event(&mut self, event: ChatEvent, cx: &mut Context<Self>) {
         match event {
-            ChatEvent::Session { role, id } => self.transcript.save_session(cx.global_mut::<Store>(), role, &id),
             // The reply is spoken once complete; until then the bubble shows "…".
             ChatEvent::ReplyDelta { .. } => {}
             ChatEvent::ReplyDone { turn, text } => {
@@ -274,8 +272,8 @@ impl VoiceView {
 
     // ── Rendering ────────────────────────────────────────────────────────
 
-    fn render_alerts(&self, cx: &App) -> Vec<AnyElement> {
-        let mut alerts = kit::alerts("voice", &self.transcript, cx);
+    fn render_alerts(&self) -> Vec<AnyElement> {
+        let mut alerts = kit::alerts("voice", &self.transcript);
         let model_error = match (&self.stt_load, &self.voice) {
             (Load::Failed(error), _) => Some(format!("Speech recognition couldn't start: {error}.")),
             (_, Load::Failed(error)) => Some(format!("The voice couldn't start: {error} Replies are shown as text.")),
@@ -298,7 +296,7 @@ impl Render for VoiceView {
                 .min_h_0()
                 .into_any_element()
         };
-        let alerts = self.render_alerts(cx);
+        let alerts = self.render_alerts();
 
         v_flex()
             .size_full()

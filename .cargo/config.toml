@@ -7,3 +7,8 @@ screenshots = "run --package screenshots"
 # also keeps the linker from mixing the two (warning LNK4098).
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]
+
+# llama.cpp (built by llama-cpp-sys-2) links the C runtime statically only when asked, whatever
+# crt-static says; this matches it to the rest of the .exe on Windows. Other targets ignore it.
+[env]
+LLAMA_STATIC_CRT = "1"

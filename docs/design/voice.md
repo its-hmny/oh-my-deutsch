@@ -4,14 +4,16 @@ Status: agreed with the owner on 2026-12-01, built on `design/voice` on
 2026-12-02. Where the build differs from this design, [As built](#as-built)
 says how and why; the rest of the document is kept as the design.
 
-The learner talks with Claude **in German, out loud**. They hold Space and
+The learner talks with the Partner **in German, out loud**. They hold Space and
 speak, check the transcript, and send it. The Partner's reply is read aloud,
 and the Tutor's corrections appear under the learner's turn. It is the
 [text chat](chat.md) with a microphone and a speaker. It uses the same engine,
 the same Partner and Tutor, and the same tables.
 
 Speech-to-text (STT) and text-to-speech (TTS) run **locally**, with
-open-weights models. The LLM is the Claude Code CLI, as in the text chat.
+open-weights models. So does the LLM since 2026-12-15: the text chat's local
+chat model (Gemma 3 4B on llama.cpp, see [chat.md](chat.md#the-chat-model)). It
+was the Claude Code CLI when this design was made and measured.
 
 ## Decisions
 
@@ -224,7 +226,8 @@ Voice has the same pane states as Conversation, plus two of its own:
    state, and a toolbar with speed, voice and "Hide text while speaking".
 4. **Microphone denied:** an inline state in the footer, with *Open System
    Settings*.
-5. **Unavailable:** Conversation's "Claude Code isn't available" message.
+5. **Not set up:** Conversation's chat model setup card, next to the speech
+   models' card, until both are downloaded.
 
 There is no right-hand Feedback panel. In voice, the learner is looking at the
 footer, not reading a panel, so corrections sit right under the turn they
@@ -560,8 +563,7 @@ the app. The round trip only proves the plumbing and native-speaker accuracy.
 
 A `SamplesInput: AudioInput` feeds Piper's audio into a real `SpeechState` in a
 `gpui::test`. It drives the full turn: hold → release → `Final(transcript)` →
-Enter → `Conversation` against the chat engine's `fake_cli` example, its
-stand-in for `claude` → `ReplyDone` → Synthesizer → a `Player` writing to an
+Enter → `Conversation` against a fake chat model → `ReplyDone` → Synthesizer → a `Player` writing to an
 in-memory sink instead of the speakers. It asserts the transcript, the reply, non-empty audio and the
 state back at Idle. A second case barges in during playback and asserts that
 playback stopped and a new recording started.

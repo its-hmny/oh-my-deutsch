@@ -1,9 +1,11 @@
-//! The speech models Voice downloads once: where they live, how to fetch them, and
+//! The models the app downloads once: the speech models Voice uses and the chat
+//! model Conversation and Voice run on. Where they live, how to fetch them, and
 //! whether they're installed.
 //!
-//! Each model is a `.tar.bz2` archive from the sherpa-onnx releases. It's
-//! downloaded to `<id>.partial` (resumable), checked against its SHA-256,
-//! unpacked, and moved to `<id>/`.
+//! Each model is downloaded to `<id>.partial` (resumable) and checked against its
+//! SHA-256. A speech model is a `.tar.bz2` archive from the sherpa-onnx releases,
+//! unpacked and moved to `<id>/`; the chat model is a single GGUF file, moved to
+//! `<id>/` as it is.
 
 use std::fmt;
 use std::fs::{self, File, OpenOptions};
@@ -24,12 +26,20 @@ pub struct Model {
     pub title: &'static str,
     pub url: &'static str,
     pub sha256: &'static str,
-    /// Size of the archive in bytes.
+    /// Size of the download in bytes.
     pub size: u64,
-    /// The folder the archive unpacks to.
-    archive_dir: &'static str,
-    /// Files that must exist after unpacking.
+    pub format: Format,
+    /// Files that must exist after unpacking. A [`Format::File`] model has one, the download itself.
     pub files: &'static [&'static str],
+}
+
+/// What a model's download is.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Format {
+    /// A `.tar.bz2` archive that unpacks to this folder.
+    TarBz2 { dir: &'static str },
+    /// The model file itself.
+    File,
 }
 
 /// Speech recognition: NVIDIA Parakeet TDT 0.6B v3, int8 (CC-BY-4.0).
@@ -42,7 +52,7 @@ pub const RECOGNIZER: Model = Model {
     ),
     sha256: "1495e91b59d7fc53ddca91f3431758ec99f8fa253fdb0e1e851be0f72b14b0f9",
     size: 487_211_443,
-    archive_dir: "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
+    format: Format::TarBz2 { dir: "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8" },
     files: &["encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt"],
 };
 
@@ -57,7 +67,7 @@ pub const VOICES: &[Model] = &[
         ),
         sha256: "dd4ed1b0d42c30a1a4862fc2b243e8044d52b8889c9ff3d1e99e92028888bc4a",
         size: 115_591_546,
-        archive_dir: "vits-piper-de_DE-thorsten-high",
+        format: Format::TarBz2 { dir: "vits-piper-de_DE-thorsten-high" },
         files: &["de_DE-thorsten-high.onnx", "tokens.txt"],
     },
     Model {
@@ -69,10 +79,31 @@ pub const VOICES: &[Model] = &[
         ),
         sha256: "4bfe121d5f690a3b87acecd7ae1e70b48f4589ce6ae9f45a1809e6eb19fad97b",
         size: 67_107_768,
-        archive_dir: "vits-piper-de_DE-kerstin-low",
+        format: Format::TarBz2 { dir: "vits-piper-de_DE-kerstin-low" },
         files: &["de_DE-kerstin-low.onnx", "tokens.txt"],
     },
 ];
+
+/// The chat model: Google's Gemma 3 4B instruction-tuned, quantized to Q4_K_M
+/// (Gemma Terms of Use, [`GEMMA_TERMS`]). The ggml-org copy needs no sign-in,
+/// unlike Google's own.
+///
+/// Not pinned yet: the revision, checksum and size are filled in once the file
+/// can be downloaded and tried (`docs/local-model-todo.md`). Until then the
+/// checksum never matches, so an install fails as damaged.
+pub const CHAT: Model = Model {
+    id: "gemma-3-4b-it-q4_k_m",
+    title: "Gemma 3 4B",
+    url: "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf",
+    sha256: "",
+    // An estimate, from the usual size of a 4B model at Q4_K_M.
+    size: 2_490_000_000,
+    format: Format::File,
+    files: &["model.gguf"],
+};
+
+/// Where the Gemma licence lives, shown wherever the chat model is offered.
+pub const GEMMA_TERMS: &str = "https://ai.google.dev/gemma/terms";
 
 impl Model {
     /// Where an installed copy lives.
@@ -99,7 +130,7 @@ impl Model {
     }
 
     pub fn find(id: &str) -> Option<&'static Model> {
-        std::iter::once(&RECOGNIZER).chain(VOICES).find(|model| model.id == id)
+        [&RECOGNIZER, &CHAT].into_iter().chain(VOICES).find(|model| model.id == id)
     }
 }
 
@@ -152,7 +183,7 @@ impl From<io::Error> for InstallError {
     }
 }
 
-/// Downloads, checks and unpacks `model` under `root`. Blocking; run it on a background thread.
+/// Downloads, checks and installs `model` under `root`. Blocking; run it on a background thread.
 /// A cancelled or failed download keeps its partial file, so the next call resumes it.
 pub fn install(model: &Model, root: &Path, progress: &Progress) -> Result<(), InstallError> {
     fs::create_dir_all(root)?;
@@ -163,8 +194,11 @@ pub fn install(model: &Model, root: &Path, progress: &Progress) -> Result<(), In
         return Err(InstallError::Damaged);
     }
     unpack(model, &partial, root)?;
-    fs::remove_file(&partial)?;
-    Ok(())
+    // A single-file model was moved into place, so there's nothing left to remove.
+    match fs::remove_file(&partial) {
+        Err(err) if err.kind() != io::ErrorKind::NotFound => Err(err.into()),
+        _ => Ok(()),
+    }
 }
 
 /// Deletes an installed model and any partial download.
@@ -230,7 +264,12 @@ fn sha256_file(path: &Path) -> io::Result<String> {
 }
 
 /// Unpacks into a scratch folder first, so a half-unpacked model never looks installed.
+/// A [`Format::File`] model is moved into its folder instead.
 fn unpack(model: &Model, archive: &Path, root: &Path) -> Result<(), InstallError> {
+    let dir = match model.format {
+        Format::TarBz2 { dir } => dir,
+        Format::File => return place(model, archive, root),
+    };
     let scratch = root.join(format!("{}.unpack", model.id));
     let _ = fs::remove_dir_all(&scratch);
     fs::create_dir_all(&scratch)?;
@@ -241,12 +280,22 @@ fn unpack(model: &Model, archive: &Path, root: &Path) -> Result<(), InstallError
     }
     let target = model.dir(root);
     let _ = fs::remove_dir_all(&target);
-    fs::rename(scratch.join(model.archive_dir), &target)?;
+    fs::rename(scratch.join(dir), &target)?;
     // Piper archives still ship espeak-ng data, but `piper-phonemize` embeds its own.
     let _ = fs::remove_dir_all(target.join("espeak-ng-data"));
     let _ = fs::remove_dir_all(target.join("test_wavs"));
     fs::remove_dir_all(&scratch)?;
     if model.is_installed(root) { Ok(()) } else { Err(InstallError::Damaged) }
+}
+
+/// Moves a downloaded model file into its folder, under its one name in [`Model::files`].
+fn place(model: &Model, file: &Path, root: &Path) -> Result<(), InstallError> {
+    let [name] = model.files else { return Err(InstallError::Damaged) };
+    let target = model.dir(root);
+    let _ = fs::remove_dir_all(&target);
+    fs::create_dir_all(&target)?;
+    fs::rename(file, target.join(name))?;
+    Ok(())
 }
 
 fn dir_size(path: &Path) -> u64 {
