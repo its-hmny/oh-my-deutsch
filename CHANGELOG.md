@@ -18,6 +18,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   counts, feedback, "I was right" and the session summary, as on the desktop.
 - The phone app's Progress tab: the overview, lessons and each drill over 7,
   30 or 90 days or all time, with the desktop's figures, charts and tables.
+- The phone app opens on a splash screen with its icon, which stays until your
+  progress is loaded instead of showing an empty screen.
 
 ### Changed
 

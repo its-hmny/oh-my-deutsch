@@ -31,7 +31,21 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
     predictiveBackGestureEnabled: false,
   },
-  plugins: ['expo-router', 'expo-sqlite'],
+  plugins: [
+    'expo-router',
+    'expo-sqlite',
+    [
+      'expo-splash-screen',
+      {
+        // The icon on its own white background, in light and dark mode alike: the image has a
+        // white background of its own.
+        image: './assets/icon.png',
+        imageWidth: 200,
+        resizeMode: 'contain',
+        backgroundColor: '#ffffff',
+      },
+    ],
+  ],
   experiments: {
     typedRoutes: true,
   },
