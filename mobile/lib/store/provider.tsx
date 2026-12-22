@@ -1,9 +1,11 @@
-import { useIsFocused } from 'expo-router';
+import { useNavigation } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type DependencyList,
@@ -15,9 +17,6 @@ import { appDatabase } from '@/lib/db';
 import { Store } from './store';
 
 const StoreContext = createContext<Store | null>(null);
-
-/** A subscription that never fires, for a screen out of view. */
-const unsubscribed = () => () => {};
 
 /**
  * Gives the screens below it one store, on the database of the `SQLiteProvider` above it, which
@@ -49,9 +48,10 @@ export function useStoreRevision(): number {
  * `undefined` until the first run finishes. A failed query throws to the nearest error boundary.
  *
  * Only a screen in view re-runs on a write. One out of view (a tab behind another, a screen
- * under the drill being practised) waits until it comes back into view, then runs once: on a
- * phone, re-rendering every mounted screen after each answer kept the JS thread busy for
- * seconds.
+ * under the drill being practised) waits until it comes back into view, then runs once if the
+ * store changed meanwhile: on a phone, re-rendering every mounted screen after each answer kept
+ * the JS thread busy for seconds. Coming into or going out of view doesn't re-render the screen
+ * by itself, either: switching tabs re-rendered the tab left behind, a whole list of lessons.
  *
  * ```tsx
  * const progress = useStoreQuery((store) => store.lessonProgress());
@@ -62,12 +62,25 @@ export function useStoreQuery<T>(
   deps: DependencyList = [],
 ): T | undefined {
   const store = useStore();
-  // Subscribed only while in view; coming back into view subscribes again, which picks up the
-  // writes made meanwhile.
-  const revision = useSyncExternalStore(
-    useIsFocused() ? store.subscribe : unsubscribed,
-    store.revision,
+  const navigation = useNavigation();
+  // The revision the screen last saw in view: out of view, it stays put. Coming back into view
+  // reads the store's again, which picks up the writes made meanwhile.
+  const seen = useRef(store.revision());
+  const subscribe = useCallback(
+    (changed: () => void) => {
+      const stopWrites = store.subscribe(() => navigation.isFocused() && changed());
+      const stopFocus = navigation.addListener('focus', changed);
+      return () => {
+        stopWrites();
+        stopFocus();
+      };
+    },
+    [store, navigation],
   );
+  const revision = useSyncExternalStore(subscribe, () => {
+    if (navigation.isFocused()) seen.current = store.revision();
+    return seen.current;
+  });
 
   const [result, setResult] = useState<{ value: T } | undefined>(undefined);
   useEffect(() => {

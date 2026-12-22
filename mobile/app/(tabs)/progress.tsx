@@ -21,8 +21,15 @@ export default function ProgressScreen() {
   const [tab, setTab] = useState<ProgressTab>('overview');
   const [range, setRange] = useState<Range>(DEFAULT_RANGE);
   // Coming back to the tab reads the store again, so "today" follows the clock past midnight.
+  // The first visit is the mount, which reads it anyway: counting it would read it twice.
   const [visits, setVisits] = useState(0);
-  useFocusEffect(useCallback(() => setVisits((count) => count + 1), []));
+  const mounted = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (mounted.current) setVisits((count) => count + 1);
+      mounted.current = true;
+    }, []),
+  );
   const loaded = useStoreQuery((store) => loadReport(store, tab, range), [tab, range, visits]);
 
   // A new tab opens at its top; the title scrolls away, the tabs and the range stay.

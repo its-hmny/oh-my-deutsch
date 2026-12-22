@@ -25,7 +25,7 @@ jest.mock('expo-sqlite', () => ({
 }));
 // The list links to each lesson; there's no router to follow them here.
 jest.mock('expo-router', () => ({
-  useIsFocused: () => true,
+  useNavigation: () => ({ isFocused: () => true, addListener: () => () => {} }),
   Link: ({ children }: { children: React.ReactNode }) => children,
 }));
 beforeEach(async () => {

@@ -12,13 +12,29 @@ import { openTestDatabase, type TestDatabase } from '@/test/sqlite';
 
 let mockDb: TestDatabase;
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => mockDb }));
+// The screen's navigation: whether it's in view, and its `focus` listeners.
 let mockFocused = true;
-jest.mock('expo-router', () => ({ useIsFocused: () => mockFocused }));
+const mockFocusListeners = new Set<() => void>();
+const mockNavigation = {
+  isFocused: () => mockFocused,
+  addListener: (_: 'focus', listener: () => void) => {
+    mockFocusListeners.add(listener);
+    return () => mockFocusListeners.delete(listener);
+  },
+};
+jest.mock('expo-router', () => ({ useNavigation: () => mockNavigation }));
 beforeEach(async () => {
   mockDb = openTestDatabase();
   await Store.open(mockDb);
   mockFocused = true;
 });
+
+/** Moves the screen into or out of view, as a tab switch does. */
+const focus = (focused: boolean) =>
+  act(async () => {
+    mockFocused = focused;
+    mockFocusListeners.forEach((listener) => listener());
+  });
 
 /** A drill session whose saves succeed while `saves` says so. */
 function fakeDrill(saves = true) {
@@ -131,20 +147,18 @@ describe('useDrillCounts', () => {
   });
 
   it('counts again after an answer while in view, and on coming back into view', async () => {
-    const { result, rerender } = await renderCounts('articles', setup);
+    const { result } = await renderCounts('articles', setup);
     const [first, second] = result.current.counts.keys;
     await waitFor(() => expect(result.current.counts.counts?.seen).toBe(0));
 
     await act(() => result.current.store.record('articles', first!, true, 'der').then(() => {}));
     await waitFor(() => expect(result.current.counts.counts?.seen).toBe(1));
 
-    mockFocused = false;
-    await rerender({});
+    await focus(false);
     await act(() => result.current.store.record('articles', second!, true, 'der').then(() => {}));
     expect(result.current.counts.counts?.seen).toBe(1);
 
-    mockFocused = true;
-    await rerender({});
+    await focus(true);
     await waitFor(() => expect(result.current.counts.counts?.seen).toBe(2));
   });
 });

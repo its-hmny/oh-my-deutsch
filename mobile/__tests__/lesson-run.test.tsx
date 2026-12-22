@@ -8,7 +8,9 @@ import { openTestDatabase, type TestDatabase } from '@/test/sqlite';
 
 let mockDb: TestDatabase;
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => mockDb }));
-jest.mock('expo-router', () => ({ useIsFocused: () => true }));
+jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true, addListener: () => () => {} }),
+}));
 beforeEach(async () => {
   mockDb = openTestDatabase();
   await Store.open(mockDb);
