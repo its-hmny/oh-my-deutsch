@@ -11,6 +11,10 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ### Added
 
+- A phone app for iOS and Android, with Lessons, Drills and Progress. It has no
+  download yet: it runs from source in Expo Go, as its
+  [README](https://github.com/its-hmny/oh-my-deutsch/blob/main/mobile/README.md)
+  describes. The downloads below are the desktop app's.
 - The phone app's Lessons tab: every unit and lesson, the reader, and the
   exercises, scored and saved as on the desktop, with umlaut keys and the return
   key moving to the next answer.
