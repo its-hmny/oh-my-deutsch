@@ -9,6 +9,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
 ### Added
 
 - A phone app for iOS and Android, with Lessons, Drills and Progress. It has no
