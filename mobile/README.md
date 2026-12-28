@@ -7,7 +7,8 @@ Lessons, Drills and Progress work: every unit and lesson, the reader and the exe
 
 ## Open it on your phone
 
-You need Node 22.18 or later, pnpm 10, and the **Expo Go** app from the App Store or Google Play.
+You need Node and pnpm, installed by `mise install` at the versions in [`mise.toml`](../mise.toml)
+([setup](../docs/DEVELOPMENT.md)), and the **Expo Go** app from the App Store or Google Play.
 The phone and the computer must be on the same Wi‑Fi.
 
 ```sh

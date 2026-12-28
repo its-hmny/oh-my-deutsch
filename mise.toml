@@ -1,0 +1,29 @@
+# The project's toolchain, installed per project by mise (https://mise.jdx.dev): run `mise install`
+# once in a fresh clone. Versions are pinned so every clone and worktree builds with the same ones;
+# bump them here on purpose. Setup and system libraries are in docs/DEVELOPMENT.md.
+
+[tools]
+# The Rust MSRV is 1.92 (GPUI Kit's dependency graph); this is the version the project builds with.
+rust = { version = "1.101.0", components = "clippy,rustfmt" }
+node = "24.24.0"
+pnpm = "10.34.10"
+# `cargo release` cuts releases (docs/RELEASING.md); the prebuilt binary, nothing to compile.
+"github:crate-ci/cargo-release" = "1.1.7"
+
+[env]
+# The Rust toolchain and the downloads of crates and npm packages go to one folder for this project,
+# shared by the repository and all its worktrees, instead of the per-user folders other projects
+# use. Deleting it removes them all. The path is fixed rather than relative to this file, so
+# worktrees don't each download their own copy.
+RUSTUP_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/rustup"
+CARGO_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/cargo"
+npm_config_store_dir = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/pnpm-store"
+
+# Cleaning up when the project is done (docs/DEVELOPMENT.md#cleaning-up):
+#
+#   rm -rf ~/.cache/oh-my-deutsch          # Rust toolchain, crates, pnpm store
+#   rm -rf <repository>                    # with target/ and node_modules/; delete its worktrees too
+#   mise prune                             # Node, pnpm and cargo-release versions nothing else uses
+#   rm -rf ~/.local/share/oh-my-deutsch    # the app's data, once you don't want your progress
+#
+# The system libraries in docs/DEVELOPMENT.md stay: other programs depend on them.
