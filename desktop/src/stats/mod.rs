@@ -160,7 +160,7 @@ impl Tally {
 
     /// Share right, 0–100, or `None` without answers.
     pub fn percent(self) -> Option<f32> {
-        (self.answers > 0).then(|| 100. * self.correct as f32 / self.answers as f32)
+        (self.answers > 0).then_some(100. * self.correct as f32 / self.answers as f32)
     }
 
     /// Enough answers for the percentage to mean something.
