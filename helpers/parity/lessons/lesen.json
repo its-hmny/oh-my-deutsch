@@ -1,5 +1,5 @@
 {
-  "note": "A Lesen text keeps one line per `>` line; a blank `>` line ends the paragraph and `> - ` lines are a list. Only a lowercase richtig or falsch is a true/false question.",
+  "note": "A Lesen text keeps a line break only before a dialogue turn (`**Name:**`), and other lines wrap on in their paragraph; a blank `>` line ends the paragraph and `> - ` lines are a list. Only a lowercase richtig or falsch is a true/false question.",
   "lesson": {
     "title": "Reading",
     "level": "A2",
@@ -29,7 +29,8 @@
             "type": "list",
             "ordered": false,
             "items": [[{ "type": "paragraph", "content": ["Kaffee"] }], [{ "type": "paragraph", "content": ["Tee"] }]]
-          }
+          },
+          { "type": "paragraph", "content": ["Tom trinkt lieber Tee als Kaffee."] }
         ],
         "items": [
           { "type": "trueFalse", "prompt": "Tom trinkt Kaffee.", "answer": false },

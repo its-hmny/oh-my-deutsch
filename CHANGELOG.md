@@ -23,6 +23,11 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - The phone app has the lesson review too, with its warm-up before a new lesson
   and its Progress tab.
 
+### Fixed
+
+- A lesson's reading text no longer breaks lines mid-sentence where the source
+  wrapped it; dialogues still show one turn per line.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

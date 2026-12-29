@@ -178,6 +178,30 @@ pub enum Item {
     },
 }
 
+/// A `Lesen` text as Markdown to draw. A dialogue keeps one turn per line: a line
+/// that starts a speaker's turn (`**Name:** …`) gets a hard break before it. Any
+/// other line wraps on like a Markdown paragraph, so hard-wrapped prose reads as
+/// one paragraph; blank lines, lists and headings are Markdown's.
+pub fn reading_markdown(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut previous: Option<&str> = None;
+    for line in text.lines().map(str::trim_end) {
+        if let Some(previous) = previous {
+            out.push_str(if !previous.is_empty() && starts_turn(line) { "  \n" } else { "\n" });
+        }
+        out.push_str(line);
+        previous = Some(line);
+    }
+    out
+}
+
+/// Whether `line` starts a dialogue turn: `**Name:**` at its start.
+fn starts_turn(line: &str) -> bool {
+    line.strip_prefix("**")
+        .and_then(|rest| rest.find("**").map(|end| &rest[..end]))
+        .is_some_and(|name| name.ends_with(':'))
+}
+
 /// The lesson after lesson `index` of unit `unit`, as `(unit, index)`,
 /// crossing into the next unit that has lessons.
 pub fn next_lesson(units: &[Unit], unit: usize, index: usize) -> Option<(usize, usize)> {

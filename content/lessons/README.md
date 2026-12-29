@@ -107,10 +107,11 @@ question, written as `prompt → answer`.
 - `Zuordnen`: 5–8 pairs per group, with every right-hand side different. Pairs
   can be German–English or German–German (e.g. opposites `groß = klein`).
 - `Lesen`: the group starts with the text (a short paragraph or dialogue) as a `>`
-  blockquote, followed by numbered questions or sentence starts about it. Each `>`
-  line is shown as its own line, so write one dialogue turn per line, as
-  `> **Tom:** …`. The text is rendered as markdown, so blank `>` lines and
-  `> - item` lists work too. An answer of `richtig` or
+  blockquote, followed by numbered questions or sentence starts about it. Write
+  one dialogue turn per line, as `> **Tom:** …`: a line that starts with a bold
+  `**Name:**` begins a new line. Other lines wrap on in their paragraph, so prose
+  can be wrapped freely. The text is rendered as markdown, so blank `>` lines
+  (a new paragraph) and `> - item` lists work too. An answer of `richtig` or
   `falsch` is shown as a true/false choice, an answer with a **bold** option as a
   multiple choice (`→ **Berlin** / Rom / Wien`), and anything else is a short typed
   answer checked like `Lücke`.

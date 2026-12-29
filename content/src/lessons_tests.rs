@@ -84,3 +84,23 @@ fn all_lessons_parse() {
         }
     }
 }
+
+#[test]
+fn reading_markdown_keeps_dialogue_turns_and_wraps_prose() {
+    use super::reading_markdown;
+    // A turn starts its own line; a wrapped line carries on the paragraph.
+    assert_eq!(
+        reading_markdown("**Tom:** Hallo!  \n**Lena:** Hi, Tom. Wie\ngeht's?"),
+        "**Tom:** Hallo!  \n**Lena:** Hi, Tom. Wie\ngeht's?"
+    );
+    assert_eq!(
+        reading_markdown("Ich heiße Clara. Meine\nMutter heißt Maria."),
+        "Ich heiße Clara. Meine\nMutter heißt Maria."
+    );
+    // A bold heading without a colon isn't a turn, nor is a turn after a blank line.
+    assert_eq!(
+        reading_markdown("**Einkaufsliste**\n\n**Lena:** Bad\n- Milch"),
+        "**Einkaufsliste**\n\n**Lena:** Bad\n- Milch"
+    );
+    assert_eq!(reading_markdown("Hallo Anna,\n**Jonas:** da"), "Hallo Anna,  \n**Jonas:** da");
+}

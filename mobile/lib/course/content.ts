@@ -78,17 +78,7 @@ function toGroup(group: ReturnType<typeof parseExercises>[number], ix: number): 
     return {
       kind: group.kind,
       instructions: group.instructions,
-      // Each line of the text is its own line, as on the desktop (`hard_breaks` in
-      // desktop/src/ui/lessons/lesson.rs).
-      text:
-        group.text === null
-          ? null
-          : blocks(
-              group.text
-                .split('\n')
-                .map((line) => line.trimEnd())
-                .join('  \n'),
-            ),
+      text: group.text === null ? null : blocks(readingMarkdown(group.text)),
       items: group.items.map((item): Item =>
         item.type === 'typed'
           ? { ...item, hint: item.hint === null ? null : hint(item.hint) }
@@ -98,4 +88,27 @@ function toGroup(group: ReturnType<typeof parseExercises>[number], ix: number): 
   } catch (err) {
     throw new Error(`exercise group ${ix + 1}: ${(err as Error).message}`);
   }
+}
+
+/**
+ * A `Lesen` text as Markdown to draw, as the desktop's `lessons::reading_markdown`: a line that
+ * starts a dialogue turn (`**Name:** …`) gets a hard break before it, so a dialogue reads one turn
+ * per line. Any other line wraps on like a Markdown paragraph.
+ */
+export function readingMarkdown(text: string): string {
+  const lines = text.split('\n').map((line) => line.trimEnd());
+  return lines
+    .map((line, ix) => {
+      if (ix === 0) return line;
+      const previous = lines[ix - 1]!;
+      return (previous !== '' && startsTurn(line) ? '  \n' : '\n') + line;
+    })
+    .join('');
+}
+
+/** Whether `line` starts a dialogue turn: `**Name:**` at its start. */
+function startsTurn(line: string): boolean {
+  if (!line.startsWith('**')) return false;
+  const end = line.indexOf('**', 2);
+  return end >= 0 && line.slice(2, end).endsWith(':');
 }

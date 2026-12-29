@@ -18,6 +18,9 @@ Reading.
 >
 > - Kaffee
 > - Tee
+>
+> Tom trinkt lieber Tee als
+> Kaffee.
 
 1. Tom trinkt Kaffee. → falsch
 2. Lena sagt Hallo. → richtig

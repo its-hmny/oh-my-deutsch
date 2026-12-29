@@ -25,7 +25,7 @@ use gpui_kit::*;
 
 use super::kit::{self, Outcome, kbd};
 use super::{NewSession, RevealHint};
-use crate::content::lessons::{ExerciseKind, Item};
+use crate::content::lessons::{ExerciseKind, Item, reading_markdown};
 use crate::content::review::{self as content_review, ReviewItem};
 use crate::content::{self};
 use crate::practice::Drill;
@@ -281,11 +281,10 @@ impl LessonReviewDrill {
             .child(Tag::secondary().small().outline().child(lesson.level.as_str()));
 
         let reading = group.text.as_ref().map(|text| {
-            div()
-                .p_4()
-                .rounded(theme.radius)
-                .bg(theme.muted)
-                .child(TextView::markdown(SharedString::from(format!("review-text-{}", item.key)), hard_breaks(text)))
+            div().p_4().rounded(theme.radius).bg(theme.muted).child(TextView::markdown(
+                SharedString::from(format!("review-text-{}", item.key)),
+                reading_markdown(text),
+            ))
         });
 
         let hint = match &self.phase {
@@ -525,10 +524,4 @@ impl Render for LessonReviewDrill {
             .on_action(cx.listener(|this, _: &PickFourth, window, cx| this.pick(3, window, cx)))
             .child(kit::frame("lesson-review", self.error.clone(), body))
     }
-}
-
-/// Keeps the line breaks of a `Lesen` text (one dialogue turn per line) as Markdown hard
-/// breaks, as the lesson does.
-fn hard_breaks(text: &str) -> String {
-    text.lines().map(str::trim_end).collect::<Vec<_>>().join("  \n")
 }

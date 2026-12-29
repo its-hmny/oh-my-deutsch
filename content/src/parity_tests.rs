@@ -31,11 +31,10 @@ pub fn app_lesson(lesson: &Lesson) -> Result<Value, String> {
     for (ix, group) in exercises.iter().enumerate() {
         let lessons::ExerciseGroup { kind, instructions, text, items } = group;
         let context = |err: String| format!("exercise group {}: {err}", ix + 1);
-        // Each line of the text is its own line, as on the desktop (`hard_breaks` in
-        // desktop/src/ui/lessons/lesson.rs).
+        // As the desktop draws it: one dialogue turn per line, other lines wrapped.
         let text = text
             .as_deref()
-            .map(|text| markdown::blocks(&text.lines().map(str::trim_end).collect::<Vec<_>>().join("  \n")))
+            .map(|text| markdown::blocks(&lessons::reading_markdown(text)))
             .transpose()
             .map_err(context)?;
         let items = items

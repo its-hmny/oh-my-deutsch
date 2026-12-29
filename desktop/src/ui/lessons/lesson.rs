@@ -19,7 +19,7 @@ use gpui_kit::*;
 
 use super::exercise::{Answer, Run, RunGroup, RunItem};
 use super::{COLUMN_WIDTH, kind_label, scroll_page};
-use crate::content::lessons::{ExerciseKind, Item, Lesson};
+use crate::content::lessons::{ExerciseKind, Item, Lesson, reading_markdown};
 use crate::practice::check::Verdict;
 use crate::store::{GroupScore, Store};
 use crate::ui::kit::column;
@@ -305,7 +305,7 @@ impl LessonView {
         let reading = group.group.text.as_ref().map(|text| {
             div().p_4().rounded(cx.theme().radius).bg(cx.theme().muted).child(TextView::markdown(
                 SharedString::from(format!("lesen-{}-{g}", self.lesson.id)),
-                hard_breaks(text),
+                reading_markdown(text),
             ))
         });
 
@@ -689,9 +689,4 @@ fn status(icon: IconName, color: Hsla, text: impl Into<SharedString>) -> Div {
         .min_w_0()
         .child(Icon::new(icon).small())
         .child(div().min_w_0().font_weight(FontWeight::MEDIUM).child(text.into()))
-}
-
-/// Keeps the line breaks of a `Lesen` text (one dialogue turn per line) as markdown hard breaks.
-fn hard_breaks(text: &str) -> String {
-    text.lines().map(|line| line.trim_end()).collect::<Vec<_>>().join("  \n")
 }
