@@ -23,7 +23,7 @@ use llama_cpp_2::token::data::LlamaTokenData;
 use llama_cpp_2::token::data_array::LlamaTokenDataArray;
 
 use super::Role;
-use super::engine::{Llm, Loader, Request};
+use super::engine::{Author, Llm, Loader, Request};
 
 /// Tokens each role's sequence holds: the prompt, the kept history and the reply.
 const CONTEXT_PER_ROLE: u32 = 4096;
@@ -37,7 +37,20 @@ const BATCH: u32 = 512;
 /// Gemma's control tokens as text. The prompt is tokenized with them parsed, for
 /// the chat template's turns, so they're taken out of the messages themselves:
 /// a learner typing `<end_of_turn>` must not end the turn.
-const CONTROL: &[&str] = &["<start_of_turn>", "<end_of_turn>", "<bos>", "<eos>", "<pad>", "<unk>", "<mask>"];
+const CONTROL: &[&str] = &[
+    "<start_of_turn>",
+    "<end_of_turn>",
+    "<|turn>",
+    "<turn|>",
+    "<|channel>",
+    "<channel|>",
+    "<|think|>",
+    "<bos>",
+    "<eos>",
+    "<pad>",
+    "<unk>",
+    "<mask>",
+];
 
 /// The Partner's sampling: Gemma's recommended top-k and top-p, a little cooler than its
 /// temperature of 1.0 so beginners get plainer German.
@@ -74,6 +87,8 @@ struct Llama<'m> {
     model: &'m LlamaModel,
     context: LlamaContext<'m>,
     template: LlamaChatTemplate,
+    /// The model writes turns as Gemma 4 does, which llama.cpp's built-in templates don't know.
+    gemma4: bool,
     /// What each role's sequence holds, by [`seq`].
     kept: [Vec<LlamaToken>; 2],
 }
@@ -88,7 +103,10 @@ fn seq(role: Role) -> usize {
 
 impl<'m> Llama<'m> {
     fn new(backend: &LlamaBackend, model: &'m LlamaModel) -> Result<Self, String> {
-        let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).min(8) as i32;
+        // One thread per physical core: a core's second hardware thread makes generating
+        // slower, not faster (on a 4-core, 8-thread i7, 4 threads gave about 105 ms a token,
+        // 8 threads about 145).
+        let threads = num_cpus::get_physical().clamp(1, 8) as i32;
         let params = LlamaContextParams::default()
             .with_n_ctx(NonZeroU32::new(CONTEXT_PER_ROLE * 2))
             .with_n_seq_max(2)
@@ -102,11 +120,15 @@ impl<'m> Llama<'m> {
             .with_n_threads_batch(threads);
         let context = model.new_context(backend, params).map_err(|err| err.to_string())?;
         let template = model.chat_template(None).map_err(|err| err.to_string())?;
-        Ok(Self { model, context, template, kept: [Vec::new(), Vec::new()] })
+        let gemma4 = template.to_str().is_ok_and(|template| template.contains("<|turn>"));
+        Ok(Self { model, context, template, gemma4, kept: [Vec::new(), Vec::new()] })
     }
 
     /// The request's turns as the model's prompt, in tokens.
     fn prompt(&self, request: &Request) -> Result<Vec<LlamaToken>, String> {
+        if self.gemma4 {
+            return Ok(self.model.vocab().tokenize(gemma4_prompt(&request.turns).as_bytes(), true, true));
+        }
         let messages = request
             .turns
             .iter()
@@ -217,6 +239,23 @@ impl Llm for Llama<'_> {
         }
         Ok(reply)
     }
+}
+
+/// The turns in Gemma 4's chat format, with thinking off: each turn
+/// `<|turn>role` … `<turn|>`, the system prompt in a turn of its own, and then the
+/// start of the model's turn. The beginning-of-text token comes from tokenizing.
+fn gemma4_prompt(turns: &[(Author, String)]) -> String {
+    let mut text = String::new();
+    for (author, message) in turns {
+        let role = match author {
+            Author::System => "system",
+            Author::User => "user",
+            Author::Model => "model",
+        };
+        text.push_str(&format!("<|turn>{role}\n{}<turn|>\n", plain(message).trim()));
+    }
+    text.push_str("<|turn>model\n");
+    text
 }
 
 /// `text` without control tokens.

@@ -5492,6 +5492,7 @@ dependencies = [
  "gpui-kit",
  "include_dir",
  "llama-cpp-2",
+ "num_cpus",
  "oh-my-deutsch-content",
  "piper-phonemize",
  "rusqlite",
