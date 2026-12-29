@@ -29,12 +29,13 @@ impl Llm for Fake {
                 }
                 return Ok(reply);
             }
-            Role::Tutor if user.contains("\"check\"") => serde_json::json!({
-                "kind": "feedback",
-                "corrected": "Hallo!",
+            Role::Tutor if user.contains("\"check\"") => {
+                serde_json::json!({ "kind": "feedback", "corrected": "Hallo!", "natural": "Hallo!" })
+            }
+            Role::Tutor if user.contains("\"explain\"") => serde_json::json!({
+                "kind": "explanations",
                 "issues": [{ "original": "Halo", "suggestion": "Hallo", "category": "spelling", "severity": "error",
-                             "explanation_de": "Mit zwei l.", "explanation_en": "With two l.", "lemma": "" }],
-                "natural": "Hallo!"
+                             "explanation_en": "With two l.", "explanation_de": "Mit zwei l.", "lemma": "" }]
             }),
             Role::Tutor => {
                 serde_json::json!({ "kind": "help", "german": "Guten Appetit!", "note_de": "", "note_en": "" })
@@ -117,9 +118,14 @@ fn a_turn_streams_the_reply_and_returns_tidy_feedback() {
     // `natural` only repeated `corrected`.
     assert_eq!(feedback.natural, None);
 
-    let check = &fake.requests(Role::Tutor)[0];
+    let [check, explain] = &fake.requests(Role::Tutor)[..] else { panic!("a check and an explanation") };
     assert!(check.grammar.as_deref().is_some_and(|grammar| grammar.contains("root")));
     assert_eq!(check.turns.len(), 2);
+    // The explanation follows on from the check, with the change the diff found.
+    assert_eq!(explain.turns[..2], check.turns[..]);
+    assert_eq!(explain.turns[2].0, Author::Model);
+    assert!(explain.turns[3].1.contains(r#"{"original":"Halo","suggestion":"Hallo"}"#), "{:?}", explain.turns[3]);
+    assert!(explain.grammar.as_deref().is_some_and(|grammar| grammar.contains("Halo")));
 }
 
 #[test]
@@ -242,4 +248,38 @@ fn only_role_plays_have_a_goal() {
     let scenario = content::get().scenario("cafe").unwrap();
     assert_eq!(Mode::RolePlay(scenario).goal(), Some(scenario.learner_goal.as_str()));
     assert_eq!(Mode::Free.goal(), None);
+}
+
+#[test]
+fn a_check_that_copies_the_partner_fails() {
+    assert!(!far_apart("Halo!", "Hallo!"));
+    assert!(far_apart("Ich lerne Deutsch, weil ich in Berlin arbeiten möchte.", "Warum lernst du Deutsch?"));
+
+    // The fake corrects to „Hallo!“: right for „Halo!“, a copy for anything else.
+    let fake = Fake::default();
+    let (mut conversation, events) = start(&fake, &ChatConfig::new(Level::A1, Mode::Free));
+    let turn = conversation.check(Some("Hallo!"), "Halo!");
+    assert!(until_done(&events, turn, 1).iter().any(|e| matches!(e, ChatEvent::Feedback { .. })));
+    let turn = conversation.check(Some("Hallo!"), "Ich trinke gern Kaffee mit Milch.");
+    assert!(until_done(&events, turn, 1).iter().any(|e| matches!(e, ChatEvent::TurnFailed { .. })));
+}
+
+#[test]
+fn the_opening_reads_the_tutors_prompt_ahead_once() {
+    let fake = Fake::default();
+    let (mut conversation, events) = start(&fake, &ChatConfig::new(Level::A1, Mode::Free));
+    let turn = conversation.open();
+    until_done(&events, turn, 1);
+    let turn = conversation.open();
+    until_done(&events, turn, 1);
+    let turn = conversation.check(None, "Hallo!");
+    until_done(&events, turn, 1);
+
+    let tutor = fake.requests(Role::Tutor);
+    let warm: Vec<_> = tutor.iter().filter(|request| request.max_tokens == 0).collect();
+    assert_eq!(warm.len(), 1);
+    // The check starts with what was read ahead.
+    let check = tutor.iter().find(|request| request.max_tokens > 0).unwrap();
+    assert_eq!(warm[0].turns[0], check.turns[0]);
+    assert!(check.turns[1].1.starts_with(&warm[0].turns[1].1), "{:?}", warm[0].turns[1]);
 }

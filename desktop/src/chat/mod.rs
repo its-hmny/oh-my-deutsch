@@ -12,6 +12,7 @@
 //! conversation's requests in order. Results arrive as [`ChatEvent`]s on the
 //! channel returned by [`Conversation::start`].
 
+mod diff;
 mod engine;
 pub mod feedback;
 mod history;
@@ -30,7 +31,7 @@ use async_channel::{Receiver, Sender};
 use crate::content::{self, Level, Scenario, Topic};
 use engine::{Author, Engine, Job, Request};
 pub use feedback::{Category, Feedback, Help, Issue, Located, Severity, Verdict};
-use feedback::{TutorOutput, parse_tutor_output};
+use feedback::{TutorOutput, parse_explanations, parse_tutor_output};
 use history::History;
 
 /// Identifies a turn within one [`Conversation`]: a learner message (both
@@ -184,8 +185,11 @@ pub enum ChatEvent {
 
 /// The longest Partner reply, in tokens; it's asked for one to three sentences.
 const REPLY_TOKENS: usize = 300;
-/// The longest Tutor answers, in tokens.
-const CHECK_TOKENS: usize = 800;
+/// The longest Tutor answers, in tokens: the corrected message, and then the
+/// explanations, per change.
+const CHECK_TOKENS: usize = 600;
+const EXPLAIN_TOKENS: usize = 40;
+const EXPLAIN_TOKENS_PER_CHANGE: usize = 160;
 const HELP_TOKENS: usize = 200;
 
 /// One running conversation. Dropping it drops its replies still to come.
@@ -193,12 +197,16 @@ pub struct Conversation {
     engine: Arc<Engine>,
     shared: Arc<Shared>,
     next_turn: TurnId,
+    /// The Tutor's prompt was read ahead, after the opening.
+    warmed: bool,
 }
 
 /// What the conversation's jobs need while they wait on the engine's thread.
 struct Shared {
     partner_prompt: String,
     tutor_prompt: String,
+    /// The messages are transcribed speech.
+    spoken: bool,
     events: Sender<ChatEvent>,
     state: Mutex<State>,
 }
@@ -256,13 +264,14 @@ impl Conversation {
         let shared = Arc::new(Shared {
             partner_prompt: prompts::partner(config),
             tutor_prompt: prompts::tutor(config),
+            spoken: config.spoken,
             events,
             state: Mutex::new(State { history: History::new(&config.history), replies: VecDeque::new(), loading }),
         });
         if loading {
             shared.emit(ChatEvent::Status(Status::Loading));
         }
-        (Self { engine, shared, next_turn: 1 }, receiver)
+        (Self { engine, shared, next_turn: 1, warmed: false }, receiver)
     }
 
     fn next_turn(&mut self) -> TurnId {
@@ -278,7 +287,8 @@ impl Conversation {
         self.engine.submit(Box::new(job));
     }
 
-    fn ask_tutor(&self, turn: TurnId, user: String, check: Option<&str>) {
+    /// Asks the Tutor `user`: a check of `check`, which answers `partner_said`, or a help question.
+    fn ask_tutor(&self, turn: TurnId, user: String, check: Option<&str>, partner_said: Option<&str>) {
         let grammar = match check {
             Some(_) => prompts::check_grammar(),
             None => prompts::help_grammar(),
@@ -290,9 +300,10 @@ impl Conversation {
                 return;
             }
         };
+        let turns = vec![(Author::System, self.shared.tutor_prompt.clone()), (Author::User, user)];
         let request = Request {
             role: Role::Tutor,
-            turns: vec![(Author::System, self.shared.tutor_prompt.clone()), (Author::User, user)],
+            turns: turns.clone(),
             grammar: Some(grammar),
             max_tokens: if check.is_some() { CHECK_TOKENS } else { HELP_TOKENS },
         };
@@ -300,7 +311,11 @@ impl Conversation {
             shared: Arc::downgrade(&self.shared),
             turn,
             request: Some(request),
+            turns,
             learner_wrote: check.map(str::to_string),
+            partner_said: partner_said.map(str::to_string),
+            spoken: self.shared.spoken,
+            stage: Stage::Asked,
             done: false,
         };
         self.engine.submit(Box::new(job));
@@ -311,6 +326,9 @@ impl Conversation {
         let turn = self.next_turn();
         self.shared.lock().retry(turn, prompts::OPENING);
         self.ask_partner(turn);
+        if !std::mem::replace(&mut self.warmed, true) {
+            self.engine.submit(Box::new(WarmJob { shared: Arc::downgrade(&self.shared) }));
+        }
         turn
     }
 
@@ -320,7 +338,7 @@ impl Conversation {
         let turn = self.next_turn();
         self.shared.lock().history.push(turn, text);
         self.ask_partner(turn);
-        self.ask_tutor(turn, prompts::check_request(partner_said, text), Some(text));
+        self.ask_tutor(turn, prompts::check_request(partner_said, text), Some(text), partner_said);
         turn
     }
 
@@ -335,14 +353,14 @@ impl Conversation {
     /// Asks the Tutor alone to check a learner message, e.g. to retry failed feedback.
     pub fn check(&mut self, partner_said: Option<&str>, text: &str) -> TurnId {
         let turn = self.next_turn();
-        self.ask_tutor(turn, prompts::check_request(partner_said, text), Some(text));
+        self.ask_tutor(turn, prompts::check_request(partner_said, text), Some(text), partner_said);
         turn
     }
 
     /// Asks the Tutor how to say `english` in German.
     pub fn ask_help(&mut self, english: &str) -> TurnId {
         let turn = self.next_turn();
-        self.ask_tutor(turn, prompts::help_request(english), None);
+        self.ask_tutor(turn, prompts::help_request(english), None, None);
         turn
     }
 
@@ -423,31 +441,147 @@ impl Drop for PartnerJob {
     }
 }
 
-/// A Tutor check or help answer.
+/// Reads the Tutor's prompt ahead, while the learner reads the opening, so the
+/// first check doesn't wait for it: on a laptop's CPU that's most of a minute.
+/// It writes nothing, and nobody hears of it.
+struct WarmJob {
+    shared: Weak<Shared>,
+}
+
+impl Job for WarmJob {
+    fn request(&mut self) -> Option<Request> {
+        let shared = self.shared.upgrade()?;
+        // A check starts like this; what follows differs per message.
+        let check = prompts::check_request(None, "");
+        let start = check.find("null").unwrap_or(check.len());
+        Some(Request {
+            role: Role::Tutor,
+            turns: vec![(Author::System, shared.tutor_prompt.clone()), (Author::User, check[..start].to_string())],
+            grammar: None,
+            max_tokens: 0,
+        })
+    }
+
+    fn keep_going(&self) -> bool {
+        self.shared.strong_count() > 0
+    }
+
+    fn piece(&mut self, _: &str) {}
+
+    fn finish(self: Box<Self>, _: Result<String, ChatError>) {}
+}
+
+/// A Tutor check or help answer. A check asks for the corrected message, then
+/// for explanations of the changes in it, if there are any.
 struct TutorJob {
     shared: Weak<Shared>,
     turn: TurnId,
     request: Option<Request>,
+    /// The first request's turns, which the explanations follow on from.
+    turns: Vec<(Author, String)>,
     /// The message checked; `None` for a help question.
     learner_wrote: Option<String>,
+    /// The Partner's line it answers.
+    partner_said: Option<String>,
+    spoken: bool,
+    stage: Stage,
     done: bool,
 }
 
+/// How far a check has got.
+enum Stage {
+    /// Waiting for the corrected message.
+    Asked,
+    /// Corrected, with nothing changed to explain.
+    Corrected(Feedback),
+    /// Corrected, and the changes are being explained.
+    Explaining(Feedback),
+    /// The corrected message couldn't be read.
+    Failed(String),
+}
+
 impl TutorJob {
-    fn event(&self, result: Result<String, ChatError>) -> ChatEvent {
+    fn event(&mut self, result: Result<String, ChatError>) -> ChatEvent {
         let failed = |error| ChatEvent::TurnFailed { turn: self.turn, role: Role::Tutor, error };
-        let output = result.and_then(|text| {
-            let value = serde_json::from_str(&text).map_err(|err| ChatError::Failed(err.to_string()))?;
-            parse_tutor_output(value).map_err(ChatError::Failed)
-        });
-        match (output, &self.learner_wrote) {
-            (Ok(TutorOutput::Feedback(feedback)), Some(text)) => {
-                ChatEvent::Feedback { turn: self.turn, feedback: feedback.tidy(text) }
+        let text = match result {
+            Ok(text) => text,
+            Err(error) => return failed(error),
+        };
+        let Some(wrote) = &self.learner_wrote else {
+            return match read(&text).and_then(parse_tutor_output) {
+                Ok(TutorOutput::Help(help)) => ChatEvent::Help { turn: self.turn, help },
+                Ok(_) => failed(ChatError::Failed("the answer is of the wrong kind".into())),
+                Err(reason) => failed(ChatError::Failed(reason)),
+            };
+        };
+        let feedback = match std::mem::replace(&mut self.stage, Stage::Asked) {
+            Stage::Asked => read_feedback(&text),
+            Stage::Corrected(feedback) => Ok(feedback),
+            Stage::Explaining(feedback) => {
+                read(&text).and_then(parse_explanations).map(|issues| Feedback { issues, ..feedback })
             }
-            (Ok(TutorOutput::Help(help)), None) => ChatEvent::Help { turn: self.turn, help },
-            (Ok(_), _) => failed(ChatError::Failed("the answer is of the wrong kind".into())),
-            (Err(error), _) => failed(error),
+            Stage::Failed(reason) => Err(reason),
+        };
+        match feedback {
+            Ok(feedback) => ChatEvent::Feedback { turn: self.turn, feedback: feedback.tidy(wrote) },
+            Err(reason) => failed(ChatError::Failed(reason)),
         }
+    }
+
+    /// After the corrected message: the request to explain what it changed.
+    fn explain(&mut self, reply: &str) -> Result<Option<Request>, String> {
+        let Some(wrote) = &self.learner_wrote else { return Ok(None) };
+        let feedback = read_feedback(reply)?;
+        let corrected = feedback.corrected.trim();
+        // „Halo!“ corrected to the partner's „Hallo!“ is fine; a different sentence isn't.
+        if self.partner_said.as_deref().is_some_and(|said| said.trim() == corrected) && far_apart(wrote, corrected) {
+            return Err("the model repeated the partner's line instead of correcting".into());
+        }
+        let changes = diff::changes(wrote, &feedback.corrected, self.spoken);
+        if changes.is_empty() {
+            self.stage = Stage::Corrected(feedback);
+            return Ok(None);
+        }
+        let grammar = prompts::explain_grammar(&changes)?;
+        let mut turns = self.turns.clone();
+        turns.push((Author::Model, reply.to_string()));
+        turns.push((Author::User, prompts::explain_request(&changes)));
+        self.stage = Stage::Explaining(feedback);
+        Ok(Some(Request {
+            role: Role::Tutor,
+            turns,
+            grammar: Some(grammar),
+            max_tokens: EXPLAIN_TOKENS + EXPLAIN_TOKENS_PER_CHANGE * changes.len(),
+        }))
+    }
+}
+
+/// Whether more than half of the longer text would have to change to turn one into the other.
+fn far_apart(a: &str, b: &str) -> bool {
+    let (a, b): (Vec<char>, Vec<char>) = (a.trim().chars().collect(), b.trim().chars().collect());
+    // Edit distance, one row at a time.
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, x) in a.iter().enumerate() {
+        let mut diagonal = row[0];
+        row[0] = i + 1;
+        for (j, y) in b.iter().enumerate() {
+            let above = row[j + 1];
+            row[j + 1] = if x == y { diagonal } else { 1 + diagonal.min(above).min(row[j]) };
+            diagonal = above;
+        }
+    }
+    row[b.len()] * 2 > a.len().max(b.len())
+}
+
+fn read(text: &str) -> Result<serde_json::Value, String> {
+    serde_json::from_str(text).map_err(|err| err.to_string())
+}
+
+/// The Tutor's corrected message, without issues yet.
+fn read_feedback(text: &str) -> Result<Feedback, String> {
+    match read(text).and_then(parse_tutor_output)? {
+        TutorOutput::Feedback(feedback) => Ok(feedback),
+        TutorOutput::Help(_) => Err("the answer is of the wrong kind".into()),
     }
 }
 
@@ -462,6 +596,16 @@ impl Job for TutorJob {
     }
 
     fn piece(&mut self, _: &str) {}
+
+    fn follow_up(&mut self, reply: &str) -> Option<Request> {
+        if !matches!(self.stage, Stage::Asked) {
+            return None;
+        }
+        self.explain(reply).unwrap_or_else(|reason| {
+            self.stage = Stage::Failed(reason);
+            None
+        })
+    }
 
     fn finish(mut self: Box<Self>, result: Result<String, ChatError>) {
         self.done = true;
