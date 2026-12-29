@@ -10,8 +10,12 @@ rustflags = ["-C", "target-feature=+crt-static"]
 
 # llama.cpp (built by llama-cpp-sys-2) links the C runtime statically only when asked, whatever
 # crt-static says; this matches it to the rest of the .exe on Windows. Other targets ignore it.
+# LLAMA_STATIC_CRT alone isn't enough: llama.cpp's CMake picks the runtime through
+# CMAKE_MSVC_RUNTIME_LIBRARY, which the toolchain file sets (cmake-rs reads it per target).
+# Neither is watched by the build script: after changing them, `cargo clean -p llama-cpp-sys-2`.
 [env]
 LLAMA_STATIC_CRT = "1"
+CMAKE_TOOLCHAIN_FILE_x86_64_pc_windows_msvc = { value = "desktop/packaging/windows/static-crt.cmake", relative = true }
 
 # Linux: the prebuilt speech libraries (sherpa-onnx, piper-phonemize) use libstdc++'s old string
 # ABI. C++ built here, llama.cpp included, must use it too: some libstdc++ internals, like
