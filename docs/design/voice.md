@@ -12,7 +12,7 @@ the same Partner and Tutor, and the same tables.
 
 Speech-to-text (STT) and text-to-speech (TTS) run **locally**, with
 open-weights models. So does the LLM since 2026-12-15: the text chat's local
-chat model (Gemma 3 4B on llama.cpp, see [chat.md](chat.md#the-chat-model)). It
+chat model (Gemma 4 E4B on llama.cpp, see [chat.md](chat.md#the-chat-model)). It
 was the Claude Code CLI when this design was made and measured.
 
 ## Decisions

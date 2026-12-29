@@ -20,8 +20,8 @@ installed.
 
 **Conversation and Voice** run on a chat model on your computer, so nothing
 you write or say leaves it. The first time you open either, it offers a
-one-time download of the model (Gemma 3 4B, about 2.5 GB); Settings → Chat model
-shows it and can remove it. The model needs about 4 GB of free memory while a
+one-time download of the model (Gemma 4 E4B, about 4.6 GB); Settings → Chat model
+shows it and can remove it. The model needs about 7 GB of free memory while a
 chat is open. The first time you open Voice, it also offers a one-time download
 of its speech models (about 600 MB).
 

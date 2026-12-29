@@ -23,10 +23,25 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - The phone app has the lesson review too, with its warm-up before a new lesson
   and its Progress tab.
 
+### Changed
+
+- Conversation and Voice run on a chat model on your own computer, Gemma 4 E4B
+  through a built-in llama.cpp, instead of Claude Code: a one-time download of
+  about 4.6 GB, no account, and nothing you write leaves the computer.
+  Settings › Providers is now Settings › Chat model.
+
+### Removed
+
+- The Claude Code provider and its settings (location, model, effort).
+
 ### Fixed
 
 - A lesson's reading text no longer breaks lines mid-sentence where the source
   wrapped it; dialogues still show one turn per line.
+- Setting up Voice failed with "damaged" for everyone: the speech recognizer's
+  download was replaced upstream, and the app now expects the new one.
+- A model download that stalls or drops partway now picks up where it left off
+  by itself, instead of failing or hanging.
 
 ## [0.5.0] - 2026-12-22
 
@@ -57,17 +72,6 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - In the phone app, a lesson's tables fit the screen instead of scrolling
   sideways: a table that doesn't fit is set in smaller type, and one that still
   doesn't is drawn as cards, a row each, with every column labelled.
-
-### Changed
-
-- Conversation and Voice run on a chat model on your own computer, Gemma 3 4B
-  through a built-in llama.cpp, instead of Claude Code: a one-time download of
-  about 2.5 GB, no account, and nothing you write leaves the computer.
-  Settings › Providers is now Settings › Chat model.
-
-### Removed
-
-- The Claude Code provider and its settings (location, model, effort).
 
 ### Fixed
 
