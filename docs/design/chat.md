@@ -13,21 +13,21 @@ things:
 2. **feedback** on the learner's message: errors underlined, with a correction,
    a naturalness suggestion where useful, and a short explanation.
 
-Both come from one open model, **Gemma 3 4B** (Q4_K_M, about 2.5 GB), run in the
+Both come from one open model, **Gemma 4 E4B** (Q4_0, about 4.6 GB), run in the
 app's own process by llama.cpp, which is compiled into the app. The model file
 is downloaded once, like the speech models; nothing else needs installing, and
 nothing the learner writes leaves the computer. A separate thread designs a
 voice version (speech in, speech out) on top of the same engine; see
-[Reuse by the voice feature](#reuse-by-the-voice-feature). Work that couldn't be
-done or checked yet is listed in [`docs/local-model-todo.md`](../local-model-todo.md).
+[Reuse by the voice feature](#reuse-by-the-voice-feature). What's left is in
+[Still to do](#still-to-do).
 
 ## Decisions
 
 | Topic | Decision |
 | --- | --- |
 | Reply vs. feedback | Two roles of one model: the **Partner** converses, the **Tutor** corrects. |
-| Model | Gemma 3 4B instruction-tuned, Q4_K_M, for both roles, run in-process with llama.cpp (`llama-cpp-2`, statically linked). The bigger Gemma 3 12B is the next step if 4B's corrections aren't good enough. |
-| Download | The GGUF file, once, from the ggml-org copy on Hugging Face, which needs no sign-in; checked against its SHA-256 like the speech models. The Gemma Terms of Use are linked wherever the model is offered. |
+| Model | Gemma 4 E4B instruction-tuned, Q4_0, for both roles, run in-process with llama.cpp (`llama-cpp-2`, statically linked). Gemma 3 4B was tried first; E4B explains mistakes far better at the cost of more memory and slower checks (see [Real-model results](#real-model-results-2026-12-29)). Nothing bigger: the app has to run on an ordinary laptop. |
+| Download | The GGUF file, once, from the ggml-org copy on Hugging Face, which needs no sign-in; checked against its SHA-256 like the speech models. The licence (Apache 2.0) is linked wherever the model is offered. |
 | GPU | Metal on Apple Silicon; the CPU on Windows and Linux for now (Vulkan later). |
 | Strictness | Real errors (red) plus naturalness suggestions (amber). |
 | Explanation language | German, with a "show in English" toggle. The Tutor returns both languages, so the toggle needs no extra call. |
@@ -211,11 +211,11 @@ Not set up yet (above the form):
 ```
 ┌─ Set up the chat model ──────────────────────────────────────┐
 │ Conversation and Voice run on a chat model on this computer. │
-│ It needs a one-time download of 2490 MB.                     │
-│ Gemma 3 4B                                                   │
-│ Chat model · 2490 MB              Not installed  [Download]  │
-│ Gemma is provided under and subject to the Gemma Terms of Use│
-│ Stored in ~/Library/…/models          [Download 2490 MB]     │
+│ It needs a one-time download of 4591 MB.                     │
+│ Gemma 4 E4B                                                  │
+│ Chat model · 4591 MB              Not installed  [Download]  │
+│ Gemma 4 is licensed under the Apache License 2.0             │
+│ Stored in ~/Library/…/models          [Download 4591 MB]     │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -337,9 +337,12 @@ the prompt with the model's chat template, and only the part after what the
 sequence already holds is read. So the Partner's next turn reads just the new
 messages, and every Tutor check reuses the system prompt. Gemma's sliding-window
 layers forget old tokens unless the whole window is kept (`swa_full`), and
-reusing a kept prompt needs them. Gemma has no system role; llama.cpp's Gemma
-template puts the system prompt at the start of the first user turn, which
-keeps the prompt's start stable.
+reusing a kept prompt needs them. The llama.cpp in `llama-cpp-sys-2` 0.1.161
+runs Gemma 4 but has no built-in template for it, so `gemma4_prompt` writes its
+turns (`<|turn>system … <turn|>`, thinking off) itself; any other model goes
+through the template in its GGUF. On the CPU the engine uses one thread per
+physical core: on a 4-core, 8-thread i7, 4 threads wrote a token in about
+105 ms and 8 threads in about 145 ms.
 
 **Sampling.** The Partner samples with Gemma's recommended top-k 64 and top-p
 0.95, at temperature 0.8. The Tutor picks greedily under a grammar. Applying a
@@ -372,7 +375,10 @@ learner presses Enter
   │       tokens …        ─▶ ReplyDelta …
   │       end of turn     ─▶ ReplyDone (and the reply joins the history)
   └─▶ Tutor job: system prompt + {"kind":"check", "partner_said": <previous Partner line>, "learner_wrote": <text>}
-          JSON (grammar)  ─▶ Feedback, tidied
+          JSON (grammar)  ─▶ the corrected message
+          diff::changes(text, corrected): nothing changed ─▶ Feedback, no issues
+          else, at once on the same sequence: + {"kind":"explain", "changes": [...]}
+          JSON (grammar)  ─▶ Feedback, one issue per change, tidied
 
 view: saves the learner turn on send, the reply on ReplyDone, the issues on Feedback
 ```
@@ -381,6 +387,28 @@ The jobs run one after the other, Partner first, so the reply streams before
 the feedback arrives. The Tutor sees one message at a time, with the Partner's
 previous line as context; it no longer remembers earlier messages, which
 keeps each check short and every check's prompt the same.
+
+**Correct first, then explain.** Small models correct a message well, but they
+list their own changes badly. On the quality set (below), Gemma 3 4B's issue lists missed
+about 60 % of the mistakes it had just fixed, and listed changes it hadn't made.
+So a check is two requests in one engine job (`Job::follow_up`). The first asks
+only for the corrected message. `chat/diff.rs` then compares it with the
+learner's text, word by word:
+
+- A word moved over a few others ("weil ich habe geschlafen") is one change,
+  spanning the words it passed.
+- A word added or dropped takes a neighbour, so both sides show something.
+- Changes to punctuation alone are left out, and so are changes to capitals in
+  speech.
+- At most 8 changes.
+
+The second request hands the model exactly those changes to explain. Its
+grammar is made per check: one issue per change, in order, each starting with
+the change's own words as constants, so the model can't skip one or make one
+up. When the words alone show the kind (the same words reordered:
+`word_order`; only capitals: `capitalisation`), the category is fixed too, and
+the model only writes the explanation. The second request reads only the new
+part, since the sequence still holds the first.
 
 ### Prompts
 
@@ -410,55 +438,70 @@ built from the `ChatConfig`.
 
 - Role: a precise German teacher who only checks the learner's text and never
   converses.
-- First the whole message corrected, then every place where the correction
-  differs, as an issue: real errors as `error`, unnatural but correct phrasing
-  as `suggestion`. Don't flag what's correct. Don't rewrite the learner's style
-  when it's fine.
-- Level-aware explanations, in German at the learner's level, with an English
-  version.
-- `original` must be an exact substring of the learner's text.
+- Checks (`kind: check`): the whole message corrected, changing only what's
+  wrong, and a `natural` rephrasing when that differs clearly. `partner_said`
+  is context only: don't check, answer or copy it.
+- Explanations (`kind: explain`): for each change given, a category (each one
+  is defined in a few words), a severity (`error`, or `suggestion` for correct
+  but unnatural phrasing), one English sentence naming the rule, the same in
+  German at the learner's level, and a lemma.
 - Help requests (`kind: help`): give natural German for the English phrase, at
   the learner's level, with an optional short note.
-- Two worked examples close the prompt: a message with an auxiliary error, and
-  a correct one. A small model follows examples far better than rules.
+- Worked examples close the prompt: a check of a message with a word-order and
+  a case error, the explanation of its two changes (a test keeps them equal to
+  what `diff::changes` finds), and the check of a correct message. A small
+  model follows examples far better than rules.
+- The check request is written by hand so `learner_wrote` comes last, right
+  before the answer. With `partner_said` last, as `serde_json` sorts it, the
+  model copied the partner's question as the correction more often.
 - `spoken: true`: the text is transcribed speech, so ignore punctuation,
   capitalisation and obvious transcription slips.
 
 ### The Tutor's output schemas
 
-One schema per request kind (`CHECK_SCHEMA`, `HELP_SCHEMA`), each turned into a
-grammar once with llama.cpp's converter, so every answer parses. Every field is
-required, which fixes their order: the grammar writes them as the schema lists
-them, and the model writes `corrected` before the `issues` that follow from it.
+`CHECK_SCHEMA` and `HELP_SCHEMA` are turned into grammars once with llama.cpp's
+converter; the explanations' grammar is made per check from its changes
+(`prompts::explain_grammar`). So every answer parses. Every field is required,
+which fixes their order: the grammar writes them as the schema lists them. The
+explanations' schema is written out by hand for that reason (`serde_json` would
+sort its keys).
 
 ```jsonc
 // check
 {
   "kind": "feedback",
   "corrected": "Ich möchte einen Kaffee, bitte.",   // the whole message, corrected
-  "issues": [{                                     // at most 8
-    "original": "ein",                             // exact substring of the learner's text
-    "suggestion": "einen",
+  "natural": "Einen Kaffee, bitte."                // "" when it's no different from corrected
+}
+// explain, for the changes [{"original":"ein","suggestion":"einen"}]
+{
+  "kind": "explanations",
+  "issues": [{                                     // exactly one per change, in order
+    "original": "ein",                             // fixed by the grammar
+    "suggestion": "einen",                         // fixed by the grammar
     "category": "article" | "gender" | "plural" | "case" | "verb_form" | "auxiliary"
               | "conjugation" | "word_order" | "agreement" | "preposition" | "spelling"
-              | "capitalisation" | "vocabulary" | "style",
+              | "capitalisation" | "vocabulary" | "style",   // fixed when the words show it
     "severity": "error" | "suggestion",
-    "explanation_de": "„möchten“ braucht den Akkusativ: der Kaffee → einen Kaffee.",
     "explanation_en": "„möchten“ takes the accusative: der Kaffee → einen Kaffee.",
+    "explanation_de": "„möchten“ braucht den Akkusativ: der Kaffee → einen Kaffee.",
     "lemma": "Kaffee"                              // "" when it isn't about one word
-  }],
-  "natural": "Einen Kaffee, bitte."                // "" when it's no different from corrected
+  }]
 }
 // help
 { "kind": "help", "german": "Ich bin allergisch gegen Nüsse.", "note_de": "…", "note_en": "…" }
 ```
 
-The verdict isn't asked for: it follows from the issues.
+The verdict isn't asked for: it follows from the issues. The English
+explanation comes first: the model is surer in English, and the German follows
+from it. The stored feedback (`Feedback`, `chat_issues`) has the same shape as
+before.
 
-**Tidying.** A small model gets the form wrong more often, so
-`Feedback::tidy` drops issues whose suggestion equals their original, issues
-whose words aren't in the learner's text, and a `natural` that repeats
-`corrected`. Empty lemmas and notes become `None`.
+**Tidying.** `Feedback::tidy` drops issues whose suggestion equals their
+original, issues whose words aren't in the learner's text, and a `natural` that
+repeats `corrected`. Empty lemmas and notes become `None`. With the changes
+found by the diff, the first two no longer happen; tidy stays for feedback
+saved before.
 
 **Locating spans.** The model is unreliable with character offsets, so
 `feedback.rs` finds each `original` in the learner's text itself: an exact
@@ -475,6 +518,7 @@ each part.
 | Model wouldn't load | llama.cpp fails to load it or make a context (too little memory, a damaged file) | `LoadFailed(reason)`, for every turn |
 | The model's thread stopped | a job dropped unanswered | `Stopped` |
 | Bad Tutor output | JSON that doesn't parse into `Feedback` (cut off at the token limit), or a decode error | `Failed(reason)` |
+| The Tutor copied the Partner | `corrected` is the Partner's line and more than half different from the learner's message (`Halo!` → `Hallo!` passes) | `Failed(reason)` |
 
 Retry resends the same text to the same role. Retrying the Partner is the only
 way to get a second reply to the same message, so the failed bubble is replaced
@@ -482,16 +526,22 @@ rather than duplicated.
 
 ### Latency
 
-Not measured yet: the model couldn't be downloaded on the build machine (see
-`docs/local-model-todo.md`). The estimates, from memory bandwidth:
+Measured on a CPU-only laptop (i7-1165G7, 4 cores, 15 GB, Linux), Gemma 4 E4B,
+4 threads:
 
-- On an M4 Mac (about 120 GB/s), Gemma 3 4B at Q4 writes roughly 40 tokens a
-  second: a Partner reply of about 60 tokens in under 2 s, a check of 200–350
-  tokens in 6–8 s.
-- On a CPU-only laptop, roughly 10–20 tokens a second, and reading a long
-  prompt for the first time takes seconds; the kept prompts make later turns
-  cheaper.
+- A Partner reply: about 5–10 s, streamed, so the first words come sooner; the
+  first reply of a chat, which reads the whole prompt, 15–20 s.
+- A check of a correct message: 4–7 s. A check with mistakes, both requests:
+  15–55 s, typically about 20 s.
+- The Tutor's prompt takes about 50 s to read the first time. The conversation
+  reads it as soon as it opens (a warm-up job), while the learner reads the
+  Partner's opening, so the first real check doesn't pay for it.
+- Loading the model: a few seconds once the file is in the page cache.
 - The Partner goes first, so the reply isn't held up by the check.
+
+On an M4 Mac (Metal, about 120 GB/s) it should be several times faster; not
+measured with E4B yet. Gemma 3 4B was about twice as fast on the same laptop
+(checks of 5–15 s).
 
 ## Persistence
 
@@ -671,6 +721,36 @@ coordinator to cherry-pick. They are all on `design/chat`:
 
 ## Implementation notes
 
+### Real-model results (2026-12-29)
+
+`chat/quality_cases.json` holds 32 learner sentences, A1–B1, 9 of them correct.
+`real_model_tutor_quality` checks each through `Conversation` on the real model
+and prints the corrections and explanations; `real_model_partner_quality` runs
+three learner turns at each level in a free chat, a topic and a role-play. Both
+are `#[ignore]`d, and read `OMD_CHAT_MODEL` to try another GGUF file.
+
+| | Gemma 3 4B (Q4_K_M) | Gemma 4 E4B (Q4_0) |
+| --- | --- | --- |
+| Download | 2.5 GB | 4.6 GB |
+| Memory while a chat is open | 4.0–5.4 GB | 7.3 GB (4.5 GB the mapped model file, 2.9 GB allocated) |
+| Correct sentences left alone | 6 of 9 | 9 of 9 |
+| Mistakes explained correctly | about 45 % (after correct-then-explain; 20 % before) | about 85 % |
+| Copied the Partner's line as its correction | 2–3 of 23 | none |
+| A check with mistakes | 5–15 s | 15–55 s |
+
+E4B's misses: "ein buro" → "einem Büro" explained only as the dative;
+"Ich gebe meine Mutter" rewritten with *schenken* instead of fixing the case;
+"Fernsehen gucken" → "fernsehen schauen"; and a few extra style changes
+(3 → drei, "in der Nähe von" → "in der Nähe"). The Partner stayed at the
+learner's level and in role, never corrected, and ended almost every reply with
+a question, with rare slips of its own ("Hast du … spazieren gegangen?"). It
+copied the app's bracketed stage directions into its replies until the prompt
+told it not to write brackets.
+
+Also confirmed on the real models: the kept prompts are reused (a second check
+reads only the new part), replies end on the end-of-turn token, umlauts and „“
+stream intact, and a check fits in its token budget.
+
 ### Spike results (2026-11-30, `claude` 2.1.311)
 
 From when the chat ran on Claude Code, kept for the record.
@@ -712,3 +792,37 @@ usage-limit and not-signed-in banners, and the "isn't available" screen.
   promptly.
 - The EN toggle is a `Switch` labelled "English", so its state is visible.
 - `chat_stats()` isn't built.
+
+## Still to do
+
+Left over from the move to a local model (the list that was
+`docs/local-model-todo.md`):
+
+- **CI on Windows and Linux.** `llama-cpp-sys-2` needs CMake and libclang; on
+  Windows, set `LIBCLANG_PATH` if bindgen can't find them. `package-windows.ps1`
+  should still find no Visual C++ runtime (`LLAMA_STATIC_CRT=1`), with no LNK4098
+  warning. The Linux release binary was checked by hand: 125 MB, no new shared
+  library.
+- **Memory.** 7.3 GB with E4B is a lot next to a browser on a 16 GB laptop. If
+  it's too much: `CONTEXT_PER_ROLE` of 3,072 instead of 4,096, or a q8_0 KV
+  cache. `LlamaContext::print_memory_breakdown` shows where it goes.
+- **Speed on an M4 Mac** with E4B, and Voice's Enter-to-speech time against the
+  3.5 s target in [voice.md](voice.md).
+- **The GPU on Windows and Linux**: llama.cpp's Vulkan backend (the `vulkan`
+  feature). It needs the Vulkan SDK on CI and the Vulkan loader on the user's
+  machine, so the app must still start, on the CPU, without it.
+- **Old CPUs.** llama.cpp is built with `GGML_NATIVE=OFF` and its default x86
+  flags (AVX, AVX2, FMA, F16C), so a CPU without AVX2 (before 2013) would
+  crash. Decide whether that's acceptable.
+- **Blocked networks**: say clearly when a download is blocked (it shows a
+  generic "Download failed (…)" now), and maybe accept a model file the learner
+  already has.
+- **Third-party notices**: the app ships none yet. llama.cpp is MIT, Gemma 4 is
+  Apache 2.0 (linked from the setup card), Parakeet is CC-BY-4.0.
+- **Screenshots**: `cargo screenshots` needs a 2× screen. Conversation and Voice
+  now show the chat model's setup card, and Settings › Providers became
+  `settings-chat-model`; delete `docs/screenshots/settings-providers-*.png` and
+  add the new images.
+- The `partner_session` and `tutor_session` columns are unused. They're in the
+  migrations shared with the phone app, so dropping them is a new migration for
+  both.

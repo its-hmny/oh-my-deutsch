@@ -15,7 +15,7 @@ Installers for macOS (Apple Silicon), Windows and Linux are on the
 [docs/INSTALL.md](docs/INSTALL.md) says which file to pick and how to open it
 the first time, since the app isn't signed with a paid certificate. Lessons
 and drills work right away; Conversation and Voice download a chat model
-first (about 2.5 GB).
+first (about 4.6 GB).
 
 ## What it does
 
@@ -43,9 +43,9 @@ The app has five sections:
 - **Conversation** is a chat in German: free chat, a topic, a role-play, or the
   topic of the day. Every message you write is checked, with mistakes
   underlined and explained. It runs on a chat model on your computer
-  ([Gemma 3 4B](https://ai.google.dev/gemma), through
+  ([Gemma 4 E4B](https://ai.google.dev/gemma), through
   [llama.cpp](https://github.com/ggml-org/llama.cpp), which is built into the
-  app); the first visit offers a one-time download of about 2.5 GB, and nothing
+  app); the first visit offers a one-time download of about 4.6 GB, and nothing
   you write leaves your computer.
 - **Voice** is the same chat, out loud: hold Space to speak, check what was
   heard, and listen to the reply, at a slower pace if you like. Speech
@@ -74,9 +74,9 @@ Everything above is built. Next:
 - **Voice, a bigger model:** if the local recognizer turns out too forgiving
   of mistakes (it sometimes hears what you meant, not what you said), try a
   larger or cloud one. See [design/voice.md](docs/design/voice.md#risks).
-- **The local chat model:** try Gemma 3 4B on real chats, pin its download,
-  and move to a bigger model or the GPU on Windows and Linux if needed. See
-  [docs/local-model-todo.md](docs/local-model-todo.md).
+- **The local chat model on the GPU** on Windows and Linux (llama.cpp's
+  Vulkan backend); it runs on the CPU there for now. See
+  [design/chat.md](docs/design/chat.md#still-to-do).
 
 ## Prerequisites
 
