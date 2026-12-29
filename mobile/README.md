@@ -1,11 +1,84 @@
 # Oh My Deutsch for phones
 
-The mobile app: Lessons, Drills, Progress and Settings, built with Expo and React Native. It runs in
-**Expo Go**, so it uses no native code of its own and needs no development build.
+The mobile app: Lessons, Drills, Progress and Settings, built with Expo and React Native. On
+Android it runs as a **development build**, the app's own native build with Expo's dev client in it,
+installed on the phone over USB. It still opens in **Expo Go** too, as long as it uses only the
+native modules Expo Go ships.
 
 Lessons, Drills and Progress work: every unit and lesson, the reader and the exercises; all seven drills, from their setup screen to the end-of-session summary; and the desktop's Progress overview, lessons and drill tabs, with their charts, all saved to the progress store. The rest of Settings comes next.
 
-## Open it on your phone
+## On an Android phone: the development build
+
+The build runs on this computer, with the JDK and Android SDK that mise and `mise run android-sdk`
+put in `~/.cache/oh-my-deutsch` ([setup](../docs/DEVELOPMENT.md#android)). `android/` is
+generated from `app.config.ts` and not committed: change native settings there (or in a config
+plugin) and run `pnpm android:prebuild`.
+
+The development build is a separate app, **Oh My Deutsch (dev)** (`hmny.dev.oh_my_deutsch.dev`).
+It has its own progress database, so what you did in Expo Go doesn't show up in it, and Expo Go
+stays installed as it was.
+
+### Once, on the phone
+
+1. Settings › About phone: tap **Build number** seven times to turn on Developer options.
+2. Settings › System › Developer options: turn on **USB debugging**.
+3. Plug the phone in, unlock it, and accept **Allow USB debugging?** with **Always allow from this
+   computer**. `mise x -- adb devices` should now list it as `device`, not `unauthorized`.
+
+No udev rules or groups are needed on Arch: systemd's own rules let the logged-in user reach a
+phone in debugging mode. Without a cable: Developer options › **Wireless debugging** › Pair device
+with pairing code, then `mise x -- adb pair <ip>:<port>` with that code, and
+`mise x -- adb connect <ip>:<port>` with the port the Wireless debugging screen shows.
+
+### Every day
+
+```sh
+pnpm android:dev      # builds, installs and opens the dev build, and starts Metro
+```
+
+The first build downloads Gradle and compiles the native modules, which takes several minutes;
+after that it's a minute or two, and only native changes need one. For JavaScript changes, open
+the installed app and start Metro on its own:
+
+```sh
+pnpm start:dev        # Metro for the dev build
+pnpm android:reverse  # once per plug-in: lets the phone reach Metro over the cable
+```
+
+Saving a file fast-refreshes the app. Shake the phone, or run
+`mise x -- adb shell input keyevent 82`, for the developer menu; press `j` in Metro for the React
+Native DevTools (console, sources, the React components and profiler).
+
+The emulator works the same way: `pnpm android:emulator` starts the `oh-my-deutsch` virtual device
+(it uses about 3 GB of RAM while it runs), and `pnpm android:dev` installs on it when it's the only
+device, or asks which one.
+
+### Driving it from the command line
+
+What an agent (or a script) uses, from `mobile/`. Shims don't put the SDK on `PATH`, so outside
+`pnpm` scripts adb runs as `mise x -- adb`; with `mise activate` in your shell, plain `adb` works.
+
+| What                  | Command                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| Devices connected     | `mise x -- adb devices -l`                                                                |
+| Build and install     | `pnpm android:dev` (or `APP_VARIANT=development pnpm exec expo run:android --no-bundler`) |
+| Open the app          | `mise x -- adb shell monkey -p hmny.dev.oh_my_deutsch.dev 1`                              |
+| Restart it            | `mise x -- adb shell am force-stop hmny.dev.oh_my_deutsch.dev`, then open it              |
+| Screenshot            | `mise x -- adb exec-out screencap -p > /tmp/omd.png`                                      |
+| Logs, this app only   | `pnpm android:logs` (`-d` to print and stop)                                              |
+| JavaScript logs       | the Metro terminal, or the DevTools console                                               |
+| Tap, type, go back    | `adb shell input tap <x> <y>`, `input text <text>`, `input keyevent 4`                    |
+| The screen's elements | `adb exec-out uiautomator dump /dev/tty`                                                  |
+| Frame times (jank)    | `adb shell dumpsys gfxinfo hmny.dev.oh_my_deutsch.dev` (`reset` first)                    |
+| Memory                | `adb shell dumpsys meminfo hmny.dev.oh_my_deutsch.dev`                                    |
+
+Profiling: the React DevTools' **Profiler** tab (from `j` in Metro) records which components
+render and for how long; DevTools' **Performance** tab records a Hermes CPU profile of the
+JavaScript. A development build runs unminified with dev checks on, so time numbers are slower
+than a release build's; compare like with like, or build a release variant
+(`pnpm exec expo run:android --variant release`) for real timings.
+
+## In Expo Go
 
 You need Node and pnpm, installed by `mise install` at the versions in [`mise.toml`](../mise.toml)
 ([setup](../docs/DEVELOPMENT.md)), and the **Expo Go** app from the App Store or Google Play.
