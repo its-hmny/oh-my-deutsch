@@ -50,8 +50,8 @@ These come from the operating system, not from mise, Cargo or pnpm.
 **Arch:**
 
 ```sh
-sudo pacman -S --needed base-devel pkgconf alsa-lib libxkbcommon libxkbcommon-x11 libxcb \
-  wayland vulkan-icd-loader fontconfig
+sudo pacman -S --needed base-devel pkgconf cmake clang alsa-lib libxkbcommon libxkbcommon-x11 \
+  libxcb wayland vulkan-icd-loader fontconfig
 ```
 
 plus the Vulkan driver for your GPU: `vulkan-intel`, `vulkan-radeon` or `nvidia-utils`.
@@ -64,14 +64,18 @@ What each is for:
 | --------------------------------------- | ------------------------------------------------------------- |
 | C and C++ compiler (`base-devel`)       | SQLite's bundled C code, and linking the speech library (C++) |
 | `pkgconf`                               | finding ALSA at build time                                    |
+| `cmake`                                 | building llama.cpp, which runs the chat model, into the app   |
+| `clang` (for libclang)                  | generating llama.cpp's Rust bindings at build time (bindgen)  |
 | `alsa-lib`                              | audio playback and the microphone (Voice)                     |
 | `libxkbcommon`, `libxkbcommon-x11`      | the keyboard                                                  |
 | `libxcb`, `wayland`                     | the window, on X11 or Wayland                                 |
 | `vulkan-icd-loader` and a Vulkan driver | drawing (GPUI renders with Vulkan)                            |
 | `fontconfig`                            | finding fonts                                                 |
 
-On a Linux desktop these are almost always installed already, because the desktop itself uses them.
-**Don't remove them when you're done with the project**: other programs depend on them.
+On a Linux desktop most of these are installed already, because the desktop itself uses them.
+**Don't remove them when you're done with the project**: other programs depend on them. The
+exceptions are `cmake` and `clang`, which are only build tools: if you installed them for this
+project alone, `sudo pacman -Rs cmake clang` removes them again.
 
 ## Cleaning up
 

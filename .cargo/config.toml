@@ -12,3 +12,10 @@ rustflags = ["-C", "target-feature=+crt-static"]
 # crt-static says; this matches it to the rest of the .exe on Windows. Other targets ignore it.
 [env]
 LLAMA_STATIC_CRT = "1"
+
+# Linux: the prebuilt speech libraries (sherpa-onnx, piper-phonemize) use libstdc++'s old string
+# ABI. C++ built here, llama.cpp included, must use it too: some libstdc++ internals, like
+# std::regex's scanner, keep one symbol name under both ABIs, so the linker would mix the two
+# layouts, and llama.cpp's static regexes throw std::bad_alloc before main.
+CXXFLAGS_x86_64_unknown_linux_gnu = "-D_GLIBCXX_USE_CXX11_ABI=0"
+CXXFLAGS_aarch64_unknown_linux_gnu = "-D_GLIBCXX_USE_CXX11_ABI=0"
