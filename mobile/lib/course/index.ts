@@ -1,4 +1,4 @@
-import { countItems, course } from './content';
+import { countItems, countReviewItems, course } from './content';
 import type { ExerciseKind, Lesson, LessonKind, Level, Unit } from './types';
 
 export { course };
@@ -73,6 +73,17 @@ export function lessonNumber(lesson: Lesson): string {
 
 export function itemCount(lesson: Lesson): number {
   return countItems(lesson) ?? lesson.exercises.reduce((sum, group) => sum + group.items.length, 0);
+}
+
+/** The lesson's review items (see lib/course/review.ts): a `Zuordnen` group counts once. */
+export function reviewItemCount(lesson: Lesson): number {
+  return (
+    countReviewItems(lesson) ??
+    lesson.exercises.reduce(
+      (sum, group) => sum + (group.kind === 'zuordnen' ? 1 : group.items.length),
+      0,
+    )
+  );
 }
 
 /** The lesson after this one in course order, crossing into the next unit. */

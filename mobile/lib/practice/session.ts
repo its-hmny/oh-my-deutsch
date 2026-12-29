@@ -40,12 +40,26 @@ export class Session {
    * Picks up to `size` items from `keys`: due items first (most overdue first), then never-seen
    * items in random order, then the weakest of the rest. `random` stands in for `Math.random`.
    */
-  static async create(
+  static create(
     drill: Drill,
     keys: Iterable<string>,
     store: Store,
     size: number,
     random: () => number = Math.random,
+  ): Promise<Session> {
+    return Session.withUnseenOrder(drill, keys, store, size, (unseen) => shuffle(unseen, random));
+  }
+
+  /**
+   * {@link Session.create}, with the never-seen items put in order by `orderUnseen` instead of
+   * shuffled, e.g. weighted towards the items that need it most.
+   */
+  static async withUnseenOrder(
+    drill: Drill,
+    keys: Iterable<string>,
+    store: Store,
+    size: number,
+    orderUnseen: (unseen: string[]) => string[] | void,
   ): Promise<Session> {
     const states = await store.itemStates(drill);
     const now = store.now();
@@ -61,12 +75,12 @@ export class Session {
       else rest.push({ ...state, key });
     }
     due.sort((a, b) => a.dueAt - b.dueAt || compareCodePoints(a.key, b.key));
-    shuffle(unseen, random);
+    const ordered = orderUnseen(unseen) ?? unseen;
     rest.sort(
       (a, b) => a.leitnerBox - b.leitnerBox || a.dueAt - b.dueAt || compareCodePoints(a.key, b.key),
     );
 
-    const queue = [...due.map(({ key }) => key), ...unseen, ...rest.map(({ key }) => key)];
+    const queue = [...due.map(({ key }) => key), ...ordered, ...rest.map(({ key }) => key)];
     return new Session(drill, pool, queue.slice(0, Math.max(0, size)), now);
   }
 
@@ -78,6 +92,11 @@ export class Session {
     const ix = this.queue.indexOf(key);
     if (ix >= 0) this.queue.splice(ix, 1);
     this.queue.unshift(key);
+  }
+
+  /** Shuffles the queue, so a session drawn from several sources comes mixed. */
+  shuffle(random: () => number = Math.random) {
+    shuffle(this.queue, random);
   }
 
   /** The keys the session was drawn from. */

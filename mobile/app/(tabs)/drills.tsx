@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import {
+  BookOpen,
   CaseSensitive,
   ChevronRight,
   Globe,
@@ -13,7 +14,7 @@ import { Page } from '@/components/page';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { catalog, DRILL_TITLES, drillSetup } from '@/lib/drills';
+import { DRILL_TITLES, drillCatalog, drillSetup } from '@/lib/drills';
 import { DRILLS, type Drill } from '@/lib/practice/drill';
 import { counts, describe, setupKeys, type Counts } from '@/lib/practice/setup';
 import { useStoreQuery, type Store } from '@/lib/store';
@@ -25,6 +26,7 @@ const ICONS: Record<Drill, LucideIcon> = {
   irregular_verbs: RefreshCw,
   vocabulary_en_de: Globe,
   vocabulary_de_en: Globe,
+  lesson_review: BookOpen,
 };
 
 type Entry = { drill: Drill; setup: string; counts: Counts; total: number };
@@ -33,7 +35,7 @@ type Entry = { drill: Drill; setup: string; counts: Counts; total: number };
 function entries(store: Store): Promise<Entry[]> {
   return Promise.all(
     DRILLS.map(async (drill) => {
-      const items = catalog(drill);
+      const items = await drillCatalog(store, drill);
       const setup = await drillSetup(store, drill);
       const selection = await counts(store, drill, setupKeys(setup, items));
       return { drill, setup: describe(setup, items), counts: selection, total: items.items.length };

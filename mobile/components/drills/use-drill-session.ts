@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useState } from 'react';
 
 import { catalog } from '@/lib/drills';
 import type { Drill } from '@/lib/practice/drill';
+import { reviewSession } from '@/lib/practice/review';
 import { Session, type Answer } from '@/lib/practice/session';
 import { setupKeys, type Setup } from '@/lib/practice/setup';
 import { useStore } from '@/lib/store';
@@ -41,7 +42,12 @@ export function useDrillSession(drill: Drill, setup: Setup): DrillSession {
 
   useEffect(() => {
     let current = true;
-    Session.create(drill, setupKeys(setup, catalog(drill)), store, setup.length).then(
+    // The lesson review weights the items it hasn't seen and mixes its session.
+    const start =
+      drill === 'lesson_review'
+        ? reviewSession(store, setup)
+        : Session.create(drill, setupKeys(setup, catalog(drill)), store, setup.length);
+    start.then(
       (next) => {
         if (!current) return;
         setSession(next);

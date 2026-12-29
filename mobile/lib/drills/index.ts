@@ -10,7 +10,9 @@ import {
   checkWord,
   type Verdict,
 } from '@/lib/practice/check';
+import { answerText, promptText, reviewEntries, reviewItem } from '@/lib/course/review';
 import type { Drill } from '@/lib/practice/drill';
+import { doneLessons, reviewCatalog, reviewHint } from '@/lib/practice/review';
 import { loadSetup, type Catalog, type Setup } from '@/lib/practice/setup';
 import type { Parts, Store } from '@/lib/store';
 
@@ -36,6 +38,7 @@ export const DRILL_TITLES: Readonly<Record<Drill, string>> = {
   irregular_verbs: 'Irregular verbs (Präteritum / Partizip II)',
   vocabulary_en_de: 'Vocabulary: English → German',
   vocabulary_de_en: 'Vocabulary: German → English',
+  lesson_review: 'Lesson review (Wiederholung)',
 };
 
 // Lookups by item key.
@@ -138,6 +141,9 @@ function buildCatalog(drill: Drill): Catalog {
           },
         ],
       };
+    case 'lesson_review':
+      // Its items are the lessons done, which only the store knows: see `drillCatalog`.
+      return reviewCatalog(new Set());
   }
 }
 
@@ -153,9 +159,17 @@ export function catalog(drill: Drill): Catalog {
   return built;
 }
 
+/**
+ * The drill's items and filters for this learner: {@link catalog}, except that the lesson
+ * review's are the items of the lessons done.
+ */
+export async function drillCatalog(store: Store, drill: Drill): Promise<Catalog> {
+  return drill === 'lesson_review' ? reviewCatalog(await doneLessons(store)) : catalog(drill);
+}
+
 /** The setup `drill` last started with, or the default, up to the level of the lessons. */
-export function drillSetup(store: Store, drill: Drill): Promise<Setup> {
-  return loadSetup(store, drill, catalog(drill), course.lessons);
+export async function drillSetup(store: Store, drill: Drill): Promise<Setup> {
+  return loadSetup(store, drill, await drillCatalog(store, drill), course.lessons);
 }
 
 // Word forms, as the desktop's `IrregularVerb` and `Word` methods.
@@ -240,6 +254,12 @@ export function prompt(drill: Drill, key: string): Prompt | null {
       const to = direction(drill);
       const text = to === 'toGerman' ? (item.glosses[0] ?? item.key) : german(item);
       return { text, level: item.level, hint: vocabularyHint(to, item) };
+    }
+    case 'lesson_review': {
+      const item = reviewItem(key);
+      return item
+        ? { text: promptText(item), level: item.lesson.level, hint: reviewHint(key) }
+        : null;
     }
   }
 }
@@ -334,6 +354,32 @@ export function details(drill: Drill, key: string): Details | null {
       }
       return { title: german(item), tag: PART_TAGS[item.part], rows };
     }
+    case 'lesson_review': {
+      const item = reviewItem(key);
+      if (!item) return null;
+      const unit = item.lesson.unit.split('-')[0];
+      const lesson: DetailRow = {
+        label: 'Lesson',
+        value: `${item.lesson.title} · Unit ${unit} · ${item.lesson.level}`,
+        muted: true,
+      };
+      const entries = reviewEntries(item);
+      const entry = entries[0];
+      if (item.item === null) {
+        const pairs = entries.flatMap((pair) =>
+          pair.type === 'pair' ? [`${pair.left} = ${pair.right}`] : [],
+        );
+        return { title: 'Pairs', rows: [{ label: 'Matches', value: pairs.join('\n') }, lesson] };
+      }
+      if (entry?.type === 'typed' && entry.accepted.length > 1) {
+        const others = entry.accepted.slice(1).join(' · ');
+        return {
+          title: entry.accepted[0]!,
+          rows: [{ label: 'Also accepted', value: others }, lesson],
+        };
+      }
+      return { title: answerText(item), rows: [lesson] };
+    }
   }
 }
 
@@ -366,6 +412,10 @@ export function reviewLine(drill: Drill, key: string): [item: string, remember: 
       return direction(drill) === 'toGerman'
         ? [item.glosses[0] ?? item.key, german(item)]
         : [german(item), item.meanings.join(', ')];
+    }
+    case 'lesson_review': {
+      const item = reviewItem(key);
+      return item ? [promptText(item), answerText(item)] : null;
     }
   }
 }

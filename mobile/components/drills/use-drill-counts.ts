@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { catalog } from '@/lib/drills';
+import { useCatalog } from '@/components/drills/use-catalog';
 import type { Drill } from '@/lib/practice/drill';
 import { counts as countKeys, setupKeys, type Counts, type Setup } from '@/lib/practice/setup';
 import { useStoreQuery } from '@/lib/store';
@@ -13,7 +13,8 @@ export type DrillCounts = {
 };
 
 export function useDrillCounts(drill: Drill, setup: Setup | null): DrillCounts {
-  const keys = useMemo(() => (setup ? setupKeys(setup, catalog(drill)) : []), [setup, drill]);
+  const items = useCatalog(drill);
+  const keys = useMemo(() => (setup && items ? setupKeys(setup, items) : []), [setup, items]);
   const counts = useStoreQuery((store) => countKeys(store, drill, keys), [drill, keys]);
   return { keys, counts };
 }

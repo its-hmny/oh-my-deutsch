@@ -10,6 +10,7 @@ export const DRILL_LABELS: Readonly<Record<Drill, string>> = {
   irregular_verbs: 'Irregular verbs',
   vocabulary_en_de: 'Vocab EN → DE',
   vocabulary_de_en: 'Vocab DE → EN',
+  lesson_review: 'Lesson review',
 };
 
 /** The tabs, in the desktop's order. */
@@ -28,7 +29,8 @@ export type TabColor = { chart: ChartColor; bar: string };
 /**
  * The chart colour for a tab's subject, as the desktop picks it. The Overview's vocabulary rows
  * reuse each drill's colour, so a drill keeps one colour across tabs. The vocabulary drills' words
- * come from the lessons, and the theme has five chart colours, so they share the Lessons colour.
+ * and the lesson review's items come from the lessons, and the theme has five chart colours, so
+ * they share the Lessons colour.
  */
 export function tabColor(tab: ProgressTab): TabColor {
   switch (tab) {
@@ -37,6 +39,7 @@ export function tabColor(tab: ProgressTab): TabColor {
     case 'lessons':
     case 'vocabulary_en_de':
     case 'vocabulary_de_en':
+    case 'lesson_review':
       return { chart: 'chart2', bar: 'bg-chart-2' };
     case 'articles':
       return { chart: 'chart3', bar: 'bg-chart-3' };

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TopBar } from '@/components/drills/kit';
 import { SetupForm } from '@/components/drills/setup-form';
+import { useCatalog } from '@/components/drills/use-catalog';
 import { useDrillCounts } from '@/components/drills/use-drill-counts';
 import { useSavedSetup } from '@/components/drills/use-saved-setup';
 import { EmptyState } from '@/components/empty-state';
@@ -14,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { course } from '@/lib/course';
-import { catalog, DRILL_TITLES, type Level } from '@/lib/drills';
+import { DRILL_TITLES, type Level } from '@/lib/drills';
 import { parseDrill, type Drill } from '@/lib/practice/drill';
 import { lessonLevel, saveSetup, setupToJson, type Setup } from '@/lib/practice/setup';
 import { useStore } from '@/lib/store';
@@ -41,7 +42,7 @@ export default function DrillSetupScreen() {
 
 function SetupScreen({ drill }: { drill: Drill }) {
   const store = useStore();
-  const items = catalog(drill);
+  const items = useCatalog(drill);
   const saved = useSavedSetup(drill);
   const [changed, setSetup] = useState<Setup | null>(null);
   const setup = changed ?? saved;
@@ -57,7 +58,7 @@ function SetupScreen({ drill }: { drill: Drill }) {
 
   const { keys, counts: selection } = useDrillCounts(drill, setup);
 
-  if (!setup) return <View className="flex-1" />;
+  if (!setup || !items) return <View className="flex-1" />;
 
   const start = async () => {
     if (keys.length === 0) return;
@@ -70,9 +71,11 @@ function SetupScreen({ drill }: { drill: Drill }) {
   };
 
   const status =
-    keys.length === 0
-      ? 'Nothing matches. Pick a higher level or more options.'
-      : `${keys.length} of ${items.items.length} items match · ${selection?.due ?? 0} due · ${Math.min(setup.length, keys.length)} in this session`;
+    items.items.length === 0 && drill === 'lesson_review'
+      ? "Finish a lesson's exercises first: the review draws on the lessons you've done."
+      : keys.length === 0
+        ? 'Nothing matches. Pick a higher level or more options.'
+        : `${keys.length} of ${items.items.length} items match · ${selection?.due ?? 0} due · ${Math.min(setup.length, keys.length)} in this session`;
 
   return (
     <View className="flex-1">

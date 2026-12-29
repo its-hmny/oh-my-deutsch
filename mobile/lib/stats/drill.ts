@@ -77,6 +77,13 @@ export type Detail =
       byTopic: Category[];
     }
   | {
+      kind: 'lesson_review';
+      /** By exercise type, weakest first. */
+      byKind: Category[];
+      /** By unit, weakest first; units without answers left out. */
+      byUnit: Category[];
+    }
+  | {
       kind: 'irregular_verbs';
       /** Präteritum, Partizip II, auxiliary (when typed). */
       parts: Category[];
@@ -99,6 +106,8 @@ export function itemCount(content: StatsContent, drill: Drill): number {
     case 'vocabulary_en_de':
     case 'vocabulary_de_en':
       return content.vocabulary.size;
+    case 'lesson_review':
+      return content.review.count;
   }
 }
 
@@ -155,6 +164,8 @@ function detail(content: StatsContent, drill: Drill, attempts: AttemptRow[]): De
     case 'vocabulary_en_de':
     case 'vocabulary_de_en':
       return vocabulary(content, attempts);
+    case 'lesson_review':
+      return lessonReview(content, attempts);
   }
 }
 
@@ -196,7 +207,10 @@ function trouble(
     let entry = byItem.get(row.item);
     if (!entry) {
       entry = {
-        item: row.item,
+        item:
+          drill === 'lesson_review'
+            ? (content.review.item(row.item)?.prompt ?? row.item)
+            : row.item,
         expected: expected(content, drill, row.item),
         wrong: 0,
         accuracy: tally(),
@@ -233,6 +247,8 @@ function levelOf(content: StatsContent, drill: Drill, item: string): Level | und
     case 'vocabulary_en_de':
     case 'vocabulary_de_en':
       return content.vocabulary.get(item)?.level;
+    case 'lesson_review':
+      return content.review.item(item)?.level;
   }
 }
 
@@ -255,6 +271,8 @@ function expected(content: StatsContent, drill: Drill, item: string): string {
       return content.vocabulary.get(item)?.german ?? '';
     case 'vocabulary_de_en':
       return content.vocabulary.get(item)?.meanings[0] ?? '';
+    case 'lesson_review':
+      return content.review.item(item)?.answer ?? '';
   }
 }
 
@@ -355,6 +373,43 @@ function vocabulary(content: StatsContent, attempts: readonly AttemptRow[]): Det
   );
   const byTopic = grouped(attempts, topics, MIN_GROUP_ITEMS);
   return { kind: 'vocabulary', byPart, byTopic };
+}
+
+/** The exercise types' names, as the lessons' headings write them. */
+const EXERCISE_TYPES = [
+  'Lücke',
+  'Auswahl',
+  'Übersetze',
+  'Ordne',
+  'Umformen',
+  'Konjugiere',
+  'Zuordnen',
+  'Lesen',
+];
+
+/**
+ * By exercise type and by unit. As the desktop's `grouped` over every item: every type has items,
+ * so every type is listed; units are listed once they have answers. Sorted by name, then weakest
+ * first.
+ */
+function lessonReview(content: StatsContent, attempts: readonly AttemptRow[]): Detail {
+  const byKind = new Map(EXERCISE_TYPES.map((kind) => [kind, tally()]));
+  const byUnit = new Map<string, Tally>();
+  for (const row of attempts) {
+    const item = row.firstTry ? content.review.item(row.item) : undefined;
+    if (!item) continue;
+    add(byKind.get(item.kind)!, row.correct);
+    let unit = byUnit.get(item.unit);
+    if (!unit) byUnit.set(item.unit, (unit = tally()));
+    add(unit, row.correct);
+  }
+  const sorted = (tallies: Map<string, Tally>) => {
+    const categories = [...tallies].map(([label, tally]) => ({ label, tally }));
+    categories.sort((a, b) => byCodePoint(a.label, b.label));
+    weakestFirst(categories);
+    return categories;
+  };
+  return { kind: 'lesson_review', byKind: sorted(byKind), byUnit: sorted(byUnit) };
 }
 
 const VERB_KINDS: readonly (readonly [VerbKind, string])[] = [

@@ -205,6 +205,17 @@ function DetailBlocks({ detail, color }: { detail: Detail; color: TabColor }) {
           </Section>
         </>
       );
+    case 'lesson_review':
+      return (
+        <>
+          <Section title="Accuracy by exercise type" description={FIRST_TRIES}>
+            <AccuracyBars categories={detail.byKind} color={color} />
+          </Section>
+          <Section title="Accuracy by unit" description="Units you've reviewed, weakest first.">
+            <AccuracyBars categories={detail.byUnit} color={color} />
+          </Section>
+        </>
+      );
     case 'irregular_verbs':
       return (
         <>

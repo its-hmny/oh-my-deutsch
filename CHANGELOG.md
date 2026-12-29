@@ -20,6 +20,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 - After three or more days without practice, opening a lesson you haven't done
   offers a 5-minute review of earlier lessons first. Skip it, or take it and
   carry on to the lesson.
+- The phone app has the lesson review too, with its warm-up before a new lesson
+  and its Progress tab.
 
 ## [0.5.0] - 2026-12-22
 

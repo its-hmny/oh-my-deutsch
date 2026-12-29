@@ -1,4 +1,4 @@
-import { RotateCw, Settings2 } from 'lucide-react-native';
+import { ArrowRight, RotateCw, Settings2 } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 
 import { Footer } from '@/components/footer';
@@ -21,16 +21,18 @@ export function sessionResult(session: Session): string {
 
 /**
  * The end of a session: how it went, the selection's progress, the missed items to review, and
- * a new session or a change of setup.
+ * a new session or a change of setup. With `onContinue`, a warm-up's: only "Continue to the lesson".
  */
 export function SessionSummary({
   session,
   onNewSession,
   onChangeSetup,
+  onContinue,
 }: {
   session: Session;
   onNewSession: () => void;
   onChangeSetup: () => void;
+  onContinue?: () => void;
 }) {
   const selection = useStoreQuery(
     (store) => counts(store, session.drill, session.pool()),
@@ -79,14 +81,23 @@ export function SessionSummary({
         </Card>
       </ScrollView>
       <Footer>
-        <Button variant="outline" size="lg" className="px-4" onPress={onChangeSetup}>
-          <Icon as={Settings2} size={16} />
-          <Text>Change setup</Text>
-        </Button>
-        <Button size="lg" className="px-4" onPress={onNewSession}>
-          <Icon as={RotateCw} size={16} />
-          <Text>New session</Text>
-        </Button>
+        {onContinue ? (
+          <Button size="lg" className="ml-auto px-4" onPress={onContinue}>
+            <Text>Continue to the lesson</Text>
+            <Icon as={ArrowRight} size={16} />
+          </Button>
+        ) : (
+          <>
+            <Button variant="outline" size="lg" className="px-4" onPress={onChangeSetup}>
+              <Icon as={Settings2} size={16} />
+              <Text>Change setup</Text>
+            </Button>
+            <Button size="lg" className="px-4" onPress={onNewSession}>
+              <Icon as={RotateCw} size={16} />
+              <Text>New session</Text>
+            </Button>
+          </>
+        )}
       </Footer>
     </View>
   );

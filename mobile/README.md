@@ -3,7 +3,7 @@
 The mobile app: Lessons, Drills, Progress and Settings, built with Expo and React Native. It runs in
 **Expo Go**, so it uses no native code of its own and needs no development build.
 
-Lessons, Drills and Progress work: every unit and lesson, the reader and the exercises; all five drills, from their setup screen to the end-of-session summary; and the desktop's Progress overview, lessons and drill tabs, with their charts, all saved to the progress store. The rest of Settings comes next.
+Lessons, Drills and Progress work: every unit and lesson, the reader and the exercises; all six drills, from their setup screen to the end-of-session summary; and the desktop's Progress overview, lessons and drill tabs, with their charts, all saved to the progress store. The rest of Settings comes next.
 
 ## Open it on your phone
 
@@ -121,7 +121,8 @@ from there each time Expo starts or builds the app, so there's nothing to keep i
   lesson runs, drill setups, settings and the queries behind Progress. Screens get the app's one
   store with `useStore()`, and reload with `useStoreQuery()` after every write.
 - `lib/practice/`: logic ported from the desktop's `practice/`: drill ids, answer checking, a
-  lesson's run, and a drill's session and setup.
+  lesson's run, a drill's session and setup, and the lesson review's weighting and warm-up rule
+  (`review.ts`; its items are in `lib/course/review.ts`).
 - `lib/stats/`: the Progress numbers, ported from the desktop's `stats/`: periods and buckets,
   streaks, first-try accuracy, time practised, the Leitner replay, and the drill and lesson
   reports. `content.ts` is the one file that reads the content for them.

@@ -87,20 +87,31 @@ export function PromptView({
           <Text>{level}</Text>
         </Badge>
       </View>
-      <View className="min-h-9 justify-center">
-        {hint &&
-          (hint.revealed ? (
-            <View className="flex-row items-center gap-2">
-              <Icon as={Info} size={16} className="text-muted-foreground" />
-              <Text className="shrink italic text-muted-foreground">{hint.text}</Text>
-            </View>
-          ) : (
-            <Button variant="ghost" size="sm" className="self-start px-2" onPress={hint.onReveal}>
-              <Icon as={Eye} size={16} />
-              <Text>Show hint</Text>
-            </Button>
-          ))}
-      </View>
+      <HintRow hint={hint} />
+    </View>
+  );
+}
+
+/** Before answering, a "Show hint" button, or the hint once revealed; after, nothing. */
+export function HintRow({
+  hint,
+}: {
+  hint: { text: string; revealed: boolean; onReveal: () => void } | null;
+}) {
+  return (
+    <View className="min-h-9 justify-center">
+      {hint &&
+        (hint.revealed ? (
+          <View className="flex-row items-center gap-2">
+            <Icon as={Info} size={16} className="text-muted-foreground" />
+            <Text className="shrink italic text-muted-foreground">{hint.text}</Text>
+          </View>
+        ) : (
+          <Button variant="ghost" size="sm" className="self-start px-2" onPress={hint.onReveal}>
+            <Icon as={Eye} size={16} />
+            <Text>Show hint</Text>
+          </Button>
+        ))}
     </View>
   );
 }

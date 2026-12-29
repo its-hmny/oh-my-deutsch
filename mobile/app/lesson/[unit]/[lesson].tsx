@@ -1,14 +1,25 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, FileQuestion } from 'lucide-react-native';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
 import { LessonView } from '@/components/lessons/lesson-view';
+import { WarmUpCard } from '@/components/lessons/warm-up';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { lessonById, nextLesson, shortTitle, unitById, unitNumber } from '@/lib/course';
+import { warmUpOffer, warmUpSetup } from '@/lib/practice/review';
+import { setupToJson } from '@/lib/practice/setup';
+import { useStoreQuery } from '@/lib/store';
+
+/**
+ * The last active day a warm-up was skipped or taken for, so it's offered once per break, not
+ * before every lesson opened in it.
+ */
+let warmUpDeclined: number | null = null;
 
 /** One lesson, opened from the Lessons tab: `/lesson/<unit id>/<file stem>`. */
 export default function LessonScreen() {
@@ -17,6 +28,24 @@ export default function LessonScreen() {
   const lesson = lessonById(id);
   const unit = unitById(params.unit);
   const next = nextLesson(id);
+
+  const [declined, setDeclined] = useState(warmUpDeclined);
+  const offer = useStoreQuery(
+    (store) => (lesson ? warmUpOffer(store, lesson.id, declined) : Promise.resolve(null)),
+    [lesson, declined],
+  );
+  const decline = () => {
+    if (!offer) return;
+    warmUpDeclined = offer.lastActive;
+    setDeclined(offer.lastActive);
+  };
+  const review = () => {
+    decline();
+    router.push({
+      pathname: '/drill/[drill]/session',
+      params: { drill: 'lesson_review', setup: setupToJson(warmUpSetup()), warmUp: '1' },
+    });
+  };
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -34,6 +63,7 @@ export default function LessonScreen() {
           </Text>
         )}
       </View>
+      {offer && <WarmUpCard days={offer.days} onSkip={decline} onReview={review} />}
       {lesson ? (
         <LessonView
           // A new lesson starts fresh.

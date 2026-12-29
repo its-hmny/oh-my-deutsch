@@ -29,7 +29,7 @@ review first.
 ## Items and keys
 
 The items are built from the parsed lessons by `content::review`, and the
-phone's port `mobile/lib/content/review.ts`:
+phone's port `mobile/lib/course/review.ts`:
 
 ```rust
 pub struct ReviewItem {
@@ -211,11 +211,16 @@ lesson runs, not review answers.
 ## The phone
 
 The phone has the same drill: `lesson_review` in `mobile/lib/practice/drill.ts`,
-the items in `mobile/lib/content/review.ts`, the weighting and warm-up rule in
-`mobile/lib/practice/review.ts`, and a session screen built from the existing
-drill hooks (`useDrillSession`, `useSavedSetup`, the shared answer step) and the
-lesson exercise components. Its Progress tab and summaries handle the id like
-any other drill. A backup carries the progress between the apps.
+the items in `mobile/lib/course/review.ts`, the weighting and warm-up rule in
+`mobile/lib/practice/review.ts`, and a session screen
+(`mobile/components/drills/review-session.tsx`) built from the existing drill
+hooks (`useDrillSession`, `useSavedSetup`, the shared answer step) and the
+lesson exercise components. Its catalog depends on the lessons done, so the
+screens read it with `useCatalog`, which waits for the store. Its Progress tab
+and summaries handle the id like any other drill. The lesson screen offers the
+same warm-up, as a card above the lesson; taking it opens the drill's session
+with the warm-up setup, and its summary leads back to the lesson. A backup
+carries the progress between the apps.
 
 ## Shared-module changes
 
@@ -223,7 +228,7 @@ any other drill. A backup carries the progress between the apps.
   `Content::review_item`.
 - `practice`: `Drill::LessonReview` (`lesson_review`); `review.rs` (weights,
   draw order, warm-up rule); `Session::with_unseen_order` and `shuffle`;
-  `lesson::Run::item` for a one-item run.
+  `lesson::Run::review` for a one-item, unscored run.
 - `ui/drills/mod.rs`: the drill's arm; `Drill::catalog` takes the store, since
   the catalog depends on the lessons done.
 - `ui/lessons/`: the warm-up callout and screen.

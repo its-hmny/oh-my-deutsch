@@ -3,7 +3,15 @@
 // course through lib/course), so the stats logic works on these types and doesn't change when the
 // content does.
 
-import { course, unitLessons } from '@/lib/course';
+import {
+  course,
+  exerciseName,
+  reviewItemCount,
+  shortTitle,
+  unitById,
+  unitLessons,
+} from '@/lib/course';
+import { answerText, promptText, reviewGroup, reviewItem } from '@/lib/course/review';
 import { drillContent } from '@/lib/drills/content';
 
 export type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
@@ -58,6 +66,24 @@ export type Word = {
 
 export type Lesson = { id: string; title: string; kind: LessonKind };
 
+/** A lesson review item, as Progress shows it. */
+export type ReviewItem = {
+  level: Level;
+  /** The exercise type's name, e.g. `"Lücke"`. */
+  kind: string;
+  /** Its unit's short title, e.g. `"Erste Schritte"`. */
+  unit: string;
+  /** The item without its answer, e.g. `"Du ___ Deutsch. (sprechen)"`. */
+  prompt: string;
+  answer: string;
+};
+
+/** The lesson review's items: how many there are, and one by key. */
+export type ReviewContent = {
+  readonly count: number;
+  item: (key: string) => ReviewItem | undefined;
+};
+
 export type Unit = {
   /** E.g. `"01-erste-schritte"`. */
   id: string;
@@ -72,7 +98,27 @@ export type StatsContent = {
   prefixVerbs: ReadonlyMap<string, PrefixVerb>;
   irregularVerbs: ReadonlyMap<string, IrregularVerb>;
   vocabulary: ReadonlyMap<string, Word>;
+  review: ReviewContent;
   units: readonly Unit[];
+};
+
+/** The course's review items, read from a lesson only when one of its items is asked for. */
+const reviewContent: ReviewContent = {
+  get count() {
+    return course.lessons.reduce((sum, lesson) => sum + reviewItemCount(lesson), 0);
+  },
+  item(key) {
+    const item = reviewItem(key);
+    if (!item) return undefined;
+    const unit = unitById(item.lesson.unit);
+    return {
+      level: item.lesson.level,
+      kind: exerciseName(reviewGroup(item).kind),
+      unit: unit ? shortTitle(unit) : item.lesson.unit,
+      prompt: promptText(item),
+      answer: answerText(item),
+    };
+  },
 };
 
 const byKey = <T>(items: T[], key: (item: T) => string) =>
@@ -126,6 +172,7 @@ export function statsContent(): StatsContent {
       })),
       (word) => word.key,
     ),
+    review: reviewContent,
     units: course.units.map((unit) => ({
       id: unit.id,
       title: unit.title,

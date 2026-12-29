@@ -66,7 +66,8 @@ export function ChoiceExercise({
   answer,
   onPick,
 }: {
-  number: number;
+  /** Its number in the group; `null` for an item on its own, as in the lesson review. */
+  number: number | null;
   item: ChoiceItem;
   answer: Answer;
   onPick: (option: number) => void;
@@ -83,9 +84,9 @@ export function ChoiceExercise({
   };
   return (
     <View className="flex-row gap-2">
-      <Text className="w-6 leading-7 text-muted-foreground">{number}.</Text>
+      {number !== null && <Text className="w-6 leading-7 text-muted-foreground">{number}.</Text>}
       <View className="min-w-0 flex-1 gap-2">
-        <Text className="leading-7">{item.prompt}</Text>
+        {number !== null && <Text className="leading-7">{item.prompt}</Text>}
         <View className="flex-row flex-wrap gap-2">
           {options.map((option, index) => (
             <Option

@@ -11,7 +11,9 @@ export type Drill =
   /** Vocabulary, English → German: type the German word. */
   | 'vocabulary_en_de'
   /** Vocabulary, German → English: type the English meaning. */
-  | 'vocabulary_de_en';
+  | 'vocabulary_de_en'
+  /** Lesson review (Wiederholung): single exercise items from the lessons done. */
+  | 'lesson_review';
 
 /** Every drill, in the desktop's order. */
 export const DRILLS: readonly Drill[] = [
@@ -20,6 +22,7 @@ export const DRILLS: readonly Drill[] = [
   'irregular_verbs',
   'vocabulary_en_de',
   'vocabulary_de_en',
+  'lesson_review',
 ];
 
 /** The drill whose id is `name`, or `null` for one this build doesn't know. */
