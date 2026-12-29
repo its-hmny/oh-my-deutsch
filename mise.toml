@@ -1,6 +1,8 @@
 # The project's toolchain, installed per project by mise (https://mise.jdx.dev): run `mise install`
 # once in a fresh clone. Versions are pinned so every clone and worktree builds with the same ones;
-# bump them here on purpose. Setup and system libraries are in docs/DEVELOPMENT.md.
+# bump them here on purpose. Setup and system libraries are in docs/DEVELOPMENT.md. The Android SDK
+# isn't a mise tool: `mise run android-sdk` installs it, at the versions in
+# mobile/scripts/android-sdk.sh.
 
 [tools]
 # The Rust MSRV is 1.92 (GPUI Kit's dependency graph); this is the version the project builds with.
@@ -9,6 +11,8 @@ node = "24.24.0"
 pnpm = "10.34.10"
 # `cargo release` cuts releases (docs/RELEASING.md); the prebuilt binary, nothing to compile.
 "github:crate-ci/cargo-release" = "1.1.7"
+# The JDK the Android build runs Gradle with (Android Gradle Plugin 9 needs 17).
+java = "temurin-17.0.21.1+2"
 
 [env]
 # The Rust toolchain and the downloads of crates and npm packages go to one folder for this project,
@@ -18,13 +22,32 @@ pnpm = "10.34.10"
 RUSTUP_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/rustup"
 CARGO_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/cargo"
 npm_config_store_dir = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/pnpm-store"
+# The Android SDK (adb and the emulator with it), Gradle's downloads and caches, and the emulator's
+# virtual devices and adb's keys, which would otherwise go to ~/Android, ~/.gradle and ~/.android.
+ANDROID_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/android-sdk"
+ANDROID_USER_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/android-user"
+ANDROID_AVD_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/android-user/avd"
+GRADLE_USER_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/gradle"
+# adb, the emulator and sdkmanager, from that SDK.
+_.path = [
+  "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/android-sdk/platform-tools",
+  "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/android-sdk/emulator",
+  "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/android-sdk/cmdline-tools/latest/bin",
+]
+
+[tasks.android-sdk]
+description = "Install the Android SDK packages the mobile app builds with, and its emulator"
+run = "bash mobile/scripts/android-sdk.sh"
 
 # Cleaning up when the project is done (docs/DEVELOPMENT.md#cleaning-up):
 #
-#   rm -rf ~/.cache/oh-my-deutsch          # Rust toolchain, crates, pnpm store
+#   adb kill-server; pkill -f qemu-system  # stop adb and any emulator still running
+#   rm -rf ~/.cache/oh-my-deutsch          # Rust, crates, pnpm store, Android SDK, emulator, Gradle
 #   rm -rf <repository>                    # with target/ and node_modules/; delete its worktrees too
-#   mise prune                             # Node, pnpm and cargo-release versions nothing else uses
+#   mise prune                             # Node, pnpm, cargo-release and JDK versions nothing else uses
 #   rm -rf ~/.local/share/oh-my-deutsch    # the app's data, once you don't want your progress
+#
+# On the phone: uninstall "Oh My Deutsch (dev)", and turn off USB debugging in Developer options.
 #
 # The system libraries in docs/DEVELOPMENT.md stay: other programs depend on them. Only cmake and
 # clang (llama.cpp's build) are build tools you may remove, if nothing else of yours needs them.

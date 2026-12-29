@@ -1,8 +1,9 @@
 # Development setup
 
 The toolchain is pinned in [`mise.toml`](../mise.toml) and installed by [mise](https://mise.jdx.dev),
-per project rather than system-wide: Rust (with clippy and rustfmt), Node, pnpm and `cargo release`.
-Nothing needs rustup, Node or pnpm installed globally.
+per project rather than system-wide: Rust (with clippy and rustfmt), Node, pnpm, `cargo release`
+and the JDK for the Android build. Nothing needs rustup, Node, pnpm, Java or the Android SDK
+installed globally.
 
 ## First time
 
@@ -13,7 +14,7 @@ Nothing needs rustup, Node or pnpm installed globally.
 
    ```sh
    mise trust      # once per clone: mise.toml sets environment variables, so mise asks first
-   mise install    # Rust, Node, pnpm, cargo-release, at the versions in mise.toml
+   mise install    # Rust, Node, pnpm, cargo-release, the JDK, at the versions in mise.toml
    pnpm install    # the mobile app's packages
    cargo build     # the first build compiles GPUI and takes a few minutes
    ```
@@ -21,19 +22,45 @@ Nothing needs rustup, Node or pnpm installed globally.
 Then `cargo`, `pnpm` and `node` resolve to the pinned versions anywhere inside the repository,
 in git worktrees of it too. To bump a version, change it in `mise.toml` and run `mise install`.
 
+## Android
+
+Only for the mobile app's development build on an Android phone ([mobile/README.md](../mobile/README.md#on-an-android-phone-the-development-build)).
+Expo Go and the checks don't need it.
+
+```sh
+mise install                            # the JDK (Temurin 17), if you skipped it
+mise run android-sdk                    # the Android SDK, the emulator and one virtual device, about 6 GB
+mise run android-sdk -- --no-emulator   # or the SDK without the emulator, about 2.5 GB
+```
+
+`mobile/scripts/android-sdk.sh` pins what it installs: Google's command-line tools (`sdkmanager`,
+checked against Google's checksum), `platform-tools` (adb), the Android 37 platform, build-tools
+37.0.0, NDK 27.1 and CMake 3.22.1 (the native modules compile C++), and for the emulator the
+`emulator` package, the Android 16 Google APIs x86_64 system image and an `oh-my-deutsch` virtual
+device (3 GB of RAM). Running it again installs only what's missing; it never installs other system
+images. The first `pnpm android:dev` then downloads Gradle and the build's Maven packages, another
+2–4 GB.
+
+With mise's shims on `PATH`, the SDK's tools (`adb`, `emulator`, `sdkmanager`) are on `PATH` only
+inside mise and pnpm commands: run them as `mise x -- adb …`, or use `mise activate` in your shell.
+
 ## Where things go
 
 `mise.toml` keeps this project's downloads in one folder of their own, so they don't mix with
 other projects and go away together:
 
-| What                                  | Where                                                                                |
-| ------------------------------------- | ------------------------------------------------------------------------------------ |
-| Rust toolchain (rustup)               | `~/.cache/oh-my-deutsch/rustup`                                                      |
-| Downloaded crates, `rustup` itself    | `~/.cache/oh-my-deutsch/cargo`                                                       |
-| pnpm's package store                  | `~/.cache/oh-my-deutsch/pnpm-store`                                                  |
-| Node, pnpm, cargo-release             | `~/.local/share/mise/installs/`, shared with other projects pinning the same version |
-| Build output, speech library download | `target/` in the repository and in each worktree                                     |
-| Packages                              | `node_modules/` and `mobile/node_modules/`, likewise                                 |
+| What                                          | Where                                                                                |
+| --------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Rust toolchain (rustup)                       | `~/.cache/oh-my-deutsch/rustup`                                                      |
+| Downloaded crates, `rustup` itself            | `~/.cache/oh-my-deutsch/cargo`                                                       |
+| pnpm's package store                          | `~/.cache/oh-my-deutsch/pnpm-store`                                                  |
+| Android SDK, emulator                         | `~/.cache/oh-my-deutsch/android-sdk`                                                 |
+| Virtual devices, adb's keys                   | `~/.cache/oh-my-deutsch/android-user`                                                |
+| Gradle and the Android build's Maven packages | `~/.cache/oh-my-deutsch/gradle`                                                      |
+| Node, pnpm, cargo-release, the JDK            | `~/.local/share/mise/installs/`, shared with other projects pinning the same version |
+| The generated Android project                 | `mobile/android/` in the repository and in each worktree, not committed              |
+| Build output, speech library download         | `target/` in the repository and in each worktree                                     |
+| Packages                                      | `node_modules/` and `mobile/node_modules/`, likewise                                 |
 
 `~/.cache` is `$XDG_CACHE_HOME` when that's set. Outside the toolchain, using the apps also writes:
 
@@ -77,16 +104,28 @@ On a Linux desktop most of these are installed already, because the desktop itse
 exceptions are `cmake` and `clang`, which are only build tools: if you installed them for this
 project alone, `sudo pacman -Rs cmake clang` removes them again.
 
+**Android:** nothing to install. recent systemd (262 here) tags phones in USB debugging mode
+for the logged-in user (`/usr/lib/udev/rules.d/70-uaccess.rules`), so neither the `android-udev`
+package nor the `adbusers` group is needed, and the emulator uses KVM, which `/dev/kvm` opens to
+every user on Arch. If `adb devices` shows a phone as `no permissions` on an older system, install
+`android-udev` (`sudo pacman -S android-udev`) and replug it; remove it again with
+`sudo pacman -Rns android-udev` when you're done.
+
 ## Cleaning up
 
 When you're done with the project:
 
 ```sh
-rm -rf ~/.cache/oh-my-deutsch      # Rust toolchain, crates, pnpm store
-rm -rf <repository>                # and any worktrees still outside it; with them target/ and node_modules/
-mise prune                         # Node, pnpm and cargo-release versions no remaining project uses
+mise x -- adb kill-server          # stop adb, and close the emulator if it's running
+rm -rf ~/.cache/oh-my-deutsch      # Rust toolchain, crates, pnpm store, Android SDK, emulator, Gradle
+rm -rf <repository>                # and any worktrees still outside it; with them target/, node_modules/, mobile/android/
+mise prune                         # Node, pnpm, cargo-release and JDK versions no remaining project uses
 rm -rf ~/.local/share/oh-my-deutsch  # the desktop app's data, if you don't want your progress any more
 ```
+
+On the phone, uninstall **Oh My Deutsch (dev)** (its progress goes with it) and turn off USB
+debugging in Developer options; on the computer nothing else is left, since adb's keys were in the
+cache.
 
 `mise prune` keeps a version that another project still pins, and it forgets this project once
 its folder is gone. To remove mise itself as well: `mise implode`.
