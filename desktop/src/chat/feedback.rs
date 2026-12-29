@@ -265,6 +265,23 @@ pub fn parse_tutor_output(value: Value) -> Result<TutorOutput, String> {
     }
 }
 
+/// Reads the Tutor's explanations of a correction's changes (see
+/// [`super::prompts::explain_grammar`]).
+pub fn parse_explanations(value: Value) -> Result<Vec<Issue>, String> {
+    #[derive(Deserialize)]
+    struct Raw {
+        kind: String,
+        issues: Vec<Issue>,
+    }
+
+    let raw: Raw = serde_json::from_value(value).map_err(|err| err.to_string())?;
+    if raw.kind != "explanations" {
+        return Err(format!("unknown kind `{}`", raw.kind));
+    }
+    let lemma = |lemma: Option<String>| lemma.filter(|lemma| !lemma.trim().is_empty());
+    Ok(raw.issues.into_iter().map(|issue| Issue { lemma: lemma(issue.lemma), ..issue }).collect())
+}
+
 /// Feedback plus where each issue sits in the learner's text.
 pub struct Located {
     pub feedback: Feedback,

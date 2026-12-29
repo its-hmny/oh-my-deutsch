@@ -63,6 +63,11 @@ pub trait Job: Send {
     /// Whether to go on, checked before starting and after every piece.
     fn keep_going(&self) -> bool;
     fn piece(&mut self, text: &str);
+    /// What to ask next, given the reply to the last request, before anything else
+    /// in the queue. The job finishes with the last reply.
+    fn follow_up(&mut self, _reply: &str) -> Option<Request> {
+        None
+    }
     fn finish(self: Box<Self>, result: Result<String, ChatError>);
 }
 
@@ -151,10 +156,20 @@ fn serve(llm: &mut dyn Llm, jobs: &Receiver<Box<dyn Job>>, loaded: &AtomicBool) 
             job.finish(Ok(String::new()));
             continue;
         }
-        let result = llm.generate(&request, &mut |piece| {
-            job.piece(piece);
-            job.keep_going()
-        });
+        let mut request = request;
+        let result = loop {
+            let result = llm.generate(&request, &mut |piece| {
+                job.piece(piece);
+                job.keep_going()
+            });
+            match result {
+                Ok(reply) if job.keep_going() => match job.follow_up(&reply) {
+                    Some(next) => request = next,
+                    None => break Ok(reply),
+                },
+                other => break other,
+            }
+        };
         job.finish(result.map_err(ChatError::Failed));
     }
 }
