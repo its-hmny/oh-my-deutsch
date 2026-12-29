@@ -41,23 +41,9 @@ pub fn verdict(feedback: &Feedback, cx: &App) -> (IconName, Hsla, String) {
     }
 }
 
-pub fn category_label(category: Category, english: bool) -> &'static str {
-    if english { category.label_en() } else { category.label() }
-}
-
-pub fn explanation(issue: &Issue, english: bool) -> &str {
-    if english { &issue.explanation_en } else { &issue.explanation_de }
-}
-
 /// The learner's message with a wavy underline under each located issue, and
 /// the issue as a tooltip on hover.
-pub fn learner_text(
-    id: impl Into<ElementId>,
-    text: &str,
-    located: Option<&Located>,
-    english: bool,
-    cx: &App,
-) -> AnyElement {
+pub fn learner_text(id: impl Into<ElementId>, text: &str, located: Option<&Located>, cx: &App) -> AnyElement {
     let Some(located) = located else { return div().child(text.to_string()).into_any_element() };
 
     let mut marks: Vec<(Range<usize>, Issue)> = located
@@ -82,7 +68,7 @@ pub fn learner_text(
         .tooltip(move |index, window, cx| {
             let (_, issue) = marks.iter().find(|(range, _)| range.contains(&index))?;
             let issue = issue.clone();
-            Some(Tooltip::element(move |_, cx| issue_summary(&issue, english, cx)).build(window, cx))
+            Some(Tooltip::element(move |_, cx| issue_summary(&issue, cx)).build(window, cx))
         })
         .into_any_element()
 }
@@ -102,30 +88,30 @@ fn correction_line(issue: &Issue, cx: &App) -> Div {
         )
 }
 
-fn category_tag(issue: &Issue, english: bool) -> Tag {
+fn category_tag(issue: &Issue) -> Tag {
     let tag = match issue.severity {
         Severity::Error => Tag::danger(),
         Severity::Suggestion => Tag::warning(),
     };
-    tag.small().child(category_label(issue.category, english))
+    tag.small().child(issue.category.label_en())
 }
 
 /// The hover card on an underline.
-fn issue_summary(issue: &Issue, english: bool, cx: &App) -> Div {
+fn issue_summary(issue: &Issue, cx: &App) -> Div {
     v_flex()
         .gap_1()
         .max_w(px(280.))
-        .child(h_flex().gap_3().justify_between().child(correction_line(issue, cx)).child(category_tag(issue, english)))
-        .child(div().text_sm().child(explanation(issue, english).to_string()))
+        .child(h_flex().gap_3().justify_between().child(correction_line(issue, cx)).child(category_tag(issue)))
+        .child(div().text_sm().child(issue.explanation_en.clone()))
 }
 
 /// The card for one issue in the Feedback panel. `practise` is the "Practise in drill" button, if any.
-pub fn issue_card(issue: &Issue, english: bool, practise: Option<AnyElement>, cx: &App) -> Div {
+pub fn issue_card(issue: &Issue, practise: Option<AnyElement>, cx: &App) -> Div {
     kit::details(cx)
         .gap_2()
         .p_3()
-        .child(h_flex().gap_3().justify_between().child(correction_line(issue, cx)).child(category_tag(issue, english)))
-        .child(div().text_sm().child(explanation(issue, english).to_string()))
+        .child(h_flex().gap_3().justify_between().child(correction_line(issue, cx)).child(category_tag(issue)))
+        .child(div().text_sm().child(issue.explanation_en.clone()))
         .children(practise.map(|button| h_flex().justify_end().child(button)))
 }
 

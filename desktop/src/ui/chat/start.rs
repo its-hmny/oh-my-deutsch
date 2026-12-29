@@ -9,7 +9,7 @@ use gpui_kit::component::{
 };
 use gpui_kit::*;
 
-use super::{ChatPane, ChatSettings, ModeChoice, Opening};
+use super::{ChatPane, ModeChoice, Opening};
 use crate::chat::Mode;
 use crate::content::{self, Level};
 use crate::store::Store;
@@ -80,9 +80,8 @@ impl ChatPane {
         };
 
         let focus = (!self.focus.is_empty()).then(|| {
-            let english = cx.global::<ChatSettings>().english;
             h_flex().gap_4().flex_wrap().children(self.focus.iter().enumerate().map(|(ix, (category, count, on))| {
-                let label = if english { category.label_en() } else { category.label() };
+                let label = category.label_en();
                 Checkbox::new(("chat-focus", ix)).label(format!("{label} ({count}×)")).checked(*on).on_click(
                     cx.listener(move |this, checked: &bool, _, cx| {
                         if let Some(entry) = this.focus.get_mut(ix) {

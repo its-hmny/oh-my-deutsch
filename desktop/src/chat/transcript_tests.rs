@@ -36,7 +36,14 @@ fn messages_are_saved_in_order_and_filled_in_by_events() {
     assert!(matches!(transcript.messages[0].kind, Kind::Partner { reply: Reply::Done, interrupted: false }));
 
     assert_eq!(transcript.push_learner(&mut store, "Ich möchte ein Kaffee.".into(), 2), Change::Added(2));
-    assert_eq!(transcript.feedback(&mut store, 2, feedback()), Some(1));
+    // Shown while the rest is explained, but not saved yet.
+    let corrected = Feedback { issues: Vec::new(), ..feedback() };
+    assert_eq!(transcript.feedback(&mut store, 2, corrected, 1), Some(1));
+    assert!(matches!(transcript.messages[1].kind, Kind::Learner(FeedbackState::Explaining { left: 1, .. })));
+    assert_eq!(transcript.messages[1].turn, Some(2));
+    assert_eq!(store.chat_turns(id).unwrap()[1].feedback, None);
+
+    assert_eq!(transcript.feedback(&mut store, 2, feedback(), 0), Some(1));
     let Kind::Learner(FeedbackState::Ready(located)) = &transcript.messages[1].kind else { panic!("no feedback") };
     assert_eq!(located.spans, vec![vec![12..15]]);
     assert_eq!(transcript.messages[1].turn, None);
@@ -116,7 +123,7 @@ fn a_saved_chat_is_restored_with_its_history_and_help() {
     // A reply that never arrived.
     store.append_chat_turn(id, "partner", "").unwrap();
     store.append_chat_turn(id, "help_question", "bill").unwrap();
-    let help = Help { german: "die Rechnung".into(), note_de: None, note_en: Some("feminine".into()) };
+    let help = Help { german: "die Rechnung".into(), note_en: Some("feminine".into()) };
     store.append_chat_turn(id, "help_answer", &help_to_stored(&help)).unwrap();
 
     let summary = store.conversations(true).unwrap().remove(0);
@@ -135,8 +142,11 @@ fn a_saved_chat_is_restored_with_its_history_and_help() {
 fn stores_the_mode_and_help() {
     assert_eq!(stored_mode(Mode::Free, false), "free");
     assert_eq!(stored_mode(Mode::Free, true), "of_the_day");
-    let help = Help { german: "die Rechnung".into(), note_de: Some("feminin".into()), note_en: None };
+    let help = Help { german: "die Rechnung".into(), note_en: Some("feminine".into()) };
     assert_eq!(help_from_stored(&help_to_stored(&help)), help);
+    // Answers saved with a German note too, before notes became English-only.
+    let older = help_from_stored(r#"{"german":"die Rechnung","note_de":"feminin","note_en":"feminine"}"#);
+    assert_eq!(older, help);
     // Answers saved as plain text.
     assert_eq!(help_from_stored("die Rechnung").german, "die Rechnung");
 }

@@ -30,7 +30,7 @@ voice version (speech in, speech out) on top of the same engine; see
 | Download | The GGUF file, once, from the ggml-org copy on Hugging Face, which needs no sign-in; checked against its SHA-256 like the speech models. The licence (Apache 2.0) is linked wherever the model is offered. |
 | GPU | Metal on Apple Silicon; the CPU on Windows and Linux for now (Vulkan later). |
 | Strictness | Real errors (red) plus naturalness suggestions (amber). |
-| Explanation language | German, with a "show in English" toggle. The Tutor returns both languages, so the toggle needs no extra call. |
+| Explanation language | English only. It used to be German with an English switch, but writing every explanation twice made a check with mistakes about a third slower on a laptop's CPU, and naming the level in the prompt made the first check at each level re-read it. Chats saved before still hold the German (`explanation_de`). |
 | English help | A "Wie sagt man…?" box in the Feedback panel: type English, get German. Answered by the Tutor, so the Partner stays fully German. |
 | Modes (all in v1) | Free chat, topic chat, role-play, topic of the day. |
 | Scenarios and topics | Hand-curated TOML in `content/chat/`. Topic of the day is picked from it by date. |
@@ -86,9 +86,6 @@ latest one when none is selected. It follows the drill kit's visual language:
   category tag, severity colour, explanation;
 - **Corrected:** the full corrected sentence, and **Natürlicher:** a more
   natural phrasing when the Tutor has one;
-- an **English** switch in the panel header that swaps every explanation and
-  category label to English. The choice holds for every chat while the app
-  runs;
 - **Practise in drill** on a card whose `lemma` is a key in `nouns.toml`
   (article, gender and plural issues) or `irregular_verbs.toml` (verb-form and
   auxiliary issues). It opens that drill in a short session that contains this
@@ -443,10 +440,9 @@ built from the `ChatConfig`.
   is context only: don't check, answer or copy it.
 - Explanations (`kind: explain`): for each change given, a category (each one
   is defined in a few words), a severity (`error`, or `suggestion` for correct
-  but unnatural phrasing), one English sentence naming the rule, the same in
-  German at the learner's level, and a lemma.
+  but unnatural phrasing), one English sentence naming the rule, and a lemma.
 - Help requests (`kind: help`): give natural German for the English phrase, at
-  the learner's level, with an optional short note.
+  the learner's level, with an optional short note in English.
 - Worked examples close the prompt: a check of a message with a word-order and
   a case error, the explanation of its two changes (a test keeps them equal to
   what `diff::changes` finds), and the check of a correct message. A small
@@ -484,18 +480,24 @@ sort its keys).
               | "capitalisation" | "vocabulary" | "style",   // fixed when the words show it
     "severity": "error" | "suggestion",
     "explanation_en": "„möchten“ takes the accusative: der Kaffee → einen Kaffee.",
-    "explanation_de": "„möchten“ braucht den Akkusativ: der Kaffee → einen Kaffee.",
     "lemma": "Kaffee"                              // "" when it isn't about one word
   }]
 }
 // help
-{ "kind": "help", "german": "Ich bin allergisch gegen Nüsse.", "note_de": "…", "note_en": "…" }
+{ "kind": "help", "german": "Ich bin allergisch gegen Nüsse.", "note_en": "…" }
 ```
 
-The verdict isn't asked for: it follows from the issues. The English
-explanation comes first: the model is surer in English, and the German follows
-from it. The stored feedback (`Feedback`, `chat_issues`) has the same shape as
-before.
+The verdict isn't asked for: it follows from the issues. The stored feedback
+(`Feedback`, `chat_issues`) keeps its shape; `explanation_de` is empty from
+now on.
+
+**Shown as it comes.** The learner doesn't wait for the whole check. As soon as
+the corrected message is in, the conversation sends a `ChatEvent::Feedback`
+with `left` set to the number of changes still to explain, and the panel shows
+the corrected sentence with "Explaining N more…". While the explanations are
+written, every finished issue object in the answer so far is sent on the same
+way (`finished_issues`). The last event, with `left` 0, is the one that's
+saved.
 
 **Tidying.** `Feedback::tidy` drops issues whose suggestion equals their
 original, issues whose words aren't in the learner's text, and a `natural` that
@@ -531,8 +533,11 @@ Measured on a CPU-only laptop (i7-1165G7, 4 cores, 15 GB, Linux), Gemma 4 E4B,
 
 - A Partner reply: about 5–10 s, streamed, so the first words come sooner; the
   first reply of a chat, which reads the whole prompt, 15–20 s.
-- A check of a correct message: 4–7 s. A check with mistakes, both requests:
-  15–55 s, typically about 20 s.
+- A check of a correct message: 4–8 s.
+- A check with mistakes: the corrected sentence shows after 3.5–8 s (typically
+  4 s), and the explanations follow, one every 7–10 s; the whole check takes
+  12–26 s, typically 15 s. Before explanations became English-only it was
+  typically 19 s, and the learner saw nothing until the end.
 - The Tutor's prompt takes about 50 s to read the first time. The conversation
   reads it as soon as it opens (a warm-up job), while the learner reads the
   Partner's opening, so the first real check doesn't pay for it.
@@ -609,7 +614,7 @@ Proposed store methods:
   created empty when the reply starts, so the order on disk matches the
   screen).
 
-Help answers are stored as JSON (`german`, `note_de`, `note_en`) in
+Help answers are stored as JSON (`german`, `note_en`; older ones also `note_de`) in
 `chat_turns` with the role `help_answer`, right after their `help_question`.
 
 ### Recurring mistakes
@@ -736,7 +741,7 @@ are `#[ignore]`d, and read `OMD_CHAT_MODEL` to try another GGUF file.
 | Correct sentences left alone | 6 of 9 | 9 of 9 |
 | Mistakes explained correctly | about 45 % (after correct-then-explain; 20 % before) | about 85 % |
 | Copied the Partner's line as its correction | 2–3 of 23 | none |
-| A check with mistakes | 5–15 s | 15–55 s |
+| A check with mistakes | 5–15 s | 15–55 s (12–26 s once English-only) |
 
 E4B's misses: "ein buro" → "einem Büro" explained only as the dative;
 "Ich gebe meine Mutter" rewritten with *schenken* instead of fixing the case;
@@ -790,7 +795,6 @@ usage-limit and not-signed-in banners, and the "isn't available" screen.
 - `async-channel` and a reader thread instead of `smol`.
 - No kill-after-2-seconds fallback for an interrupt; the CLI answers interrupts
   promptly.
-- The EN toggle is a `Switch` labelled "English", so its state is visible.
 - `chat_stats()` isn't built.
 
 ## Still to do
@@ -808,6 +812,16 @@ Left over from the move to a local model (the list that was
   cache. `LlamaContext::print_memory_breakdown` shows where it goes.
 - **Speed on an M4 Mac** with E4B, and Voice's Enter-to-speech time against the
   3.5 s target in [voice.md](voice.md).
+- **Cloud models as an option** (Claude, ChatGPT, …), for when chats outgrow a
+  small local model. Everything that talks to the model goes through
+  `Llm::generate`, so each provider is one adapter: the turns as its messages,
+  the Tutor's grammar as its structured-output schema (checked after the fact
+  where it doesn't take `prefixItems` or `const`), the reply streamed. A cloud
+  model can write the reply and the check at the same time, which the engine's
+  single queue doesn't allow yet. It also needs a provider choice in Settings,
+  API keys in the system keychain, a clear note that what the learner writes
+  then leaves the computer, and errors for being offline, a wrong key and rate
+  limits.
 - **The GPU on Windows and Linux**: llama.cpp's Vulkan backend (the `vulkan`
   feature). It needs the Vulkan SDK on CI and the Vulkan loader on the user's
   machine, so the app must still start, on the CPU, without it.

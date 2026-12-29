@@ -11,13 +11,12 @@ use gpui_kit::*;
 
 use super::ConversationView;
 use crate::chat::transcript::{FeedbackState, Kind, Reply};
-use crate::ui::chat::{ChatSettings, feedback, kit};
+use crate::ui::chat::{feedback, kit};
 
 impl ConversationView {
     pub(super) fn render_row(&mut self, index: usize, _: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let Some(message) = self.transcript.messages.get(index) else { return div().into_any_element() };
         let key = message.key;
-        let english = cx.global::<ChatSettings>().english;
         let row = div().id(("chat-row", key)).px_4();
 
         match &message.kind {
@@ -44,7 +43,7 @@ impl ConversationView {
             }
             Kind::Learner(state) => {
                 let located = match state {
-                    FeedbackState::Ready(located) => Some(located.as_ref()),
+                    FeedbackState::Ready(located) | FeedbackState::Explaining { located, .. } => Some(located.as_ref()),
                     _ => None,
                 };
                 // Outlined only when picked, not while the panel just follows the latest message.
@@ -56,7 +55,7 @@ impl ConversationView {
                         this.selected = Some(key);
                         cx.notify();
                     }))
-                    .child(feedback::learner_text(("learner-text", key), &message.text, located, english, cx));
+                    .child(feedback::learner_text(("learner-text", key), &message.text, located, cx));
                 let content = BubbleContent::new()
                     .when(selected, |content| content.border_1().border_color(cx.theme().ring))
                     .child(text);
@@ -80,6 +79,7 @@ impl ConversationView {
             FeedbackState::Pending => {
                 div().text_color(cx.theme().muted_foreground).child("Checking…").into_any_element()
             }
+            FeedbackState::Explaining { left, .. } => kit::explaining_line(*left, cx).into_any_element(),
             FeedbackState::Ready(located) => kit::verdict_line(&located.feedback, cx).into_any_element(),
             FeedbackState::Failed(_) => {
                 let retry = cx.listener(move |this, _, _, cx| this.retry_feedback(key, cx));
