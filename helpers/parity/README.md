@@ -9,6 +9,7 @@ app and the cases agree.
 | `check.json`   | answer checking, `practice/check`          | `practice::check::tests::parity_cases`    | `mobile/__tests__/check.test.ts`        |
 | `leitner.json` | `next_box`, due times, `due` counts        | `store::tests::leitner_parity_cases`      | `mobile/__tests__/leitner.test.ts`      |
 | `session.json` | the session queue, retries, first tries    | `practice::session::tests::parity_cases`  | `mobile/__tests__/session.test.ts`      |
+| `review.json`  | lesson review keys, weights, draw order, warm-up | `content` crate, `review::tests::key_parity_cases`; `practice::review::tests::parity_cases_match` | `mobile/__tests__/review.test.ts` |
 | `setup.json`   | setup filters, choices, saved JSON, counts | `practice::setup::tests::parity_cases`    | `mobile/__tests__/setup.test.ts`        |
 | `stats.json`   | the Progress reports, `stats/`             | `stats::tests::parity_cases`              | `mobile/__tests__/stats-parity.test.ts` |
 | `lessons/`     | parsing a lesson, its Markdown included    | `content` crate, `parity::lesson_cases`   | `mobile/__tests__/content.test.ts`      |

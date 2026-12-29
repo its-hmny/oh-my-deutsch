@@ -27,6 +27,8 @@ use crate::ui::kit::column;
 pub enum LessonEvent {
     /// The learner finished and wants the following lesson.
     OpenNext,
+    /// The learner took the warm-up review offered before the lesson.
+    WarmUp,
 }
 
 enum Step {
@@ -50,12 +52,21 @@ pub struct LessonView {
     scored: Option<(usize, usize)>,
     next_focus: FocusHandle,
     error: Option<SharedString>,
+    /// Days since the last practice, while a warm-up review is offered.
+    warm_up: Option<i64>,
 }
 
 impl EventEmitter<LessonEvent> for LessonView {}
 
 impl LessonView {
-    pub fn new(lesson: &'static Lesson, has_next: bool, _: &mut Window, cx: &mut Context<Self>) -> Self {
+    /// `warm_up` offers a review first: the days since the last practice.
+    pub fn new(
+        lesson: &'static Lesson,
+        has_next: bool,
+        warm_up: Option<i64>,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         Self {
             lesson,
             has_next,
@@ -67,7 +78,58 @@ impl LessonView {
             scored: None,
             next_focus: cx.focus_handle(),
             error: None,
+            warm_up,
         }
+    }
+
+    /// Hides the warm-up offer, after it was skipped or taken.
+    pub fn dismiss_warm_up(&mut self, cx: &mut Context<Self>) {
+        self.warm_up = None;
+        cx.notify();
+    }
+
+    /// The offer of a short review before a new lesson, after a break.
+    fn render_warm_up(&self, days: i64, cx: &mut Context<Self>) -> Div {
+        let theme = cx.theme();
+        h_flex()
+            .flex_wrap()
+            .gap_4()
+            .justify_between()
+            .items_center()
+            .p_4()
+            .rounded(theme.radius)
+            .border_1()
+            .border_color(theme.border)
+            .child(
+                v_flex()
+                    .gap_0p5()
+                    .child(
+                        div()
+                            .font_weight(FontWeight::MEDIUM)
+                            .child(format!("It's been {days} days. A 5-minute review first?")),
+                    )
+                    .child(div().text_sm().text_color(theme.muted_foreground).child(format!(
+                        "{} items from the lessons you've done.",
+                        crate::practice::review::WARM_UP_LENGTH
+                    ))),
+            )
+            .child(
+                h_flex()
+                    .gap_2()
+                    .child(
+                        Button::new("skip-warm-up")
+                            .ghost()
+                            .label("Skip")
+                            .on_click(cx.listener(|this, _, _, cx| this.dismiss_warm_up(cx))),
+                    )
+                    .child(
+                        Button::new("start-warm-up")
+                            .outline()
+                            .icon(IconName::RotateCw)
+                            .label("Review first")
+                            .on_click(cx.listener(|_, _, _, cx| cx.emit(LessonEvent::WarmUp))),
+                    ),
+            )
     }
 
     fn start(&mut self, mut run: Run, window: &mut Window, cx: &mut Context<Self>) {
@@ -185,8 +247,10 @@ impl LessonView {
                     .child(Tag::secondary().small().child(kind_label(lesson.kind))),
             )
             .child(div().text_sm().text_color(cx.theme().muted_foreground).child(lesson.summary.clone()));
+        let warm_up = self.warm_up.map(|days| self.render_warm_up(days, cx));
         let body = v_flex()
             .gap_6()
+            .children(warm_up)
             .child(header)
             .child(TextView::markdown(SharedString::from(format!("{}-body", lesson.id)), lesson.body.clone()));
 

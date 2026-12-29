@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 
 use super::{Bucket, Category, Period, Range, Tally, weakest_first};
+use crate::content::review;
 use crate::content::vocabulary::PartOfSpeech;
 use crate::content::{self, Article, Auxiliary, Level, VerbKind};
 use crate::practice::Drill;
@@ -67,6 +68,12 @@ pub enum Detail {
         /// By topic, weakest first.
         by_topic: Vec<Category>,
     },
+    LessonReview {
+        /// By exercise type, weakest first.
+        by_kind: Vec<Category>,
+        /// By unit, weakest first; units without answers left out.
+        by_unit: Vec<Category>,
+    },
     IrregularVerbs {
         /// Präteritum, Partizip II, auxiliary (when typed).
         parts: Vec<Category>,
@@ -90,6 +97,7 @@ pub fn item_count(drill: Drill) -> usize {
         Drill::PrefixVerbs => content.prefix_verbs.len(),
         Drill::IrregularVerbs => content.irregular_verbs.len(),
         Drill::VocabularyEnDe | Drill::VocabularyDeEn => content.vocabulary.len(),
+        Drill::LessonReview => content.review.len(),
     }
 }
 
@@ -134,6 +142,7 @@ pub fn report(store: &Store, drill: Drill, range: Range) -> Result<DrillReport> 
             Drill::PrefixVerbs => prefix_verbs(&attempts),
             Drill::IrregularVerbs => irregular_verbs(&attempts),
             Drill::VocabularyEnDe | Drill::VocabularyDeEn => vocabulary(&attempts),
+            Drill::LessonReview => lesson_review(&attempts),
         },
     })
 }
@@ -173,7 +182,7 @@ fn trouble(drill: Drill, attempts: &[&AttemptRow], states: &HashMap<String, stor
     let mut by_item: HashMap<&str, Trouble> = HashMap::new();
     for row in attempts {
         let entry = by_item.entry(&row.item).or_insert_with(|| Trouble {
-            item: row.item.clone(),
+            item: label(drill, &row.item),
             expected: expected(drill, &row.item),
             wrong: 0,
             accuracy: Tally::default(),
@@ -206,6 +215,18 @@ fn level_of(drill: Drill, item: &str) -> Option<Level> {
         Drill::PrefixVerbs => content.prefix_verb(item).map(|verb| verb.level),
         Drill::IrregularVerbs => content.irregular_verb(item).map(|verb| verb.level),
         Drill::VocabularyEnDe | Drill::VocabularyDeEn => content.word(item).map(|word| word.level),
+        Drill::LessonReview => content.review_item(item).map(|item| item.level(&content.units)),
+    }
+}
+
+/// How an item is named in the trouble table: its key, or a review item's prompt.
+fn label(drill: Drill, item: &str) -> String {
+    let content = content::get();
+    match drill {
+        Drill::LessonReview => {
+            content.review_item(item).map_or_else(|| item.to_string(), |item| review::prompt_text(item, &content.units))
+        }
+        _ => item.to_string(),
     }
 }
 
@@ -225,6 +246,7 @@ fn expected(drill: Drill, item: &str) -> String {
         }),
         Drill::VocabularyEnDe => content.word(item).map(|word| word.german()),
         Drill::VocabularyDeEn => content.word(item).and_then(|word| word.meanings.first().cloned()),
+        Drill::LessonReview => content.review_item(item).map(|item| review::answer_text(item, &content.units)),
     }
     .unwrap_or_default()
 }
@@ -328,6 +350,22 @@ fn vocabulary(attempts: &[&AttemptRow]) -> Detail {
     });
     let by_topic = grouped(attempts, topics, MIN_GROUP_ITEMS, |_| true);
     Detail::Vocabulary { by_part, by_topic }
+}
+
+fn lesson_review(attempts: &[&AttemptRow]) -> Detail {
+    let content = content::get();
+    let units = &content.units;
+    let kinds = content.review.iter().map(|item| (item.key.as_str(), item.kind(units).name().to_string()));
+    // Every type has items, so every type gets a bar.
+    let by_kind = grouped(attempts, kinds, 1, |_| true);
+
+    let unit_names = content
+        .review
+        .iter()
+        .map(|item| (item.key.as_str(), item.unit(units).title.split(" (").next().unwrap_or_default().to_string()));
+    let by_unit =
+        grouped(attempts, unit_names, 1, |_| true).into_iter().filter(|category| category.tally.answers > 0).collect();
+    Detail::LessonReview { by_kind, by_unit }
 }
 
 fn irregular_verbs(attempts: &[&AttemptRow]) -> Detail {

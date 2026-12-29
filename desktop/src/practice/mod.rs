@@ -2,6 +2,7 @@
 
 pub mod check;
 pub mod lesson;
+pub mod review;
 pub mod session;
 pub mod setup;
 
@@ -15,11 +16,19 @@ pub enum Drill {
     VocabularyEnDe,
     /// Vocabulary, German → English: type the English meaning.
     VocabularyDeEn,
+    /// Lesson review (Wiederholung): single exercise items from the lessons done.
+    LessonReview,
 }
 
 impl Drill {
-    pub const ALL: [Drill; 5] =
-        [Drill::Articles, Drill::PrefixVerbs, Drill::IrregularVerbs, Drill::VocabularyEnDe, Drill::VocabularyDeEn];
+    pub const ALL: [Drill; 6] = [
+        Drill::Articles,
+        Drill::PrefixVerbs,
+        Drill::IrregularVerbs,
+        Drill::VocabularyEnDe,
+        Drill::VocabularyDeEn,
+        Drill::LessonReview,
+    ];
 
     pub fn as_str(self) -> &'static str {
         match self {
@@ -28,6 +37,7 @@ impl Drill {
             Drill::IrregularVerbs => "irregular_verbs",
             Drill::VocabularyEnDe => "vocabulary_en_de",
             Drill::VocabularyDeEn => "vocabulary_de_en",
+            Drill::LessonReview => "lesson_review",
         }
     }
 

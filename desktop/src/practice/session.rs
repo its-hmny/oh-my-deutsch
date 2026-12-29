@@ -33,6 +33,18 @@ impl Session {
         store: &Store,
         size: usize,
     ) -> store::Result<Self> {
+        Self::with_unseen_order(drill, keys, store, size, |unseen| fastrand::shuffle(unseen))
+    }
+
+    /// [`Self::new`], with the never-seen items put in order by `order_unseen` instead of
+    /// shuffled, e.g. weighted towards the items that need it most.
+    pub fn with_unseen_order(
+        drill: Drill,
+        keys: impl IntoIterator<Item = String>,
+        store: &Store,
+        size: usize,
+        order_unseen: impl FnOnce(&mut Vec<String>),
+    ) -> store::Result<Self> {
         let states: HashMap<String, store::ItemState> = store.item_states(drill)?.into_iter().collect();
         let now = store.now();
 
@@ -46,7 +58,7 @@ impl Session {
             }
         }
         due.sort();
-        fastrand::shuffle(&mut unseen);
+        order_unseen(&mut unseen);
         rest.sort();
 
         let queue = due
@@ -74,6 +86,11 @@ impl Session {
     pub fn put_first(&mut self, key: &str) {
         self.queue.retain(|queued| queued != key);
         self.queue.push_front(key.to_string());
+    }
+
+    /// Shuffles the queue, so a session drawn from several sources comes mixed.
+    pub fn shuffle(&mut self) {
+        fastrand::shuffle(self.queue.make_contiguous());
     }
 
     pub fn drill(&self) -> Drill {

@@ -25,7 +25,9 @@ use crate::content::{
     self,
     lessons::{Lesson, LessonKind, Unit, next_lesson},
 };
+use crate::practice::review;
 use crate::store::{LessonProgress, Store};
+use crate::ui::drills::{self, ContinueToLesson, LessonReviewDrill};
 use crate::ui::kit::column;
 use lesson::LessonEvent;
 pub use lesson::LessonView;
@@ -77,7 +79,38 @@ fn heading(title: impl Into<SharedString>, description: impl Into<SharedString>,
 enum Screen {
     Units,
     Unit(usize),
-    Lesson { unit: usize, index: usize, view: Entity<LessonView>, _subscription: Subscription },
+    Lesson {
+        unit: usize,
+        index: usize,
+        view: Entity<LessonView>,
+        _subscription: Subscription,
+        /// The warm-up review, shown in place of the lesson while it runs.
+        warm_up: Option<(Entity<LessonReviewDrill>, Subscription)>,
+    },
+}
+
+/// The last active day a warm-up review was offered for, so each break offers one once.
+#[derive(Default)]
+struct WarmUpOffered(Option<i64>);
+
+impl Global for WarmUpOffered {}
+
+/// Days since the last practice, if opening `lesson` should offer a warm-up review:
+/// a lesson without a run, after a break, with lessons done to review, once per break.
+fn warm_up_offer(lesson: &Lesson, cx: &mut App) -> Option<i64> {
+    let store = cx.global::<Store>();
+    let progress = store.lesson_progress().ok()?;
+    if progress.contains_key(&lesson.id) || progress.is_empty() {
+        return None;
+    }
+    let last_active = store.active_days().ok()?.last().copied();
+    let days = review::warm_up(store.today().ok()?, last_active)?;
+    let offered = &mut cx.default_global::<WarmUpOffered>().0;
+    if *offered == last_active {
+        return None;
+    }
+    *offered = last_active;
+    Some(days)
 }
 
 pub struct LessonsPane {
@@ -97,14 +130,35 @@ impl LessonsPane {
     fn open_lesson(&mut self, unit: usize, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         let lesson = &content::get().units[unit].lessons[index];
         let has_next = next_lesson(&content::get().units, unit, index).is_some();
-        let view = cx.new(|cx| LessonView::new(lesson, has_next, window, cx));
+        let warm_up = warm_up_offer(lesson, cx);
+        let view = cx.new(|cx| LessonView::new(lesson, has_next, warm_up, window, cx));
         let subscription = cx.subscribe_in(&view, window, move |this, _, event, window, cx| match event {
             LessonEvent::OpenNext => match next_lesson(&content::get().units, unit, index) {
                 Some((unit, index)) => this.open_lesson(unit, index, window, cx),
                 None => this.show(Screen::Unit(unit), cx),
             },
+            LessonEvent::WarmUp => this.start_warm_up(window, cx),
         });
-        self.show(Screen::Lesson { unit, index, view, _subscription: subscription }, cx);
+        self.show(Screen::Lesson { unit, index, view, _subscription: subscription, warm_up: None }, cx);
+    }
+
+    /// Shows the warm-up review in place of the open lesson.
+    fn start_warm_up(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let review = cx.new(|cx| LessonReviewDrill::warm_up(window, cx));
+        let subscription = cx.subscribe(&review, |this, _, _: &ContinueToLesson, cx| this.end_warm_up(cx));
+        if let Screen::Lesson { view, warm_up, .. } = &mut self.screen {
+            view.update(cx, |view, cx| view.dismiss_warm_up(cx));
+            *warm_up = Some((review, subscription));
+            cx.notify();
+        }
+    }
+
+    /// Back from the warm-up review to the lesson.
+    fn end_warm_up(&mut self, cx: &mut Context<Self>) {
+        if let Screen::Lesson { warm_up, .. } = &mut self.screen {
+            *warm_up = None;
+            cx.notify();
+        }
     }
 
     /// Opens a lesson's reader, for `helpers/screenshots`.
@@ -275,6 +329,23 @@ impl Render for LessonsPane {
         match &self.screen {
             Screen::Units => self.render_units(cx),
             &Screen::Unit(unit) => self.render_unit(unit, cx),
+            Screen::Lesson { unit, index, warm_up: Some((review, _)), .. } => {
+                let lesson = &content::get().units[*unit].lessons[*index];
+                v_flex()
+                    .size_full()
+                    .child(column(
+                        rems(COLUMN_WIDTH.0 + 4.),
+                        top_bar(
+                            "back-to-lesson",
+                            "Back to the lesson",
+                            cx.listener(|this, _, _, cx| this.end_warm_up(cx)),
+                            format!("Review before “{}”", lesson.title),
+                            cx,
+                        ),
+                    ))
+                    .child(div().flex_1().min_h_0().key_context(drills::CONTEXT).child(review.clone()))
+                    .into_any_element()
+            }
             Screen::Lesson { unit, index, view, .. } => {
                 let (unit, index) = (*unit, *index);
                 let unit_data = &content::get().units[unit];

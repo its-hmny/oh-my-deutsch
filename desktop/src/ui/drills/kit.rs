@@ -151,6 +151,31 @@ pub fn summary(
     on_new_session: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     cx: &App,
 ) -> Div {
+    let actions = h_flex()
+        .gap_2()
+        .justify_end()
+        .child(
+            Button::new("change-setup")
+                .outline()
+                .tab_stop(false)
+                .icon(IconName::Settings2)
+                .label("Change setup")
+                .on_click(|_, window, cx| window.dispatch_action(Box::new(ChangeSetup), cx)),
+        )
+        .child(
+            Button::new("new-session")
+                .primary()
+                .tab_stop(false)
+                .icon(IconName::RotateCw)
+                .label("New session")
+                .child(kbd("enter"))
+                .on_click(on_new_session),
+        );
+    summary_with(drill, session, review, actions, cx)
+}
+
+/// [`summary`] with other `actions` below it, e.g. the warm-up review's "Continue to the lesson".
+pub fn summary_with(drill: Drill, session: &Session, review: Vec<(String, String)>, actions: Div, cx: &App) -> Div {
     let muted = cx.theme().muted_foreground;
     // Wrong items come back until answered right, so `correct` is the number of distinct items.
     let result = match (100 * session.correct).checked_div(session.answered) {
@@ -192,26 +217,5 @@ pub fn summary(
                 .child(div().text_sm().text_color(muted).child(overall)),
         )
         .child(GroupBox::new().title("To review").child(review))
-        .child(
-            h_flex()
-                .gap_2()
-                .justify_end()
-                .child(
-                    Button::new("change-setup")
-                        .outline()
-                        .tab_stop(false)
-                        .icon(IconName::Settings2)
-                        .label("Change setup")
-                        .on_click(|_, window, cx| window.dispatch_action(Box::new(ChangeSetup), cx)),
-                )
-                .child(
-                    Button::new("new-session")
-                        .primary()
-                        .tab_stop(false)
-                        .icon(IconName::RotateCw)
-                        .label("New session")
-                        .child(kbd("enter"))
-                        .on_click(on_new_session),
-                ),
-        )
+        .child(actions)
 }

@@ -213,6 +213,10 @@ fn drill_json(report: &drill::DrillReport) -> Value {
             "byPart": categories_json(by_part),
             "byTopic": categories_json(by_topic),
         }),
+        Detail::LessonReview { by_kind, by_unit } => json!({
+            "byKind": categories_json(by_kind),
+            "byUnit": categories_json(by_unit),
+        }),
         Detail::IrregularVerbs { parts, by_kind, by_ablaut } => json!({
             "parts": categories_json(parts),
             "byKind": categories_json(by_kind),

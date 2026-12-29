@@ -25,6 +25,10 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
      is optional but checked if typed) and **German → English** (type the
      meaning, fuzzy-matched). The words come from the lessons' `## Wortschatz`
      tables. The design is in [design/vocabulary.md](design/vocabulary.md).
+  5. **Lesson review (Wiederholung).** Single exercise items from the lessons
+     with a run, mixed across lessons and types, checked by the lesson checker.
+     After a break of 3 or more days, opening a new lesson offers a short
+     review first. The design is in [design/lesson-review.md](design/lesson-review.md).
 - **Conversation** is a chat in German with Claude, through the Claude Code
   CLI. A Partner replies and keeps the conversation going; a Tutor checks every
   learner message, underlines the mistakes and explains them. The design is in
@@ -63,6 +67,7 @@ content/                   # the content, and the `oh-my-deutsch-content` crate 
   src/lib.rs               # serde models + embedded TOML, `content::get()`
   src/lessons.rs           # markdown lessons and their exercises
   src/vocabulary.rs        # the vocabulary drills' words, from the lessons' Wortschatz tables
+  src/review.rs            # the lesson review's items and their keys, from the lessons' exercises
   src/markdown.rs          # test only: lesson Markdown as the mobile app draws it
   src/parity_tests.rs      # the cases in helpers/parity/ the mobile app's parser runs too
   drills/
@@ -98,6 +103,7 @@ desktop/                   # the desktop app, the `oh-my-deutsch` crate (a lib a
       mod.rs               # `Drill` enum (persisted ids)
       check.rs             # answer checking: `check_form`, `check_word`, `check_partizip2`, `check_meaning`
       lesson.rs            # lesson exercise checking and `Run`: a run's answers, matching board and score
+      review.rs            # the lesson review: catalog, weighted session, hint, the warm-up rule
       session.rs           # `Session`: the queue of items for one practice run
       setup.rs             # `Catalog`, `Facet`, `Setup`: what a session draws from, saved per drill
     store/
@@ -140,6 +146,7 @@ desktop/                   # the desktop app, the `oh-my-deutsch` crate (a lib a
         prefix_verbs.rs    # Prefix verbs drill view
         irregular_verbs.rs # Irregular verbs drill view
         vocabulary.rs      # Vocabulary drill view, both directions
+        lesson_review.rs   # Lesson review drill view, also the warm-up before a lesson
       chat/
         mod.rs             # `ChatPane`: start screen and past chats, `Opening`, `ConversationEvent`
         start.rs           # the start screen's new-chat form and Recent list
@@ -376,8 +383,9 @@ checks both.
 ### Drill ids
 
 `practice::Drill` is `Articles`, `PrefixVerbs`, `IrregularVerbs`,
-`VocabularyEnDe` or `VocabularyDeEn`. `Drill::as_str()` returns `articles`,
-`prefix_verbs`, `irregular_verbs`, `vocabulary_en_de` or `vocabulary_de_en`.
+`VocabularyEnDe`, `VocabularyDeEn` or `LessonReview`. `Drill::as_str()` returns
+`articles`, `prefix_verbs`, `irregular_verbs`, `vocabulary_en_de`,
+`vocabulary_de_en` or `lesson_review`.
 These strings are stored in the database, so **never rename them**. Display
 titles and icons live in `ui/drills/mod.rs`.
 
@@ -417,6 +425,9 @@ How each drill uses them:
 - Vocabulary: English → German uses `check_word` against the word and its
   alternatives; German → English uses `check_meaning` against `meanings`. Both
   offer **I was right**.
+- Lesson review: the lessons' own checking, through a one-item
+  `practice::lesson::Run` (`Run::review`), so an answer is right exactly when it
+  would be in the lesson. Typed answers offer **I was right**.
 
 ### Sessions (`practice/session.rs`)
 
@@ -439,7 +450,9 @@ has seen the feedback, so that "I was right" can still flip `correct`. A wrong
 item is re-queued 3 positions later, or at the end if fewer remain. `answered`
 and `correct` count the session's results.
 
-`put_first(key)` moves an item to the front, adding it if it wasn't drawn. The
+`with_unseen_order` builds the same queue with the never-seen items put in
+order by a function instead of shuffled, and `shuffle()` mixes the queue; the
+lesson review uses both (see below). `put_first(key)` moves an item to the front, adding it if it wasn't drawn. The
 chat's "Practise in drill" uses it through `DrillsPane::open_with_item`.
 
 ### Setups (`practice/setup.rs`)
@@ -470,6 +483,34 @@ facets; reuse `content::TOPICS` for a topic facet), add its arm to `Drill::catal
 and `OpenDrill` in `ui/drills/mod.rs`, and give its view `new(setup, window, cx)`
 that builds sessions from `setup.keys(&catalog())` and `setup.length`. The setup
 screen, the remembered choice and the counts then come for free.
+`Drill::catalog` takes the `Store`, because the lesson review's catalog is the
+items of the lessons with a run.
+
+### Lesson review (`practice/review.rs`, `content/src/review.rs`)
+
+The design is in [design/lesson-review.md](design/lesson-review.md).
+
+- **Items.** `content::review::items` turns every lesson's exercises into
+  `ReviewItem { key, unit, lesson, group, item }`: one per numbered item, and
+  one per `Zuordnen` group (`item: None`). `Content::review` holds them in
+  course order and `Content::review_item(key)` finds one. The key is
+  `<lesson id>#<item text>`, the text rebuilt from the parsed item without a
+  typed item's `(hint)`, with a `Konjugiere` item's heading in front; a test
+  checks keys are unique. `prompt_text` and `answer_text` give the lines shown
+  in summaries and Progress.
+- **Catalog.** `review::catalog` lists the items of the lessons with a run, with
+  `unit` (only units with a lesson done) and `kind` (`ExerciseKind::id`) facets.
+- **Session.** `review::session` uses `Session::with_unseen_order`: never-seen
+  items are ordered by weighted random sampling (`weighted_order`), weighted by
+  `weight(seconds since the lesson's last run, the type's correct, total)` from
+  `lesson_progress` and `lesson_group_scores`, and the cut queue is shuffled.
+- **Warm-up.** `review::warm_up(today, last active day)` gives the days since
+  the last practice once they reach `WARM_UP_GAP_DAYS` (3). `ui::lessons` offers
+  it when opening a lesson without a run, once per break (`WarmUpOffered`), and
+  shows `LessonReviewDrill::warm_up` (10 items, an open setup) in place of the
+  lesson until it emits `ContinueToLesson`.
+- The weights, the draw order, the warm-up rule and the keys are parity cases in
+  `helpers/parity/review.json`.
 
 ## Progress and spaced repetition (`store`)
 

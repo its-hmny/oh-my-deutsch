@@ -86,6 +86,18 @@ pub enum ExerciseKind {
 }
 
 impl ExerciseKind {
+    /// Every type, in the order of the lesson format's table.
+    pub const ALL: [ExerciseKind; 8] = [
+        Self::Luecke,
+        Self::Auswahl,
+        Self::Uebersetze,
+        Self::Ordne,
+        Self::Umformen,
+        Self::Konjugiere,
+        Self::Zuordnen,
+        Self::Lesen,
+    ];
+
     fn parse(name: &str) -> Option<Self> {
         Some(match name {
             "Lücke" => Self::Luecke,
@@ -98,6 +110,25 @@ impl ExerciseKind {
             "Lesen" => Self::Lesen,
             _ => return None,
         })
+    }
+
+    /// A stable ASCII id, as the mobile app names the type, e.g. `"luecke"`. Saved in drill setups.
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Luecke => "luecke",
+            Self::Auswahl => "auswahl",
+            Self::Uebersetze => "uebersetze",
+            Self::Ordne => "ordne",
+            Self::Umformen => "umformen",
+            Self::Konjugiere => "konjugiere",
+            Self::Zuordnen => "zuordnen",
+            Self::Lesen => "lesen",
+        }
+    }
+
+    /// The type whose [`Self::name`] is `name`, e.g. `"Lücke"`, as `lesson_run_groups` stores it.
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::parse(name)
     }
 
     pub fn name(self) -> &'static str {

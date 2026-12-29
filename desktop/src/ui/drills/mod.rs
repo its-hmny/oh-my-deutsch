@@ -10,6 +10,7 @@
 mod articles;
 mod irregular_verbs;
 mod kit;
+mod lesson_review;
 mod prefix_verbs;
 mod setup;
 mod vocabulary;
@@ -32,14 +33,16 @@ use crate::ui::kit::secondary;
 // drill's own context, or a focused input's Enter, take precedence.
 actions!(drills, [RevealHint, NewSession, ChangeSetup]);
 
-/// Key context wrapping the open drill.
-const CONTEXT: &str = "Drill";
+/// Key context wrapping the open drill, and the warm-up review in a lesson.
+pub const CONTEXT: &str = "Drill";
 
 /// `drill`'s items and filters, for `helpers/screenshots`.
 #[cfg(feature = "screenshots")]
-pub fn catalog(drill: Drill) -> Catalog {
-    drill.catalog()
+pub fn catalog(drill: Drill, store: &Store) -> Catalog {
+    drill.catalog(store)
 }
+
+pub use lesson_review::{ContinueToLesson, LessonReviewDrill};
 
 impl Drill {
     pub fn title(self) -> &'static str {
@@ -49,6 +52,7 @@ impl Drill {
             Drill::IrregularVerbs => "Irregular verbs (Präteritum / Partizip II)",
             Drill::VocabularyEnDe => "Vocabulary: English → German",
             Drill::VocabularyDeEn => "Vocabulary: German → English",
+            Drill::LessonReview => "Lesson review (Wiederholung)",
         }
     }
 
@@ -58,16 +62,18 @@ impl Drill {
             Drill::PrefixVerbs => IconName::Replace,
             Drill::IrregularVerbs => IconName::RefreshCw,
             Drill::VocabularyEnDe | Drill::VocabularyDeEn => IconName::Globe,
+            Drill::LessonReview => IconName::BookOpen,
         }
     }
 
-    /// The drill's items and filters, for its setup.
-    fn catalog(self) -> Catalog {
+    /// The drill's items and filters, for its setup. The lesson review's depend on the lessons done.
+    fn catalog(self, store: &Store) -> Catalog {
         match self {
             Drill::Articles => articles::catalog(),
             Drill::PrefixVerbs => prefix_verbs::catalog(),
             Drill::IrregularVerbs => irregular_verbs::catalog(),
             Drill::VocabularyEnDe | Drill::VocabularyDeEn => vocabulary::catalog(),
+            Drill::LessonReview => lesson_review::catalog(store),
         }
     }
 }
@@ -78,6 +84,7 @@ enum OpenDrill {
     PrefixVerbs(Entity<prefix_verbs::PrefixVerbsDrill>),
     IrregularVerbs(Entity<irregular_verbs::IrregularVerbsDrill>),
     Vocabulary(Entity<vocabulary::VocabularyDrill>),
+    LessonReview(Entity<lesson_review::LessonReviewDrill>),
 }
 
 impl OpenDrill {
@@ -93,6 +100,9 @@ impl OpenDrill {
             Drill::VocabularyEnDe | Drill::VocabularyDeEn => {
                 Self::Vocabulary(cx.new(|cx| vocabulary::VocabularyDrill::new(drill, setup, window, cx)))
             }
+            Drill::LessonReview => {
+                Self::LessonReview(cx.new(|cx| lesson_review::LessonReviewDrill::new(setup, window, cx)))
+            }
         }
     }
 
@@ -102,6 +112,7 @@ impl OpenDrill {
             Self::PrefixVerbs(view) => view.clone().into(),
             Self::IrregularVerbs(view) => view.clone().into(),
             Self::Vocabulary(view) => view.clone().into(),
+            Self::LessonReview(view) => view.clone().into(),
         }
     }
 }
@@ -129,6 +140,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("enter", NewSession, Some(CONTEXT)),
     ]);
     articles::init(cx);
+    lesson_review::init(cx);
 }
 
 /// What the pane shows for the selected drill.
@@ -148,7 +160,7 @@ impl DrillsPane {
 
     /// Shows `drill`'s setup screen, from which the learner starts a session.
     pub fn open(&mut self, drill: Drill, window: &mut Window, cx: &mut Context<Self>) {
-        let view = cx.new(|cx| setup::SetupView::new(drill, drill.catalog(), window, cx));
+        let view = cx.new(|cx| setup::SetupView::new(drill, drill.catalog(cx.global::<Store>()), window, cx));
         let subscription = cx.subscribe_in(&view, window, move |this, _, setup::StartDrill(setup), window, cx| {
             this.start(drill, setup.clone(), window, cx);
         });
@@ -159,7 +171,8 @@ impl DrillsPane {
     /// Opens `drill` with its saved setup, skipping the setup screen, and the item `key` first in its session.
     pub fn open_with_item(&mut self, drill: Drill, key: String, window: &mut Window, cx: &mut Context<Self>) {
         cx.set_global(PinnedItem(Some((drill, key))));
-        let setup = drill_setup::load(cx.global::<Store>(), drill, &drill.catalog());
+        let store = cx.global::<Store>();
+        let setup = drill_setup::load(store, drill, &drill.catalog(store));
         self.open = Some((drill, Screen::Drill(OpenDrill::new(drill, setup, window, cx))));
         cx.notify();
     }
@@ -183,7 +196,7 @@ impl DrillsPane {
         let entries: Vec<_> = Drill::ALL
             .into_iter()
             .map(|drill| {
-                let catalog = drill.catalog();
+                let catalog = drill.catalog(store);
                 let setup = drill_setup::load(store, drill, &catalog);
                 let counts = drill_setup::counts(store, drill, &setup.keys(&catalog)).unwrap_or_default();
                 let summary = format!(

@@ -9,6 +9,18 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+### Added
+
+- A **Lesson review (Wiederholung)** drill: short sessions of single exercise
+  items from the lessons you've done, mixed across lessons and exercise types,
+  with spaced repetition like the other drills. Set it up by level, unit and
+  exercise type. Items you haven't reviewed yet lean towards lessons done long
+  ago and the exercise types you score lowest on. It has its own Progress tab,
+  with accuracy by exercise type and by unit, and the menu shortcut ⇧⌘6.
+- After three or more days without practice, opening a lesson you haven't done
+  offers a 5-minute review of earlier lessons first. Skip it, or take it and
+  carry on to the lesson.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

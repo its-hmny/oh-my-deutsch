@@ -1,0 +1,85 @@
+{
+  "_about": "Lesson review cases that content/src/review_tests.rs, desktop/src/practice/review_tests.rs and mobile/__tests__/review.test.ts all run. `keys`: the review items' keys of a lesson in lessons/, parsed with the given id. `weights`: an item's weight (to within 1e-9) from the seconds since its lesson's last run and its exercise type's score. `order`: items with weights, each drawn with the given u in (0, 1], in the order they come. `warmUp`: today and the last active day (local days, null: never) and the gap offered, or null.",
+  "keys": [
+    {
+      "lesson": "typed",
+      "id": "01-test/typed",
+      "note": "a typed item's (hint) is left out; a Konjugiere item starts with its heading",
+      "keys": [
+        "01-test/typed#Du ___ Deutsch. → sprichst",
+        "01-test/typed#Ich ___ aus Rom und ___ Italiener. → komme, bin | wohne, bin",
+        "01-test/typed#Er ___ müde. → ist",
+        "01-test/typed#A → B: Das ___ ein Pfeil. → ist",
+        "01-test/typed#Wir ___ gern. → spielen",
+        "01-test/typed#Das ist der ___ Tag. → dritte",
+        "01-test/typed#Sie ___ () → kommt",
+        "01-test/typed#Er ___ (kommen) heute. → kommt",
+        "01-test/typed#I am tired. → Ich bin müde. | Ich bin erschöpft.",
+        "01-test/typed#It is late. → Es ist spät.",
+        "01-test/typed#müde / bin / ich → Ich bin müde.",
+        "01-test/typed#Ich esse Brot. → Ich habe Brot gegessen.",
+        "01-test/typed#sein (Präsens): ich → bin",
+        "01-test/typed#sein (Präsens): er/sie/es → ist"
+      ]
+    },
+    {
+      "lesson": "choices",
+      "id": "01-test/choices",
+      "note": "a choice keeps its prompt whole; a Zuordnen group is one item",
+      "keys": [
+        "01-test/choices#___ Mädchen spielt. → der / die / **das**",
+        "01-test/choices#___ Apfel → **der** / die / das",
+        "01-test/choices#Er ___ nach Hause. (gehen) → **geht** / gehen",
+        "01-test/choices#das Brot = bread · groß = klein · Guten Morgen! = Good morning!"
+      ]
+    },
+    {
+      "lesson": "lesen",
+      "id": "01-test/lesen",
+      "keys": [
+        "01-test/lesen#Tom trinkt Kaffee. → falsch",
+        "01-test/lesen#Lena sagt Hallo. → richtig",
+        "01-test/lesen#Wer fragt? → **Lena** / Tom",
+        "01-test/lesen#Was trinkt Tom? → Tee | einen Tee",
+        "01-test/lesen#Wie heißt sie? → Lena",
+        "01-test/lesen#Ist das so? → Richtig"
+      ]
+    }
+  ],
+  "weights": [
+    {"name": "done today, a type never scored", "seconds": 0, "correct": 0, "total": 0, "weight": 3},
+    {"name": "part of a day counts nothing", "seconds": 86399, "correct": 0, "total": 0, "weight": 3},
+    {"name": "a week ago, always right", "seconds": 604800, "correct": 10, "total": 10, "weight": 2.666666666667},
+    {"name": "four weeks ago, half right", "seconds": 2419200, "correct": 5, "total": 10, "weight": 15},
+    {"name": "longer than eight weeks counts as eight", "seconds": 8640000, "correct": 0, "total": 4, "weight": 39},
+    {"name": "a run in the future counts as today", "seconds": -5000, "correct": 3, "total": 4, "weight": 2.333333333333}
+  ],
+  "order": [
+    {
+      "name": "the lowest −ln(u) / weight comes first",
+      "items": [
+        {"key": "a", "weight": 1, "u": 0.5},
+        {"key": "b", "weight": 4, "u": 0.5},
+        {"key": "c", "weight": 1, "u": 0.9},
+        {"key": "d", "weight": 9, "u": 0.01}
+      ],
+      "order": ["c", "b", "d", "a"]
+    },
+    {
+      "name": "u = 1 comes first whatever the weight; ties by key",
+      "items": [
+        {"key": "z", "weight": 1, "u": 1},
+        {"key": "y", "weight": 50, "u": 0.99},
+        {"key": "x", "weight": 2, "u": 1}
+      ],
+      "order": ["x", "z", "y"]
+    }
+  ],
+  "warmUp": [
+    {"name": "nothing practised yet", "today": 20000, "lastActive": null, "offer": null},
+    {"name": "practised today", "today": 20000, "lastActive": 20000, "offer": null},
+    {"name": "a weekend off", "today": 20000, "lastActive": 19998, "offer": null},
+    {"name": "three days", "today": 20000, "lastActive": 19997, "offer": 3},
+    {"name": "a long break", "today": 20000, "lastActive": 19970, "offer": 30}
+  ]
+}

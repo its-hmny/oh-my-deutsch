@@ -20,16 +20,7 @@ fn read_json(path: &Path) -> Value {
 
 /// The exercise type's id in the mobile app.
 fn kind_id(kind: ExerciseKind) -> &'static str {
-    match kind {
-        ExerciseKind::Luecke => "luecke",
-        ExerciseKind::Auswahl => "auswahl",
-        ExerciseKind::Uebersetze => "uebersetze",
-        ExerciseKind::Ordne => "ordne",
-        ExerciseKind::Umformen => "umformen",
-        ExerciseKind::Konjugiere => "konjugiere",
-        ExerciseKind::Zuordnen => "zuordnen",
-        ExerciseKind::Lesen => "lesen",
-    }
+    kind.id()
 }
 
 /// `lesson` as the mobile app has it: its body and `Lesen` texts as blocks, its hints as

@@ -3,6 +3,7 @@
 //! The files are parsed once on first access; call [`get`] anywhere.
 
 pub mod lessons;
+pub mod review;
 pub mod vocabulary;
 
 use std::collections::HashMap;
@@ -195,6 +196,10 @@ pub struct Content {
     word_index: HashMap<String, usize>,
     /// Lessons, grouped into units.
     pub units: Vec<lessons::Unit>,
+    /// The lesson review drill's items: every exercise item, in course order.
+    pub review: Vec<review::ReviewItem>,
+    /// Position of each review item in `review`, by key.
+    review_index: HashMap<String, usize>,
     /// Chat topics.
     pub topics: Vec<Topic>,
     /// Chat role-play scenarios.
@@ -220,6 +225,11 @@ impl Content {
     /// The vocabulary word whose `key` is `key` (the vocabulary drills' item key).
     pub fn word(&self, key: &str) -> Option<&vocabulary::Word> {
         self.word_index.get(key).map(|&ix| &self.vocabulary[ix])
+    }
+
+    /// The review item whose key is `key` (the lesson review drill's item key).
+    pub fn review_item(&self, key: &str) -> Option<&review::ReviewItem> {
+        self.review_index.get(key).map(|&ix| &self.review[ix])
     }
 
     /// The lesson whose id is `id`.
@@ -267,6 +277,8 @@ pub fn get() -> &'static Content {
         let vocabulary = vocabulary::from_lessons(&units, &nouns.nouns)
             .unwrap_or_else(|err| panic!("invalid Wortschatz table:\n{err}"));
 
+        let review = review::items(&units);
+
         Content {
             nouns: nouns.nouns,
             prefix_verbs: prefix.verbs,
@@ -274,6 +286,8 @@ pub fn get() -> &'static Content {
             word_index: vocabulary.iter().enumerate().map(|(ix, word)| (word.key.clone(), ix)).collect(),
             vocabulary,
             units,
+            review_index: review.iter().enumerate().map(|(ix, item)| (item.key.clone(), ix)).collect(),
+            review,
             topics: topics.topics,
             scenarios: scenarios.scenarios,
         }

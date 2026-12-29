@@ -30,7 +30,8 @@
               {"drill": "prefix_verbs", "seen": 0, "mastered": 0},
               {"drill": "irregular_verbs", "seen": 0, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 0, "mastered": 0},
-              {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0}
+              {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0},
+              {"drill": "lesson_review", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -48,7 +49,8 @@
               {"drill": "prefix_verbs", "seen": 0, "mastered": 0},
               {"drill": "irregular_verbs", "seen": 0, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 0, "mastered": 0},
-              {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0}
+              {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0},
+              {"drill": "lesson_review", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -110,7 +112,8 @@
               {"drill": "prefix_verbs", "seen": 0, "mastered": 0},
               {"drill": "irregular_verbs", "seen": 0, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 0, "mastered": 0},
-              {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0}
+              {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0},
+              {"drill": "lesson_review", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -350,7 +353,8 @@
               {"drill": "prefix_verbs", "seen": 3, "mastered": 0},
               {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
-              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0}
+              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0},
+              {"drill": "lesson_review", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -399,7 +403,8 @@
               {"drill": "prefix_verbs", "seen": 3, "mastered": 0},
               {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
-              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0}
+              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0},
+              {"drill": "lesson_review", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -431,7 +436,8 @@
               {"drill": "prefix_verbs", "seen": 3, "mastered": 0},
               {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
-              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0}
+              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0},
+              {"drill": "lesson_review", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -459,7 +465,8 @@
               {"drill": "prefix_verbs", "seen": 3, "mastered": 0},
               {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
-              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0}
+              {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0},
+              {"drill": "lesson_review", "seen": 0, "mastered": 0}
             ]
           }
         },

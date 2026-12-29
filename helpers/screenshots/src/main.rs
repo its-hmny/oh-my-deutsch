@@ -62,6 +62,14 @@ fn scenes() -> Vec<Vec<Step>> {
             Key("enter"),
             Shot("lesson-exercises"),
         ],
+        // A lesson opened after five days off offers a review first.
+        vec![
+            Do(|root, window, cx| {
+                seed_lessons_done(cx.global_mut::<store::Store>());
+                drop(open_lesson(root, window, cx));
+            }),
+            Shot("lesson-warm-up"),
+        ],
         // Conversation: the start screen (past chats are empty in a fresh store).
         vec![
             Do(|root, _, cx| {
@@ -91,7 +99,7 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![Do(|root, _, cx| show(root, Section::Drills, cx)), Shot("drills")],
         vec![
             Do(|root, window, cx| {
-                let catalog = ui::drills::catalog(Drill::Articles);
+                let catalog = ui::drills::catalog(Drill::Articles, cx.global::<store::Store>());
                 let mut setup = practice::setup::Setup::new(content::Level::A2);
                 for topic in ["food", "home"] {
                     setup.choose(&catalog.facets[0], Some(topic));
@@ -147,6 +155,18 @@ fn scenes() -> Vec<Vec<Step>> {
             Key("enter"),
             Shot("drill-vocabulary-de-en-feedback"),
         ],
+        vec![
+            Do(|root, window, cx| {
+                seed_lessons_done(cx.global_mut::<store::Store>());
+                open_drill(root, Drill::LessonReview, window, cx);
+            }),
+            Key("enter"),
+            Key(secondary!("e")),
+            Shot("drill-lesson-review"),
+            Type("ist"),
+            Key("enter"),
+            Shot("drill-lesson-review-feedback"),
+        ],
         // Progress, over six weeks of made-up practice.
         vec![Do(|root, window, cx| show_progress(root, window, Tab::Overview, cx)), Shot("progress-overview")],
         vec![
@@ -164,6 +184,10 @@ fn scenes() -> Vec<Vec<Step>> {
         vec![
             Do(|root, window, cx| show_progress(root, window, Tab::Drill(Drill::VocabularyEnDe), cx)),
             Shot("progress-vocabulary-en-de"),
+        ],
+        vec![
+            Do(|root, window, cx| show_progress(root, window, Tab::Drill(Drill::LessonReview), cx)),
+            Shot("progress-lesson-review"),
         ],
         vec![Do(|root, window, cx| show_progress(root, window, Tab::Lessons, cx)), Shot("progress-lessons")],
         // File > Restore from Backup…: the confirmation, then the result.
@@ -258,6 +282,8 @@ fn seed_history(store: &mut store::Store) {
                 Drill::VocabularyEnDe | Drill::VocabularyDeEn => {
                     content.vocabulary.iter().take(400).map(|w| w.key.clone()).collect()
                 }
+                // The items of the lessons the history runs.
+                Drill::LessonReview => content.review.iter().take(250).map(|item| item.key.clone()).collect(),
             };
             let session = store.start_session(drill.as_str(), at).expect("session");
             // Practice pays off: later days go better.
@@ -302,6 +328,24 @@ fn seed_history(store: &mut store::Store) {
     }
 }
 
+/// The first two lessons of Unit 01, run five days ago and nothing since: the review
+/// drill has items, and opening lesson 3 offers a warm-up.
+fn seed_lessons_done(store: &mut store::Store) {
+    let now = store.now();
+    let at = now - 5 * 24 * 60 * 60;
+    for lesson in content::get().units[0].lessons.iter().take(2) {
+        let groups: Vec<_> = lesson
+            .exercises
+            .iter()
+            .map(|group| {
+                let total = group.items.len() as u32;
+                store::GroupScore { kind: group.kind, correct: total.saturating_sub(1), total }
+            })
+            .collect();
+        store.record_lesson_run_at(&lesson.id, at - 10 * 60, &groups, at).expect("lesson run");
+    }
+}
+
 /// A plausible answer for the demo history.
 fn demo_answer(drill: Drill, key: &str, correct: bool) -> (String, Option<store::Parts>) {
     let content = content::get();
@@ -341,6 +385,11 @@ fn demo_answer(drill: Drill, key: &str, correct: bool) -> (String, Option<store:
         Drill::VocabularyDeEn => {
             let word = content.word(key).expect("demo key");
             ((if correct { word.meanings[0].as_str() } else { "house" }).to_string(), None)
+        }
+        Drill::LessonReview => {
+            let item = content.review_item(key).expect("demo key");
+            let right = content::review::answer_text(item, &content.units);
+            ((if correct { right } else { "ist".to_string() }), None)
         }
     }
 }

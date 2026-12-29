@@ -119,6 +119,11 @@ impl<'a> Run<'a> {
         Self::new(false, groups)
     }
 
+    /// An unscored run of `items` of `group`: one review item, or a whole `Zuordnen` group.
+    pub fn review(group: &'a ExerciseGroup, items: &'a [Item]) -> Self {
+        Self::new(false, vec![(group, items.iter().collect())])
+    }
+
     fn new(scored: bool, groups: Vec<(&'a ExerciseGroup, Vec<&'a Item>)>) -> Self {
         let groups = groups
             .into_iter()

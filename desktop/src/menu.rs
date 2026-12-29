@@ -35,6 +35,7 @@ actions!(
         StartIrregularVerbs,
         StartVocabularyEnDe,
         StartVocabularyDeEn,
+        StartLessonReview,
         OpenSettings,
     ]
 );
@@ -67,6 +68,9 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
     on_root::<StartVocabularyDeEn>(window, root, cx, |root, window, cx| {
         root.start_drill(Drill::VocabularyDeEn, window, cx)
     });
+    on_root::<StartLessonReview>(window, root, cx, |root, window, cx| {
+        root.start_drill(Drill::LessonReview, window, cx)
+    });
     on_root::<OpenSettings>(window, root, cx, |root, window, cx| root.select(Section::Settings, window, cx));
     on_root::<BackUpNow>(window, root, cx, |_, window, cx| backup::back_up(window, cx));
     on_root::<RestoreFromBackup>(window, root, cx, |root, window, cx| {
@@ -93,6 +97,7 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
         KeyBinding::new(secondary!("shift-3"), StartIrregularVerbs, None),
         KeyBinding::new(secondary!("shift-4"), StartVocabularyEnDe, None),
         KeyBinding::new(secondary!("shift-5"), StartVocabularyDeEn, None),
+        KeyBinding::new(secondary!("shift-6"), StartLessonReview, None),
         KeyBinding::new(secondary!(","), OpenSettings, None),
     ]);
     // Window-management shortcuts only macOS has; elsewhere Ctrl+H and Ctrl+M mean other things.
@@ -136,6 +141,7 @@ fn menus() -> Vec<Menu> {
         MenuItem::action("Irregular Verbs Drill", StartIrregularVerbs),
         MenuItem::action("Vocabulary Drill (EN → DE)", StartVocabularyEnDe),
         MenuItem::action("Vocabulary Drill (DE → EN)", StartVocabularyDeEn),
+        MenuItem::action("Lesson Review", StartLessonReview),
     ]);
     let back_up = MenuItem::action("Back Up Now…", BackUpNow);
     let restore = MenuItem::action("Restore from Backup…", RestoreFromBackup);

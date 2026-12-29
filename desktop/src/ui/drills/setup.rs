@@ -152,7 +152,9 @@ impl Render for SetupView {
         let muted = cx.theme().muted_foreground;
         let keys = self.setup.keys(&self.catalog);
         let counts = setup::counts(cx.global::<Store>(), self.drill, &keys).unwrap_or_default();
-        let status = if keys.is_empty() {
+        let status = if self.catalog.items.is_empty() && self.drill == Drill::LessonReview {
+            "Finish a lesson's exercises first: the review draws on the lessons you've done.".to_string()
+        } else if keys.is_empty() {
             "Nothing matches. Pick a higher level or more options.".to_string()
         } else {
             let length = self.setup.length.min(keys.len());

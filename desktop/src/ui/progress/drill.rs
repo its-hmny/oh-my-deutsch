@@ -171,6 +171,15 @@ fn detail(detail: &Detail, color: Hsla, cx: &App) -> Vec<Div> {
                 cx,
             ),
         )],
+        Detail::LessonReview { by_kind, by_unit } => vec![super::widgets::columns(
+            section("Accuracy by exercise type", Some(first_tries()), accuracy_bars("by-type", by_kind, color, cx), cx),
+            section(
+                "Accuracy by unit",
+                Some("Units you've reviewed, weakest first.".to_string()),
+                accuracy_bars("by-unit", by_unit, color, cx),
+                cx,
+            ),
+        )],
         Detail::IrregularVerbs { parts, by_kind, by_ablaut } => vec![
             super::widgets::columns(
                 section(

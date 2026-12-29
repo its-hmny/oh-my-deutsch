@@ -35,9 +35,15 @@ The app has five sections:
     progress: about 1,700 words from the lessons' vocabulary tables. Type the
     German word (the article is optional, but checked if you type it) or the
     English meaning (close answers accepted).
+  - **Lesson review (Wiederholung):** single exercise items from the lessons
+    you've done, mixed across lessons and exercise types, so you recall the
+    rule rather than the lesson's answers. Items you've never reviewed lean
+    towards lessons done long ago and the exercise types you score lowest on.
+    After three or more days without practice, opening a new lesson offers a
+    10-item review first, which you can skip.
   - Each drill opens on a **setup screen**: pick the level (it starts at the
     level of your lessons), the drill's own filters (topics, separable
-    or inseparable verbs, nouns/verbs/other words) and the session length, then press Enter. The
+    or inseparable verbs, nouns/verbs/other words, units and exercise types) and the session length, then press Enter. The
     choice is remembered per drill.
 - **Conversation** is a chat in German with Claude: free chat, a topic, a
   role-play, or the topic of the day. Every message you write is checked, with
@@ -218,6 +224,10 @@ The vocabulary drills have no file of their own: they read the `## Wortschatz`
 tables of the lessons, so a word added to a lesson is drilled too. Follow the
 [Wortschatz rows](content/lessons/README.md#wortschatz-rows) rules; `cargo test`
 names any row that breaks them. The German word is its key.
+
+The lesson review has no file either: its items are the lessons' exercises. An
+item's key is its lesson id and its text, so editing an item makes it a new one
+with no review history.
 
 To add an entry, add one line to the array. Nouns are grouped by level and
 article and prefix verbs by base verb, under `#` comment headings, so put it in
