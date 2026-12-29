@@ -123,7 +123,7 @@ mise prune                         # Node, pnpm, cargo-release and JDK versions 
 rm -rf ~/.local/share/oh-my-deutsch  # the desktop app's data, if you don't want your progress any more
 ```
 
-On the phone, uninstall **Oh My Deutsch (dev)** (its progress goes with it) and turn off USB
+On the phone, uninstall **Oh My Deutsch** (its progress goes with it) and turn off USB
 debugging in Developer options; on the computer nothing else is left, since adb's keys were in the
 cache.
 

@@ -10,15 +10,9 @@ import { CARGO_TOML } from './scripts/paths.ts';
 // the app, so the app always has the version Cargo.toml has at that moment.
 const version = cargoVersion(readFileSync(join(__dirname, '..', CARGO_TOML), 'utf8'));
 
-// The Android application id. A development build (APP_VARIANT=development, set by the
-// `android:*` scripts) gets its own id and name, so it installs next to a release build and
-// Expo Go instead of replacing either. Each app keeps its own progress database.
-const PACKAGE = 'hmny.dev.oh_my_deutsch';
-const development = process.env.APP_VARIANT === 'development';
-
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: development ? 'Oh My Deutsch (dev)' : 'Oh My Deutsch',
+  name: 'Oh My Deutsch',
   slug: 'oh-my-deutsch',
   scheme: 'oh-my-deutsch',
   version,
@@ -30,7 +24,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportsTablet: true,
   },
   android: {
-    package: development ? `${PACKAGE}.dev` : PACKAGE,
+    // The development build's id. It installs next to Expo Go, with a progress database of its own.
+    package: 'hmny.dev.oh_my_deutsch',
     // The desktop's icon, on its own white background.
     adaptiveIcon: {
       foregroundImage: './assets/icon.png',

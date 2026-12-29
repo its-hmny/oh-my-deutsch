@@ -4,9 +4,9 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
-    "start:dev": "APP_VARIANT=development expo start --dev-client",
-    "android:prebuild": "APP_VARIANT=development expo prebuild --platform android --clean",
-    "android:dev": "APP_VARIANT=development expo run:android",
+    "start:dev": "expo start --dev-client",
+    "android:prebuild": "expo prebuild --platform android --clean",
+    "android:dev": "expo run:android",
     "android:emulator": "emulator -avd oh-my-deutsch -no-snapshot-save -no-boot-anim",
     "android:reverse": "adb reverse tcp:8081 tcp:8081",
     "android:logs": "sh scripts/android-logs.sh",

@@ -47,7 +47,7 @@ run = "bash mobile/scripts/android-sdk.sh"
 #   mise prune                             # Node, pnpm, cargo-release and JDK versions nothing else uses
 #   rm -rf ~/.local/share/oh-my-deutsch    # the app's data, once you don't want your progress
 #
-# On the phone: uninstall "Oh My Deutsch (dev)", and turn off USB debugging in Developer options.
+# On the phone: uninstall "Oh My Deutsch", and turn off USB debugging in Developer options.
 #
 # The system libraries in docs/DEVELOPMENT.md stay: other programs depend on them. Only cmake and
 # clang (llama.cpp's build) are build tools you may remove, if nothing else of yours needs them.

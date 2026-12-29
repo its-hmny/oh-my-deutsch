@@ -4,7 +4,7 @@
 # arguments go to logcat, e.g. `pnpm android:logs -v color` or `pnpm android:logs -d` to print
 # what's there and stop.
 set -eu
-app=hmny.dev.oh_my_deutsch.dev
+app=hmny.dev.oh_my_deutsch
 pid=$(adb shell pidof -s "$app" || true)
 if [ -z "$pid" ]; then
   echo "$app isn't running: open it first (adb shell monkey -p $app 1)" >&2
