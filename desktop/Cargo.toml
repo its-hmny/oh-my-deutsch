@@ -14,6 +14,7 @@ fastrand = "2.5.0"
 gpui-kit = { version = "=0.11.0", features = ["speech"] }
 include_dir = "0.7.4"
 llama-cpp-2 = { version = "0.1.161", default-features = false, features = ["common"] }
+num_cpus = "1.17.0"
 oh-my-deutsch-content = { path = "../content" }
 piper-phonemize = "1.6.1"
 rusqlite = { version = "0.43.0", features = ["backup", "bundled"] }
