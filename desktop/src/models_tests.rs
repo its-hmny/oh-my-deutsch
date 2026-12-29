@@ -85,6 +85,46 @@ fn sha256_matches_a_known_value() {
 }
 
 #[test]
+fn a_dropped_download_resumes_while_it_gets_further() {
+    let root = scratch("resume");
+    let partial = root.join("file.partial");
+    let progress = Progress::default();
+    // Each try adds a byte and then drops, until the file has five.
+    let mut tries = 0;
+    let result = resume_while_progressing(&partial, &progress, Duration::ZERO, || {
+        tries += 1;
+        let mut have = fs::read(&partial).unwrap_or_default();
+        have.push(b'x');
+        fs::write(&partial, &have).unwrap();
+        if have.len() < 5 { Err(InstallError::Network("dropped".into())) } else { Ok(()) }
+    });
+    assert!(result.is_ok());
+    assert_eq!(tries, 5);
+}
+
+#[test]
+fn a_stalled_download_gives_up() {
+    let root = scratch("stalled");
+    let partial = root.join("file.partial");
+    let mut tries = 0;
+    let result = resume_while_progressing(&partial, &Progress::default(), Duration::ZERO, || {
+        tries += 1;
+        Err(InstallError::Network("offline".into()))
+    });
+    assert!(matches!(result, Err(InstallError::Network(reason)) if reason == "offline"));
+    assert_eq!(tries, STALLED_TRIES);
+
+    // Other failures aren't tried again.
+    tries = 0;
+    let result = resume_while_progressing(&partial, &Progress::default(), Duration::ZERO, || {
+        tries += 1;
+        Err(InstallError::Cancelled)
+    });
+    assert!(matches!(result, Err(InstallError::Cancelled)));
+    assert_eq!(tries, 1);
+}
+
+#[test]
 fn append_resumes_and_stops_on_cancel() {
     let root = scratch("append");
     let path = root.join("file.partial");

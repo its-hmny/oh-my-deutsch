@@ -18,7 +18,7 @@ use gpui_kit::component::{
 };
 use gpui_kit::*;
 
-use crate::models::{self, CHAT, GEMMA_TERMS, InstallError, Model, Progress, RECOGNIZER, VOICES};
+use crate::models::{self, CHAT, CHAT_LICENCE, InstallError, Model, Progress, RECOGNIZER, VOICES};
 use crate::ui::kit;
 
 /// Where the models live. A global so the screenshot harness can point it elsewhere.
@@ -297,12 +297,12 @@ impl Render for ModelSetup {
             }
         };
         let terms = (self.purpose == Purpose::Chat).then(|| {
-            h_flex().gap_1().text_xs().text_color(muted).child("Gemma is provided under and subject to the").child(
-                Button::new("gemma-terms")
+            h_flex().gap_1().text_xs().text_color(muted).child("Gemma 4 is licensed under the").child(
+                Button::new("chat-licence")
                     .link()
                     .xsmall()
-                    .label("Gemma Terms of Use")
-                    .on_click(|_, _, cx| cx.open_url(GEMMA_TERMS)),
+                    .label("Apache License 2.0")
+                    .on_click(|_, _, cx| cx.open_url(CHAT_LICENCE)),
             )
         });
 

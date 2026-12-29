@@ -13,6 +13,7 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::time::Duration;
 
 use bzip2::read::BzDecoder;
 use sha2::{Digest, Sha256};
@@ -50,8 +51,10 @@ pub const RECOGNIZER: Model = Model {
         "https://github.com/k2-fsa/sherpa-onnx/releases/download",
         "/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2"
     ),
-    sha256: "1495e91b59d7fc53ddca91f3431758ec99f8fa253fdb0e1e851be0f72b14b0f9",
-    size: 487_211_443,
+    // sherpa-onnx replaced this archive on 2026-12-25 with a re-export that keeps the encoder's
+    // weights in a separate `encoder.int8.weights`. Copies of the earlier archive still work.
+    sha256: "45894326b0394a80b928be7f80dad937e94275acd0ebbd8de356c95f4d539f9d",
+    size: 488_140_948,
     format: Format::TarBz2 { dir: "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8" },
     files: &["encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt"],
 };
@@ -84,26 +87,22 @@ pub const VOICES: &[Model] = &[
     },
 ];
 
-/// The chat model: Google's Gemma 3 4B instruction-tuned, quantized to Q4_K_M
-/// (Gemma Terms of Use, [`GEMMA_TERMS`]). The ggml-org copy needs no sign-in,
-/// unlike Google's own.
+/// The chat model: Google's Gemma 4 E4B instruction-tuned, quantized to Q4_0
+/// (Apache 2.0, [`CHAT_LICENCE`]). The ggml-org copy needs no sign-in.
 ///
-/// Not pinned yet: the revision, checksum and size are filled in once the file
-/// can be downloaded and tried (`docs/local-model-todo.md`). Until then the
-/// checksum never matches, so an install fails as damaged.
+/// Pinned to a commit of the repository, so the file can't change under the checksum.
 pub const CHAT: Model = Model {
-    id: "gemma-3-4b-it-q4_k_m",
-    title: "Gemma 3 4B",
-    url: "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf",
-    sha256: "",
-    // An estimate, from the usual size of a 4B model at Q4_K_M.
-    size: 2_490_000_000,
+    id: "gemma-4-e4b-it-q4_0",
+    title: "Gemma 4 E4B",
+    url: "https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF/resolve/8903cb408c7df39cde2ed15fac397e6d7be92951/gemma-4-E4B-it-Q4_0.gguf",
+    sha256: "a555b900214b477d8880e7832e0b8925e139b0159640036b09fe472b6f2097f2",
+    size: 4_590_807_392,
     format: Format::File,
     files: &["model.gguf"],
 };
 
-/// Where the Gemma licence lives, shown wherever the chat model is offered.
-pub const GEMMA_TERMS: &str = "https://ai.google.dev/gemma/terms";
+/// The chat model's licence, linked wherever the model is offered.
+pub const CHAT_LICENCE: &str = "https://www.apache.org/licenses/LICENSE-2.0";
 
 impl Model {
     /// Where an installed copy lives.
@@ -210,13 +209,57 @@ pub fn remove(model: &Model, root: &Path) -> io::Result<()> {
     }
 }
 
+/// Tries in a row that may end on a dropped connection without getting further, before
+/// the download gives up.
+const STALLED_TRIES: u32 = 3;
+
+/// How long a connection may stay silent before the try ends.
+const STALL_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Downloads to `partial`, resuming after a dropped connection as long as each try
+/// gets further: big files get cut off now and then (Hugging Face's servers drop
+/// the chat model's download every few hundred MB).
 fn download(model: &Model, partial: &Path, progress: &Progress) -> Result<(), InstallError> {
+    resume_while_progressing(partial, progress, Duration::from_secs(1), || download_once(model, partial, progress))
+}
+
+/// Runs `attempt` until it succeeds, fails other than on the network, or fails
+/// [`STALLED_TRIES`] times in a row without `partial` growing, waiting `pause`
+/// longer before each try that follows a stalled one.
+fn resume_while_progressing(
+    partial: &Path,
+    progress: &Progress,
+    pause: Duration,
+    mut attempt: impl FnMut() -> Result<(), InstallError>,
+) -> Result<(), InstallError> {
+    let size = || fs::metadata(partial).map_or(0, |meta| meta.len());
+    let mut stalled = 0;
+    loop {
+        let before = size();
+        let reason = match attempt() {
+            Err(InstallError::Network(reason)) => reason,
+            other => return other,
+        };
+        stalled = if size() > before { 0 } else { stalled + 1 };
+        if stalled >= STALLED_TRIES || progress.cancel.load(Ordering::Relaxed) {
+            return Err(InstallError::Network(reason));
+        }
+        std::thread::sleep(pause * stalled);
+    }
+}
+
+fn download_once(model: &Model, partial: &Path, progress: &Progress) -> Result<(), InstallError> {
     let have = fs::metadata(partial).map_or(0, |meta| meta.len());
     if have >= model.size {
         progress.done.store(have, Ordering::Relaxed);
         return Ok(());
     }
-    let mut request = ureq::get(model.url);
+    let mut request = ureq::get(model.url)
+        .config()
+        // A connection can also go quiet without closing; end it so the next try resumes.
+        .timeout_connect(Some(STALL_TIMEOUT))
+        .timeout_per_read(Some(STALL_TIMEOUT))
+        .build();
     if have > 0 {
         request = request.header("Range", format!("bytes={have}-"));
     }
