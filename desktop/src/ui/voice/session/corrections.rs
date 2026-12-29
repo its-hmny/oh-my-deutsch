@@ -1,11 +1,11 @@
 //! The Corrections panel: every issue the Tutor found in the chat, newest first.
 
-use gpui_kit::component::{ActiveTheme as _, h_flex, switch::Switch, v_flex};
+use gpui_kit::component::{ActiveTheme as _, v_flex};
 use gpui_kit::*;
 
 use super::VoiceView;
 use crate::chat::transcript::{FeedbackState, Kind};
-use crate::ui::chat::{ChatSettings, feedback, kit};
+use crate::ui::chat::{feedback, kit};
 
 const PANEL_WIDTH: Pixels = px(340.);
 
@@ -22,7 +22,6 @@ impl VoiceView {
     }
 
     pub(super) fn render_corrections(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let english = cx.global::<ChatSettings>().english;
         let muted = cx.theme().muted_foreground;
         let mut entries: Vec<AnyElement> = Vec::new();
         for message in self.transcript.messages.iter().rev() {
@@ -30,7 +29,7 @@ impl VoiceView {
             for (ix, issue) in located.feedback.issues.iter().enumerate() {
                 let id = ("voice-practise", (message.key + 1_000_000) * 100 + ix as u64);
                 let practise = kit::practise_button(id, issue, cx);
-                entries.push(feedback::issue_card(issue, english, practise, cx).into_any_element());
+                entries.push(feedback::issue_card(issue, practise, cx).into_any_element());
             }
         }
         if entries.is_empty() {
@@ -46,18 +45,7 @@ impl VoiceView {
             .border_color(cx.theme().border)
             .p_4()
             .gap_3()
-            .child(
-                h_flex().justify_between().child(div().font_weight(FontWeight::SEMIBOLD).child("Corrections")).child(
-                    Switch::new("voice-explanations-in-english")
-                        .label("English")
-                        .checked(english)
-                        .tooltip("Show explanations in English")
-                        .on_click(cx.listener(|_, checked: &bool, _, cx| {
-                            cx.global_mut::<ChatSettings>().english = *checked;
-                            cx.notify();
-                        })),
-                ),
-            )
+            .child(div().font_weight(FontWeight::SEMIBOLD).child("Corrections"))
             .children(entries)
     }
 }

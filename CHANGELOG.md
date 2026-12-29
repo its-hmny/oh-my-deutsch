@@ -15,10 +15,14 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   through a built-in llama.cpp, instead of Claude Code: a one-time download of
   about 4.6 GB, no account, and nothing you write leaves the computer.
   Settings › Providers is now Settings › Chat model.
+- Feedback shows as it comes: the corrected sentence first, then each
+  explanation as soon as it's written.
+- Explanations and category labels are in English only.
 
 ### Removed
 
 - The Claude Code provider and its settings (location, model, effort).
+- The "English" switch in the Feedback and Corrections panels.
 
 ### Fixed
 

@@ -105,6 +105,11 @@ pub fn feedback_failed(
 }
 
 /// The verdict under a checked learner message, e.g. "2 errors".
+/// Shown instead of the verdict while `left` changes are still being explained.
+pub fn explaining_line(left: usize, cx: &App) -> Div {
+    div().text_color(cx.theme().muted_foreground).child(format!("Explaining {left} more…"))
+}
+
 pub fn verdict_line(feedback: &Feedback, cx: &App) -> Div {
     let (icon, color, title) = feedback::verdict(feedback, cx);
     h_flex().gap_1().text_color(color).child(Icon::new(icon).xsmall()).child(title)

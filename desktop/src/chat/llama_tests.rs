@@ -136,17 +136,21 @@ fn real_model_tutor_quality() {
         eprintln!("=== [{}] {wrote}\nexpected: {}", case["level"], case["expect"]);
         loop {
             match events.recv_blocking().unwrap() {
-                ChatEvent::Feedback { turn: t, feedback } if t == turn => {
+                // What the learner sees while the rest is explained.
+                ChatEvent::Feedback { turn: t, left, feedback } if t == turn && left > 0 => {
+                    let explained = feedback.issues.len();
+                    eprintln!("  shown at {:.1?}: corrected, {explained} explained, {left} to go", started.elapsed());
+                }
+                ChatEvent::Feedback { turn: t, feedback, .. } if t == turn => {
                     eprintln!("corrected: {}  ({:.1?})", feedback.corrected, started.elapsed());
                     for issue in &feedback.issues {
                         eprintln!(
-                            "  - {:?} → {:?} [{} {}] {} | {}",
+                            "  - {:?} → {:?} [{} {}] {}",
                             issue.original,
                             issue.suggestion,
                             issue.category.as_str(),
                             issue.severity.as_str(),
                             issue.explanation_en,
-                            issue.explanation_de,
                         );
                     }
                     if let Some(natural) = &feedback.natural {

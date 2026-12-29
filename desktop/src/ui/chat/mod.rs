@@ -35,18 +35,8 @@ const CONTEXT: &str = "ChatStart";
 /// How far back recurring mistakes are counted.
 const FOCUS_WINDOW: i64 = 14 * 24 * 60 * 60;
 
-/// Chat preferences that last while the app runs.
-#[derive(Default)]
-pub struct ChatSettings {
-    /// Show explanations in English instead of German.
-    pub english: bool,
-}
-
-impl Global for ChatSettings {}
-
 /// Registers the chat's key bindings. Call once at startup.
 pub fn init(cx: &mut App) {
-    cx.set_global(ChatSettings::default());
     cx.bind_keys([KeyBinding::new("enter", StartChat, Some(CONTEXT))]);
     conversation::init(cx);
 }

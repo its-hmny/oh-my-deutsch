@@ -1,14 +1,14 @@
 //! The Feedback panel beside the messages: the chosen learner message's
 //! corrections, and the "Wie sagt man…?" questions below them.
 
-use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, input::Input, switch::Switch, v_flex};
+use gpui_kit::component::{ActiveTheme as _, Sizable as _, input::Input, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::{ConversationView, HelpAnswer};
 use crate::chat::transcript::{FeedbackState, Kind};
-use crate::ui::chat::kit::practise_button;
-use crate::ui::chat::{ChatSettings, feedback};
+use crate::ui::chat::feedback;
+use crate::ui::chat::kit::{explaining_line, practise_button};
 use crate::ui::kit;
 
 const PANEL_WIDTH: Pixels = px(340.);
@@ -21,7 +21,6 @@ impl ConversationView {
     }
 
     pub(super) fn render_panel(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let english = cx.global::<ChatSettings>().english;
         let muted = cx.theme().muted_foreground;
         let shown = self.shown_key().and_then(|key| self.transcript.messages.iter().find(|message| message.key == key));
 
@@ -33,19 +32,29 @@ impl ConversationView {
             Some((_, Kind::Learner(FeedbackState::Failed(error)))) => {
                 div().text_sm().text_color(muted).child(format!("Feedback unavailable. {error}")).into_any_element()
             }
-            Some((message, Kind::Learner(FeedbackState::Ready(located)))) => {
-                let (icon, color, title) = feedback::verdict(&located.feedback, cx);
+            Some((message, Kind::Learner(state @ (FeedbackState::Ready(_) | FeedbackState::Explaining { .. })))) => {
+                let (located, left) = match state {
+                    FeedbackState::Explaining { located, left } => (located, *left),
+                    FeedbackState::Ready(located) => (located, 0),
+                    _ => unreachable!("matched above"),
+                };
+                let judgement: AnyElement = if left > 0 {
+                    explaining_line(left, cx).text_sm().into_any_element()
+                } else {
+                    let (icon, color, title) = feedback::verdict(&located.feedback, cx);
+                    kit::judgement(icon, color, title).into_any_element()
+                };
                 let cards = located.feedback.issues.iter().enumerate().map(|(ix, issue)| {
                     let practise = practise_button(("practise", message.key * 100 + ix as u64), issue, cx);
-                    feedback::issue_card(issue, english, practise, cx)
+                    feedback::issue_card(issue, practise, cx)
                 });
                 let feedback = &located.feedback;
                 v_flex()
                     .gap_3()
-                    .child(kit::judgement(icon, color, title))
+                    .child(judgement)
                     .child(kit::detail("You wrote", div().text_sm().child(message.text.clone()), cx))
                     .children(cards)
-                    .when(!feedback.issues.is_empty(), |this| {
+                    .when(!feedback.issues.is_empty() || left > 0, |this| {
                         this.child(kit::detail("Corrected", div().text_sm().child(feedback.corrected.clone()), cx))
                     })
                     .children(
@@ -69,23 +78,12 @@ impl ConversationView {
             .border_color(cx.theme().border)
             .p_4()
             .gap_4()
-            .child(
-                h_flex().justify_between().child(div().font_weight(FontWeight::SEMIBOLD).child("Feedback")).child(
-                    Switch::new("explanations-in-english")
-                        .label("English")
-                        .checked(english)
-                        .tooltip("Show explanations in English")
-                        .on_click(cx.listener(|_, checked: &bool, _, cx| {
-                            cx.global_mut::<ChatSettings>().english = *checked;
-                            cx.notify();
-                        })),
-                ),
-            )
+            .child(div().font_weight(FontWeight::SEMIBOLD).child("Feedback"))
             .child(body)
-            .child(self.render_help(english, cx))
+            .child(self.render_help(cx))
     }
 
-    fn render_help(&self, english: bool, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_help(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let muted = cx.theme().muted_foreground;
         let entries = self.helps.iter().map(|entry| {
             let answer: AnyElement = match &entry.answer {
@@ -94,7 +92,7 @@ impl ConversationView {
                     div().text_color(cx.theme().danger).child(format!("No answer. {error}")).into_any_element()
                 }
                 HelpAnswer::Ready(help) => {
-                    let note = if english { help.note_en.clone() } else { help.note_de.clone() };
+                    let note = help.note_en.clone();
                     v_flex()
                         .child(div().font_weight(FontWeight::SEMIBOLD).child(help.german.clone()))
                         .children(note.map(|note| div().text_xs().text_color(muted).child(note)))

@@ -38,10 +38,9 @@ pub const HELP_SCHEMA: &str = r#"{
   "properties": {
     "kind": { "const": "help" },
     "german": { "type": "string" },
-    "note_de": { "type": "string" },
     "note_en": { "type": "string" }
   },
-  "required": ["kind", "german", "note_de", "note_en"]
+  "required": ["kind", "german", "note_en"]
 }"#;
 
 /// The grammar for [`CHECK_SCHEMA`], made once.
@@ -65,7 +64,7 @@ fn explain_schema(changes: &[Change]) -> String {
         .iter()
         .map(|change| {
             format!(
-                r#"{{"type":"object","properties":{{"original":{{"const":{}}},"suggestion":{{"const":{}}},"category":{},"severity":{{"enum":["error","suggestion"]}},"explanation_en":{{"type":"string"}},"explanation_de":{{"type":"string"}},"lemma":{{"type":"string"}}}},"required":["original","suggestion","category","severity","explanation_en","explanation_de","lemma"]}}"#,
+                r#"{{"type":"object","properties":{{"original":{{"const":{}}},"suggestion":{{"const":{}}},"category":{},"severity":{{"enum":["error","suggestion"]}},"explanation_en":{{"type":"string"}},"lemma":{{"type":"string"}}}},"required":["original","suggestion","category","severity","explanation_en","lemma"]}}"#,
                 quote(&change.original),
                 quote(&change.suggestion),
                 // A kind the words already show is fixed, so the explanation follows from it.
@@ -213,13 +212,11 @@ pub fn tutor(config: &ChatConfig) -> String {
               anders sagt.\n\
             - explanation_en: one short, correct sentence in English that names the rule, e.g. which case a \
               preposition takes, or where the verb goes.\n\
-            - explanation_de: derselbe Satz auf Deutsch, so einfach, dass ein Lernender auf Niveau {level} ihn \
-              versteht.\n\
             - lemma: die Grundform des betroffenen Wortes (Nomen im Nominativ Singular, Verben im Infinitiv), \
               wenn es um ein bestimmtes Wort geht; sonst leer.\n\
          3. {{\"kind\":\"help\",\"english\":…}}: Der Lernende fragt, wie man etwas auf Deutsch sagt. Antworte \
-            mit kind = \"help\": german = eine natürliche deutsche Formulierung auf seinem Niveau; note_de und \
-            note_en = optional ein kurzer Hinweis (z. B. Artikel oder Kasus), sonst leer.\n\n\
+            mit kind = \"help\": german = eine natürliche deutsche Formulierung auf seinem Niveau; note_en = \
+            optional ein kurzer Hinweis auf Englisch (z. B. Artikel oder Kasus), sonst leer.\n\n\
          Beispiel:\n\
          Anfrage: {example_check}\n\
          Antwort: {example_feedback}\n\
@@ -227,7 +224,6 @@ pub fn tutor(config: &ChatConfig) -> String {
          Antwort: {example_explanations}\n\
          Anfrage: {example_perfect}\n\
          Antwort: {example_perfect_feedback}\n",
-        level = config.level.as_str(),
         example_check = check_request(Some("Was hast du am Wochenende gemacht?"), EXAMPLE_WROTE),
         example_feedback = json!({ "kind": "feedback", "corrected": EXAMPLE_CORRECTED, "natural": "" }),
         example_explain = explain_request(&example_changes),
@@ -239,7 +235,6 @@ pub fn tutor(config: &ChatConfig) -> String {
                 "category": "word_order",
                 "severity": "error",
                 "explanation_en": "In a main clause the verb comes second: after „Am Samstag“ comes the verb, then the subject.",
-                "explanation_de": "Im Hauptsatz steht das Verb an Position 2: nach „Am Samstag“ kommt zuerst das Verb.",
                 "lemma": ""
             }, {
                 "original": "mein",
@@ -247,7 +242,6 @@ pub fn tutor(config: &ChatConfig) -> String {
                 "category": "case",
                 "severity": "error",
                 "explanation_en": "„Mit“ always takes the dative: „mein Bruder“ becomes „meinem Bruder“.",
-                "explanation_de": "Nach „mit“ steht immer der Dativ: mit meinem Bruder.",
                 "lemma": "mit"
             }]
         }),

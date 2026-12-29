@@ -14,7 +14,7 @@ use gpui_kit::*;
 
 use super::VoiceView;
 use crate::chat::transcript::{ChatMessage, FeedbackState, Kind, Reply};
-use crate::ui::chat::{ChatSettings, feedback, kit};
+use crate::ui::chat::{feedback, kit};
 use crate::ui::kit as ui_kit;
 use crate::ui::voice::VoiceSettings;
 use crate::voice::turn::Phase;
@@ -110,13 +110,12 @@ impl VoiceView {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let key = message.key;
-        let english = cx.global::<ChatSettings>().english;
         let muted = cx.theme().muted_foreground;
         let located = match state {
-            FeedbackState::Ready(located) => Some(located.as_ref()),
+            FeedbackState::Ready(located) | FeedbackState::Explaining { located, .. } => Some(located.as_ref()),
             _ => None,
         };
-        let text = feedback::learner_text(("voice-learner-text", key), &message.text, located, english, cx);
+        let text = feedback::learner_text(("voice-learner-text", key), &message.text, located, cx);
 
         let card: AnyElement = match state {
             FeedbackState::Pending => div().text_color(muted).child("Checking…").into_any_element(),
@@ -124,14 +123,17 @@ impl VoiceView {
                 let retry = cx.listener(move |this, _, _, cx| this.retry_feedback(key, cx));
                 kit::feedback_failed(("voice-retry-feedback", key), retry, cx).into_any_element()
             }
-            FeedbackState::Ready(located) => {
-                let verdict = kit::verdict_line(&located.feedback, cx);
-                if located.feedback.issues.is_empty() {
+            FeedbackState::Ready(located) | FeedbackState::Explaining { located, .. } => {
+                let verdict = match state {
+                    FeedbackState::Explaining { left, .. } => kit::explaining_line(*left, cx),
+                    _ => kit::verdict_line(&located.feedback, cx),
+                };
+                if located.feedback.issues.is_empty() && matches!(state, FeedbackState::Ready(_)) {
                     verdict.into_any_element()
                 } else {
                     let cards = located.feedback.issues.iter().enumerate().map(|(ix, issue)| {
                         let practise = kit::practise_button(("voice-practise", key * 100 + ix as u64), issue, cx);
-                        feedback::issue_card(issue, english, practise, cx)
+                        feedback::issue_card(issue, practise, cx)
                     });
                     v_flex()
                         .gap_2()

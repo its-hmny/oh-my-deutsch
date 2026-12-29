@@ -159,6 +159,8 @@ pub struct Issue {
     pub suggestion: String,
     pub category: Category,
     pub severity: Severity,
+    /// Only in chats saved before explanations became English-only; empty since.
+    #[serde(default)]
     pub explanation_de: String,
     pub explanation_en: String,
     /// Dictionary form of the word concerned, for drill links.
@@ -222,7 +224,6 @@ impl Feedback {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Help {
     pub german: String,
-    pub note_de: Option<String>,
     pub note_en: Option<String>,
 }
 
@@ -243,7 +244,6 @@ pub fn parse_tutor_output(value: Value) -> Result<TutorOutput, String> {
         #[serde(default)]
         issues: Vec<Issue>,
         german: Option<String>,
-        note_de: Option<String>,
         note_en: Option<String>,
     }
 
@@ -258,7 +258,6 @@ pub fn parse_tutor_output(value: Value) -> Result<TutorOutput, String> {
         })),
         "help" => Ok(TutorOutput::Help(Help {
             german: raw.german.ok_or("help without `german`")?,
-            note_de: non_empty(raw.note_de),
             note_en: non_empty(raw.note_en),
         })),
         kind => Err(format!("unknown kind `{kind}`")),
@@ -278,8 +277,13 @@ pub fn parse_explanations(value: Value) -> Result<Vec<Issue>, String> {
     if raw.kind != "explanations" {
         return Err(format!("unknown kind `{}`", raw.kind));
     }
+    Ok(tidy_lemmas(raw.issues))
+}
+
+/// The schema asks for every field, so an issue about no particular word has an empty lemma.
+pub fn tidy_lemmas(issues: Vec<Issue>) -> Vec<Issue> {
     let lemma = |lemma: Option<String>| lemma.filter(|lemma| !lemma.trim().is_empty());
-    Ok(raw.issues.into_iter().map(|issue| Issue { lemma: lemma(issue.lemma), ..issue }).collect())
+    issues.into_iter().map(|issue| Issue { lemma: lemma(issue.lemma), ..issue }).collect()
 }
 
 /// Feedback plus where each issue sits in the learner's text.

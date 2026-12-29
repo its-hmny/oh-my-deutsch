@@ -65,8 +65,8 @@ What changed while building it, and what was measured.
   button for what's missing. Start and Resume stay disabled until the
   recognizer and one voice are installed.
 - **Corrections are a toggle panel, not an end-of-chat sheet.** *Corrections
-  (N)* in the header opens a side panel listing every issue so far, with the
-  English switch, as in the text chat.
+  (N)* in the header opens a side panel listing every issue so far, as in the
+  text chat.
 - **The header has two rows:** back, title, level and *Corrections* on the
   first; the goal, Pace, the voice picker (when more than one voice is
   installed) and *Hide text* on the second. One row overflowed with two voices.
@@ -242,8 +242,8 @@ belong to.
 - **Correction card** under a learner turn once the Tutor answers: one row per
   issue (`habe gefahren → bin gefahren`, the category, the explanation),
   *Practise in drill* where it applies, and the *Corrected* sentence. A perfect
-  turn gets a small "✓ Perfect" line instead of a card. Explanations follow
-  the chat's English switch (German by default).
+  turn gets a small "✓ Perfect" line instead of a card. Explanations are in
+  English.
 - **End of chat:** *Review* in the toolbar opens a sheet with every
   correction in the chat, grouped by category.
 

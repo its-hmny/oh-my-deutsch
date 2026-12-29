@@ -233,8 +233,8 @@ impl VoiceView {
                 }
                 cx.notify();
             }
-            ChatEvent::Feedback { turn, feedback } => {
-                if let Some(index) = self.transcript.feedback(cx.global_mut::<Store>(), turn, feedback) {
+            ChatEvent::Feedback { turn, feedback, left } => {
+                if let Some(index) = self.transcript.feedback(cx.global_mut::<Store>(), turn, feedback, left) {
                     self.sync(Change::Changed(index), cx);
                 }
             }

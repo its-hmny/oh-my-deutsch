@@ -31,7 +31,7 @@ use async_channel::{Receiver, Sender};
 use crate::content::{self, Level, Scenario, Topic};
 use engine::{Author, Engine, Job, Request};
 pub use feedback::{Category, Feedback, Help, Issue, Located, Severity, Verdict};
-use feedback::{TutorOutput, parse_explanations, parse_tutor_output};
+use feedback::{TutorOutput, parse_explanations, parse_tutor_output, tidy_lemmas};
 use history::History;
 
 /// Identifies a turn within one [`Conversation`]: a learner message (both
@@ -167,9 +167,12 @@ pub enum ChatEvent {
         turn: TurnId,
         text: String,
     },
+    /// The Tutor's feedback. While `left` changes are still being explained, it holds the
+    /// corrected message and the issues explained so far; the last one has `left` 0.
     Feedback {
         turn: TurnId,
         feedback: Feedback,
+        left: usize,
     },
     Help {
         turn: TurnId,
@@ -494,8 +497,9 @@ enum Stage {
     Asked,
     /// Corrected, with nothing changed to explain.
     Corrected(Feedback),
-    /// Corrected, and the changes are being explained.
-    Explaining(Feedback),
+    /// Corrected, and the changes are being explained: `text` is the answer so far,
+    /// `shown` how many of its issues were sent on.
+    Explaining { feedback: Feedback, changes: usize, text: String, shown: usize },
     /// The corrected message couldn't be read.
     Failed(String),
 }
@@ -517,13 +521,13 @@ impl TutorJob {
         let feedback = match std::mem::replace(&mut self.stage, Stage::Asked) {
             Stage::Asked => read_feedback(&text),
             Stage::Corrected(feedback) => Ok(feedback),
-            Stage::Explaining(feedback) => {
+            Stage::Explaining { feedback, .. } => {
                 read(&text).and_then(parse_explanations).map(|issues| Feedback { issues, ..feedback })
             }
             Stage::Failed(reason) => Err(reason),
         };
         match feedback {
-            Ok(feedback) => ChatEvent::Feedback { turn: self.turn, feedback: feedback.tidy(wrote) },
+            Ok(feedback) => ChatEvent::Feedback { turn: self.turn, feedback: feedback.tidy(wrote), left: 0 },
             Err(reason) => failed(ChatError::Failed(reason)),
         }
     }
@@ -546,7 +550,12 @@ impl TutorJob {
         let mut turns = self.turns.clone();
         turns.push((Author::Model, reply.to_string()));
         turns.push((Author::User, prompts::explain_request(&changes)));
-        self.stage = Stage::Explaining(feedback);
+        // The corrected message shows while its changes are explained.
+        if let Some(shared) = self.shared.upgrade() {
+            let feedback = feedback.clone().tidy(wrote);
+            shared.emit(ChatEvent::Feedback { turn: self.turn, feedback, left: changes.len() });
+        }
+        self.stage = Stage::Explaining { feedback, changes: changes.len(), text: String::new(), shown: 0 };
         Ok(Some(Request {
             role: Role::Tutor,
             turns,
@@ -573,6 +582,46 @@ fn far_apart(a: &str, b: &str) -> bool {
     row[b.len()] * 2 > a.len().max(b.len())
 }
 
+/// The issues an explanations answer still being written has finished, as JSON
+/// objects: the complete `{…}` items of its `issues` array so far.
+fn finished_issues(text: &str) -> Vec<&str> {
+    let Some(array) = text.find("\"issues\"").and_then(|at| text[at..].find('[').map(|open| at + open + 1)) else {
+        return Vec::new();
+    };
+    let mut items = Vec::new();
+    let (mut depth, mut start, mut in_string, mut escaped) = (0usize, 0usize, false, false);
+    for (offset, c) in text[array..].char_indices() {
+        let at = array + offset;
+        if in_string {
+            match c {
+                _ if escaped => escaped = false,
+                '\\' => escaped = true,
+                '"' => in_string = false,
+                _ => {}
+            }
+            continue;
+        }
+        match c {
+            '"' => in_string = true,
+            '{' => {
+                if depth == 0 {
+                    start = at;
+                }
+                depth += 1;
+            }
+            '}' if depth > 0 => {
+                depth -= 1;
+                if depth == 0 {
+                    items.push(&text[start..=at]);
+                }
+            }
+            ']' if depth == 0 => break,
+            _ => {}
+        }
+    }
+    items
+}
+
 fn read(text: &str) -> Result<serde_json::Value, String> {
     serde_json::from_str(text).map_err(|err| err.to_string())
 }
@@ -595,7 +644,21 @@ impl Job for TutorJob {
         self.shared.strong_count() > 0
     }
 
-    fn piece(&mut self, _: &str) {}
+    /// While the changes are explained, sends on each explanation as it's finished.
+    fn piece(&mut self, piece: &str) {
+        let Stage::Explaining { feedback, changes, text, shown } = &mut self.stage else { return };
+        text.push_str(piece);
+        let finished = finished_issues(text);
+        // The last one comes with the whole answer, a moment later.
+        if finished.len() <= *shown || finished.len() >= *changes {
+            return;
+        }
+        let Ok(issues) = finished.iter().map(|item| serde_json::from_str::<Issue>(item)).collect() else { return };
+        let (Some(wrote), Some(shared)) = (&self.learner_wrote, self.shared.upgrade()) else { return };
+        *shown = finished.len();
+        let feedback = Feedback { issues: tidy_lemmas(issues), ..feedback.clone() }.tidy(wrote);
+        shared.emit(ChatEvent::Feedback { turn: self.turn, feedback, left: *changes - *shown });
+    }
 
     fn follow_up(&mut self, reply: &str) -> Option<Request> {
         if !matches!(self.stage, Stage::Asked) {

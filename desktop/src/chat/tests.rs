@@ -35,10 +35,10 @@ impl Llm for Fake {
             Role::Tutor if user.contains("\"explain\"") => serde_json::json!({
                 "kind": "explanations",
                 "issues": [{ "original": "Halo", "suggestion": "Hallo", "category": "spelling", "severity": "error",
-                             "explanation_en": "With two l.", "explanation_de": "Mit zwei l.", "lemma": "" }]
+                             "explanation_en": "With two l.", "lemma": "" }]
             }),
             Role::Tutor => {
-                serde_json::json!({ "kind": "help", "german": "Guten Appetit!", "note_de": "", "note_en": "" })
+                serde_json::json!({ "kind": "help", "german": "Guten Appetit!", "note_en": "" })
             }
         };
         on_piece(&reply.to_string());
@@ -82,7 +82,7 @@ fn until_done(receiver: &Receiver<ChatEvent>, turn: TurnId, ends: usize) -> Vec<
     while ended < ends {
         let event = next(receiver);
         if matches!(&event,
-            ChatEvent::ReplyDone { turn: t, .. } | ChatEvent::Feedback { turn: t, .. } | ChatEvent::Help { turn: t, .. }
+            ChatEvent::ReplyDone { turn: t, .. } | ChatEvent::Feedback { turn: t, left: 0, .. } | ChatEvent::Help { turn: t, .. }
             | ChatEvent::TurnFailed { turn: t, .. } if *t == turn)
         {
             ended += 1;
@@ -108,11 +108,16 @@ fn a_turn_streams_the_reply_and_returns_tidy_feedback() {
         .collect();
     assert_eq!(deltas, "Hallo!");
     assert!(events.iter().any(|e| matches!(e, ChatEvent::ReplyDone { text, .. } if text == "Hallo!")));
-    let feedback = events.iter().find_map(|event| match event {
-        ChatEvent::Feedback { feedback, .. } => Some(feedback),
-        _ => None,
-    });
-    let feedback = feedback.expect("feedback");
+    let feedbacks: Vec<(&Feedback, usize)> = events
+        .iter()
+        .filter_map(|event| match event {
+            ChatEvent::Feedback { feedback, left, .. } => Some((feedback, *left)),
+            _ => None,
+        })
+        .collect();
+    // The corrected message first, while its one change is explained; then all of it.
+    let [(partial, 1), (feedback, 0)] = feedbacks[..] else { panic!("{feedbacks:?}") };
+    assert_eq!((partial.corrected.as_str(), partial.issues.len()), ("Hallo!", 0));
     assert_eq!(feedback.corrected, "Hallo!");
     assert_eq!(feedback.issues[0].lemma, None);
     // `natural` only repeated `corrected`.
@@ -282,4 +287,13 @@ fn the_opening_reads_the_tutors_prompt_ahead_once() {
     let check = tutor.iter().find(|request| request.max_tokens > 0).unwrap();
     assert_eq!(warm[0].turns[0], check.turns[0]);
     assert!(check.turns[1].1.starts_with(&warm[0].turns[1].1), "{:?}", warm[0].turns[1]);
+}
+
+#[test]
+fn finished_explanations_are_cut_from_a_partial_answer() {
+    let text = r#"{"kind":"explanations","issues":[{"original":"a","explanation_en":"Say \"}\" {here}.","lemma":""},{"original":"b","expl"#;
+    assert_eq!(finished_issues(text), [r#"{"original":"a","explanation_en":"Say \"}\" {here}.","lemma":""}"#]);
+    assert!(finished_issues(r#"{"kind":"explanations","iss"#).is_empty());
+    let done = r#"{"kind":"explanations","issues":[{"a":1}, {"b":{"c":2}}]}"#;
+    assert_eq!(finished_issues(done), [r#"{"a":1}"#, r#"{"b":{"c":2}}"#]);
 }

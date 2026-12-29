@@ -25,6 +25,11 @@ pub enum Reply {
 
 pub enum FeedbackState {
     Pending,
+    /// Corrected, with `left` changes still being explained.
+    Explaining {
+        located: Rc<Located>,
+        left: usize,
+    },
     Ready(Rc<Located>),
     Failed(ChatError),
 }
@@ -365,10 +370,16 @@ impl Transcript {
         Some((change, latest))
     }
 
-    /// [`ChatEvent::Feedback`]: shows and saves the Tutor's feedback. Returns the message's index.
-    pub fn feedback(&mut self, store: &mut Store, turn: TurnId, feedback: Feedback) -> Option<usize> {
+    /// [`ChatEvent::Feedback`]: shows the Tutor's feedback, and saves it once it's complete
+    /// (`left` 0). Returns the message's index.
+    pub fn feedback(&mut self, store: &mut Store, turn: TurnId, feedback: Feedback, left: usize) -> Option<usize> {
         let index = self.find(turn, false)?;
         let message = &mut self.messages[index];
+        if left > 0 {
+            let located = Rc::new(Located::new(&message.text, feedback));
+            message.kind = Kind::Learner(FeedbackState::Explaining { located, left });
+            return Some(index);
+        }
         let issues = stored_issues(&feedback);
         let json = feedback.to_json();
         message.kind = Kind::Learner(FeedbackState::Ready(Rc::new(Located::new(&message.text, feedback))));
@@ -432,19 +443,15 @@ fn stored_issues(feedback: &Feedback) -> Vec<ChatIssue> {
         .collect()
 }
 
-/// Help answers are stored as JSON: `german`, `note_de`, `note_en`.
+/// Help answers are stored as JSON: `german`, `note_en` (and `note_de` in older chats).
 fn help_to_stored(help: &Help) -> String {
-    serde_json::json!({ "german": help.german, "note_de": help.note_de, "note_en": help.note_en }).to_string()
+    serde_json::json!({ "german": help.german, "note_en": help.note_en }).to_string()
 }
 
 fn help_from_stored(text: &str) -> Help {
     let value: serde_json::Value = serde_json::from_str(text).unwrap_or_default();
     let field = |name: &str| value.get(name).and_then(|v| v.as_str()).map(str::to_string);
-    Help {
-        german: field("german").unwrap_or_else(|| text.to_string()),
-        note_de: field("note_de"),
-        note_en: field("note_en"),
-    }
+    Help { german: field("german").unwrap_or_else(|| text.to_string()), note_en: field("note_en") }
 }
 
 #[cfg(test)]
