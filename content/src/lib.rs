@@ -2,6 +2,7 @@
 //!
 //! The files are parsed once on first access; call [`get`] anywhere.
 
+pub mod cases;
 pub mod lessons;
 pub mod review;
 pub mod vocabulary;
@@ -200,6 +201,12 @@ pub struct Content {
     pub review: Vec<review::ReviewItem>,
     /// Position of each review item in `review`, by key.
     review_index: HashMap<String, usize>,
+    /// The cases drill's sentences, from `drills/cases.toml`.
+    pub case_sentences: Vec<cases::Sentence>,
+    /// The cases drill's items: each sentence with each of its cue words.
+    pub case_items: Vec<cases::CaseItem>,
+    /// Position of each case item in `case_items`, by key.
+    case_index: HashMap<String, usize>,
     /// Chat topics.
     pub topics: Vec<Topic>,
     /// Chat role-play scenarios.
@@ -232,6 +239,11 @@ impl Content {
         self.review_index.get(key).map(|&ix| &self.review[ix])
     }
 
+    /// The case item whose key is `key` (the cases drill's item key).
+    pub fn case_item(&self, key: &str) -> Option<&cases::CaseItem> {
+        self.case_index.get(key).map(|&ix| &self.case_items[ix])
+    }
+
     /// The lesson whose id is `id`.
     pub fn lesson(&self, id: &str) -> Option<&lessons::Lesson> {
         self.units.iter().flat_map(|unit| &unit.lessons).find(|lesson| lesson.id == id)
@@ -258,6 +270,10 @@ pub fn get() -> &'static Content {
             verbs: Vec<T>,
         }
         #[derive(Deserialize)]
+        struct Sentences {
+            sentences: Vec<cases::Sentence>,
+        }
+        #[derive(Deserialize)]
         struct Topics {
             topics: Vec<Topic>,
         }
@@ -270,6 +286,7 @@ pub fn get() -> &'static Content {
         let prefix: Verbs<PrefixVerb> = parse("drills/prefix_verbs.toml", include_str!("../drills/prefix_verbs.toml"));
         let irregular: Verbs<IrregularVerb> =
             parse("drills/irregular_verbs.toml", include_str!("../drills/irregular_verbs.toml"));
+        let sentences: Sentences = parse("drills/cases.toml", include_str!("../drills/cases.toml"));
         let topics: Topics = parse("chat/topics.toml", include_str!("../chat/topics.toml"));
         let scenarios: Scenarios = parse("chat/scenarios.toml", include_str!("../chat/scenarios.toml"));
 
@@ -278,6 +295,7 @@ pub fn get() -> &'static Content {
             .unwrap_or_else(|err| panic!("invalid Wortschatz table:\n{err}"));
 
         let review = review::items(&units);
+        let case_items = cases::items(&sentences.sentences);
 
         Content {
             nouns: nouns.nouns,
@@ -288,6 +306,9 @@ pub fn get() -> &'static Content {
             units,
             review_index: review.iter().enumerate().map(|(ix, item)| (item.key.clone(), ix)).collect(),
             review,
+            case_index: case_items.iter().enumerate().map(|(ix, item)| (item.key.clone(), ix)).collect(),
+            case_sentences: sentences.sentences,
+            case_items,
             topics: topics.topics,
             scenarios: scenarios.scenarios,
         }

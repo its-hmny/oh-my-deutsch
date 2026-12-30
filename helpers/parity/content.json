@@ -7,6 +7,8 @@
   "prefixVerbs": 273,
   "irregularVerbs": 277,
   "vocabulary": 2000,
+  "caseSentences": 220,
+  "caseItems": 235,
   "topics": [
     ["people", "People", "family, friends, people"],
     ["things", "Things", "everyday objects, colours"],

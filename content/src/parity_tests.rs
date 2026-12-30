@@ -113,6 +113,8 @@ fn content_counts() {
         "prefixVerbs": content.prefix_verbs.len(),
         "irregularVerbs": content.irregular_verbs.len(),
         "vocabulary": content.vocabulary.len(),
+        "caseSentences": content.case_sentences.len(),
+        "caseItems": content.case_items.len(),
         "topics": super::TOPICS.iter().map(|(id, label, description)| [id, label, description]).collect::<Vec<_>>(),
         "lessonItems": lessons.iter().map(|lesson| (lesson.id.clone(), json!(lesson.item_count()))).collect::<serde_json::Map<_, _>>(),
     });
