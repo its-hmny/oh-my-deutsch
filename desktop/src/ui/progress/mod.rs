@@ -32,10 +32,11 @@ pub enum Tab {
 }
 
 impl Tab {
-    const ALL: [Tab; 8] = [
+    const ALL: [Tab; 9] = [
         Tab::Overview,
         Tab::Lessons,
         Tab::Drill(Drill::Articles),
+        Tab::Drill(Drill::Cases),
         Tab::Drill(Drill::PrefixVerbs),
         Tab::Drill(Drill::IrregularVerbs),
         Tab::Drill(Drill::VocabularyEnDe),
@@ -61,6 +62,7 @@ impl Tab {
             Tab::Drill(Drill::VocabularyEnDe) => "progress-vocabulary-en-de",
             Tab::Drill(Drill::VocabularyDeEn) => "progress-vocabulary-de-en",
             Tab::Drill(Drill::LessonReview) => "progress-lesson-review",
+            Tab::Drill(Drill::Cases) => "progress-cases",
             Tab::Lessons => "progress-lessons",
         }
     }
@@ -76,7 +78,8 @@ impl Tab {
             Tab::Lessons | Tab::Drill(Drill::VocabularyEnDe | Drill::VocabularyDeEn | Drill::LessonReview) => {
                 theme.chart_2
             }
-            Tab::Drill(Drill::Articles) => theme.chart_3,
+            // Cases decline the articles, so they share the Articles drill's color.
+            Tab::Drill(Drill::Articles | Drill::Cases) => theme.chart_3,
             Tab::Drill(Drill::PrefixVerbs) => theme.chart_4,
             Tab::Drill(Drill::IrregularVerbs) => theme.chart_5,
         }
@@ -91,6 +94,7 @@ fn drill_label(drill: Drill) -> &'static str {
         Drill::VocabularyEnDe => "Vocab EN → DE",
         Drill::VocabularyDeEn => "Vocab DE → EN",
         Drill::LessonReview => "Lesson review",
+        Drill::Cases => "Cases",
     }
 }
 

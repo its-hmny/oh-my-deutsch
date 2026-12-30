@@ -156,6 +156,16 @@ fn scenes() -> Vec<Vec<Step>> {
             Key("enter"),
             Shot("drill-lesson-review-feedback"),
         ],
+        // A row picked with its case key, then a gender key answers.
+        vec![
+            Do(|root, window, cx| open_drill(root, Drill::Cases, window, cx)),
+            Key("enter"),
+            Key(secondary!("e")),
+            Key("a"),
+            Shot("drill-cases"),
+            Key("m"),
+            Shot("drill-cases-feedback"),
+        ],
         // Progress, over six weeks of made-up practice.
         vec![Do(|root, window, cx| show_progress(root, window, Tab::Overview, cx)), Shot("progress-overview")],
         vec![
@@ -178,6 +188,7 @@ fn scenes() -> Vec<Vec<Step>> {
             Do(|root, window, cx| show_progress(root, window, Tab::Drill(Drill::LessonReview), cx)),
             Shot("progress-lesson-review"),
         ],
+        vec![Do(|root, window, cx| show_progress(root, window, Tab::Drill(Drill::Cases), cx)), Shot("progress-cases")],
         vec![Do(|root, window, cx| show_progress(root, window, Tab::Lessons, cx)), Shot("progress-lessons")],
         // File > Restore from Backup…: the confirmation, then the result.
         vec![
@@ -257,7 +268,8 @@ fn seed_history(store: &mut store::Store) {
             continue;
         }
         let mut at = today - days_ago * DAY - 3 * 60 * 60;
-        for drill in Drill::ALL {
+        // Cases are seeded after the rest (`seed_cases`), so the other drills' history stays the same.
+        for drill in Drill::ALL.into_iter().filter(|drill| *drill != Drill::Cases) {
             if fastrand::bool() {
                 continue;
             }
@@ -272,6 +284,7 @@ fn seed_history(store: &mut store::Store) {
                 }
                 // The items of the lessons the history runs.
                 Drill::LessonReview => content.review.iter().take(250).map(|item| item.key.clone()).collect(),
+                Drill::Cases => unreachable!("seeded by seed_cases"),
             };
             let session = store.start_session(drill.as_str(), at).expect("session");
             // Practice pays off: later days go better.
@@ -314,6 +327,7 @@ fn seed_history(store: &mut store::Store) {
             store.record_lesson_run_at(&lesson.id, at, &groups, at + 8 * 60).expect("lesson run");
         }
     }
+    seed_cases(store);
 }
 
 /// The first two lessons of Unit 01, run five days ago and nothing since: the review
@@ -335,6 +349,55 @@ fn seed_lessons_done(store: &mut store::Store) {
 }
 
 /// A plausible answer for the demo history.
+/// Three weeks of the cases drill, every other day, with slips among the mistakes.
+fn seed_cases(store: &mut store::Store) {
+    use content::cases::{Case, Cell, Gender};
+    use practice::cases::Question;
+    const DAY: i64 = 24 * 60 * 60;
+    let content = content::get();
+    let today = store.now();
+    let cells: Vec<Cell> =
+        Case::ALL.into_iter().flat_map(|case| Gender::ALL.map(|gender| Cell { case, gender })).collect();
+    for days_ago in (0..21).rev().step_by(2) {
+        let mut at = today - days_ago * DAY - 2 * 60 * 60;
+        let session = store.start_session(Drill::Cases.as_str(), at).expect("session");
+        let skill = 0.5 + 0.35 * (21 - days_ago) as f32 / 21.;
+        for _ in 0..15 {
+            let key = &content.case_items[fastrand::usize(..content.case_items.len())].key;
+            let question = Question::of(key).expect("demo key");
+            let mut first_try = true;
+            loop {
+                at += fastrand::i64(8..40);
+                let correct = fastrand::f32() < if first_try { skill } else { 0.8 };
+                let picked = if correct {
+                    question.expected()
+                } else {
+                    let wrong: Vec<Cell> = cells
+                        .iter()
+                        .copied()
+                        .filter(|cell| *cell != question.expected() && question.form_at(*cell).is_some())
+                        .collect();
+                    wrong[fastrand::usize(..wrong.len())]
+                };
+                let answer = picked.id();
+                let attempt = store::Attempt {
+                    correct,
+                    answer: &answer,
+                    session: Some(session),
+                    first_try,
+                    hinted: fastrand::u8(..10) == 0,
+                    parts: None,
+                };
+                store.record_attempt_at(Drill::Cases, key, &attempt, at).expect("attempt");
+                if correct {
+                    break;
+                }
+                first_try = false;
+            }
+        }
+    }
+}
+
 fn demo_answer(drill: Drill, key: &str, correct: bool) -> (String, Option<store::Parts>) {
     let content = content::get();
     match drill {
@@ -379,6 +442,7 @@ fn demo_answer(drill: Drill, key: &str, correct: bool) -> (String, Option<store:
             let right = content::review::answer_text(item, &content.units);
             ((if correct { right } else { "ist".to_string() }), None)
         }
+        Drill::Cases => unreachable!("seeded by seed_cases"),
     }
 }
 

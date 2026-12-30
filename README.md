@@ -42,6 +42,11 @@ The app has five sections:
     towards lessons done long ago and the exercise types you score lowest on.
     After three or more days without practice, opening a new lesson offers a
     10-item review first, which you can skip.
+  - **Cases (Kasus):** a sentence with a gap and a cue word under it, such as
+    *Die Katze steht auf ___ (der) Tisch.* Pick the form from a grid of cases
+    and genders (Nominativ, Akkusativ, Dativ in this version). The feedback
+    tells a wrong form from the right word picked for the wrong reason, and
+    walks you from the trigger to the case, the gender and the form.
   - Each drill opens on a **setup screen**: pick the level (it starts at the
     level of your lessons), the drill's own filters (topics, separable
     or inseparable verbs, nouns/verbs/other words, units and exercise types) and the session length, then press Enter. The
@@ -228,6 +233,7 @@ Drill content lives in `content/drills/`:
 | `nouns.toml` | Articles | `nouns` | `word` |
 | `prefix_verbs.toml` | Prefix verbs → meaning | `verbs` | `verb` |
 | `irregular_verbs.toml` | Irregular verbs | `verbs` | `infinitive` |
+| `cases.toml` | Cases | `sentences` | `text`, with each cue word |
 
 The vocabulary drills have no file of their own: they read the `## Wortschatz`
 tables of the lessons, so a word added to a lesson is drilled too. Follow the

@@ -221,8 +221,9 @@ The shared drill kit and flow, with the grid in place of the answer buttons.
 - **Clicking** a cell answers at once, like the Articles drill's buttons.
   The cells are not Tab stops, for the same reason as there.
 - **After answering:** the picked cell is red (wrong), amber (slip) or green
-  (correct), the right cell green, and its row and column lightly shaded, so
-  the chain can be read off the grid. Every other cell is dimmed.
+  (correct), and the right cell green. The right cell's row and column stay
+  at full strength and every other cell is dimmed, so the chain can be read
+  off the grid.
 
 ### Feedback
 
@@ -320,7 +321,8 @@ A **Cases** tab with the standard blocks (seen, mastered, due, accuracy,
 Leitner boxes, mastery over time, accuracy by level, trouble items), and:
 
 - **Weak spots**, a 4×4 grid like the answer pad: for each expected case ×
-  gender, first-try accuracy, shaded from the weakest. Hinted answers are left
+  gender, first-try accuracy and the number of answers (`60% of 5`), as a
+  table. Hinted answers are left
   out, as in the Articles drill's gender rules. Cells with no items say "–".
 - **Case mix-ups**, expected case × picked case, like the Articles drill's
   article mix-ups. It shows whether Dativ is read as Akkusativ more than the

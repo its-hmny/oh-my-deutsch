@@ -29,6 +29,11 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
      with a run, mixed across lessons and types, checked by the lesson checker.
      After a break of 3 or more days, opening a new lesson offers a short
      review first. The design is in [design/lesson-review.md](design/lesson-review.md).
+  6. **Cases (Kasus).** A sentence with a gap and a cue word under it
+     (`Die Katze steht auf ___ (der) Tisch.`); pick the form from a grid of
+     cases × genders. Feedback tells a wrong form from a right word in the wrong
+     cell, and walks trigger → case → gender → form. The design is in
+     [design/cases.md](design/cases.md).
 - **Conversation** is a chat in German with a model that runs on the learner's
   computer (Gemma 4 E4B on llama.cpp, downloaded on first use). A Partner replies
   and keeps the conversation going; a Tutor checks every learner message,
@@ -69,12 +74,14 @@ content/                   # the content, and the `oh-my-deutsch-content` crate 
   src/lessons.rs           # markdown lessons and their exercises
   src/vocabulary.rs        # the vocabulary drills' words, from the lessons' Wortschatz tables
   src/review.rs            # the lesson review's items and their keys, from the lessons' exercises
+  src/cases.rs             # the cases drill: declension table, cue words, triggers, sentences and items
   src/markdown.rs          # test only: lesson Markdown as the mobile app draws it
   src/parity_tests.rs      # the cases in helpers/parity/ the mobile app's parser runs too
   drills/
     nouns.toml             # Articles drill (280 nouns)
     prefix_verbs.toml      # Prefix verbs drill (175 verbs, 24 base verbs)
     irregular_verbs.toml   # Irregular verbs drill (244 verbs)
+    cases.toml             # Cases drill (220 sentences, 235 items)
   lessons/                 # later: syllabus split into per-lesson notes + exercises
   chat/
     topics.toml            # chat topics (Topic mode, topic of the day)
@@ -105,6 +112,7 @@ desktop/                   # the desktop app, the `oh-my-deutsch` crate (a lib a
       check.rs             # answer checking: `check_form`, `check_word`, `check_partizip2`, `check_meaning`
       lesson.rs            # lesson exercise checking and `Run`: a run's answers, matching board and score
       review.rs            # the lesson review: catalog, weighted session, hint, the warm-up rule
+      cases.rs             # the cases drill: `Question`, judging a picked cell, hint, diagnosis, chain
       session.rs           # `Session`: the queue of items for one practice run
       setup.rs             # `Catalog`, `Facet`, `Setup`: what a session draws from, saved per drill
     store/
@@ -145,6 +153,7 @@ desktop/                   # the desktop app, the `oh-my-deutsch` crate (a lib a
         irregular_verbs.rs # Irregular verbs drill view
         vocabulary.rs      # Vocabulary drill view, both directions
         lesson_review.rs   # Lesson review drill view, also the warm-up before a lesson
+        cases.rs           # Cases drill view: the sentence, the case × gender grid, the feedback
       chat/
         mod.rs             # `ChatPane`: start screen and past chats, `Opening`, `ConversationEvent`
         start.rs           # the start screen's new-chat form and Recent list
@@ -276,6 +285,28 @@ Top-level array `nouns`, model `content::Noun`.
 | `hint` | string, optional | Only where a gender rule applies, e.g. "ends in -e but masculine". |
 | `rule` | string, with `hint` | Short, stable name of the rule, e.g. "-ung" or "compounds". Progress groups nouns by it. Required exactly when `hint` is set (a test checks). |
 
+### `content/drills/cases.toml` (Cases)
+
+Top-level array `sentences`, model `content::cases::Sentence`.
+
+```toml
+{ text = "Das Buch liegt auf ___ Sofa.", noun = "Sofa", trigger = "wo", prep = "auf", verb = "liegen", cues = ["der"], en = "The book is lying on the sofa.", level = "A2" },
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `text` | string | One gap, `___`, followed by the noun as written (a weak noun declined: *den Jungen*). With a cue, the key: editing it resets the item. |
+| `noun` | string | A `word` in `nouns.toml`, which gives the gender. |
+| `trigger` | `subject` \| `predicate` \| `object` \| `dative-verb` \| `indirect-object` \| `akk-prep` \| `dat-prep` \| `wo` \| `wohin` \| `gen-prep` \| `genitive` | Gives the case. |
+| `prep` | string, optional | The preposition, for the preposition triggers. |
+| `verb` | string, optional | The infinitive behind the case; needed for `object`, `dative-verb`, `indirect-object`, `wo` and `wohin`. |
+| `cues` | array of strings | The cue words it reads naturally with: `der`, `ein`, `kein` in v1. |
+| `number` | `singular` \| `plural`, optional | Singular by default. |
+| `en` | string | The translation, shown after answering. |
+| `level` | `A1`–`B2` | The grammar's level, not the vocabulary's. |
+
+The authoring rules are at the top of the file.
+
 ### `content/drills/prefix_verbs.toml` (Prefix verbs → meaning)
 
 Top-level array `verbs`, model `content::PrefixVerb`.
@@ -384,9 +415,9 @@ checks both.
 ### Drill ids
 
 `practice::Drill` is `Articles`, `PrefixVerbs`, `IrregularVerbs`,
-`VocabularyEnDe`, `VocabularyDeEn` or `LessonReview`. `Drill::as_str()` returns
+`VocabularyEnDe`, `VocabularyDeEn`, `LessonReview` or `Cases`. `Drill::as_str()` returns
 `articles`, `prefix_verbs`, `irregular_verbs`, `vocabulary_en_de`,
-`vocabulary_de_en` or `lesson_review`.
+`vocabulary_de_en`, `lesson_review` or `cases`.
 These strings are stored in the database, so **never rename them**. Display
 titles and icons live in `ui/drills/mod.rs`.
 
@@ -429,6 +460,9 @@ How each drill uses them:
 - Lesson review: the lessons' own checking, through a one-item
   `practice::lesson::Run` (`Run::review`), so an answer is right exactly when it
   would be in the lesson. Typed answers offer **I was right**.
+- Cases: no typing. `practice::cases::Question::judge(cell)` compares the picked
+  cell with the expected one and returns `Correct`, `Slip` (the same word, in
+  another cell) or `Wrong`. A slip counts as wrong.
 
 ### Sessions (`practice/session.rs`)
 
@@ -512,6 +546,31 @@ The design is in [design/lesson-review.md](design/lesson-review.md).
   lesson until it emits `ContinueToLesson`.
 - The weights, the draw order, the warm-up rule and the keys are parity cases in
   `helpers/parity/review.json`.
+
+### Cases (`practice/cases.rs`, `content/src/cases.rs`)
+
+The design is in [design/cases.md](design/cases.md).
+
+- **Forms are computed.** `content::cases::form(cue, case, gender)` declines a
+  cue word from the tables in `cases.rs`: the definite article, the ein-word
+  endings (ein, kein, the possessives) and the der-word endings (dieser, jeder …).
+  `None` means no form (*ein* has no plural). Nothing in `cases.toml` spells a
+  form, so the table can't disagree with the content.
+- **Items.** A sentence lists the cue words it reads with; each is one
+  `CaseItem` with the key `<text>#<cue>`. The gender comes from the noun in
+  `nouns.toml`, and the case from the trigger (`Trigger::case`).
+  `content::cases::pair` finds a wo/wohin sentence's partner (same noun and
+  preposition, the other trigger), shown as **Compare** after answering.
+- **Checks.** `content::cases_tests` checks every sentence: one gap followed by
+  the noun, a known noun, a preposition that belongs to the trigger and appears
+  in the text, a verb where the trigger needs one, a form for every cue, no
+  form German would contract (*in dem* → *im*), and no der/kein where the form
+  would read as a plural.
+- **Answers.** The grid stores the picked cell's id (`dat.m`) in
+  `attempts.answer`, so Progress rebuilds the case × gender weak spots and the
+  case mix-ups from the attempts; no migration was needed.
+- The forms, the triggers' cases and the judging and feedback lines are parity
+  cases in `helpers/parity/cases.json`.
 
 ## Progress and spaced repetition (`store`)
 

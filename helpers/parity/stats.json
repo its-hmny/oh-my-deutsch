@@ -31,7 +31,8 @@
               {"drill": "irregular_verbs", "seen": 0, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 0, "mastered": 0},
               {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0},
-              {"drill": "lesson_review", "seen": 0, "mastered": 0}
+              {"drill": "lesson_review", "seen": 0, "mastered": 0},
+              {"drill": "cases", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -50,7 +51,8 @@
               {"drill": "irregular_verbs", "seen": 0, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 0, "mastered": 0},
               {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0},
-              {"drill": "lesson_review", "seen": 0, "mastered": 0}
+              {"drill": "lesson_review", "seen": 0, "mastered": 0},
+              {"drill": "cases", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -113,7 +115,8 @@
               {"drill": "irregular_verbs", "seen": 0, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 0, "mastered": 0},
               {"drill": "vocabulary_de_en", "seen": 0, "mastered": 0},
-              {"drill": "lesson_review", "seen": 0, "mastered": 0}
+              {"drill": "lesson_review", "seen": 0, "mastered": 0},
+              {"drill": "cases", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -354,7 +357,8 @@
               {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0},
-              {"drill": "lesson_review", "seen": 0, "mastered": 0}
+              {"drill": "lesson_review", "seen": 0, "mastered": 0},
+              {"drill": "cases", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -404,7 +408,8 @@
               {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0},
-              {"drill": "lesson_review", "seen": 0, "mastered": 0}
+              {"drill": "lesson_review", "seen": 0, "mastered": 0},
+              {"drill": "cases", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -437,7 +442,8 @@
               {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0},
-              {"drill": "lesson_review", "seen": 0, "mastered": 0}
+              {"drill": "lesson_review", "seen": 0, "mastered": 0},
+              {"drill": "cases", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -466,7 +472,8 @@
               {"drill": "irregular_verbs", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_en_de", "seen": 3, "mastered": 0},
               {"drill": "vocabulary_de_en", "seen": 1, "mastered": 0},
-              {"drill": "lesson_review", "seen": 0, "mastered": 0}
+              {"drill": "lesson_review", "seen": 0, "mastered": 0},
+              {"drill": "cases", "seen": 0, "mastered": 0}
             ]
           }
         },
@@ -713,6 +720,43 @@
                 ]
               }
             ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the cases drill",
+      "note": "a cell as the answer: the weak spots leave out the hinted answer, the mix-ups count first tries, and slips count every wrong answer with the right form",
+      "now": "2026-12-11 12:00:00",
+      "sessions": [],
+      "attempts": [
+        {"drill": "cases", "item": "Die Vase steht auf ___ Tisch.#der", "correct": false, "answer": "akk.m", "at": "2026-12-01 10:00:00"},
+        {"drill": "cases", "item": "Die Vase steht auf ___ Tisch.#der", "correct": true, "answer": "dat.m", "at": "2026-12-10 10:00:00"},
+        {"drill": "cases", "item": "Ich verstehe ___ Frage nicht.#der", "correct": false, "answer": "nom.f", "at": "2026-12-10 10:01:00"},
+        {"drill": "cases", "item": "Ich verstehe ___ Frage nicht.#der", "correct": true, "answer": "akk.f", "firstTry": false, "at": "2026-12-10 10:03:00"},
+        {"drill": "cases", "item": "Ich gebe ___ Kind einen Apfel.#der", "correct": false, "answer": "dat.m", "hinted": true, "at": "2026-12-10 10:04:00"},
+        {"drill": "cases", "item": "___ Hund bellt die ganze Nacht.#ein", "correct": true, "answer": "nom.m", "at": "2026-12-10 10:05:00"}
+      ],
+      "lessonRuns": [],
+      "checks": [
+        {
+          "report": "cases",
+          "range": "all",
+          "expected": {
+            "seen": 4, "mastered": 0, "due": 4, "accuracy": "2/5", "boxes": [1, 3, 0, 0, 0],
+            "mastery": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "byLevel": [["A1", "1/2"], ["A2", "1/3"]],
+            "trouble": [
+              {"item": "Ich gebe ___ Kind einen Apfel. (der)", "expected": "dem · Dativ n", "wrong": 1, "accuracy": "0/1", "box": 1, "lastWrong": "dem · Dativ m"},
+              {"item": "Ich verstehe ___ Frage nicht. (der)", "expected": "die · Akkusativ f", "wrong": 1, "accuracy": "0/1", "box": 2, "lastWrong": "die · Nominativ f"},
+              {"item": "Die Vase steht auf ___ Tisch. (der)", "expected": "dem · Dativ m", "wrong": 1, "accuracy": "1/2", "box": 2, "lastWrong": "den · Akkusativ m"}
+            ],
+            "detail": {
+              "grid": [["1/1", "0/0", "0/0", "0/0"], ["0/0", "0/1", "0/0", "0/0"], ["1/2", "0/0", "0/0", "0/0"], ["0/0", "0/0", "0/0", "0/0"]],
+              "confusion": [[1, 0, 0, 0], [1, 0, 0, 0], [0, 1, 2, 0], [0, 0, 0, 0]],
+              "byTrigger": [["Dativ object", "0/1"], ["Object", "0/1"], ["Subject", "1/1"], ["Two-way preposition", "1/2"]],
+              "slips": "2/3"
+            }
           }
         }
       ]

@@ -22,6 +22,13 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   carry on to the lesson.
 - The phone app has the lesson review too, with its warm-up before a new lesson
   and its Progress tab.
+- A **Cases (Kasus)** drill: 220 sentences with a gap and a cue word (der, ein,
+  kein), answered on a grid of cases × genders. A wrong answer is explained, and
+  the right word in the wrong cell is called out as a slip. The details walk
+  from the trigger to the case, the gender and the form, and a two-way
+  preposition's sentence is shown next to its pair. Set it up by case, trigger
+  and cue word. Its Progress tab shows weak spots by case and gender, case
+  mix-ups, accuracy by trigger and the share of slips. Menu shortcut ⇧⌘7.
 
 ### Changed
 

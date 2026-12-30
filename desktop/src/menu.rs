@@ -36,6 +36,7 @@ actions!(
         StartVocabularyEnDe,
         StartVocabularyDeEn,
         StartLessonReview,
+        StartCases,
         OpenSettings,
     ]
 );
@@ -71,6 +72,7 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
     on_root::<StartLessonReview>(window, root, cx, |root, window, cx| {
         root.start_drill(Drill::LessonReview, window, cx)
     });
+    on_root::<StartCases>(window, root, cx, |root, window, cx| root.start_drill(Drill::Cases, window, cx));
     on_root::<OpenSettings>(window, root, cx, |root, window, cx| root.select(Section::Settings, window, cx));
     on_root::<BackUpNow>(window, root, cx, |_, window, cx| backup::back_up(window, cx));
     on_root::<RestoreFromBackup>(window, root, cx, |root, window, cx| {
@@ -98,6 +100,7 @@ pub fn init(window: AnyWindowHandle, root: &Entity<OhMyDeutsch>, cx: &mut App) {
         KeyBinding::new(secondary!("shift-4"), StartVocabularyEnDe, None),
         KeyBinding::new(secondary!("shift-5"), StartVocabularyDeEn, None),
         KeyBinding::new(secondary!("shift-6"), StartLessonReview, None),
+        KeyBinding::new(secondary!("shift-7"), StartCases, None),
         KeyBinding::new(secondary!(","), OpenSettings, None),
     ]);
     // Window-management shortcuts only macOS has; elsewhere Ctrl+H and Ctrl+M mean other things.
@@ -142,6 +145,7 @@ fn menus() -> Vec<Menu> {
         MenuItem::action("Vocabulary Drill (EN → DE)", StartVocabularyEnDe),
         MenuItem::action("Vocabulary Drill (DE → EN)", StartVocabularyDeEn),
         MenuItem::action("Lesson Review", StartLessonReview),
+        MenuItem::action("Cases Drill", StartCases),
     ]);
     let back_up = MenuItem::action("Back Up Now…", BackUpNow);
     let restore = MenuItem::action("Restore from Backup…", RestoreFromBackup);

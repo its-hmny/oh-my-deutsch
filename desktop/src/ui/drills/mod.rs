@@ -8,6 +8,7 @@
 //! and key map.
 
 mod articles;
+mod cases;
 mod irregular_verbs;
 mod kit;
 mod lesson_review;
@@ -53,6 +54,7 @@ impl Drill {
             Drill::VocabularyEnDe => "Vocabulary: English → German",
             Drill::VocabularyDeEn => "Vocabulary: German → English",
             Drill::LessonReview => "Lesson review (Wiederholung)",
+            Drill::Cases => "Cases (Kasus)",
         }
     }
 
@@ -63,6 +65,7 @@ impl Drill {
             Drill::IrregularVerbs => IconName::RefreshCw,
             Drill::VocabularyEnDe | Drill::VocabularyDeEn => IconName::Globe,
             Drill::LessonReview => IconName::BookOpen,
+            Drill::Cases => IconName::Frame,
         }
     }
 
@@ -74,6 +77,7 @@ impl Drill {
             Drill::IrregularVerbs => irregular_verbs::catalog(),
             Drill::VocabularyEnDe | Drill::VocabularyDeEn => vocabulary::catalog(),
             Drill::LessonReview => lesson_review::catalog(store),
+            Drill::Cases => cases::catalog(),
         }
     }
 }
@@ -85,6 +89,7 @@ enum OpenDrill {
     IrregularVerbs(Entity<irregular_verbs::IrregularVerbsDrill>),
     Vocabulary(Entity<vocabulary::VocabularyDrill>),
     LessonReview(Entity<lesson_review::LessonReviewDrill>),
+    Cases(Entity<cases::CasesDrill>),
 }
 
 impl OpenDrill {
@@ -103,6 +108,7 @@ impl OpenDrill {
             Drill::LessonReview => {
                 Self::LessonReview(cx.new(|cx| lesson_review::LessonReviewDrill::new(setup, window, cx)))
             }
+            Drill::Cases => Self::Cases(cx.new(|cx| cases::CasesDrill::new(setup, window, cx))),
         }
     }
 
@@ -113,6 +119,7 @@ impl OpenDrill {
             Self::IrregularVerbs(view) => view.clone().into(),
             Self::Vocabulary(view) => view.clone().into(),
             Self::LessonReview(view) => view.clone().into(),
+            Self::Cases(view) => view.clone().into(),
         }
     }
 }
@@ -141,6 +148,7 @@ pub fn init(cx: &mut App) {
     ]);
     articles::init(cx);
     lesson_review::init(cx);
+    cases::init(cx);
 }
 
 /// What the pane shows for the selected drill.

@@ -217,6 +217,12 @@ fn drill_json(report: &drill::DrillReport) -> Value {
             "byKind": categories_json(by_kind),
             "byUnit": categories_json(by_unit),
         }),
+        Detail::Cases { grid, confusion, by_trigger, slips } => json!({
+            "grid": grid.iter().map(|row| row.iter().map(|tally| tally_json(*tally)).collect::<Vec<_>>()).collect::<Vec<_>>(),
+            "confusion": confusion,
+            "byTrigger": categories_json(by_trigger),
+            "slips": tally_json(*slips),
+        }),
         Detail::IrregularVerbs { parts, by_kind, by_ablaut } => json!({
             "parts": categories_json(parts),
             "byKind": categories_json(by_kind),

@@ -5,7 +5,7 @@ use gpui_kit::component::{ActiveTheme as _, v_flex};
 use gpui_kit::*;
 
 use super::widgets::{Column, accuracy_bars, columns, count_area, count_bars, empty, figures, percent, section, table};
-use crate::stats::drill::{Detail, DrillReport};
+use crate::stats::drill::{CASE_COLUMNS, CASE_ROWS, Detail, DrillReport};
 use crate::stats::{MIN_ANSWERS, Tally};
 
 pub fn render(report: &DrillReport, color: Hsla, cx: &App) -> Div {
@@ -180,6 +180,67 @@ fn detail(detail: &Detail, color: Hsla, cx: &App) -> Vec<Div> {
                 cx,
             ),
         )],
+        Detail::Cases { grid, confusion, by_trigger, slips } => {
+            let weak_rows = CASE_ROWS
+                .iter()
+                .zip(grid.iter())
+                .map(|(case, row)| {
+                    let mut cells = vec![case.label().to_string()];
+                    cells.extend(row.iter().map(|tally| split_figure(*tally)));
+                    cells
+                })
+                .collect();
+            let gender_columns = [
+                Column::text("Right case"),
+                Column::number(CASE_COLUMNS[0].label()),
+                Column::number(CASE_COLUMNS[1].label()),
+                Column::number(CASE_COLUMNS[2].label()),
+                Column::number(CASE_COLUMNS[3].label()),
+            ];
+            let mix_rows = CASE_ROWS
+                .iter()
+                .zip(confusion.iter())
+                .map(|(case, picked)| {
+                    let mut cells = vec![case.label().to_string()];
+                    cells.extend(picked.iter().map(u32::to_string));
+                    cells
+                })
+                .collect();
+            let case_columns = [
+                Column::text("Right case"),
+                Column::number(CASE_ROWS[0].label()),
+                Column::number(CASE_ROWS[1].label()),
+                Column::number(CASE_ROWS[2].label()),
+                Column::number(CASE_ROWS[3].label()),
+            ];
+            let slip_share = match slips.answers {
+                0 => "–".to_string(),
+                wrong => format!("{} of {wrong}", slips.correct),
+            };
+            vec![
+                section(
+                    "Weak spots",
+                    Some("First-try accuracy by the right case and gender; answers after the hint don't count.".to_string()),
+                    table("weak-spots", &gender_columns, weak_rows, cx),
+                    cx,
+                ),
+                section(
+                    "Case mix-ups",
+                    Some("The case you picked on the first try, by the right case.".to_string()),
+                    table("case-confusion", &case_columns, mix_rows, cx),
+                    cx,
+                ),
+                super::widgets::columns(
+                    section("Accuracy by trigger", Some(first_tries()), accuracy_bars("by-trigger", by_trigger, color, cx), cx),
+                    section(
+                        "Right word, wrong reason",
+                        Some("Wrong answers with the right word in another cell: the forms are known, the reasoning isn't yet.".to_string()),
+                        figures([("Slips", slip_share)], cx),
+                        cx,
+                    ),
+                ),
+            ]
+        }
         Detail::IrregularVerbs { parts, by_kind, by_ablaut } => vec![
             super::widgets::columns(
                 section(

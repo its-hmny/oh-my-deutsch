@@ -4,10 +4,12 @@
 use std::collections::HashMap;
 
 use super::{Bucket, Category, Period, Range, Tally, weakest_first};
+use crate::content::cases::{self as content_cases, Case, Cell, Gender};
 use crate::content::review;
 use crate::content::vocabulary::PartOfSpeech;
 use crate::content::{self, Article, Auxiliary, Level, VerbKind};
 use crate::practice::Drill;
+use crate::practice::cases::{Judgement, Question};
 use crate::store::{self, AttemptRow, MAX_BOX, Result, Store};
 
 /// The trouble-items table shows at most this many rows.
@@ -74,6 +76,16 @@ pub enum Detail {
         /// By unit, weakest first; units without answers left out.
         by_unit: Vec<Category>,
     },
+    Cases {
+        /// First-try accuracy by the right cell, `[case][column]` in grid order; hinted answers left out.
+        grid: Box<[[Tally; 4]; 4]>,
+        /// `confusion[right case][picked case]` on the first try, in grid order.
+        confusion: Box<[[u32; 4]; 4]>,
+        /// By trigger group, weakest first.
+        by_trigger: Vec<Category>,
+        /// Wrong answers in the period (`answers`), and how many had the right form in another cell (`correct`).
+        slips: Tally,
+    },
     IrregularVerbs {
         /// Präteritum, Partizip II, auxiliary (when typed).
         parts: Vec<Category>,
@@ -98,6 +110,7 @@ pub fn item_count(drill: Drill) -> usize {
         Drill::IrregularVerbs => content.irregular_verbs.len(),
         Drill::VocabularyEnDe | Drill::VocabularyDeEn => content.vocabulary.len(),
         Drill::LessonReview => content.review.len(),
+        Drill::Cases => content.case_items.len(),
     }
 }
 
@@ -143,6 +156,7 @@ pub fn report(store: &Store, drill: Drill, range: Range) -> Result<DrillReport> 
             Drill::IrregularVerbs => irregular_verbs(&attempts),
             Drill::VocabularyEnDe | Drill::VocabularyDeEn => vocabulary(&attempts),
             Drill::LessonReview => lesson_review(&attempts),
+            Drill::Cases => cases(&attempts),
         },
     })
 }
@@ -194,7 +208,7 @@ fn trouble(drill: Drill, attempts: &[&AttemptRow], states: &HashMap<String, stor
         }
         if !row.correct {
             entry.wrong += 1;
-            entry.last_wrong = row.answer.replace(" | ", ", ");
+            entry.last_wrong = answer_label(drill, &row.item, &row.answer);
         }
     }
     let mut trouble: Vec<Trouble> = by_item.into_values().filter(|item| item.wrong > 0).collect();
@@ -216,6 +230,7 @@ fn level_of(drill: Drill, item: &str) -> Option<Level> {
         Drill::IrregularVerbs => content.irregular_verb(item).map(|verb| verb.level),
         Drill::VocabularyEnDe | Drill::VocabularyDeEn => content.word(item).map(|word| word.level),
         Drill::LessonReview => content.review_item(item).map(|item| item.level(&content.units)),
+        Drill::Cases => Question::of(item).map(|question| question.sentence.level),
     }
 }
 
@@ -226,8 +241,24 @@ fn label(drill: Drill, item: &str) -> String {
         Drill::LessonReview => {
             content.review_item(item).map_or_else(|| item.to_string(), |item| review::prompt_text(item, &content.units))
         }
+        Drill::Cases => Question::of(item)
+            .map_or_else(|| item.to_string(), |question| format!("{} ({})", question.sentence.text, question.cue)),
         _ => item.to_string(),
     }
+}
+
+/// An answer as the trouble table shows it: a picked cell as its form and place, `dem · Dativ m`.
+fn answer_label(drill: Drill, item: &str, answer: &str) -> String {
+    match (drill, Question::of(item), Cell::parse(answer)) {
+        (Drill::Cases, Some(question), Some(cell)) => cell_label(&question, cell),
+        _ => answer.replace(" | ", ", "),
+    }
+}
+
+/// `dem · Dativ m`.
+fn cell_label(question: &Question, cell: Cell) -> String {
+    let form = question.form_at(cell).unwrap_or_else(|| "–".to_string());
+    format!("{form} · {} {}", cell.case.label(), cell.gender.short())
 }
 
 /// The right answer to show next to a trouble item.
@@ -247,6 +278,7 @@ fn expected(drill: Drill, item: &str) -> String {
         Drill::VocabularyEnDe => content.word(item).map(|word| word.german()),
         Drill::VocabularyDeEn => content.word(item).and_then(|word| word.meanings.first().cloned()),
         Drill::LessonReview => content.review_item(item).map(|item| review::answer_text(item, &content.units)),
+        Drill::Cases => Question::of(item).map(|question| cell_label(&question, question.expected())),
     }
     .unwrap_or_default()
 }
@@ -367,6 +399,41 @@ fn lesson_review(attempts: &[&AttemptRow]) -> Detail {
         grouped(attempts, unit_names, 1, |_| true).into_iter().filter(|category| category.tally.answers > 0).collect();
     Detail::LessonReview { by_kind, by_unit }
 }
+
+fn cases(attempts: &[&AttemptRow]) -> Detail {
+    let content = content::get();
+    let mut grid = [[Tally::default(); 4]; 4];
+    let mut confusion = [[0; 4]; 4];
+    let mut slips = Tally::default();
+    for row in attempts {
+        let Some(question) = Question::of(&row.item) else { continue };
+        let expected = question.expected();
+        let picked = Cell::parse(&row.answer);
+        if !row.correct {
+            slips.add(picked.is_some_and(|picked| matches!(question.judge(picked), Judgement::Slip { .. })));
+        }
+        if !row.first_try {
+            continue;
+        }
+        if !row.hinted {
+            grid[expected.case as usize][expected.gender as usize].add(row.correct);
+        }
+        if let Some(picked) = picked {
+            confusion[expected.case as usize][picked.case as usize] += 1;
+        }
+    }
+    let triggers = content.case_items.iter().map(|item| {
+        let trigger = content.case_sentences[item.sentence].trigger;
+        let label = content_cases::TRIGGER_GROUPS.iter().find(|(id, _)| *id == trigger.group()).map_or("", |(_, l)| l);
+        (item.key.as_str(), label.to_string())
+    });
+    let by_trigger = grouped(attempts, triggers, 1, |_| true);
+    Detail::Cases { grid: Box::new(grid), confusion: Box::new(confusion), by_trigger, slips }
+}
+
+/// The grid's rows and columns, for the views.
+pub const CASE_ROWS: [Case; 4] = Case::ALL;
+pub const CASE_COLUMNS: [Gender; 4] = Gender::ALL;
 
 fn irregular_verbs(attempts: &[&AttemptRow]) -> Detail {
     let content = content::get();

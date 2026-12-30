@@ -1,5 +1,6 @@
 //! Drill-agnostic practice logic: answer checking, session queues and drill setups.
 
+pub mod cases;
 pub mod check;
 pub mod lesson;
 pub mod review;
@@ -18,16 +19,19 @@ pub enum Drill {
     VocabularyDeEn,
     /// Lesson review (Wiederholung): single exercise items from the lessons done.
     LessonReview,
+    /// Cases (Kasus): decline a cue word in a sentence's gap, from a declension grid.
+    Cases,
 }
 
 impl Drill {
-    pub const ALL: [Drill; 6] = [
+    pub const ALL: [Drill; 7] = [
         Drill::Articles,
         Drill::PrefixVerbs,
         Drill::IrregularVerbs,
         Drill::VocabularyEnDe,
         Drill::VocabularyDeEn,
         Drill::LessonReview,
+        Drill::Cases,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -38,6 +42,7 @@ impl Drill {
             Drill::VocabularyEnDe => "vocabulary_en_de",
             Drill::VocabularyDeEn => "vocabulary_de_en",
             Drill::LessonReview => "lesson_review",
+            Drill::Cases => "cases",
         }
     }
 

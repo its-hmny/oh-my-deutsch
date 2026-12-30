@@ -22,7 +22,7 @@ open other views (owner decision). Practising stays in Drills and Lessons.
 | Topic | Decision |
 | --- | --- |
 | Placement | A new sidebar entry, **Progress**, after Drills. |
-| Navigation | One page with a tab bar: Overview, Lessons, Articles, Prefix verbs, Irregular verbs, Vocab EN → DE, Vocab DE → EN (Lessons moved after Overview on 2026-11-30; the vocabulary tabs were added with the Vocabulary drills on 2026-12-02). |
+| Navigation | One page with a tab bar: Overview, Lessons, Articles, Cases, Prefix verbs, Irregular verbs, Vocab EN → DE, Vocab DE → EN, Lesson review (Lessons moved after Overview on 2026-11-30; the vocabulary tabs were added with the Vocabulary drills on 2026-12-02). Cases was added after Articles on 2026-12-30, as both train articles. |
 | Time range | A selector with **7 days, 30 days, 90 days, All**, shared by all tabs. Default 30 days. |
 | Mastered | Leitner box 5, as `DrillStats::mastered` counts it today. See "Known caveats". |
 | Actions | None. No "Practice" buttons, no "practice these items". |
@@ -187,6 +187,17 @@ range. Its empty state reads "No mistakes in this period."
 | A1 | Mix-ups: correct article × chosen article | 3×3 `Table` | Yes | `attempts.answer` + content `article` | 1 |
 | A2 | Accuracy by gender rule, plus "no rule" | Horizontal `BarChart`, weakest first | Yes | C1 (and S2 to exclude hinted answers) | 2 |
 | A3 | Accuracy by article | Horizontal `BarChart` | Yes | `attempts` + content `article` | 1 |
+
+### Cases
+
+Uses the Articles tab's colour. See [cases.md](cases.md#progress).
+
+| ID | Block | Component | Range | Data | Phase |
+| --- | --- | --- | --- | --- | --- |
+| K1 | Weak spots: right case × gender, first-try accuracy, hinted answers left out | 4×4 `Table` | Yes | `attempts.answer` (the picked cell) + content | — |
+| K2 | Case mix-ups: right case × picked case, first tries | 4×4 `Table` | Yes | `attempts.answer` | — |
+| K3 | Accuracy by trigger group | Horizontal `BarChart` | Yes | content `trigger` | — |
+| K4 | Slips: wrong answers with the right word in another cell | Text figure | Yes | `attempts.answer` | — |
 
 ### Prefix verbs
 
