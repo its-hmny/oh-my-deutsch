@@ -15,11 +15,13 @@ CMDLINE_TOOLS_SHA1=004febf4fc1c08a429c3a8bb9811ce5b48c69652
 
 # What React Native 0.88 and Expo SDK 58 build with: compileSdk, build-tools and the NDK from
 # react-native/gradle/libs.versions.toml, and the CMake the native modules (Reanimated, Worklets)
-# configure with.
+# configure with, and build-tools 36, the Android Gradle Plugin's own default, which the libraries
+# that don't name a version build with.
 PACKAGES=(
   "platform-tools"
   "platforms;android-37.0"
   "build-tools;37.0.0"
+  "build-tools;36.0.0"
   "ndk;27.1.12297006"
   "cmake;3.22.1"
 )

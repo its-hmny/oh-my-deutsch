@@ -35,11 +35,11 @@ mise run android-sdk -- --no-emulator   # or the SDK without the emulator, about
 
 `mobile/scripts/android-sdk.sh` pins what it installs: Google's command-line tools (`sdkmanager`,
 checked against Google's checksum), `platform-tools` (adb), the Android 37 platform, build-tools
-37.0.0, NDK 27.1 and CMake 3.22.1 (the native modules compile C++), and for the emulator the
+37.0.0 and 36.0.0, NDK 27.1 and CMake 3.22.1 (the native modules compile C++), and for the emulator the
 `emulator` package, the Android 16 Google APIs x86_64 system image and an `oh-my-deutsch` virtual
 device (3 GB of RAM). Running it again installs only what's missing; it never installs other system
 images. The first `pnpm android:dev` then downloads Gradle and the build's Maven packages, another
-2–4 GB.
+2–4 GB (about 4 GB here), and takes a while: 45 minutes over a slow connection.
 
 With mise's shims on `PATH`, the SDK's tools (`adb`, `emulator`, `sdkmanager`) are on `PATH` only
 inside mise and pnpm commands: run them as `mise x -- adb …`, or use `mise activate` in your shell.
