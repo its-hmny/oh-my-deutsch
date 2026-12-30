@@ -1,7 +1,8 @@
 # Drill ideas
 
 A backlog of drills to add after the current ones (Articles, Prefix verbs,
-Irregular verbs, and Vocabulary in both directions). None is designed yet.
+Irregular verbs, Vocabulary in both directions, Lesson review and Cases).
+None is designed yet.
 Every new drill declares its items and filters as a `Catalog` for the shared
 setup screen (see [drill-setup.md](drill-setup.md)).
 When one is picked up, it gets its own design doc next to this one and is
@@ -47,17 +48,7 @@ hurdle, taught in lesson 09-06 (*Verben mit Präpositionen*).
   with different meanings (*sich freuen auf* vs *über*); each pairing is its
   own entry.
 
-## 4. Prepositions and case
-
-Shown a preposition, pick the case it takes: *mit* → Dativ, *durch* →
-Akkusativ, *wegen* → Genitiv, *auf* → Dativ (*wo?*) or Akkusativ (*wohin?*).
-A harder level fills in the article: *mit ___ Freund* → *dem*.
-
-- **Content:** a short list of prepositions with their case(s) and an example
-  each. The harder level builds its prompts from `nouns.toml`, so articles stay
-  consistent with the Articles drill.
-
-## 5. Adjective endings
+## 4. Adjective endings
 
 Fill in the endings: *ein___ rot___ Hose* → *eine rote*. The most error-prone
 part of B1 grammar, taught in lessons 09-02 to 09-04.
