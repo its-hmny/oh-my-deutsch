@@ -63,11 +63,11 @@ fi
 packages=("${PACKAGES[@]}")
 ((emulator)) && packages+=("${EMULATOR_PACKAGES[@]}")
 
-# Google's licences must be accepted before sdkmanager or Gradle installs anything.
-echo "Accepting the Android SDK licences…"
-yes | "$sdkmanager" --licenses >/dev/null
+# sdkmanager is deprecated in favour of `android sdk`, but still installs by the package ids Gradle
+# and Google's docs use. `yes` accepts the licences if it asks; it ends with SIGPIPE once
+# sdkmanager exits, which pipefail would count as a failure, so only sdkmanager's status counts.
 echo "Installing ${packages[*]}…"
-"$sdkmanager" --install "${packages[@]}"
+{ yes || true; } | "$sdkmanager" --install "${packages[@]}"
 
 if ((emulator)) && [[ ! -d "$ANDROID_AVD_HOME/$AVD_NAME.avd" ]]; then
   echo "Creating the virtual device $AVD_NAME…"

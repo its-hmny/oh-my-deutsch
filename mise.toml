@@ -43,6 +43,7 @@ run = "bash mobile/scripts/android-sdk.sh"
 #
 #   adb kill-server; pkill -f qemu-system  # stop adb and any emulator still running
 #   rm -rf ~/.cache/oh-my-deutsch          # Rust, crates, pnpm store, Android SDK, emulator, Gradle
+#   rm -rf ~/.cache/JNA                    # empty, left by the Android tools' Java (if nothing else uses it)
 #   rm -rf <repository>                    # with target/ and node_modules/; delete its worktrees too
 #   mise prune                             # Node, pnpm, cargo-release and JDK versions nothing else uses
 #   rm -rf ~/.local/share/oh-my-deutsch    # the app's data, once you don't want your progress
