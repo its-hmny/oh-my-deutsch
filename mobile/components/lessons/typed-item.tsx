@@ -1,15 +1,16 @@
 import { useRef, useState } from 'react';
-import { View, type ReturnKeyTypeOptions, type TextInputInstance } from 'react-native';
+import { Pressable, View, type ReturnKeyTypeOptions, type TextInputInstance } from 'react-native';
 
 import { Inlines } from '@/components/lessons/blocks';
 import { Status } from '@/components/lessons/status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { KeyButton, UmlautKeys } from '@/components/umlaut-keys';
 import type { ExerciseKind, Item } from '@/lib/course';
+import type { Language } from '@/lib/language';
 import { gapCount, isCorrect, type Answer } from '@/lib/practice/lesson';
 import { cn } from '@/lib/utils';
+import { KeyboardLanguage } from '@/modules/keyboard-language';
 
 type TypedItem = Extract<Item, { type: 'typed' }>;
 
@@ -18,6 +19,8 @@ type TypedItemProps = {
   item: TypedItem;
   answer: Answer;
   kind: ExerciseKind;
+  /** The answer's language: the keyboard opens in it. */
+  language: Language;
   /** What was typed before the field was last shown. */
   text: string;
   onChangeText: (text: string) => void;
@@ -39,6 +42,7 @@ export function TypedExercise({
   item,
   answer,
   kind,
+  language,
   text: initialText,
   onChangeText,
   returnKeyType,
@@ -52,68 +56,51 @@ export function TypedExercise({
     setTextState(text);
     onChangeText(text);
   };
-  const [focused, setFocused] = useState(false);
-  const selection = useRef({ start: 0, end: 0 });
   const input = useRef<TextInputInstance | null>(null);
   const answered = answer.type !== 'open';
-
-  /** Puts `insert` where the cursor is, replacing any selection. */
-  const insert = (insert: string) => {
-    const { start, end } = selection.current;
-    const next = text.slice(0, start) + insert + text.slice(end);
-    const cursor = start + insert.length;
-    setText(next);
-    selection.current = { start: cursor, end: cursor };
-    requestAnimationFrame(() => input.current?.setSelection(cursor, cursor));
-  };
 
   const placeholder =
     kind === 'luecke' && gapCount(item) > 1 ? 'Answers, separated by commas' : 'Your answer';
 
   const field = (
-    <View className="flex-row items-center gap-2">
-      <Input
-        ref={(ref: TextInputInstance | null) => {
-          input.current = ref;
-          inputRef(ref);
-        }}
-        className={cn(
-          'flex-1',
-          // A checked answer stays readable, framed in its verdict's colour.
-          answered && 'bg-muted opacity-100 dark:bg-muted',
-          answered && (isCorrect({ item, answer }) ? 'border-success' : 'border-destructive'),
+    <KeyboardLanguage language={language}>
+      <View className="flex-row items-center gap-2">
+        <Input
+          ref={(ref: TextInputInstance | null) => {
+            input.current = ref;
+            inputRef(ref);
+          }}
+          className={cn(
+            'flex-1',
+            // A checked answer stays readable, framed in its verdict's colour.
+            answered && 'bg-muted opacity-100 dark:bg-muted',
+            answered && (isCorrect({ item, answer }) ? 'border-success' : 'border-destructive'),
+          )}
+          value={text}
+          onChangeText={setText}
+          onFocus={onFocus}
+          editable={!answered}
+          placeholder={placeholder}
+          // Answers are typed as meant; the phone's own corrections would change them.
+          autoCorrect={false}
+          autoCapitalize="none"
+          autoComplete="off"
+          spellCheck={false}
+          smartInsertDelete={false}
+          textContentType="none"
+          returnKeyType={returnKeyType}
+          submitBehavior="submit"
+          onSubmitEditing={() => onCheck(text)}
+          aria-label={`Answer ${number}`}
+        />
+        {!answered && (
+          <Button variant="outline" onPress={() => onCheck(text)}>
+            <Text>Check</Text>
+          </Button>
         )}
-        value={text}
-        onChangeText={setText}
-        onSelectionChange={(event) => (selection.current = event.nativeEvent.selection)}
-        onFocus={() => {
-          setFocused(true);
-          onFocus();
-        }}
-        onBlur={() => setFocused(false)}
-        editable={!answered}
-        placeholder={placeholder}
-        // Answers are German; the phone's own corrections would change them.
-        autoCorrect={false}
-        autoCapitalize="none"
-        autoComplete="off"
-        spellCheck={false}
-        smartInsertDelete={false}
-        textContentType="none"
-        returnKeyType={returnKeyType}
-        submitBehavior="submit"
-        onSubmitEditing={() => onCheck(text)}
-        aria-label={`Answer ${number}`}
-      />
-      {!answered && (
-        <Button variant="outline" onPress={() => onCheck(text)}>
-          <Text>Check</Text>
-        </Button>
-      )}
-    </View>
+      </View>
+    </KeyboardLanguage>
   );
-
-  const keys = focused && !answered && <UmlautKeys onInsert={insert} />;
 
   const words = kind === 'ordne' && !answered && (
     <View className="flex-row flex-wrap gap-1.5">
@@ -139,7 +126,6 @@ export function TypedExercise({
           <Text className="w-24 font-medium">{item.prompt}</Text>
           <View className="flex-1">{field}</View>
         </View>
-        {keys}
         {verdict}
       </View>
     );
@@ -160,10 +146,23 @@ export function TypedExercise({
         </Text>
         {words}
         {field}
-        {keys}
         {verdict}
       </View>
     </View>
+  );
+}
+
+/** A small key that types `label` into the field: an Ordne word. */
+function KeyButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      role="button"
+      aria-label={`Insert ${label}`}
+      className="min-h-9 min-w-9 items-center justify-center rounded-md border border-border bg-muted px-2.5 active:bg-accent"
+    >
+      <Text className="text-base">{label}</Text>
+    </Pressable>
   );
 }
 

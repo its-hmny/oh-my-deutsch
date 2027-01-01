@@ -19,6 +19,7 @@ import { Text } from '@/components/ui/text';
 import {
   checkIrregular,
   details,
+  drillLanguage,
   irregularVerb,
   prompt,
   vouchedParts,
@@ -87,6 +88,7 @@ export function IrregularSession({ session, drill }: { session: Session; drill: 
             <AnswerInput
               ref={first}
               value={praeteritum}
+              language={drillLanguage('irregular_verbs')}
               onChangeText={setPraeteritum}
               onSubmit={() => onReturn(true)}
               returnKeyType="next"
@@ -99,6 +101,7 @@ export function IrregularSession({ session, drill }: { session: Session; drill: 
             <AnswerInput
               ref={second}
               value={partizip2}
+              language={drillLanguage('irregular_verbs')}
               onChangeText={setPartizip2}
               onSubmit={() => onReturn(false)}
               returnKeyType={phase.type === 'answering' ? 'done' : 'next'}

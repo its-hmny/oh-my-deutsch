@@ -22,6 +22,16 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   computer stays the default.
   This version updates the progress database to count those tokens, so going
   back to an earlier version afterwards isn't supported.
+- In the phone app's development build, the keyboard opens in the answer's
+  language: German for lesson answers, irregular verbs and English → German
+  vocabulary, English for prefix verbs and German → English vocabulary. The
+  language's keyboard has to be enabled on the phone (in Gboard's languages on
+  Android).
+
+### Removed
+
+- The phone app's umlaut keys under answer fields: the German keyboard, which
+  now opens by itself, has the umlauts and ß.
 
 ### Changed
 

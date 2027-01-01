@@ -1,5 +1,7 @@
+import type { Language } from '@/lib/language';
+
 import { countItems, countReviewItems, course } from './content';
-import type { ExerciseKind, Lesson, LessonKind, Level, Unit } from './types';
+import type { ExerciseGroup, ExerciseKind, Lesson, LessonKind, Level, Unit } from './types';
 
 export { course };
 export type * from './types';
@@ -44,6 +46,21 @@ const EXERCISE_NAMES: Record<ExerciseKind, string> = {
 /** The exercise type's name, as the lessons' headings write it. */
 export function exerciseName(kind: ExerciseKind): string {
   return EXERCISE_NAMES[kind];
+}
+
+/**
+ * The language a group's typed answers are in: German, but for an Übersetze group the one its
+ * heading translates into ("Translate into German"). Lesen questions in English are still
+ * answered in German.
+ */
+export function answerLanguage(group: ExerciseGroup): Language {
+  return (group.kind === 'uebersetze' && translationTarget(group.instructions)) || 'de';
+}
+
+/** The language an Übersetze heading translates into, or `null` if it names neither. */
+export function translationTarget(instructions: string): Language | null {
+  const target = /\binto (German|English)\b/i.exec(instructions)?.[1]?.toLowerCase();
+  return target === 'german' ? 'de' : target === 'english' ? 'en' : null;
 }
 
 /** `"01-erste-schritte"` → `"Unit 01"`. */

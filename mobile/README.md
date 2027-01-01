@@ -2,8 +2,8 @@
 
 The mobile app: Lessons, Drills, Progress and Settings, built with Expo and React Native. On
 Android it runs as a **development build**, the app's own native build with Expo's dev client in it,
-installed on the phone over USB. It still opens in **Expo Go** too, as long as it uses only the
-native modules Expo Go ships.
+installed on the phone over USB. It still opens in **Expo Go** too, without what needs the app's own
+native code: the keyboard opening in the answer's language.
 
 Lessons, Drills and Progress work: every unit and lesson, the reader and the exercises; all seven drills, from their setup screen to the end-of-session summary; and the desktop's Progress overview, lessons and drill tabs, with their charts, all saved to the progress store. The rest of Settings comes next.
 
@@ -81,6 +81,39 @@ render and for how long; DevTools' **Performance** tab records a Hermes CPU prof
 JavaScript. A development build runs unminified with dev checks on, so time numbers are slower
 than a release build's; compare like with like, or build a release variant
 (`pnpm exec expo run:android --variant release`) for real timings.
+
+## The keyboard's language
+
+Each answer field asks for the keyboard in its answer's language, as Google Translate does:
+
+| Where                                                   | Keyboard |
+| ------------------------------------------------------- | -------- |
+| Lessons: every typed exercise, Lesen questions included | German   |
+| Drills › Irregular verbs, Vocabulary English → German   | German   |
+| Drills › Prefix verbs, Vocabulary German → English      | English  |
+| Drills › Lesson review                                  | German   |
+
+An Übersetze group takes its language from its heading ("Translate into German"), and a test
+fails if a heading names neither German nor English. Articles and Cases have no typed answer.
+
+The phone only switches to a keyboard it has: on Android, add German in Gboard › Settings ›
+Languages; on iPhone, in Settings › General › Keyboard › Keyboards. The globe key still switches
+by hand.
+
+React Native's `TextInput` has no prop for this, so it's a small local Expo module,
+[`modules/keyboard-language`](modules/keyboard-language), which autolinking picks up. Its
+`KeyboardLanguage` view wraps a field and says its language:
+
+- **Android:** every `EditText` inside gets the language as its IME hint locale
+  (`setImeHintLocales`), and a focused field's keyboard is restarted so the change shows at once.
+  Gboard follows the hint.
+- **iOS:** UIKit asks a responder's `textInputMode` for the keyboard. React Native's text fields
+  don't override it, so the module adds an override to their class with `class_addMethod`, which
+  picks the enabled keyboard whose language matches and otherwise answers as before. Nothing is
+  swizzled, and if React Native ever overrides it itself, its version wins. This half hasn't been
+  built yet: the first iOS development build, on a Mac, is its first compile.
+- **Expo Go, the web and Jest** don't have the module: the view is a plain `View` and the keyboard
+  stays as it is.
 
 ## In Expo Go
 
@@ -179,6 +212,7 @@ from there each time Expo starts or builds the app, so there's nothing to keep i
   tabs. `components/charts/` draws bars and lines with `react-native-svg`, which Expo Go ships, so
   there's no chart library: a tap on a chart names the point under it, as the desktop's tooltip
   does.
+- `modules/`: the app's own native modules: `keyboard-language`, above.
 - `lib/content/`: the content, read straight from the repository's `content/`, the files the
   desktop embeds: Metro imports their `.md` and `.toml` as text (`text-transformer.js`), and
   `lib/content` parses them as the desktop's `content` crate does, with its parser ported

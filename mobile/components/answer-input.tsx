@@ -1,15 +1,18 @@
-import { useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { View, type ReturnKeyTypeOptions, type TextInputInstance } from 'react-native';
+import { useImperativeHandle, useRef, type Ref } from 'react';
+import { type ReturnKeyTypeOptions, type TextInputInstance } from 'react-native';
 
 import { Input } from '@/components/ui/input';
-import { UmlautKeys } from '@/components/umlaut-keys';
+import type { Language } from '@/lib/language';
 import { cn } from '@/lib/utils';
+import { KeyboardLanguage } from '@/modules/keyboard-language';
 
 /** What a screen can do with an {@link AnswerInput}. */
 export type AnswerInputHandle = { focus: () => void };
 
 type AnswerInputProps = {
   value: string;
+  /** The answer's language: the keyboard opens in it. */
+  language: Language;
   onChangeText: (text: string) => void;
   /** The return key was pressed. */
   onSubmit: () => void;
@@ -28,11 +31,11 @@ type AnswerInputProps = {
 
 /**
  * A typed German or English answer, as the phone shouldn't change it: no autocorrect, no
- * capitals, no spell check, no smart insertion. While it's focused, keys under it type the
- * umlauts and ß.
+ * capitals, no spell check, no smart insertion. The keyboard opens in the answer's language.
  */
 export function AnswerInput({
   value,
+  language,
   onChangeText,
   onSubmit,
   returnKeyType,
@@ -43,8 +46,6 @@ export function AnswerInput({
   ref,
 }: AnswerInputProps) {
   const input = useRef<TextInputInstance | null>(null);
-  const selection = useRef({ start: 0, end: 0 });
-  const [focused, setFocused] = useState(false);
 
   useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), []);
 
@@ -52,17 +53,8 @@ export function AnswerInput({
     if (!checked) onChangeText(text);
   };
 
-  /** Puts `insert` where the cursor is, replacing any selection. */
-  const insert = (insert: string) => {
-    const { start, end } = selection.current;
-    const cursor = start + insert.length;
-    change(value.slice(0, start) + insert + value.slice(end));
-    selection.current = { start: cursor, end: cursor };
-    requestAnimationFrame(() => input.current?.setSelection(cursor, cursor));
-  };
-
   return (
-    <View className="gap-2">
+    <KeyboardLanguage language={language}>
       <Input
         ref={input}
         className={cn(
@@ -72,9 +64,6 @@ export function AnswerInput({
         )}
         value={value}
         onChangeText={change}
-        onSelectionChange={(event) => (selection.current = event.nativeEvent.selection)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
         placeholder={placeholder}
         autoFocus={autoFocus}
         // Answers are typed as meant; the phone's own corrections would change them.
@@ -90,7 +79,6 @@ export function AnswerInput({
         onSubmitEditing={onSubmit}
         aria-label={label}
       />
-      {focused && !checked && <UmlautKeys onInsert={insert} />}
-    </View>
+    </KeyboardLanguage>
   );
 }

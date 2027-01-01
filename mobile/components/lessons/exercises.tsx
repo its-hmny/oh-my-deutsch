@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { exerciseName } from '@/lib/course';
+import { answerLanguage, exerciseName } from '@/lib/course';
 import { isAnswered, isComplete, type Run } from '@/lib/practice/lesson';
 
 type ExercisesProps = {
@@ -129,6 +129,7 @@ export function Exercises({ run, texts, update, onCheck, onReading, onFinish }: 
                       item={item}
                       answer={answer}
                       kind={group.group.kind}
+                      language={answerLanguage(group.group)}
                       text={texts.get(`${g}-${i}`) ?? ''}
                       onChangeText={(text) => texts.set(`${g}-${i}`, text)}
                       returnKeyType={fieldAfter(i) ? 'next' : 'done'}

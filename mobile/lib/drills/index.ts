@@ -11,6 +11,7 @@ import {
   type Verdict,
 } from '@/lib/practice/check';
 import { answerText, promptText, reviewEntries, reviewItem } from '@/lib/course/review';
+import type { Language } from '@/lib/language';
 import type { Drill } from '@/lib/practice/drill';
 import {
   chain,
@@ -275,6 +276,28 @@ export type Direction = 'toGerman' | 'toEnglish';
 
 export function direction(drill: Drill): Direction {
   return drill === 'vocabulary_de_en' ? 'toEnglish' : 'toGerman';
+}
+
+/** Drills whose answers are all typed in one language. */
+type OneLanguageDrill = Extract<
+  Drill,
+  'prefix_verbs' | 'irregular_verbs' | 'vocabulary_en_de' | 'vocabulary_de_en'
+>;
+
+/**
+ * The language a drill's answers are typed in: English for a meaning, German for a form or a word.
+ * The lesson review's depends on the item's group (`answerLanguage` in `lib/course`); Articles
+ * and Cases have no typed answer.
+ */
+export function drillLanguage(drill: OneLanguageDrill): Language {
+  switch (drill) {
+    case 'irregular_verbs':
+    case 'vocabulary_en_de':
+      return 'de';
+    case 'prefix_verbs':
+    case 'vocabulary_de_en':
+      return 'en';
+  }
 }
 
 const initial = (text: string) => [...text][0] ?? '';

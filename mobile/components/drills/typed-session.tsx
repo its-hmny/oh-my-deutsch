@@ -14,7 +14,7 @@ import type { DrillSession } from '@/components/drills/use-drill-session';
 import { Footer } from '@/components/footer';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { checkTyped, details, prompt, word } from '@/lib/drills';
+import { checkTyped, details, drillLanguage, prompt, word } from '@/lib/drills';
 import type { Drill } from '@/lib/practice/drill';
 import type { Session } from '@/lib/practice/session';
 
@@ -90,6 +90,7 @@ export function TypedSession({
         <AnswerInput
           ref={input}
           value={text}
+          language={drillLanguage(kind)}
           onChangeText={setText}
           onSubmit={onReturn}
           returnKeyType={phase.type === 'answering' ? 'done' : 'next'}

@@ -17,7 +17,7 @@ import { ChoiceExercise, MatchingExercise } from '@/components/lessons/choices';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { exerciseName } from '@/lib/course';
+import { answerLanguage, exerciseName } from '@/lib/course';
 import { reviewEntries, reviewGroup, reviewItem } from '@/lib/course/review';
 import { details } from '@/lib/drills';
 import { gapCount, isComplete, isCorrect, Run } from '@/lib/practice/lesson';
@@ -106,6 +106,7 @@ export function ReviewSession({ session, drill }: { session: Session; drill: Dri
         <AnswerInput
           ref={input}
           value={text}
+          language={answerLanguage(group)}
           onChangeText={setText}
           onSubmit={() => (phase.type === 'answering' ? check() : next(correct))}
           returnKeyType={phase.type === 'answering' ? 'done' : 'next'}
