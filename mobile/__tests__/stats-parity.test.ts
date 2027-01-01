@@ -133,6 +133,13 @@ function detailView({ detail }: DrillReport) {
       };
     case 'vocabulary':
       return { byPart: categoriesView(detail.byPart), byTopic: categoriesView(detail.byTopic) };
+    case 'cases':
+      return {
+        grid: detail.grid.map((row) => row.map(tallyView)),
+        confusion: detail.confusion,
+        byTrigger: categoriesView(detail.byTrigger),
+        slips: tallyView(detail.slips),
+      };
     case 'irregular_verbs':
       return {
         parts: categoriesView(detail.parts),

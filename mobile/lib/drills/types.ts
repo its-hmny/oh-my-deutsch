@@ -1,6 +1,6 @@
 /**
- * The drills' content as the app uses it: nouns, prefix verbs, irregular verbs, vocabulary and
- * topics. The drill logic and screens depend on these types only, not on where the content comes
+ * The drills' content as the app uses it: nouns, prefix verbs, irregular verbs, vocabulary, the
+ * cases drill's sentences and topics. The drill logic and screens depend on these types only, not on where the content comes
  * from; `content.ts` is the one file that reads it. The lessons come from `lib/course`.
  *
  * They mirror the desktop's `content` crate (content/src/lib.rs and vocabulary.rs), in camelCase.
@@ -114,12 +114,45 @@ export type Topic = {
   description: string;
 };
 
+/** Why a noun takes its case, as `content/drills/cases.toml` names it. */
+export type Trigger =
+  | 'subject'
+  | 'predicate'
+  | 'object'
+  | 'dative-verb'
+  | 'indirect-object'
+  | 'akk-prep'
+  | 'dat-prep'
+  | 'wo'
+  | 'wohin'
+  | 'gen-prep'
+  | 'genitive';
+
+/** A sentence of the Cases drill; with each of its cues, one item (see lib/drills/cases.ts). */
+export type CaseSentence = {
+  /** The sentence with one gap, `___`, followed by the noun as it appears in the sentence. */
+  text: string;
+  /** The noun's `word` in nouns.toml, which gives its gender. */
+  noun: string;
+  trigger: Trigger;
+  /** The preposition, for the preposition triggers. */
+  prep: string | null;
+  /** The infinitive behind the case: *sehen*, *helfen*, *stehen*. */
+  verb: string | null;
+  /** The cue words the sentence reads naturally with. */
+  cues: string[];
+  number: 'singular' | 'plural';
+  en: string;
+  level: Level;
+};
+
 /** Everything the drills draw on. */
 export type DrillContent = {
   nouns: Noun[];
   prefixVerbs: PrefixVerb[];
   irregularVerbs: IrregularVerb[];
   vocabulary: Word[];
+  caseSentences: CaseSentence[];
   /** In the desktop's order (`content::TOPICS`). */
   topics: Topic[];
 };

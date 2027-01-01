@@ -7,7 +7,7 @@
 // 3. When the queue is empty: the summary (summary.tsx).
 
 import { router } from 'expo-router';
-import { ChevronLeft, CircleCheck, CircleX, Eye, Info } from 'lucide-react-native';
+import { ChevronLeft, CircleAlert, CircleCheck, CircleX, Eye, Info } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { ProgressBar } from '@/components/progress-bar';
@@ -116,21 +116,29 @@ export function HintRow({
   );
 }
 
-/** The verdict after answering, with an optional line under it (e.g. a wrong article). */
-export function VerdictLine({ correct, detail }: { correct: boolean; detail?: string | null }) {
+/**
+ * The verdict after answering, with an optional line under it (e.g. a wrong article). `slip` is
+ * the cases drill's wrong answer with the right word: amber, "Right word, wrong reason".
+ */
+export function VerdictLine({
+  correct,
+  slip,
+  detail,
+}: {
+  correct: boolean;
+  slip?: boolean;
+  detail?: string | null;
+}) {
+  const [icon, tone, label] = correct
+    ? [CircleCheck, 'text-success', 'Correct']
+    : slip
+      ? [CircleAlert, 'text-warning', 'Right word, wrong reason']
+      : [CircleX, 'text-destructive', 'Wrong'];
   return (
     <View className="gap-1">
       <View className="flex-row items-center gap-2">
-        <Icon
-          as={correct ? CircleCheck : CircleX}
-          size={22}
-          className={correct ? 'text-success' : 'text-destructive'}
-        />
-        <Text
-          className={cn('text-xl font-semibold', correct ? 'text-success' : 'text-destructive')}
-        >
-          {correct ? 'Correct' : 'Wrong'}
-        </Text>
+        <Icon as={icon} size={22} className={tone} />
+        <Text className={cn('text-xl font-semibold', tone)}>{label}</Text>
       </View>
       {detail && <Text className="text-sm">{detail}</Text>}
     </View>

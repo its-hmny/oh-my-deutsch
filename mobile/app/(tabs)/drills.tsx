@@ -3,6 +3,7 @@ import {
   BookOpen,
   CaseSensitive,
   ChevronRight,
+  Frame,
   Globe,
   RefreshCw,
   Replace,
@@ -27,6 +28,7 @@ const ICONS: Record<Drill, LucideIcon> = {
   vocabulary_en_de: Globe,
   vocabulary_de_en: Globe,
   lesson_review: BookOpen,
+  cases: Frame,
 };
 
 type Entry = { drill: Drill; setup: string; counts: Counts; total: number };

@@ -6,6 +6,8 @@ export type ProgressTab = 'overview' | 'lessons' | Drill;
 
 export const DRILL_LABELS: Readonly<Record<Drill, string>> = {
   articles: 'Articles',
+  // After Articles, as on the desktop: both train articles.
+  cases: 'Cases',
   prefix_verbs: 'Prefix verbs',
   irregular_verbs: 'Irregular verbs',
   vocabulary_en_de: 'Vocab EN → DE',
@@ -42,6 +44,7 @@ export function tabColor(tab: ProgressTab): TabColor {
     case 'lesson_review':
       return { chart: 'chart2', bar: 'bg-chart-2' };
     case 'articles':
+    case 'cases':
       return { chart: 'chart3', bar: 'bg-chart-3' };
     case 'prefix_verbs':
       return { chart: 'chart4', bar: 'bg-chart-4' };

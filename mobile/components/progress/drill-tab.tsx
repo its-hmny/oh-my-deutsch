@@ -216,6 +216,51 @@ function DetailBlocks({ detail, color }: { detail: Detail; color: TabColor }) {
           </Section>
         </>
       );
+    case 'cases': {
+      const cases = ['Nom', 'Akk', 'Dat', 'Gen'];
+      const weak = detail.grid.map((row, i) => [
+        cases[i]!,
+        ...row.map((cell) =>
+          cell.answers === 0 ? '–' : `${formatPercent(cell)} of ${cell.answers}`,
+        ),
+      ]);
+      const mixups = detail.confusion.map((row, i) => [cases[i]!, ...row.map(String)]);
+      const numeric = (title: string, width?: number) => ({ title, width, numeric: true });
+      return (
+        <>
+          <Section
+            title="Weak spots"
+            description="First-try accuracy by the right case and gender; answers after the hint don't count."
+          >
+            <Table
+              columns={[
+                { title: 'Case', width: 34 },
+                ...['m', 'f', 'n', 'Pl'].map((t) => numeric(t)),
+              ]}
+              rows={weak}
+            />
+          </Section>
+          <Section
+            title="Case mix-ups"
+            description="The case you picked on the first try, by the right case."
+          >
+            <Table
+              columns={[{ title: 'Right case' }, ...cases.map((t) => numeric(t, 40))]}
+              rows={mixups}
+            />
+          </Section>
+          <Section title="Accuracy by trigger" description={FIRST_TRIES}>
+            <AccuracyBars categories={detail.byTrigger} color={color} />
+          </Section>
+          <Section
+            title="Right word, wrong reason"
+            description="Wrong answers with the right word in another cell: the forms are known, the reasoning isn't yet."
+          >
+            <Figures items={[['Slips', `${detail.slips.correct} of ${detail.slips.answers}`]]} />
+          </Section>
+        </>
+      );
+    }
     case 'irregular_verbs':
       return (
         <>

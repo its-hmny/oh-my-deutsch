@@ -29,6 +29,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   preposition's sentence is shown next to its pair. Set it up by case, trigger
   and cue word. Its Progress tab shows weak spots by case and gender, case
   mix-ups, accuracy by trigger and the share of slips. Menu shortcut ⇧⌘7.
+- The phone app has the cases drill too, with one tap on the grid to answer, and
+  its Progress tab.
 
 ### Changed
 

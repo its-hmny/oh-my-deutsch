@@ -1,4 +1,11 @@
-import { irregularVerbs, nouns, prefixVerbs, TOPICS, vocabulary } from '@/lib/content';
+import {
+  caseSentences,
+  irregularVerbs,
+  nouns,
+  prefixVerbs,
+  TOPICS,
+  vocabulary,
+} from '@/lib/content';
 
 import type { DrillContent } from './types';
 
@@ -18,6 +25,9 @@ export const drillContent: DrillContent = {
   },
   get vocabulary() {
     return vocabulary();
+  },
+  get caseSentences() {
+    return caseSentences();
   },
   topics: [...TOPICS],
 };

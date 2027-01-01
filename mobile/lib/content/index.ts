@@ -3,14 +3,15 @@
 // and the vocabulary from the lessons' Wortschatz tables. Each is read once, when first asked for.
 // lib/course and lib/drills turn them into what the screens use.
 
+import casesToml from '../../../content/drills/cases.toml';
 import irregularVerbsToml from '../../../content/drills/irregular_verbs.toml';
 import nounsToml from '../../../content/drills/nouns.toml';
 import prefixVerbsToml from '../../../content/drills/prefix_verbs.toml';
 import curriculum from '../../../content/lessons/CURRICULUM.md';
 
-import type { IrregularVerb, Noun, PrefixVerb, Word } from '@/lib/drills/types';
+import type { CaseSentence, IrregularVerb, Noun, PrefixVerb, Word } from '@/lib/drills/types';
 
-import { parseIrregularVerbs, parseNouns, parsePrefixVerbs } from './drills';
+import { parseCaseSentences, parseIrregularVerbs, parseNouns, parsePrefixVerbs } from './drills';
 // Through the alias, which Jest maps to its own version.
 import { lessonFiles } from '@/lib/content/files';
 import { load, type Unit } from './lessons';
@@ -31,6 +32,8 @@ export const prefixVerbs: () => PrefixVerb[] = once(() => parsePrefixVerbs(prefi
 export const irregularVerbs: () => IrregularVerb[] = once(() =>
   parseIrregularVerbs(irregularVerbsToml),
 );
+
+export const caseSentences: () => CaseSentence[] = once(() => parseCaseSentences(casesToml));
 
 /** The vocabulary drills' words, from every lesson's Wortschatz tables. */
 export const vocabulary: () => Word[] = once(() => fromLessons(lessonUnits(), nouns()));

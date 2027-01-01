@@ -4,7 +4,14 @@
 import type { Drill } from '@/lib/practice/drill';
 import { MAX_BOX, nextBox, type AttemptRow, type ItemState, type Store } from '@/lib/store';
 
-import { ARTICLES, LEVELS, type Level, type StatsContent, type VerbKind } from './content';
+import {
+  ARTICLES,
+  caseExpected,
+  LEVELS,
+  type Level,
+  type StatsContent,
+  type VerbKind,
+} from './content';
 import { Period, type Bucket, type Range } from './period';
 import {
   add,
@@ -84,6 +91,17 @@ export type Detail =
       byUnit: Category[];
     }
   | {
+      kind: 'cases';
+      /** First-try accuracy by the right cell, `grid[case][gender]`; hinted answers left out. */
+      grid: Tally[][];
+      /** First tries by the right case and the picked case, `confusion[right][picked]`. */
+      confusion: number[][];
+      /** By trigger group, weakest first. */
+      byTrigger: Category[];
+      /** Wrong answers, and how many of them were slips: the right word in another cell. */
+      slips: Tally;
+    }
+  | {
       kind: 'irregular_verbs';
       /** Präteritum, Partizip II, auxiliary (when typed). */
       parts: Category[];
@@ -108,6 +126,8 @@ export function itemCount(content: StatsContent, drill: Drill): number {
       return content.vocabulary.size;
     case 'lesson_review':
       return content.review.count;
+    case 'cases':
+      return content.cases.count;
   }
 }
 
@@ -166,6 +186,8 @@ function detail(content: StatsContent, drill: Drill, attempts: AttemptRow[]): De
       return vocabulary(content, attempts);
     case 'lesson_review':
       return lessonReview(content, attempts);
+    case 'cases':
+      return cases(content, attempts);
   }
 }
 
@@ -210,7 +232,9 @@ function trouble(
         item:
           drill === 'lesson_review'
             ? (content.review.item(row.item)?.prompt ?? row.item)
-            : row.item,
+            : drill === 'cases'
+              ? (content.cases.item(row.item)?.label ?? row.item)
+              : row.item,
         expected: expected(content, drill, row.item),
         wrong: 0,
         accuracy: tally(),
@@ -222,7 +246,9 @@ function trouble(
     if (row.firstTry) add(entry.accuracy, row.correct);
     if (!row.correct) {
       entry.wrong += 1;
-      entry.lastWrong = row.answer.replaceAll(' | ', ', ');
+      entry.lastWrong =
+        (drill === 'cases' ? content.cases.item(row.item)?.answer(row.answer) : null) ??
+        row.answer.replaceAll(' | ', ', ');
     }
   }
   return [...byItem.values()]
@@ -249,6 +275,8 @@ function levelOf(content: StatsContent, drill: Drill, item: string): Level | und
       return content.vocabulary.get(item)?.level;
     case 'lesson_review':
       return content.review.item(item)?.level;
+    case 'cases':
+      return content.cases.item(item)?.level;
   }
 }
 
@@ -273,6 +301,10 @@ function expected(content: StatsContent, drill: Drill, item: string): string {
       return content.vocabulary.get(item)?.meanings[0] ?? '';
     case 'lesson_review':
       return content.review.item(item)?.answer ?? '';
+    case 'cases': {
+      const entry = content.cases.item(item);
+      return entry ? caseExpected(entry) : '';
+    }
   }
 }
 
@@ -410,6 +442,32 @@ function lessonReview(content: StatsContent, attempts: readonly AttemptRow[]): D
     return categories;
   };
   return { kind: 'lesson_review', byKind: sorted(byKind), byUnit: sorted(byUnit) };
+}
+
+/**
+ * The weak spots by the right cell, the case mix-ups, accuracy by trigger, and the share of
+ * slips among the wrong answers, retries included.
+ */
+function cases(content: StatsContent, attempts: readonly AttemptRow[]): Detail {
+  const grid = [0, 1, 2, 3].map(() => [0, 1, 2, 3].map(() => tally()));
+  const confusion = [0, 1, 2, 3].map(() => [0, 0, 0, 0]);
+  const slips = tally();
+  for (const row of attempts) {
+    const item = content.cases.item(row.item);
+    if (!item) continue;
+    if (!row.correct) add(slips, item.slip(row.answer));
+    if (!row.firstTry) continue;
+    const { row: right, column } = item.expected;
+    if (!row.hinted) add(grid[right]![column]!, row.correct);
+    const picked = item.pickedRow(row.answer);
+    if (picked !== null) confusion[right]![picked]! += 1;
+  }
+  const triggers = [...content.cases.keys()].map((key): [string, string] => [
+    key,
+    content.cases.item(key)?.trigger ?? '',
+  ]);
+  const byTrigger = grouped(attempts, triggers, 1);
+  return { kind: 'cases', grid, confusion, byTrigger, slips };
 }
 
 const VERB_KINDS: readonly (readonly [VerbKind, string])[] = [

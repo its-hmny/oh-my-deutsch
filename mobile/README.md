@@ -3,7 +3,7 @@
 The mobile app: Lessons, Drills, Progress and Settings, built with Expo and React Native. It runs in
 **Expo Go**, so it uses no native code of its own and needs no development build.
 
-Lessons, Drills and Progress work: every unit and lesson, the reader and the exercises; all six drills, from their setup screen to the end-of-session summary; and the desktop's Progress overview, lessons and drill tabs, with their charts, all saved to the progress store. The rest of Settings comes next.
+Lessons, Drills and Progress work: every unit and lesson, the reader and the exercises; all seven drills, from their setup screen to the end-of-session summary; and the desktop's Progress overview, lessons and drill tabs, with their charts, all saved to the progress store. The rest of Settings comes next.
 
 ## Open it on your phone
 
@@ -113,7 +113,8 @@ from there each time Expo starts or builds the app, so there's nothing to keep i
   (`types.ts`). `content.ts` is the one file that reads the lessons into them.
 - `lib/drills/`: the drills' content as the screens see it (`types.ts`, read in `content.ts`
   only), and per drill what the desktop's drill views decide: the catalog for the
-  setup, an item's prompt, hint and details card, and how an answer is checked.
+  setup, an item's prompt, hint and details card, and how an answer is checked. `cases.ts` holds
+  the cases drill's declension table, cue words, triggers and items.
 - `lib/db/`: the SQLite database (`expo-sqlite`). Its schema is the repository's `migrations/`
   folder, which the desktop reads too, so a backup moves between the apps. `pnpm migrations` turns
   it into `migrations.generated.ts` (don't edit that); the app runs any missing steps on start.
@@ -121,8 +122,9 @@ from there each time Expo starts or builds the app, so there's nothing to keep i
   lesson runs, drill setups, settings and the queries behind Progress. Screens get the app's one
   store with `useStore()`, and reload with `useStoreQuery()` after every write.
 - `lib/practice/`: logic ported from the desktop's `practice/`: drill ids, answer checking, a
-  lesson's run, a drill's session and setup, and the lesson review's weighting and warm-up rule
-  (`review.ts`; its items are in `lib/course/review.ts`).
+  lesson's run, a drill's session and setup, the lesson review's weighting and warm-up rule
+  (`review.ts`; its items are in `lib/course/review.ts`), and the cases drill's judging, hint and
+  feedback (`cases.ts`).
 - `lib/stats/`: the Progress numbers, ported from the desktop's `stats/`: periods and buckets,
   streaks, first-try accuracy, time practised, the Leitner replay, and the drill and lesson
   reports. `content.ts` is the one file that reads the content for them.

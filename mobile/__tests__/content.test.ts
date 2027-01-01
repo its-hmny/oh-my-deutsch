@@ -5,10 +5,19 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { irregularVerbs, lessonUnits, nouns, prefixVerbs, TOPICS, vocabulary } from '@/lib/content';
+import {
+  caseSentences,
+  irregularVerbs,
+  lessonUnits,
+  nouns,
+  prefixVerbs,
+  TOPICS,
+  vocabulary,
+} from '@/lib/content';
 import { parseLesson } from '@/lib/content/lessons';
 import { course, itemCount } from '@/lib/course';
 import { toLesson } from '@/lib/course/content';
+import { caseItemsByKey } from '@/lib/practice/cases';
 import type { Block, Inline, Lesson } from '@/lib/course/types';
 
 const PARITY = join(__dirname, '../../helpers/parity');
@@ -64,6 +73,8 @@ describe('parity: the whole content', () => {
     expect(prefixVerbs()).toHaveLength(counts.prefixVerbs);
     expect(irregularVerbs()).toHaveLength(counts.irregularVerbs);
     expect(vocabulary()).toHaveLength(counts.vocabulary);
+    expect(caseSentences()).toHaveLength(counts.caseSentences);
+    expect(caseItemsByKey().size).toBe(counts.caseItems);
   });
 
   it('has the desktop’s topics', () => {

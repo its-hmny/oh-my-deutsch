@@ -12,7 +12,15 @@ import {
   unitLessons,
 } from '@/lib/course';
 import { answerText, promptText, reviewGroup, reviewItem } from '@/lib/course/review';
+import {
+  CASE_LABELS,
+  GENDER_SHORT,
+  parseCell,
+  triggerGroupLabel,
+  type Cell,
+} from '@/lib/drills/cases';
 import { drillContent } from '@/lib/drills/content';
+import { caseItemsByKey, expected, formAt, judge, question } from '@/lib/practice/cases';
 
 export type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 export const LEVELS: readonly Level[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
@@ -84,6 +92,30 @@ export type ReviewContent = {
   item: (key: string) => ReviewItem | undefined;
 };
 
+/** A cases drill item, as Progress shows it. */
+export type CaseItem = {
+  level: Level;
+  /** The sentence and its cue: `"Die Vase steht auf ___ Tisch. (der)"`. */
+  label: string;
+  /** The right cell: rows and columns in the grid's order. */
+  expected: { row: number; column: number };
+  /** The label of its trigger's group, e.g. `"Two-way preposition"`. */
+  trigger: string;
+  /** A picked cell (`dat.m`) as its form and place: `"dem · Dativ m"`; `null` if it isn't one. */
+  answer: (answer: string) => string | null;
+  /** The picked cell's row, or `null` if `answer` isn't a cell. */
+  pickedRow: (answer: string) => number | null;
+  /** Whether `answer` picked the right word in another cell. */
+  slip: (answer: string) => boolean;
+};
+
+/** The cases drill's items: how many there are, every key, and one by key. */
+export type CasesContent = {
+  readonly count: number;
+  keys: () => Iterable<string>;
+  item: (key: string) => CaseItem | undefined;
+};
+
 export type Unit = {
   /** E.g. `"01-erste-schritte"`. */
   id: string;
@@ -99,6 +131,7 @@ export type StatsContent = {
   irregularVerbs: ReadonlyMap<string, IrregularVerb>;
   vocabulary: ReadonlyMap<string, Word>;
   review: ReviewContent;
+  cases: CasesContent;
   units: readonly Unit[];
 };
 
@@ -120,6 +153,47 @@ const reviewContent: ReviewContent = {
     };
   },
 };
+
+const ROWS = ['nom', 'akk', 'dat', 'gen'];
+const COLUMNS = ['m', 'f', 'n', 'pl'];
+
+/** The cases drill's items, each worked out from the content when asked for. */
+const casesContent: CasesContent = {
+  get count() {
+    return caseItemsByKey().size;
+  },
+  keys: () => caseItemsByKey().keys(),
+  item(key) {
+    const q = question(key);
+    if (!q) return undefined;
+    const label = (cell: Cell) =>
+      `${formAt(q, cell) ?? '–'} · ${CASE_LABELS[cell.case]} ${GENDER_SHORT[cell.gender]}`;
+    const right = expected(q);
+    return {
+      level: q.sentence.level,
+      label: `${q.sentence.text} (${q.cue})`,
+      expected: { row: ROWS.indexOf(right.case), column: COLUMNS.indexOf(right.gender) },
+      trigger: triggerGroupLabel(q.sentence.trigger),
+      answer: (answer) => {
+        const cell = parseCell(answer);
+        return cell ? label(cell) : null;
+      },
+      pickedRow: (answer) => {
+        const cell = parseCell(answer);
+        return cell ? ROWS.indexOf(cell.case) : null;
+      },
+      slip: (answer) => {
+        const cell = parseCell(answer);
+        return cell !== null && judge(q, cell).type === 'slip';
+      },
+    };
+  },
+};
+
+/** `"dem · Dativ m"`, the right cell of a cases item. */
+export function caseExpected(item: CaseItem): string {
+  return item.answer(`${ROWS[item.expected.row]}.${COLUMNS[item.expected.column]}`) ?? '';
+}
 
 const byKey = <T>(items: T[], key: (item: T) => string) =>
   new Map(items.map((item) => [key(item), item]));
@@ -173,6 +247,7 @@ export function statsContent(): StatsContent {
       (word) => word.key,
     ),
     review: reviewContent,
+    cases: casesContent,
     units: course.units.map((unit) => ({
       id: unit.id,
       title: unit.title,

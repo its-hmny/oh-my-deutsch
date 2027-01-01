@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ArticlesSession } from '@/components/drills/articles-session';
+import { CasesSession } from '@/components/drills/cases-session';
 import { IrregularSession } from '@/components/drills/irregular-session';
 import { ErrorNote, TopBar } from '@/components/drills/kit';
 import { SessionSummary } from '@/components/drills/summary';
@@ -107,6 +108,9 @@ function DrillRun({
         break;
       case 'lesson_review':
         body = <ReviewSession key={key} session={session} drill={run} />;
+        break;
+      case 'cases':
+        body = <CasesSession key={key} session={session} drill={run} />;
         break;
       default:
         body = <TypedSession key={key} kind={drill} session={session} drill={run} />;

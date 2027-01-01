@@ -13,7 +13,9 @@ export type Drill =
   /** Vocabulary, German → English: type the English meaning. */
   | 'vocabulary_de_en'
   /** Lesson review (Wiederholung): single exercise items from the lessons done. */
-  | 'lesson_review';
+  | 'lesson_review'
+  /** Cases (Kasus): a cue word declined for the gap in a sentence, picked from a grid. */
+  | 'cases';
 
 /** Every drill, in the desktop's order. */
 export const DRILLS: readonly Drill[] = [
@@ -23,6 +25,7 @@ export const DRILLS: readonly Drill[] = [
   'vocabulary_en_de',
   'vocabulary_de_en',
   'lesson_review',
+  'cases',
 ];
 
 /** The drill whose id is `name`, or `null` for one this build doesn't know. */

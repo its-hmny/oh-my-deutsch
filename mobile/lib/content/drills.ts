@@ -4,7 +4,7 @@
 
 import { parse } from 'smol-toml';
 
-import type { IrregularVerb, Noun, PrefixVerb } from '@/lib/drills/types';
+import type { CaseSentence, IrregularVerb, Noun, PrefixVerb } from '@/lib/drills/types';
 
 type Table = Record<string, unknown>;
 
@@ -106,5 +106,37 @@ export function parseIrregularVerbs(source: string): IrregularVerb[] {
     altPraeteritum: field.strings('alt_praeteritum', true),
     altPartizip2: field.strings('alt_partizip2', true),
     note: field.optional('note'),
+  }));
+}
+
+const TRIGGERS = [
+  'subject',
+  'predicate',
+  'object',
+  'dative-verb',
+  'indirect-object',
+  'akk-prep',
+  'dat-prep',
+  'wo',
+  'wohin',
+  'gen-prep',
+  'genitive',
+] as const;
+
+/** `content/drills/cases.toml`. */
+export function parseCaseSentences(source: string): CaseSentence[] {
+  return entries('cases.toml', source, 'sentences', (field) => ({
+    text: field.string('text'),
+    noun: field.string('noun'),
+    trigger: field.oneOf('trigger', TRIGGERS),
+    prep: field.optional('prep'),
+    verb: field.optional('verb'),
+    cues: field.strings('cues'),
+    number:
+      field.optional('number') === null
+        ? 'singular'
+        : field.oneOf('number', ['singular', 'plural'] as const),
+    en: field.string('en'),
+    level: field.oneOf('level', LEVELS),
   }));
 }

@@ -12,10 +12,28 @@ import {
 } from '@/lib/practice/check';
 import { answerText, promptText, reviewEntries, reviewItem } from '@/lib/course/review';
 import type { Drill } from '@/lib/practice/drill';
+import {
+  chain,
+  compare,
+  filledSentence,
+  hint as caseHint,
+  question,
+  caseItemsByKey,
+  reason,
+} from '@/lib/practice/cases';
 import { doneLessons, reviewCatalog, reviewHint } from '@/lib/practice/review';
 import { loadSetup, type Catalog, type Setup } from '@/lib/practice/setup';
 import type { Parts, Store } from '@/lib/store';
 
+import {
+  CASE_LABELS,
+  CASES,
+  caseOf,
+  CUE_GROUPS,
+  cueGroup,
+  TRIGGER_GROUP,
+  TRIGGER_GROUPS,
+} from './cases';
 import { drillContent } from './content';
 import type {
   Article,
@@ -39,6 +57,7 @@ export const DRILL_TITLES: Readonly<Record<Drill, string>> = {
   vocabulary_en_de: 'Vocabulary: English → German',
   vocabulary_de_en: 'Vocabulary: German → English',
   lesson_review: 'Lesson review (Wiederholung)',
+  cases: 'Cases (Kasus)',
 };
 
 // Lookups by item key.
@@ -144,7 +163,46 @@ function buildCatalog(drill: Drill): Catalog {
     case 'lesson_review':
       // Its items are the lessons done, which only the store knows: see `drillCatalog`.
       return reviewCatalog(new Set());
+    case 'cases':
+      return casesCatalog();
   }
+}
+
+/** Every sentence with each of its cues, by case, trigger and cue; only the options in use. */
+function casesCatalog(): Catalog {
+  const used = { case: new Set<string>(), trigger: new Set<string>(), cue: new Set<string>() };
+  const items = [...caseItemsByKey().values()].map(({ key, sentence, cue }) => {
+    const facets = [
+      ['case', caseOf(sentence)],
+      ['trigger', TRIGGER_GROUP[sentence.trigger]],
+      ['cue', cueGroup(cue) ?? 'der'],
+    ] as const;
+    for (const [facet, option] of facets) used[facet].add(option);
+    return { key, level: sentence.level, facets: [...facets] };
+  });
+  const options = (facet: keyof typeof used, all: readonly (readonly [string, string])[]) =>
+    all.filter(([id]) => used[facet].has(id)).map(([id, label]) => ({ id, label }));
+  return {
+    items,
+    facets: [
+      {
+        id: 'case',
+        label: 'Cases',
+        options: options(
+          'case',
+          CASES.map((id) => [id, CASE_LABELS[id]] as const),
+        ),
+        multiple: true,
+      },
+      {
+        id: 'trigger',
+        label: 'Triggers',
+        options: options('trigger', TRIGGER_GROUPS),
+        multiple: true,
+      },
+      { id: 'cue', label: 'Cue words', options: options('cue', CUE_GROUPS), multiple: true },
+    ],
+  };
 }
 
 const CATALOGS = new Map<Drill, Catalog>();
@@ -259,6 +317,12 @@ export function prompt(drill: Drill, key: string): Prompt | null {
       const item = reviewItem(key);
       return item
         ? { text: promptText(item), level: item.lesson.level, hint: reviewHint(key) }
+        : null;
+    }
+    case 'cases': {
+      const item = question(key);
+      return item
+        ? { text: item.sentence.text, level: item.sentence.level, hint: caseHint(item) }
         : null;
     }
   }
@@ -380,6 +444,14 @@ export function details(drill: Drill, key: string): Details | null {
       }
       return { title: answerText(item), rows: [lesson] };
     }
+    case 'cases': {
+      const item = question(key);
+      if (!item) return null;
+      const rows: DetailRow[] = chain(item).map(([label, value]) => ({ label, value }));
+      const other = compare(item);
+      if (other) rows.push({ label: 'Compare', value: other[0], italic: true, note: other[1] });
+      return { title: filledSentence(item), aside: item.sentence.en, rows };
+    }
   }
 }
 
@@ -416,6 +488,10 @@ export function reviewLine(drill: Drill, key: string): [item: string, remember: 
     case 'lesson_review': {
       const item = reviewItem(key);
       return item ? [promptText(item), answerText(item)] : null;
+    }
+    case 'cases': {
+      const item = question(key);
+      return item ? [filledSentence(item), reason(item)] : null;
     }
   }
 }
