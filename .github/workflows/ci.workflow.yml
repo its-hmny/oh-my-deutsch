@@ -33,10 +33,18 @@ jobs:
       - if: runner.os != 'macOS'
         shell: bash
         run: |
-          # ggml-vulkan's CMake looks for SPIRV-Headers' package; the SDK holds it.
-          echo "CMAKE_PREFIX_PATH=$VULKAN_SDK" >> "$GITHUB_ENV"
+          # ggml-vulkan's CMake needs SPIRV-Headers' package, which this SDK doesn't ship:
+          # install it (headers only) from the tag that matches the SDK.
           glslc --version
-          find "$VULKAN_SDK" -name 'SPIRV-HeadersConfig.cmake'
+          src="$RUNNER_TEMP/spirv-headers-src" prefix="$RUNNER_TEMP/spirv-headers"
+          if [ "$RUNNER_OS" = Windows ]; then src=$(cygpath -m "$src") prefix=$(cygpath -m "$prefix"); fi
+          git clone --quiet --depth 1 --branch vulkan-sdk-1.4.309.0 \
+            https://github.com/KhronosGroup/SPIRV-Headers "$src"
+          cmake -S "$src" -B "$src/build" -DCMAKE_INSTALL_PREFIX="$prefix" \
+            -DSPIRV_HEADERS_ENABLE_TESTS=OFF -DSPIRV_HEADERS_ENABLE_INSTALL=ON
+          cmake --install "$src/build" --config Release
+          test -n "$(find "$prefix" -name 'SPIRV-HeadersConfig.cmake')"
+          echo "CMAKE_PREFIX_PATH=$prefix" >> "$GITHUB_ENV"
 
       - uses: dtolnay/rust-toolchain@stable
         with:
