@@ -20,6 +20,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   time, each chat shows the tokens it used, and being offline, a wrong key, a
   rate limit or an empty account each get their own message. The model on your
   computer stays the default.
+  This version updates the progress database to count those tokens, so going
+  back to an earlier version afterwards isn't supported.
 
 ## [0.6.0] - 2027-01-01
 
