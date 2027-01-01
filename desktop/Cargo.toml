@@ -11,7 +11,7 @@ bzip2 = "0.6.1"
 cpal = "0.15.3"
 dirs = "7.0.0"
 fastrand = "2.5.0"
-gpui-kit = { version = "=0.11.0", features = ["speech"] }
+gpui-kit = { version = "=1.2.0", features = ["speech"] }
 include_dir = "0.7.4"
 # API keys for the cloud models: the macOS Keychain, the Windows Credential Manager, and the
 # Secret Service over zbus on Linux (pure Rust, no libdbus).
@@ -41,3 +41,7 @@ embed-resource = "3.0.12"
 [features]
 # The hooks helpers/screenshots drives the app through, to render its screens to docs/screenshots/.
 screenshots = ["gpui-kit/test-support"]
+# GPUI Kit's driver, for checking the UI in the running app from a script: clicks, keys and
+# element queries over stdin or a socket (GPUI_KIT_DRIVER). Debug builds only; see the
+# gpui-kit-field-notes skill.
+driver = ["gpui-kit/driver"]

@@ -247,9 +247,9 @@ no answers are left out of the line rather than drawn as 0 %.
 
 ## Charts and styling
 
-- Only chart types that exist in `gpui-component` 0.11: `BarChart` (single
-  series, vertical or `BarAlignment::Left`), `LineChart` and `AreaChart`
-  (single series). No stacked bars, grouped bars or heatmaps.
+- Only chart types GPUI Kit had when this was designed (0.11): `BarChart`
+  (single series, vertical or `BarAlignment::Left`), `LineChart` and
+  `AreaChart` (single series). No stacked bars, grouped bars or heatmaps.
 - Colors come from `cx.theme()`: `chart_1`…`chart_5` for series, `muted_foreground`
   for axes and labels. No raw colors. Status colors (`success`, `danger`) are
   not used for accuracy bars; a value label carries the number so color is

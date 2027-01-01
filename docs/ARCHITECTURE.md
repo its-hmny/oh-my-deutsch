@@ -210,7 +210,7 @@ GPUI Kit's speech traits). The chat and voice views each own a
 
 | Crate | Used for |
 | --- | --- |
-| `gpui-kit = "=0.11.0"` | UI. Pinned exactly; re-exports GPUI, so there is no separate `gpui` dependency. |
+| `gpui-kit = "=1.2.0"` | UI. Pinned exactly; re-exports GPUI (the official `gpui` 0.3.0), so there is no separate `gpui` dependency. |
 | `serde`, `toml` | Parsing content. |
 | `rusqlite` (`bundled`, `backup`) | Progress database, with SQLite compiled in; `backup` is SQLite's online backup API, for restoring a backup into the open database. |
 | `dirs` | Finding the platform data directory. |

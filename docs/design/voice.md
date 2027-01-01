@@ -136,7 +136,7 @@ callbacks are GPUI Kit's, in `Microphone`.
 
 ### What GPUI Kit already provides
 
-GPUI Kit 0.11 has a `speech` module behind the `gpui-kit/speech` feature
+GPUI Kit has a `speech` module behind the `gpui-kit/speech` feature
 (`gpui-component/src/speech/`). We use it for everything on the input side:
 
 - **`SpeechState`**: one recording session, with the transcript, input levels

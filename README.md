@@ -96,7 +96,7 @@ The app is built and used on macOS and Linux. CI also runs its checks on Windows
 - **[mise](https://mise.jdx.dev)**, which installs the pinned Rust, Node and pnpm
   for this project only: `mise trust && mise install` in the repository.
   [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) has the details, where everything
-  goes and how to clean it all up. Without mise: Rust 1.92 or later (the MSRV of
+  goes and how to clean it all up. Without mise: Rust 1.100 or later (the MSRV of
   GPUI Kit's dependency graph) via [rustup](https://rustup.rs/), and the Node
   and pnpm versions in `mise.toml`.
 - **macOS 15 or later**, with the **Xcode Command Line Tools**:
@@ -161,7 +161,8 @@ cargo screenshots   # alias for: cargo run --package screenshots
 
 and commit the updated images with the change. The window renders offscreen with
 an in-memory progress database and a fixed random seed, so the output is
-identical between runs and doesn't need screen-recording permission. The steps
+identical between runs and doesn't need screen-recording permission. It runs on
+a Mac with a Retina screen only: GPUI draws a window offscreen only there. The steps
 live in [`helpers/screenshots`](helpers/screenshots/src/main.rs).
 
 ### Packages

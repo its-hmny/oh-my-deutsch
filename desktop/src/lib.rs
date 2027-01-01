@@ -67,10 +67,16 @@ pub fn run() {
             }
         };
 
-        let (window, root) = open_window(options, cx, |window, cx| cx.new(|cx| app::OhMyDeutsch::new(window, cx)))
-            .expect("failed to open the main window");
-        menu::init(window, &root, cx);
-        cx.activate(true);
+        // The window opens on a later turn of the event loop; the menu actions need its handle.
+        let opening = open_window(options, cx, |window, cx| cx.new(|cx| app::OhMyDeutsch::new(window, cx)));
+        cx.spawn(async move |cx| {
+            let (window, root) = opening.await.expect("failed to open the main window");
+            cx.update(|cx| {
+                menu::init(window, &root, cx);
+                cx.activate(true);
+            });
+        })
+        .detach();
     });
 }
 

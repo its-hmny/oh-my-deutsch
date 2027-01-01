@@ -30,6 +30,13 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   times sooner, and the processor stays free while the model writes. Without a
   working Vulkan driver it runs on the processor as before. Settings › Chat
   model shows where it runs, and "Use the GPU" turns it off.
+- On Windows and Linux, pressing Alt or F10 on its own opens the menu bar
+  from the keyboard: arrows move through the menus, Enter picks, Escape goes
+  back to where you were. Alt Gr, for typing special characters, doesn't.
+- In that menu bar, items that do nothing where you are, such as Undo or Paste
+  with no text field in use, are greyed out, as they are on a Mac.
+- A dropdown, such as the chat model's provider, opens with the option already
+  chosen highlighted.
 
 ## [0.6.0] - 2027-01-01
 

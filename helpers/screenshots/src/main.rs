@@ -4,7 +4,8 @@
 //! change, and commit the updated images with it. The window is drawn offscreen,
 //! so no screen-recording permission is needed. Progress lives in an in-memory
 //! database, shuffling is seeded and the clock and timezone are pinned, so every run
-//! produces the same images, on any day.
+//! produces the same images, on any day. macOS only: GPUI implements `render_to_image`
+//! (drawing a window offscreen) only there.
 //!
 //! To add a screen, add a [`Step`] sequence to [`scenes`]. Navigate through the
 //! views' `#[cfg(feature = "screenshots")]` hooks in `desktop/src` rather than by clicking
@@ -502,6 +503,7 @@ fn main() {
                             let options = WindowOptions { window_bounds: Some(bounds), ..Default::default() };
                             open_window(options, cx, |window, cx| cx.new(|cx| OhMyDeutsch::new(window, cx)))
                         })
+                        .await
                         .expect("open window");
                     let (handle, root) = window;
                     // The app follows the OS appearance when it opens, so force the mode afterwards.
