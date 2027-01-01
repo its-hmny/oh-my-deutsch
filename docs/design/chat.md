@@ -492,6 +492,22 @@ stream cut short, and every HTTP error above. `live_anthropic` and
 against the real API when `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set
 (`CLOUD_MODEL` picks another model).
 
+**Not yet run against the real APIs.** The cloud path shipped without a key to
+test it, so the fixtures aren't recordings and the live tests haven't run.
+Testers from the community with a key are checking it. What to run and report:
+
+- `cargo test live_anthropic -- --ignored --nocapture` with `ANTHROPIC_API_KEY`
+  set, and `live_openai` with `OPENAI_API_KEY`, once per model in the Model menu
+  (`CLOUD_MODEL=<id>`): the output shows the reply, the check, the
+  explanations and the tokens;
+- in the app: save a key, a chat in Conversation and in Voice, a wrong key, and
+  being offline, each with the message it showed.
+
+Most likely to need a fix: the model IDs, OpenAI's `reasoning_effort`, and
+whether each provider accepts the Tutor's schema as sent. When a real stream
+differs from a fixture, the recorded stream (with the key and IDs taken out)
+replaces it.
+
 ### A turn
 
 ```
