@@ -55,7 +55,7 @@ other projects and go away together:
 | Downloaded crates, `rustup` itself            | `~/.cache/oh-my-deutsch/cargo`                                                       |
 | pnpm's package store                          | `~/.cache/oh-my-deutsch/pnpm-store`                                                  |
 | Android SDK, emulator                         | `~/.cache/oh-my-deutsch/android-sdk`                                                 |
-| Virtual devices, adb's keys                   | `~/.cache/oh-my-deutsch/android-user`                                                |
+| Android tools' settings, virtual devices      | `~/.cache/oh-my-deutsch/android-user`                                                |
 | Gradle and the Android build's Maven packages | `~/.cache/oh-my-deutsch/gradle`                                                      |
 | Node, pnpm, cargo-release, the JDK            | `~/.local/share/mise/installs/`, shared with other projects pinning the same version |
 | The generated Android project                 | `mobile/android/` in the repository and in each worktree, not committed              |
@@ -123,12 +123,13 @@ mise prune                         # Node, pnpm, cargo-release and JDK versions 
 rm -rf ~/.local/share/oh-my-deutsch  # the desktop app's data, if you don't want your progress any more
 ```
 
-The Android command-line tools also leave an empty `~/.cache/JNA` (a Java library's temp folder,
-shared with other Java programs): remove it too if nothing else of yours uses Java.
+Two Android leftovers sit outside the cache, because the tools read no variable for them: adb's
+key in `~/.android` (the one your phone trusts), and an empty `~/.cache/JNA` (a Java library's temp
+folder). Remove them too, with `rm -rf ~/.android ~/.cache/JNA`, if no other project of yours uses
+adb or Java.
 
-On the phone, uninstall **Oh My Deutsch** (its progress goes with it) and turn off USB
-debugging in Developer options; on the computer nothing else is left, since adb's keys were in the
-cache.
+On the phone, uninstall **Oh My Deutsch** (its progress goes with it), and turn off USB debugging
+in Developer options, which also forgets this computer's key.
 
 `mise prune` keeps a version that another project still pins, and it forgets this project once
 its folder is gone. To remove mise itself as well: `mise implode`.

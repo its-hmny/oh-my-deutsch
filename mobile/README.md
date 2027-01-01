@@ -36,21 +36,25 @@ with pairing code, then `mise x -- adb pair <ip>:<port>` with that code, and
 pnpm android:dev      # builds, installs and opens the dev build, and starts Metro
 ```
 
-The first build downloads Gradle and compiles the native modules, which takes several minutes;
-after that it's a minute or two, and only native changes need one. For JavaScript changes, open
-the installed app and start Metro on its own:
+The first build downloads Gradle and about 4 GB of packages, then compiles the native modules for
+the connected device's processor: 45 minutes here the first time, about 20 for the emulator's
+x86_64 after the phone's ARM. Later builds recompile only what changed, and only native changes
+(a new native module, `app.config.ts`) need one. For JavaScript changes, start Metro and open the
+installed app on it:
 
 ```sh
-pnpm start:dev        # Metro for the dev build
-pnpm android:reverse  # once per plug-in: lets the phone reach Metro over the cable
+pnpm start:dev        # Metro for the dev build, in one terminal
+pnpm android:open     # in another: adb reverse (the phone reaches Metro over the cable), then the app
 ```
 
-Saving a file fast-refreshes the app. Shake the phone, or run
+The first time, the dev client opens its menu over the app; close it. Saving a file fast-refreshes
+the app. Shake the phone, or run
 `mise x -- adb shell input keyevent 82`, for the developer menu; press `j` in Metro for the React
 Native DevTools (console, sources, the React components and profiler).
 
 The emulator works the same way: `pnpm android:emulator` starts the `oh-my-deutsch` virtual device
-(it uses about 3 GB of RAM while it runs), and `pnpm android:dev` installs on it when it's the only
+(it uses about 3 GB of RAM while it runs, and draws with the computer's GPU: the emulator's own
+check picks slow software rendering on Intel graphics), and `pnpm android:dev` installs on it when it's the only
 device, or asks which one.
 
 ### Driving it from the command line
@@ -62,7 +66,7 @@ What an agent (or a script) uses, from `mobile/`. Shims don't put the SDK on `PA
 | --------------------- | ------------------------------------------------------------------------ |
 | Devices connected     | `mise x -- adb devices -l`                                               |
 | Build and install     | `pnpm android:dev` (or `pnpm exec expo run:android --no-bundler`)        |
-| Open the app          | `mise x -- adb shell monkey -p hmny.dev.oh_my_deutsch 1`                 |
+| Open the app on Metro | `pnpm android:open`                                                      |
 | Restart it            | `mise x -- adb shell am force-stop hmny.dev.oh_my_deutsch`, then open it |
 | Screenshot            | `mise x -- adb exec-out screencap -p > /tmp/omd.png`                     |
 | Logs, this app only   | `pnpm android:logs` (`-d` to print and stop)                             |

@@ -22,10 +22,12 @@ java = "temurin-17.0.21.1+2"
 RUSTUP_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/rustup"
 CARGO_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/cargo"
 npm_config_store_dir = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/pnpm-store"
-# The Android SDK (adb and the emulator with it), Gradle's downloads and caches, and the emulator's
-# virtual devices and adb's keys, which would otherwise go to ~/Android, ~/.gradle and ~/.android.
+# The Android SDK (adb and the emulator with it), Gradle's downloads and caches, and the Android
+# tools' settings and the emulator's virtual devices, which would otherwise go to ~/Android,
+# ~/.gradle and ~/.android. adb alone reads no variable: its key stays in ~/.android.
 ANDROID_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/android-sdk"
 ANDROID_USER_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/android-user"
+ANDROID_EMULATOR_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/android-user"
 ANDROID_AVD_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/android-user/avd"
 GRADLE_USER_HOME = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/oh-my-deutsch/gradle"
 # adb, the emulator and sdkmanager, from that SDK.
@@ -43,6 +45,7 @@ run = "bash mobile/scripts/android-sdk.sh"
 #
 #   adb kill-server; pkill -f qemu-system  # stop adb and any emulator still running
 #   rm -rf ~/.cache/oh-my-deutsch          # Rust, crates, pnpm store, Android SDK, emulator, Gradle
+#   rm -rf ~/.android                      # adb's key, if no other project uses adb
 #   rm -rf ~/.cache/JNA                    # empty, left by the Android tools' Java (if nothing else uses it)
 #   rm -rf <repository>                    # with target/ and node_modules/; delete its worktrees too
 #   mise prune                             # Node, pnpm, cargo-release and JDK versions nothing else uses
