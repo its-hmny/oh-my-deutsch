@@ -57,7 +57,10 @@ The app has five sections:
   ([Gemma 4 E4B](https://ai.google.dev/gemma), through
   [llama.cpp](https://github.com/ggml-org/llama.cpp), which is built into the
   app); the first visit offers a one-time download of about 4.6 GB, and nothing
-  you write leaves your computer.
+  you write leaves your computer. When chats outgrow it, Settings › Chat model
+  can switch to Claude or ChatGPT instead, with your own API key (kept in the
+  system keychain); then what you write is sent to that provider, and each chat
+  shows the tokens it used.
 - **Voice** is the same chat, out loud: hold Space to speak, check what was
   heard, and listen to the reply, at a slower pace if you like. Speech
   recognition ([Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3))
@@ -195,7 +198,7 @@ desktop/                   # the desktop app, the `oh-my-deutsch` crate
     store/                 # SQLite progress + Leitner spaced repetition
     stats/                 # Progress numbers derived from the store and content
     models.rs              # the downloaded models (speech and chat): download, checksum, install
-    chat/                  # conversation engine: the local chat model (llama.cpp), prompts, feedback
+    chat/                  # conversation engine: the local chat model (llama.cpp) or a cloud one, prompts, feedback
     voice/                 # speech engine: speech-to-text, text-to-speech, playback
     ui/
       mod.rs               # shared page frame (title + description)

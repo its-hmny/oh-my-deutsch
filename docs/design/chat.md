@@ -3,7 +3,9 @@
 Status: agreed with the owner on 2026-11-30 and built the same day on the
 `design/chat` branch, on Claude Code. Since 2026-12-15 (`desktop/local-model`)
 it runs on a chat model on the learner's own computer instead; see
-[The chat model](#the-chat-model). [Implementation notes](#implementation-notes)
+[The chat model](#the-chat-model). Since 2026-12-30 (`desktop/cloud-models`) a
+cloud model can stand in for it, with the learner's own API key; see
+[Cloud models](#cloud-models). [Implementation notes](#implementation-notes)
 lists the spike results and where the build differs from the first draft.
 
 The learner chats **in German** about a topic. Every learner message gets two
@@ -16,7 +18,9 @@ things:
 Both come from one open model, **Gemma 4 E4B** (Q4_0, about 4.6 GB), run in the
 app's own process by llama.cpp, which is compiled into the app. The model file
 is downloaded once, like the speech models; nothing else needs installing, and
-nothing the learner writes leaves the computer. A separate thread designs a
+nothing the learner writes leaves the computer. When chats outgrow a small model,
+the learner can switch to Claude or ChatGPT in Settings › Chat model; then what
+they write goes to that provider. A separate thread designs a
 voice version (speech in, speech out) on top of the same engine; see
 [Reuse by the voice feature](#reuse-by-the-voice-feature). What's left is in
 [Still to do](#still-to-do).
@@ -39,6 +43,10 @@ voice version (speech in, speech out) on top of the same engine; see
 | Mistakes → drills | Manual: an issue card offers "Practise in drill" when its word is in a drill. Nothing is recorded on its own. |
 | Navigation | A new sidebar section, **Conversation**, after Lessons and Drills. |
 | Model missing | The start screen shows the chat model's setup card, and Start stays disabled until it's downloaded. |
+| Cloud models | An option, never the default: Anthropic (Claude) or OpenAI (ChatGPT), chosen in Settings › Chat model, called over HTTP with the learner's own API key. Not the Claude Code CLI again: that needed an install and a sign-in, its structured output didn't stream, and ChatGPT would have needed a second CLI. |
+| Cloud defaults | Claude Haiku 5.5 and GPT-6 Luna, the cheapest of each; Sonnet 5.6 / Opus 5.6 and GPT-6.2 Sol / GPT-6.3 Astra are in the Model menu. |
+| API keys | In the system keychain (`keyring`), one per provider; never in the progress database, so a backup never carries one. |
+| Cost | Each chat counts the tokens its cloud requests used and shows the total in its header. No prices in the app: they change; Settings links to the provider's usage page. |
 
 ## UX
 
@@ -136,6 +144,8 @@ saved as they go, so no error loses work.
 | Model not downloaded | The start screen shows the "Set up the chat model" card with its download; Start is disabled. |
 | Model loading | "Loading the model…" above the input until the first reply starts. No alert. |
 | Model wouldn't load | An alert: "Couldn't load the chat model (<reason>)." |
+| Cloud model, no key | The start screen shows "Set up Claude" (or ChatGPT) with **Open Settings**, which opens Settings › Chat model; Start is disabled. |
+| Cloud model offline, key refused, rate-limited, out of credit, provider down | The failed bubble or verdict line says so ("Couldn't reach Anthropic. Check your internet connection."; "Anthropic's rate limit was reached. Try again in 20 seconds."), with Retry. A refused key and an empty account also show as an alert over the chat, since every turn fails the same way. |
 | Partner turn failed | The bubble shows "Couldn't get a reply · Retry". |
 | Tutor failed | The verdict line shows "Feedback unavailable · Retry". The reply is unaffected. |
 
@@ -240,15 +250,20 @@ content/chat/
   scenarios.toml     # role-play scenarios
 src/models.rs        # the downloaded models (speech and chat): manifest, download, checksum, install
 src/chat/            # the engine: no GPUI views, no SQL
-  mod.rs             # Conversation, ChatConfig, Mode, ChatEvent, ChatError; the Partner and Tutor jobs
-  engine.rs          # Engine: the model's thread and its job queue; the Llm trait
+  mod.rs             # Conversation, ChatConfig, Backend, Mode, ChatEvent, ChatError; the Partner and Tutor jobs
+  engine.rs          # Engine: the model's lanes and their job queues; the Llm trait, Request, Schema
   llama.rs           # Llm on llama.cpp: loading, chat template, kept prompts, sampling, grammar
+  cloud/             # Llm on a cloud model: Provider, the HTTP transport, keys (keychain)
+    anthropic.rs     #   the Messages API: request body, SSE reply, errors
+    openai.rs        #   Chat Completions: request body, SSE reply, errors
+    sse.rs           #   server-sent events
   history.rs         # the Partner's messages and the window sent with each request
   prompts.rs         # Partner and Tutor system prompts, the Tutor's JSON schemas and grammars
   feedback.rs        # Feedback, Issue, Category, Help; locating issue spans; tidying a small model's answer
   transcript.rs      # Transcript: a chat's messages, applying events, saving them to the Store
 src/ui/kit.rs        # shared with the drills: kbd, judgement, details, detail
 src/ui/models.rs     # ModelSetup: the download card, for the chat model and for Voice
+src/ui/chat_model.rs # ChatModelSettings: the provider and model chosen, the keys; the Backend a chat starts on
 src/ui/chat/         # GPUI views
   mod.rs             # ChatPane: start screen, history, the chat model's setup card; ChatSettings
   kit.rs             # shared with VoiceView: event pump, title row, alerts, retry lines
@@ -263,9 +278,14 @@ same way `practice::session` drives the `Store` for drill views.
 
 ### Crates
 
-GPUI doesn't run a tokio runtime. The engine runs the model on one plain
-thread and sends its events over an `async-channel` that the view awaits in a
-`cx.spawn` task. `llama-cpp-2` (MIT) compiles llama.cpp with CMake and links it
+GPUI doesn't run a tokio runtime. The engine runs the model on plain threads
+and sends its events over an `async-channel` that the view awaits in a
+`cx.spawn` task. Cloud models are called with `ureq` (blocking, rustls), which
+the model downloads already used; the official Anthropic Rust SDK is async-only
+and would have brought tokio, and OpenAI has no official Rust SDK, so both
+adapters speak HTTP and parse the server-sent events themselves. `keyring`
+holds the API keys: the Keychain on macOS, the Credential Manager on Windows,
+the Secret Service over zbus on Linux (pure Rust, no libdbus). `llama-cpp-2` (MIT) compiles llama.cpp with CMake and links it
 statically, with Metal on Apple Silicon; its `common` feature adds llama.cpp's
 JSON-schema-to-grammar converter. llama.cpp's C runtime is linked statically on
 Windows through `LLAMA_STATIC_CRT` in `.cargo/config.toml`, like the rest of the
@@ -283,8 +303,10 @@ pub struct ChatConfig {
     pub history: Vec<(Speaker, String)>,  // a reopened chat's messages
 }
 
+pub enum Backend { Local(PathBuf), Cloud(CloudConfig) }   // CloudConfig: provider, model, key
+
 impl Conversation {
-    pub fn start(model: &Path, config: &ChatConfig) -> Result<(Conversation, Receiver<ChatEvent>), ChatError>;
+    pub fn start(backend: &Backend, config: &ChatConfig) -> Result<(Conversation, Receiver<ChatEvent>), ChatError>;
     pub fn open(&mut self) -> TurnId;                                  // Partner's opening line
     pub fn send(&mut self, partner_said: Option<&str>, text: &str) -> TurnId;  // both roles
     pub fn reply(&mut self, text: &str) -> TurnId;                     // Partner only (retry)
@@ -297,13 +319,18 @@ impl Conversation {
 pub enum ChatEvent {
     ReplyDelta { turn: TurnId, text: String },
     ReplyDone { turn: TurnId, text: String },     // also after an interrupt, with the partial text
-    Feedback { turn: TurnId, feedback: Feedback },
+    Feedback { turn: TurnId, feedback: Feedback, left: usize },
     Help { turn: TurnId, help: Help },
     TurnFailed { turn: TurnId, role: Role, error: ChatError },
     Status(Status),                               // Ok, Loading
+    Usage(Usage),                                 // a cloud request's tokens
 }
 
-pub enum ChatError { ModelMissing, LoadFailed(String), Stopped, Failed(String) }
+pub enum ChatError {
+    ModelMissing, LoadFailed(String), Stopped, Failed(String),
+    // Cloud models, each naming the provider:
+    NoKey, Offline, BadKey, RateLimited { retry_after }, OutOfCredit, Unavailable, Refused,
+}
 ```
 
 Retries get a fresh turn id, so a message loaded from history can be retried
@@ -316,7 +343,9 @@ The opening line is the Partner's reply to a synthetic first message
 
 **One thread, one queue.** `Engine` (`chat/engine.rs`) is a thread that loads
 the model and then answers jobs one at a time, in the order they came, for
-every open conversation (Conversation and Voice can each have one open). The
+every open conversation (Conversation and Voice can each have one open). That
+thread is the local model's one *lane*; a cloud model gets two (see
+[Cloud models](#cloud-models)). The
 first conversation to start loads the model; the last one to close unloads it.
 Loading takes a few seconds, during which the chat shows "Loading the model…"
 and its first turns wait in the queue. Each job reads its request when its turn
@@ -364,6 +393,105 @@ is the download card, the same for the chat model and for Voice. Until the
 chat model is installed, Conversation and Voice show its card on the start
 screen; afterwards it's in Settings › Chat model.
 
+### Cloud models
+
+For when chats outgrow a 4B model: Claude or ChatGPT, with the learner's own API
+key. The local model stays the default, free and private.
+
+**One adapter per provider** (`chat/cloud/`). Everything that talks to a model
+goes through `Llm::generate`, so a cloud model is one more `Llm`: `Cloud`, with a
+`Transport` that's the network in the app and a fake in the tests. Each adapter
+turns the `Request` into its provider's body, streams the reply, and turns
+errors into `ChatError`s:
+
+| | Anthropic | OpenAI |
+| --- | --- | --- |
+| API | Messages, `POST /v1/messages`, `anthropic-version: 2026-10-21` | Chat Completions, `POST /v1/chat/completions`: the shape other servers copy, should the app offer them later |
+| Turns | system prompt apart, then `user` / `assistant` | `system`, `user`, `assistant` messages |
+| Tutor's schema | `output_config.format` (`json_schema`) | `response_format` (`json_schema`, strict) |
+| Thinking | adaptive, effort `low` (the 5.6 models can't turn it off) | `reasoning_effort: "low"` |
+| Token limit | the request's, plus 4,000 for thinking | the same, as `max_completion_tokens` |
+| Caching | top-level `cache_control`: the system prompt and the history before the last message | automatic |
+| Usage | `message_start` and `message_delta`, cache reads and writes included | the last chunk (`stream_options.include_usage`) |
+| Refusals | `stop_reason: "refusal"` → `Refused`; Sonnet and Opus ask for server-side `fallbacks: "default"`, and a `fallback` block restarts the reply | `delta.refusal` or `content_filter` → `Refused` |
+
+No `temperature` is sent: the current Claude models refuse it, and the defaults
+suit a chat.
+
+**Schemas.** The cloud's structured outputs take `const` (Anthropic) or not
+(OpenAI), and neither takes `prefixItems`, which the local explanations'
+grammar is built from. So a `Schema` comes in two strengths: `exact`, for the
+grammar, and `general`, for the cloud, with nothing pinned per request. Every
+object closes its fields and requires all of them, as both providers want, and
+the kinds are one-value `enum`s rather than `const`s. The explanations' general
+schema is the same for every check, so the provider compiles it once (Anthropic
+limits how often new schemas are compiled). What `exact` pinned is checked
+after the fact, for both backends: the answer must have one issue per change,
+and each issue gets its change's own words, and its kind when the words show
+it (`pin` in `chat/mod.rs`).
+
+**Reply and check side by side.** A cloud model can write two answers at once,
+so a cloud `Engine` has two lanes, one per `Role`, each a thread with its own
+queue and its own `Cloud`: the check of a message runs while the Partner
+answers it, and each role still answers in order. The local model keeps one
+lane for both. The warm-up job is skipped on the cloud, which reads every
+request in full.
+
+**Errors.**
+
+| Answer | `ChatError` |
+| --- | --- |
+| no connection, the name doesn't resolve, a timeout | `Offline` |
+| 401 | `BadKey` |
+| 402, or a 429 with `insufficient_quota` / `enforced_spend_limit_reached` | `OutOfCredit` |
+| 429 | `RateLimited`, with `retry-after` when sent |
+| 5xx, 529, or an `overloaded_error` in the stream | `Unavailable` |
+| a refusal | `Refused` |
+| a stream that ends before its end | `Failed` |
+| anything else | `Failed`, with the provider's own message |
+
+**Keys** (`chat/cloud/keys.rs`, `ui/chat_model.rs`). One keychain entry per
+provider, service `oh-my-deutsch`. They're read once at startup, off the UI
+thread, since the keychain can block while it asks to be unlocked; saving and
+removing are off it too. A chat started with no key fails with `NoKey`, and the
+start screens show a card leading to Settings instead.
+
+**Settings › Chat model.** A **Provider** menu: *On this computer* (the
+default), *Anthropic (Claude)*, *OpenAI (ChatGPT)*. With a cloud provider:
+
+- a warning that what the learner writes or says is sent to the provider,
+  under its privacy policy (linked), that speech is turned into text on the
+  computer first, and that progress and saved chats stay on it;
+- **Model**, with a line on what it's good for;
+- **API key**: a masked field and **Save**, which saves the key and then checks
+  it with a one-word request; once saved, the key's last four characters,
+  **Check** and **Remove**, and the result under the row; **Get an API key**
+  links to the provider's keys page;
+- **Usage**: a link to the provider's usage page.
+
+The local model's download card shows only with *On this computer*: beside a
+cloud model its **Download** button and "run on this computer" would contradict
+the choice. A downloaded model stays on disk, so switching back needs no
+download. The start screens of Conversation and Voice say which model chats use ("Chats use
+Claude Haiku 5.5 via Anthropic. What you write is sent to Anthropic.").
+
+**Voice** runs the same way: only the text from the speech recognizer leaves
+the computer, never audio, and the Partner's reply is spoken on it as before.
+
+**Token count.** Each request reports its tokens (`Llm::usage`, then
+`ChatEvent::Usage`); the transcript adds them to the chat's row
+(`conversations.input_tokens` / `output_tokens`, migration 6) and the chat's
+header shows the total ("12.4k tokens", with read and written in a tooltip).
+The local model reports nothing.
+
+**Tests.** The adapters run on a fake transport with SSE fixtures written in
+the providers' documented wire format (`chat/cloud/fixtures/`): text and JSON
+replies, thinking blocks skipped, a fallback, refusals, an error mid-stream, a
+stream cut short, and every HTTP error above. `live_anthropic` and
+`live_openai` are ignored tests that run a reply, a check and its explanations
+against the real API when `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set
+(`CLOUD_MODEL` picks another model).
+
 ### A turn
 
 ```
@@ -380,8 +508,9 @@ learner presses Enter
 view: saves the learner turn on send, the reply on ReplyDone, the issues on Feedback
 ```
 
-The jobs run one after the other, Partner first, so the reply streams before
-the feedback arrives. The Tutor sees one message at a time, with the Partner's
+On the local model the jobs run one after the other, Partner first, so the
+reply streams before the feedback arrives; on a cloud model they run side by
+side. The Tutor sees one message at a time, with the Partner's
 previous line as context; it no longer remembers earlier messages, which
 keeps each check short and every check's prompt the same.
 
@@ -457,7 +586,9 @@ built from the `ChatConfig`.
 
 `CHECK_SCHEMA` and `HELP_SCHEMA` are turned into grammars once with llama.cpp's
 converter; the explanations' grammar is made per check from its changes
-(`prompts::explain_grammar`). So every answer parses. Every field is required,
+(`prompts::explain_schema`, turned into a grammar in `llama.rs`). A cloud model
+gets the same schemas as its structured output, the explanations' in its
+general form (see [Cloud models](#cloud-models)). So every answer parses. Every field is required,
 which fixes their order: the grammar writes them as the schema lists them. The
 explanations' schema is written out by hand for that reason (`serde_json` would
 sort its keys).
@@ -521,6 +652,8 @@ each part.
 | The model's thread stopped | a job dropped unanswered | `Stopped` |
 | Bad Tutor output | JSON that doesn't parse into `Feedback` (cut off at the token limit), or a decode error | `Failed(reason)` |
 | The Tutor copied the Partner | `corrected` is the Partner's line and more than half different from the learner's message (`Halo!` → `Hallo!` passes) | `Failed(reason)` |
+| Explanations don't match the changes | a cloud model's answer has more or fewer issues than there are changes | `Failed(reason)` |
+| A cloud model's problems | see [Cloud models](#cloud-models) | `NoKey`, `Offline`, `BadKey`, `RateLimited`, `OutOfCredit`, `Unavailable`, `Refused` |
 
 Retry resends the same text to the same role. Retrying the Partner is the only
 way to get a second reply to the same message, so the failed bubble is replaced
@@ -574,6 +707,9 @@ CREATE TABLE conversations (
   level TEXT NOT NULL,               -- A1..B2
   partner_session TEXT,              -- unused since the local model (Claude Code session ids)
   tutor_session TEXT,
+  spoken INTEGER NOT NULL DEFAULT 0, -- a voice chat (migration 4)
+  input_tokens INTEGER NOT NULL DEFAULT 0,   -- used on cloud models (migration 6)
+  output_tokens INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -812,16 +948,6 @@ Left over from the move to a local model (the list that was
   cache. `LlamaContext::print_memory_breakdown` shows where it goes.
 - **Speed on an M4 Mac** with E4B, and Voice's Enter-to-speech time against the
   3.5 s target in [voice.md](voice.md).
-- **Cloud models as an option** (Claude, ChatGPT, …), for when chats outgrow a
-  small local model. Everything that talks to the model goes through
-  `Llm::generate`, so each provider is one adapter: the turns as its messages,
-  the Tutor's grammar as its structured-output schema (checked after the fact
-  where it doesn't take `prefixItems` or `const`), the reply streamed. A cloud
-  model can write the reply and the check at the same time, which the engine's
-  single queue doesn't allow yet. It also needs a provider choice in Settings,
-  API keys in the system keychain, a clear note that what the learner writes
-  then leaves the computer, and errors for being offline, a wrong key and rate
-  limits.
 - **The GPU on Windows and Linux**: llama.cpp's Vulkan backend (the `vulkan`
   feature). It needs the Vulkan SDK on CI and the Vulkan loader on the user's
   machine, so the app must still start, on the CPU, without it.

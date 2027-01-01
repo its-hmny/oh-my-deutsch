@@ -22,7 +22,15 @@ installed.
 you write or say leaves it. The first time you open either, it offers a
 one-time download of the model (Gemma 4 E4B, about 4.6 GB); Settings → Chat model
 shows it and can remove it. The model needs about 7 GB of free memory while a
-chat is open. The first time you open Voice, it also offers a one-time download
+chat is open.
+
+If your computer struggles with it, or you want sharper feedback, Settings →
+Chat model can use **Claude** (Anthropic) or **ChatGPT** (OpenAI) instead, with
+an API key from your own account; the providers charge per use, and each chat
+shows how many tokens it used. The key is kept in your system keychain (on
+Linux, the Secret Service: GNOME Keyring or KWallet). With a cloud model, what
+you write or say in a chat is sent to that provider; speech is still turned into
+text on your computer. The first time you open Voice, it also offers a one-time download
 of its speech models (about 600 MB).
 
 ## The warnings, and why

@@ -35,7 +35,8 @@ oh-my-deutsch is a personal desktop app for learning German, built in Rust with
      cell, and walks trigger → case → gender → form. The design is in
      [design/cases.md](design/cases.md).
 - **Conversation** is a chat in German with a model that runs on the learner's
-  computer (Gemma 4 E4B on llama.cpp, downloaded on first use). A Partner replies
+  computer (Gemma 4 E4B on llama.cpp, downloaded on first use), or, if the learner
+  chooses, with Claude or ChatGPT over their own API key. A Partner replies
   and keeps the conversation going; a Tutor checks every learner message,
   underlines the mistakes and explains them. The design is in
   [design/chat.md](design/chat.md).
