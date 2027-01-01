@@ -45,21 +45,19 @@ jobs:
           cmake --install "$src/build" --config Release
           test -n "$(find "$prefix" -name 'SPIRV-HeadersConfig.cmake')"
           echo "CMAKE_PREFIX_PATH=$prefix" >> "$GITHUB_ENV"
-      # On Windows llama.cpp builds with Ninja, from the MSVC developer environment: with the
-      # Visual Studio generator, MSBuild ran its shader generator's install step before the
-      # configure step had finished, and the build failed.
-      - if: runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@v1
+      # On Windows the build folder sits next to the checkout rather than in it: under
+      # target\, a path in llama.cpp's Vulkan build (its shader generator's CMake checks)
+      # reaches Windows' 260-character limit and the linker can't open it.
       - if: runner.os == 'Windows'
         shell: bash
-        run: |
-          ninja --version
-          echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
+        run: echo "CARGO_TARGET_DIR=$(cygpath -m "$GITHUB_WORKSPACE/..")/t" >> "$GITHUB_ENV"
 
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ runner.os == 'Windows' && '. -> ../t' || '. -> target' }}
       # The speech crates unpack their prebuilt libraries into target/sherpa-onnx-prebuilt and
       # target/piper-phonemize-prebuilt. The cache keeps those folders but not the libraries
       # in them, while it keeps the build scripts' output that points there, so linking fails
@@ -67,10 +65,11 @@ jobs:
       # script trusts an existing lib/ folder) and clean its crates so it fetches it again.
       - shell: bash
         run: |
-          compgen -G 'target/sherpa-onnx-prebuilt/*/lib/*sherpa-onnx-c-api*' >/dev/null \
-            || { rm -rf target/sherpa-onnx-prebuilt && cargo clean -p sherpa-onnx-sys; }
-          compgen -G 'target/piper-phonemize-prebuilt/*/lib/*piper_phonemize_core*' >/dev/null \
-            || { rm -rf target/piper-phonemize-prebuilt && cargo clean -p piper-phonemize-sys -p piper-phonemize; }
+          target=${CARGO_TARGET_DIR:-target}
+          compgen -G "$target/sherpa-onnx-prebuilt/*/lib/*sherpa-onnx-c-api*" >/dev/null \
+            || { rm -rf "$target/sherpa-onnx-prebuilt" && cargo clean -p sherpa-onnx-sys; }
+          compgen -G "$target/piper-phonemize-prebuilt/*/lib/*piper_phonemize_core*" >/dev/null \
+            || { rm -rf "$target/piper-phonemize-prebuilt" && cargo clean -p piper-phonemize-sys -p piper-phonemize; }
       - run: cargo fmt --all --check
       # The workspace's default member, the desktop app, as it ships: without the screenshots feature.
       - run: cargo clippy --all-targets -- -D warnings

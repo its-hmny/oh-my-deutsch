@@ -88,9 +88,6 @@ Everything above is built. Next:
 - **Voice, a bigger model:** if the local recognizer turns out too forgiving
   of mistakes (it sometimes hears what you meant, not what you said), try a
   larger or cloud one. See [design/voice.md](docs/design/voice.md#risks).
-- **The local chat model on the GPU** on Windows and Linux (llama.cpp's
-  Vulkan backend); it runs on the CPU there for now. See
-  [design/chat.md](docs/design/chat.md#still-to-do).
 
 ## Prerequisites
 
@@ -129,6 +126,14 @@ The app is built and used on macOS and Linux. CI also runs its checks on Windows
   which sets `VULKAN_SDK`; on Debian or Ubuntu
   `sudo apt-get install libvulkan-dev glslc spirv-headers`. Not needed on macOS,
   which uses Metal.
+
+  On Windows, two more things, as CI does (`.github/workflows/ci.workflow.yml`).
+  If your SDK has no `SPIRV-HeadersConfig.cmake` (1.4.309 hasn't), install
+  [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers) from the tag
+  matching the SDK and add its folder to `CMAKE_PREFIX_PATH`. And keep the build
+  folder's path short, such as `CARGO_TARGET_DIR=C:\t`: under a repository's
+  `target\`, a path in llama.cpp's Vulkan build passes Windows' 260-character
+  limit unless the repository's own path is at most about 30 characters.
 
   CI installs the same list (`.github/workflows/ci.workflow.yml`).
   On Arch, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#system-libraries).

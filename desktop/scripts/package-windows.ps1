@@ -8,7 +8,8 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..\..')
 
 $version = ((cargo pkgid --package oh-my-deutsch) -split '[#@]')[-1]
-$exe = 'target\release\oh-my-deutsch.exe'
+$target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
+$exe = "$target\release\oh-my-deutsch.exe"
 
 cargo build --release --locked --package oh-my-deutsch
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
