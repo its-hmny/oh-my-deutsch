@@ -1,11 +1,12 @@
-//! Conversation section: chat in German with a model on this computer, with every
-//! message checked.
+//! Conversation section: chat in German with a model on this computer, or a cloud
+//! model the learner chose, with every message checked.
 //!
 //! The pane shows the start screen (new chat form and past chats) or one open
 //! [`ConversationView`]. The engine lives in [`crate::chat`]; see
 //! `docs/design/chat.md` for the design.
 //!
-//! Until the chat model is downloaded, the start screen shows its setup card. The
+//! Until the chat model is downloaded, the start screen shows its setup card; with
+//! a cloud model and no API key, a card that leads to Settings › Chat model. The
 //! Voice section uses the same pane in spoken mode: the start screen adds the
 //! speech model setup, lists only voice chats, and opens a [`VoiceView`].
 //!
@@ -16,10 +17,17 @@ pub mod feedback;
 pub mod kit;
 mod start;
 
-use gpui_kit::component::{ActiveTheme as _, WindowExt as _, alert::Alert, button::ButtonVariant, v_flex};
+use gpui_kit::component::{
+    ActiveTheme as _, Sizable as _, WindowExt as _,
+    alert::Alert,
+    button::{Button, ButtonVariant},
+    group_box::GroupBox,
+    h_flex, v_flex,
+};
 use gpui_kit::*;
 
 use self::conversation::ConversationView;
+use super::chat_model::{ChatModelSettings, KeyState};
 use super::models::ModelSetup;
 use super::voice::VoiceView;
 use crate::chat::{self, Category, ChatConfig, Mode};
@@ -60,6 +68,8 @@ pub enum Opening {
 pub enum ChatPaneEvent {
     /// Open a drill with this item first.
     OpenDrill { drill: Drill, key: String },
+    /// Open Settings › Chat model, to add the cloud model's key.
+    OpenSettings,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -116,6 +126,7 @@ pub struct ChatPane {
     error: Option<SharedString>,
     open: Option<Open>,
     _chat_setup_subscription: Subscription,
+    _chat_model_observer: Subscription,
     _open_subscription: Option<Subscription>,
     _setup_subscription: Option<Subscription>,
 }
@@ -146,6 +157,7 @@ impl ChatPane {
             error: None,
             open: None,
             _chat_setup_subscription: chat_setup_subscription,
+            _chat_model_observer: cx.observe_global::<ChatModelSettings>(|_, cx| cx.notify()),
             _open_subscription: None,
             _setup_subscription: setup_subscription,
         };
@@ -198,9 +210,51 @@ impl ChatPane {
         }
     }
 
-    /// Whether the chat model is installed, and for Voice the speech models.
+    /// Whether the chat model is ready (downloaded, or a cloud model with its key), and
+    /// for Voice the speech models.
     fn models_ready(&self, cx: &App) -> bool {
-        self.chat_setup.read(cx).is_ready() && self.setup.as_ref().is_none_or(|setup| setup.read(cx).is_ready())
+        let chat_ready = match cx.global::<ChatModelSettings>().provider {
+            None => self.chat_setup.read(cx).is_ready(),
+            Some(provider) => cx.global::<ChatModelSettings>().key(provider).key().is_some(),
+        };
+        chat_ready && self.setup.as_ref().is_none_or(|setup| setup.read(cx).is_ready())
+    }
+
+    /// With a cloud model: which one, and that what's said goes to its provider; or,
+    /// without a key, a card that leads to where it's added.
+    fn render_cloud(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let settings = cx.global::<ChatModelSettings>();
+        let provider = settings.provider?;
+        let muted = cx.theme().muted_foreground;
+        let sent = if self.spoken { "What you say is" } else { "What you write is" };
+        let note = format!("Chats use {}. {sent} sent to {}.", settings.describe()?, provider.name());
+        let missing = match settings.key(provider) {
+            KeyState::Saved(_) => None,
+            KeyState::Reading => Some(format!("Reading your {} API key from the system keychain…", provider.name())),
+            KeyState::Missing => {
+                Some(format!("Add your {} API key to chat with {}.", provider.name(), provider.product()))
+            }
+            KeyState::Failed(err) => Some(format!("Couldn't read your {} API key: {err}.", provider.name())),
+        };
+        let Some(missing) = missing else {
+            return Some(div().text_sm().text_color(muted).child(note).into_any_element());
+        };
+        let open_settings = Button::new("chat-open-settings")
+            .outline()
+            .small()
+            .label("Open Settings")
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(ChatPaneEvent::OpenSettings)));
+        Some(
+            GroupBox::new()
+                .title(format!("Set up {}", provider.product()))
+                .child(
+                    h_flex()
+                        .gap_4()
+                        .child(div().flex_1().min_w_0().text_sm().text_color(muted).child(missing))
+                        .child(open_settings),
+                )
+                .into_any_element(),
+        )
     }
 
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -287,6 +341,8 @@ impl Render for ChatPane {
             None => {}
         }
         let alerts = self.error.clone().map(|error| Alert::error("chat-pane-error", error).into_any_element());
+        let cloud = self.render_cloud(cx);
+        let local_chosen = cx.global::<ChatModelSettings>().provider.is_none();
 
         let (title, description) = if self.spoken {
             ("Voice", "Talk in German, out loud. Hold Space to speak; everything you say gets checked.")
@@ -309,8 +365,9 @@ impl Render for ChatPane {
                     .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child(title))
                     .child(div().text_sm().text_color(cx.theme().muted_foreground).child(description))
                     .children(alerts)
+                    .children(cloud)
                     // Once set up, the models are managed in Settings › Chat model and Settings › Voice.
-                    .children(Some(self.chat_setup.clone()).filter(|setup| !setup.read(cx).is_ready()))
+                    .children(Some(self.chat_setup.clone()).filter(|setup| local_chosen && !setup.read(cx).is_ready()))
                     .children(self.setup.clone().filter(|setup| !setup.read(cx).is_ready()))
                     .child(self.render_form(cx))
                     .child(self.render_recent(cx)),

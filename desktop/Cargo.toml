@@ -13,6 +13,9 @@ dirs = "7.0.0"
 fastrand = "2.5.0"
 gpui-kit = { version = "=0.11.0", features = ["speech"] }
 include_dir = "0.7.4"
+# API keys for the cloud models: the macOS Keychain, the Windows Credential Manager, and the
+# Secret Service over zbus on Linux (pure Rust, no libdbus).
+keyring = { version = "3.6.3", features = ["apple-native", "windows-native", "async-secret-service", "async-io", "crypto-rust"] }
 llama-cpp-2 = { version = "0.1.161", default-features = false, features = ["common"] }
 num_cpus = "1.17.0"
 oh-my-deutsch-content = { path = "../content" }

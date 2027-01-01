@@ -40,9 +40,11 @@ pub fn run() {
         ui::chat::init(cx);
         ui::models::init(cx);
         ui::voice::init(cx);
+        ui::chat_model::init(cx);
         ui::backup::init(cx);
         cx.set_global(store::Store::open_default().expect("failed to open the progress database"));
         ui::voice::load_settings(cx);
+        ui::chat_model::load_settings(cx);
         // Parse the embedded content up front so a malformed file fails at launch.
         content::get();
 

@@ -7,9 +7,10 @@
 //! Partner's next turn reads just the new messages, and every Tutor check reuses
 //! the system prompt.
 
+use std::collections::HashMap;
 use std::num::NonZeroU32;
 use std::path::PathBuf;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use llama_cpp_2::context::LlamaContext;
 use llama_cpp_2::context::params::LlamaContextParams;
@@ -22,8 +23,8 @@ use llama_cpp_2::token::LlamaToken;
 use llama_cpp_2::token::data::LlamaTokenData;
 use llama_cpp_2::token::data_array::LlamaTokenDataArray;
 
-use super::Role;
 use super::engine::{Author, Llm, Loader, Request};
+use super::{ChatError, Role};
 
 /// Tokens each role's sequence holds: the prompt, the kept history and the reply.
 const CONTEXT_PER_ROLE: u32 = 4096;
@@ -69,6 +70,23 @@ fn backend() -> Result<&'static LlamaBackend, String> {
         })
         .as_ref()
         .map_err(Clone::clone)
+}
+
+/// The GBNF grammar for a JSON schema, made once per schema.
+pub(super) fn grammar(schema: &str) -> Result<String, String> {
+    static MADE: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
+    let mut made = MADE.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let made = made.get_or_insert_with(HashMap::new);
+    if let Some(grammar) = made.get(schema) {
+        return Ok(grammar.clone());
+    }
+    let grammar = llama_cpp_2::json_schema_to_grammar(schema).map_err(|err| err.to_string())?;
+    // An explanation's schema differs with every message; keep only the few that repeat.
+    if made.len() > 16 {
+        made.clear();
+    }
+    made.insert(schema.to_string(), grammar.clone());
+    Ok(grammar)
 }
 
 /// Loads the GGUF model at `path`, for [`super::engine::Engine`].
@@ -189,16 +207,18 @@ impl<'m> Llama<'m> {
 }
 
 impl Llm for Llama<'_> {
-    fn generate(&mut self, request: &Request, on_piece: &mut dyn FnMut(&str) -> bool) -> Result<String, String> {
+    fn generate(&mut self, request: &Request, on_piece: &mut dyn FnMut(&str) -> bool) -> Result<String, ChatError> {
         let prompt = self.prompt(request)?;
         let room = CONTEXT_PER_ROLE as usize;
         if prompt.len() + request.max_tokens > room {
-            return Err(format!("the chat is too long for the model ({} tokens)", prompt.len()));
+            return Err(ChatError::Failed(format!("the chat is too long for the model ({} tokens)", prompt.len())));
         }
         self.read(request.role, &prompt)?;
 
-        let mut grammar = match &request.grammar {
-            Some(grammar) => Some(LlamaSampler::grammar(self.model, grammar, "root").map_err(|err| err.to_string())?),
+        let mut grammar = match &request.schema {
+            Some(schema) => Some(
+                LlamaSampler::grammar(self.model, &grammar(&schema.exact)?, "root").map_err(|err| err.to_string())?,
+            ),
             None => None,
         };
         let mut sampler = if grammar.is_some() {

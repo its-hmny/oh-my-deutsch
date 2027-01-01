@@ -9,10 +9,18 @@ use std::time::Duration;
 struct Fake {
     requests: Arc<Mutex<Vec<Request>>>,
     gate: Option<Arc<Mutex<std::sync::mpsc::Receiver<()>>>>,
+    /// The explanations quote the change a little differently, as a cloud model may.
+    loose: bool,
+    /// Reported as each request's usage, as a cloud model does.
+    usage: Option<Usage>,
 }
 
 impl Llm for Fake {
-    fn generate(&mut self, request: &Request, on_piece: &mut dyn FnMut(&str) -> bool) -> Result<String, String> {
+    fn usage(&self) -> Option<Usage> {
+        self.usage
+    }
+
+    fn generate(&mut self, request: &Request, on_piece: &mut dyn FnMut(&str) -> bool) -> Result<String, ChatError> {
         self.requests.lock().unwrap().push(request.clone());
         let user = &request.turns.last().unwrap().1;
         let reply = match request.role {
@@ -34,8 +42,8 @@ impl Llm for Fake {
             }
             Role::Tutor if user.contains("\"explain\"") => serde_json::json!({
                 "kind": "explanations",
-                "issues": [{ "original": "Halo", "suggestion": "Hallo", "category": "spelling", "severity": "error",
-                             "explanation_en": "With two l.", "lemma": "" }]
+                "issues": [{ "original": if self.loose { "„Halo“" } else { "Halo" }, "suggestion": "Hallo",
+                             "category": "spelling", "severity": "error", "explanation_en": "With two l.", "lemma": "" }]
             }),
             Role::Tutor => {
                 serde_json::json!({ "kind": "help", "german": "Guten Appetit!", "note_en": "" })
@@ -61,7 +69,15 @@ impl Fake {
 }
 
 fn start(fake: &Fake, config: &ChatConfig) -> (Conversation, Receiver<ChatEvent>) {
-    Conversation::start_with(Engine::start(fake.loader()), config)
+    Conversation::start_with(Engine::start(vec![fake.loader()]), config)
+}
+
+/// As a cloud model runs: a lane per role, and nothing read ahead.
+fn start_cloud(fake: &Fake, config: &ChatConfig) -> (Conversation, Receiver<ChatEvent>) {
+    let (mut conversation, events) =
+        Conversation::start_with(Engine::start(vec![fake.loader(), fake.loader()]), config);
+    conversation.warmed = true;
+    (conversation, events)
 }
 
 fn next(receiver: &Receiver<ChatEvent>) -> ChatEvent {
@@ -124,13 +140,13 @@ fn a_turn_streams_the_reply_and_returns_tidy_feedback() {
     assert_eq!(feedback.natural, None);
 
     let [check, explain] = &fake.requests(Role::Tutor)[..] else { panic!("a check and an explanation") };
-    assert!(check.grammar.as_deref().is_some_and(|grammar| grammar.contains("root")));
+    assert_eq!(check.schema, Some(prompts::check_schema()));
     assert_eq!(check.turns.len(), 2);
     // The explanation follows on from the check, with the change the diff found.
     assert_eq!(explain.turns[..2], check.turns[..]);
     assert_eq!(explain.turns[2].0, Author::Model);
     assert!(explain.turns[3].1.contains(r#"{"original":"Halo","suggestion":"Hallo"}"#), "{:?}", explain.turns[3]);
-    assert!(explain.grammar.as_deref().is_some_and(|grammar| grammar.contains("Halo")));
+    assert!(explain.schema.as_ref().is_some_and(|schema| schema.exact.contains("Halo")));
 }
 
 #[test]
@@ -213,7 +229,7 @@ fn loading_is_reported_until_the_first_answer() {
 
 #[test]
 fn a_model_that_wont_load_fails_the_turns() {
-    let engine = Engine::start(Box::new(|_| Err("out of memory".into())));
+    let engine = Engine::start(vec![Box::new(|_| Err("out of memory".into()))]);
     let (mut conversation, events) = Conversation::start_with(engine, &ChatConfig::new(Level::A1, Mode::Free));
     let turn = conversation.send(None, "Halo!");
     let events = until_done(&events, turn, 2);
@@ -229,71 +245,70 @@ fn a_model_that_wont_load_fails_the_turns() {
 
 #[test]
 fn a_missing_model_is_reported() {
-    let missing = Path::new("/nonexistent/model.gguf");
-    let result = Conversation::start(missing, &ChatConfig::new(Level::A1, Mode::Free));
+    let missing = Backend::Local("/nonexistent/model.gguf".into());
+    let result = Conversation::start(&missing, &ChatConfig::new(Level::A1, Mode::Free));
     assert!(matches!(result, Err(ChatError::ModelMissing)));
 }
 
 #[test]
-fn topic_of_the_day_is_stable_and_within_level() {
-    let today = topic_of_the_day(Level::A1, 20_000).unwrap();
-    assert_eq!(today.key(), topic_of_the_day(Level::A1, 20_000).unwrap().key());
-    for day in 0..50 {
-        let level = match topic_of_the_day(Level::A1, day).unwrap() {
-            Mode::Topic(topic) => topic.level,
-            Mode::RolePlay(scenario) => scenario.level,
-            Mode::Free => unreachable!(),
-        };
-        assert_eq!(level, Level::A1);
+fn a_cloud_model_without_a_key_is_reported() {
+    let provider = cloud::Provider::Anthropic;
+    let backend = Backend::Cloud(CloudConfig { provider, model: provider.default_model().into(), key: " ".into() });
+    let result = Conversation::start(&backend, &ChatConfig::new(Level::A1, Mode::Free));
+    assert!(matches!(result, Err(ChatError::NoKey { provider: "Anthropic" })));
+}
+
+#[test]
+fn on_a_cloud_model_the_check_runs_beside_the_reply() {
+    // The Partner is held up; the check comes anyway.
+    let (go, gate) = std::sync::mpsc::channel();
+    let fake = Fake { gate: Some(Arc::new(Mutex::new(gate))), ..Fake::default() };
+    let (mut conversation, events) = start_cloud(&fake, &ChatConfig::new(Level::A1, Mode::Free));
+    let turn = conversation.send(None, "Halo!");
+    let feedback = (0..500).find_map(|_| match next(&events) {
+        ChatEvent::Feedback { feedback, left: 0, .. } => Some(feedback),
+        _ => None,
+    });
+    assert_eq!(feedback.unwrap().issues.len(), 1);
+    for _ in 0..3 {
+        go.send(()).unwrap();
     }
-}
-
-#[test]
-fn only_role_plays_have_a_goal() {
-    let scenario = content::get().scenario("cafe").unwrap();
-    assert_eq!(Mode::RolePlay(scenario).goal(), Some(scenario.learner_goal.as_str()));
-    assert_eq!(Mode::Free.goal(), None);
-}
-
-#[test]
-fn a_check_that_copies_the_partner_fails() {
-    assert!(!far_apart("Halo!", "Hallo!"));
-    assert!(far_apart("Ich lerne Deutsch, weil ich in Berlin arbeiten möchte.", "Warum lernst du Deutsch?"));
-
-    // The fake corrects to „Hallo!“: right for „Halo!“, a copy for anything else.
-    let fake = Fake::default();
-    let (mut conversation, events) = start(&fake, &ChatConfig::new(Level::A1, Mode::Free));
-    let turn = conversation.check(Some("Hallo!"), "Halo!");
-    assert!(until_done(&events, turn, 1).iter().any(|e| matches!(e, ChatEvent::Feedback { .. })));
-    let turn = conversation.check(Some("Hallo!"), "Ich trinke gern Kaffee mit Milch.");
-    assert!(until_done(&events, turn, 1).iter().any(|e| matches!(e, ChatEvent::TurnFailed { .. })));
-}
-
-#[test]
-fn the_opening_reads_the_tutors_prompt_ahead_once() {
-    let fake = Fake::default();
-    let (mut conversation, events) = start(&fake, &ChatConfig::new(Level::A1, Mode::Free));
-    let turn = conversation.open();
     until_done(&events, turn, 1);
-    let turn = conversation.open();
-    until_done(&events, turn, 1);
-    let turn = conversation.check(None, "Hallo!");
-    until_done(&events, turn, 1);
-
-    let tutor = fake.requests(Role::Tutor);
-    let warm: Vec<_> = tutor.iter().filter(|request| request.max_tokens == 0).collect();
-    assert_eq!(warm.len(), 1);
-    // The check starts with what was read ahead.
-    let check = tutor.iter().find(|request| request.max_tokens > 0).unwrap();
-    assert_eq!(warm[0].turns[0], check.turns[0]);
-    assert!(check.turns[1].1.starts_with(&warm[0].turns[1].1), "{:?}", warm[0].turns[1]);
+    // Nothing was read ahead.
+    assert!(fake.requests(Role::Tutor).iter().all(|request| request.max_tokens > 0));
 }
 
 #[test]
-fn finished_explanations_are_cut_from_a_partial_answer() {
-    let text = r#"{"kind":"explanations","issues":[{"original":"a","explanation_en":"Say \"}\" {here}.","lemma":""},{"original":"b","expl"#;
-    assert_eq!(finished_issues(text), [r#"{"original":"a","explanation_en":"Say \"}\" {here}.","lemma":""}"#]);
-    assert!(finished_issues(r#"{"kind":"explanations","iss"#).is_empty());
-    let done = r#"{"kind":"explanations","issues":[{"a":1}, {"b":{"c":2}}]}"#;
-    assert_eq!(finished_issues(done), [r#"{"a":1}"#, r#"{"b":{"c":2}}"#]);
+fn explanations_get_the_changes_own_words() {
+    let fake = Fake { loose: true, ..Fake::default() };
+    let (mut conversation, events) = start_cloud(&fake, &ChatConfig::new(Level::A1, Mode::Free));
+    let turn = conversation.check(None, "Halo!");
+    let events = until_done(&events, turn, 1);
+    let Some(ChatEvent::Feedback { feedback, left: 0, .. }) = events.last() else { panic!("{events:?}") };
+    assert_eq!(feedback.issues[0].original, "Halo");
+}
+
+#[test]
+fn a_cloud_models_usage_is_reported_per_request() {
+    let fake = Fake { usage: Some(Usage { input: 100, output: 10 }), ..Fake::default() };
+    let (mut conversation, events) = start_cloud(&fake, &ChatConfig::new(Level::A1, Mode::Free));
+    let turn = conversation.send(None, "Halo!");
+    let mut usages = Vec::new();
+    let mut ended = 0;
+    while ended < 2 {
+        match next(&events) {
+            ChatEvent::Usage(usage) => usages.push(usage),
+            ChatEvent::ReplyDone { turn: t, .. } | ChatEvent::Feedback { turn: t, left: 0, .. } if t == turn => {
+                ended += 1
+            }
+            _ => {}
+        }
+    }
+    // The reply, the check and the explanation; the last may come just after.
+    while usages.len() < 3 {
+        if let ChatEvent::Usage(usage) = next(&events) {
+            usages.push(usage);
+        }
+    }
+    assert_eq!(usages, [Usage { input: 100, output: 10 }; 3]);
 }

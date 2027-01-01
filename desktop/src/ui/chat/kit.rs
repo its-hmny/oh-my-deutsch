@@ -10,6 +10,7 @@ use gpui_kit::component::{
     h_flex,
     message_scroller::MessageScrollerState,
     tag::Tag,
+    tooltip::Tooltip,
 };
 use gpui_kit::*;
 
@@ -17,6 +18,7 @@ use super::ConversationEvent;
 use super::feedback::{self, drill_link};
 use crate::chat::transcript::{Change, Transcript};
 use crate::chat::{ChatError, ChatEvent, Feedback, Issue};
+use crate::store::Tokens;
 
 /// Passes the engine's events to the view until the engine or the view goes away.
 pub fn pump<V: 'static>(
@@ -51,12 +53,34 @@ pub fn title_row(
     back: &'static str,
     transcript: &Transcript,
     on_back: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    cx: &App,
 ) -> Div {
     h_flex()
         .gap_2()
         .child(Button::new(back).ghost().small().icon(IconName::ChevronLeft).label("All chats").on_click(on_back))
         .child(div().font_weight(FontWeight::MEDIUM).child(transcript.title.clone()))
         .child(Tag::secondary().small().child(transcript.level.as_str()))
+        .children((transcript.tokens.total() > 0).then(|| tokens_label(transcript.tokens, cx)))
+}
+
+/// What a chat used on cloud models: `12.4k tokens`, with the split in a tooltip.
+fn tokens_label(tokens: Tokens, cx: &App) -> impl IntoElement {
+    let tip = format!("{} read, {} written, as the provider counts them", count(tokens.input), count(tokens.output));
+    div()
+        .id("chat-tokens")
+        .text_xs()
+        .text_color(cx.theme().muted_foreground)
+        .child(format!("{} tokens", count(tokens.total())))
+        .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+}
+
+/// `950`, `12.4k`, `1.2M`.
+pub fn count(n: u64) -> String {
+    match n {
+        0..1_000 => n.to_string(),
+        1_000..1_000_000 => format!("{:.1}k", n as f64 / 1_000.0).replace(".0k", "k"),
+        _ => format!("{:.1}M", n as f64 / 1_000_000.0).replace(".0M", "M"),
+    }
 }
 
 /// The chat's problems: it couldn't start, the model wouldn't load, a store error.

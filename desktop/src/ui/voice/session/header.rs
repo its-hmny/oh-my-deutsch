@@ -66,7 +66,7 @@ impl VoiceView {
             .border_b_1()
             .border_color(cx.theme().border)
             .child(
-                kit::title_row("back-to-voice-chats", &self.transcript, back).child(div().flex_1()).child(
+                kit::title_row("back-to-voice-chats", &self.transcript, back, cx).child(div().flex_1()).child(
                     Button::new("voice-corrections")
                         .ghost()
                         .small()

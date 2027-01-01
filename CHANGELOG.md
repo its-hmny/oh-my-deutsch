@@ -9,6 +9,18 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+### Added
+
+- Conversation and Voice can run on a cloud model instead of the one on your
+  computer: Claude (Anthropic) or ChatGPT (OpenAI), chosen in Settings › Chat
+  model, with an API key from your own account, kept in the system keychain.
+  Claude Haiku 5.5 and GPT-6 Luna are the defaults; the bigger models are in
+  the Model menu. What you write or say is then sent to that provider, and the
+  app says so wherever it's chosen. The reply and the check run at the same
+  time, each chat shows the tokens it used, and being offline, a wrong key, a
+  rate limit or an empty account each get their own message. The model on your
+  computer stays the default.
+
 ## [0.6.0] - 2027-01-01
 
 ### Added

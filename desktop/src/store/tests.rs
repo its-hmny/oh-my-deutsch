@@ -104,10 +104,14 @@ fn conversations() {
     // Feedback for the same turn replaces the old issues.
     store.set_chat_feedback(turn, "{}", &[issue("case", "error")]).unwrap();
 
+    store.add_chat_tokens(id, Tokens { input: 2000, output: 40 }).unwrap();
+    store.add_chat_tokens(id, Tokens { input: 2100, output: 60 }).unwrap();
+
     let list = store.conversations(false).unwrap();
     assert_eq!(list.len(), 1);
     let summary = &list[0];
     assert_eq!((summary.turns, summary.issues), (1, 1));
+    assert_eq!(summary.tokens, Tokens { input: 4100, output: 100 });
 
     let turns = store.chat_turns(id).unwrap();
     assert_eq!(turns.iter().map(|t| t.role.as_str()).collect::<Vec<_>>(), ["partner", "learner"]);
@@ -164,12 +168,13 @@ fn schema(conn: &Connection) -> Vec<String> {
     rows.map(|sql| sql.unwrap().split_whitespace().collect::<Vec<_>>().join(" ")).collect()
 }
 
-/// Databases made before `migrations/` existed, at every schema version, open as they did.
+/// Databases made before `migrations/` existed, at every schema version, open as they did, and
+/// end up like a new database: the old schema plus the migrations added since.
 #[test]
 fn opens_databases_made_before_the_shared_migrations() {
-    assert_eq!(MIGRATIONS.len(), legacy::MIGRATIONS.len());
-    let reference = schema(&legacy::database(legacy::MIGRATIONS.len()));
-    assert_eq!(schema(&Store::open_in_memory().unwrap().conn), reference, "a new database has the old schema");
+    assert!(MIGRATIONS.len() >= legacy::MIGRATIONS.len());
+    let reference = schema(&Store::init(legacy::database(legacy::MIGRATIONS.len())).unwrap().conn);
+    assert_eq!(schema(&Store::open_in_memory().unwrap().conn), reference, "a new database has the same schema");
 
     for version in 0..=legacy::MIGRATIONS.len() {
         let conn = legacy::database(version);

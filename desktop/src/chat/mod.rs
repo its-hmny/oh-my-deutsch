@@ -1,6 +1,7 @@
 //! The conversation engine: a German chat partner plus a tutor that corrects
-//! the learner, both written by a chat model that runs on this computer. No GPUI
-//! and no SQL, so the voice feature can reuse it as is. See `docs/design/chat.md`.
+//! the learner, both written by a chat model: the one that runs on this computer,
+//! or a cloud model the learner chose ([`cloud`]). No GPUI and no SQL, so the
+//! voice feature can reuse it as is. See `docs/design/chat.md`.
 //!
 //! Each [`Conversation`] asks the model for two kinds of reply:
 //!
@@ -8,10 +9,12 @@
 //! - the **Tutor** returns [`Feedback`] on every learner message, held to a JSON
 //!   schema, and answers "Wie sagt man…?" questions.
 //!
-//! The model is loaded once, on the [`engine`]'s thread, and answers every open
-//! conversation's requests in order. Results arrive as [`ChatEvent`]s on the
+//! The model is loaded once, on the [`engine`]'s threads, and answers every open
+//! conversation's requests in order: all of them in one queue for the local
+//! model, the Partner's and the Tutor's side by side for a cloud model. Results arrive as [`ChatEvent`]s on the
 //! channel returned by [`Conversation::start`].
 
+pub mod cloud;
 mod diff;
 mod engine;
 pub mod feedback;
@@ -22,13 +25,16 @@ pub mod transcript;
 
 use std::collections::VecDeque;
 use std::fmt;
-use std::path::Path;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
 use async_channel::{Receiver, Sender};
 
 use crate::content::{self, Level, Scenario, Topic};
+use cloud::CloudConfig;
+use diff::Change;
+pub use engine::Usage;
 use engine::{Author, Engine, Job, Request};
 pub use feedback::{Category, Feedback, Help, Issue, Located, Severity, Verdict};
 use feedback::{TutorOutput, parse_explanations, parse_tutor_output, tidy_lemmas};
@@ -125,6 +131,14 @@ impl ChatConfig {
     }
 }
 
+/// What the chat runs on.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Backend {
+    /// The local model's GGUF file.
+    Local(PathBuf),
+    Cloud(CloudConfig),
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum ChatError {
     /// The chat model isn't downloaded.
@@ -134,6 +148,46 @@ pub enum ChatError {
     /// The model's thread stopped.
     Stopped,
     Failed(String),
+    /// A cloud provider is chosen, and there's no API key for it.
+    NoKey {
+        provider: &'static str,
+    },
+    /// The provider couldn't be reached.
+    Offline {
+        provider: &'static str,
+    },
+    /// The provider turned the API key down.
+    BadKey {
+        provider: &'static str,
+    },
+    /// Too many requests or tokens for now; `retry_after` in seconds, when the provider says.
+    RateLimited {
+        provider: &'static str,
+        retry_after: Option<u64>,
+    },
+    /// The account has no credit left, or reached its spending limit.
+    OutOfCredit {
+        provider: &'static str,
+    },
+    /// The provider is overloaded or down.
+    Unavailable {
+        provider: &'static str,
+    },
+    /// The model declined to answer.
+    Refused,
+}
+
+impl ChatError {
+    /// Whether the learner fixes it in Settings › Chat model, not by trying again.
+    pub fn needs_settings(&self) -> bool {
+        matches!(self, ChatError::NoKey { .. } | ChatError::BadKey { .. })
+    }
+}
+
+impl From<String> for ChatError {
+    fn from(reason: String) -> Self {
+        ChatError::Failed(reason)
+    }
 }
 
 impl fmt::Display for ChatError {
@@ -143,7 +197,34 @@ impl fmt::Display for ChatError {
             ChatError::LoadFailed(reason) => write!(f, "Couldn't load the chat model ({reason})."),
             ChatError::Stopped => write!(f, "The chat model stopped unexpectedly."),
             ChatError::Failed(reason) => write!(f, "Something went wrong ({reason})."),
+            ChatError::NoKey { provider } => write!(f, "Add your {provider} API key in Settings › Chat model."),
+            ChatError::Offline { provider } => write!(f, "Couldn't reach {provider}. Check your internet connection."),
+            ChatError::BadKey { provider } => {
+                write!(f, "{provider} didn't accept the API key. Check it in Settings › Chat model.")
+            }
+            ChatError::RateLimited { provider, retry_after: Some(seconds) } => {
+                write!(f, "{provider}'s rate limit was reached. Try again in {}.", wait(*seconds))
+            }
+            ChatError::RateLimited { provider, retry_after: None } => {
+                write!(f, "{provider}'s rate limit was reached. Try again in a minute.")
+            }
+            ChatError::OutOfCredit { provider } => {
+                write!(f, "Your {provider} account is out of credit or reached its spending limit.")
+            }
+            ChatError::Unavailable { provider } => {
+                write!(f, "{provider} is busy or down at the moment. Try again in a little while.")
+            }
+            ChatError::Refused => write!(f, "The model declined to answer."),
         }
+    }
+}
+
+/// `30 seconds`, `2 minutes`.
+fn wait(seconds: u64) -> String {
+    match seconds {
+        0..=1 => "a second".into(),
+        2..=90 => format!("{seconds} seconds"),
+        _ => format!("{} minutes", seconds.div_ceil(60)),
     }
 }
 
@@ -184,6 +265,8 @@ pub enum ChatEvent {
         error: ChatError,
     },
     Status(Status),
+    /// Tokens a cloud model's request used.
+    Usage(Usage),
 }
 
 /// The longest Partner reply, in tokens; it's asked for one to three sentences.
@@ -200,7 +283,8 @@ pub struct Conversation {
     engine: Arc<Engine>,
     shared: Arc<Shared>,
     next_turn: TurnId,
-    /// The Tutor's prompt was read ahead, after the opening.
+    /// The Tutor's prompt was read ahead, after the opening, or needn't be: a cloud
+    /// model reads every request in full anyway.
     warmed: bool,
 }
 
@@ -251,14 +335,27 @@ impl Shared {
 }
 
 impl Conversation {
-    /// Starts a conversation on the chat model at `model`, a GGUF file. The model
-    /// loads in the background; the first replies wait for it.
-    pub fn start(model: &Path, config: &ChatConfig) -> Result<(Self, Receiver<ChatEvent>), ChatError> {
-        if !model.is_file() {
-            return Err(ChatError::ModelMissing);
-        }
-        let engine = Engine::shared(model, || llama::loader(model.to_path_buf()));
-        Ok(Self::start_with(engine, config))
+    /// Starts a conversation on `backend`. The local model loads in the background;
+    /// the first replies wait for it.
+    pub fn start(backend: &Backend, config: &ChatConfig) -> Result<(Self, Receiver<ChatEvent>), ChatError> {
+        let engine = match backend {
+            Backend::Local(model) => {
+                if !model.is_file() {
+                    return Err(ChatError::ModelMissing);
+                }
+                Engine::shared(backend, || vec![llama::loader(model.clone())])
+            }
+            Backend::Cloud(cloud) => {
+                if cloud.key.trim().is_empty() {
+                    return Err(ChatError::NoKey { provider: cloud.provider.name() });
+                }
+                // A lane per role, so a message is checked while it's answered.
+                Engine::shared(backend, || vec![cloud::loader(cloud.clone()), cloud::loader(cloud.clone())])
+            }
+        };
+        let (mut this, events) = Self::start_with(engine, config);
+        this.warmed = matches!(backend, Backend::Cloud(_));
+        Ok((this, events))
     }
 
     fn start_with(engine: Arc<Engine>, config: &ChatConfig) -> (Self, Receiver<ChatEvent>) {
@@ -292,22 +389,15 @@ impl Conversation {
 
     /// Asks the Tutor `user`: a check of `check`, which answers `partner_said`, or a help question.
     fn ask_tutor(&self, turn: TurnId, user: String, check: Option<&str>, partner_said: Option<&str>) {
-        let grammar = match check {
-            Some(_) => prompts::check_grammar(),
-            None => prompts::help_grammar(),
-        };
-        let grammar = match grammar {
-            Ok(grammar) => grammar,
-            Err(reason) => {
-                self.shared.emit(ChatEvent::TurnFailed { turn, role: Role::Tutor, error: ChatError::Failed(reason) });
-                return;
-            }
+        let schema = match check {
+            Some(_) => prompts::check_schema(),
+            None => prompts::help_schema(),
         };
         let turns = vec![(Author::System, self.shared.tutor_prompt.clone()), (Author::User, user)];
         let request = Request {
             role: Role::Tutor,
             turns: turns.clone(),
-            grammar: Some(grammar),
+            schema: Some(schema),
             max_tokens: if check.is_some() { CHECK_TOKENS } else { HELP_TOKENS },
         };
         let job = TutorJob {
@@ -404,11 +494,26 @@ impl PartnerJob {
     }
 }
 
+/// Passes a request's token count on to the conversation's listener.
+fn report(shared: &Weak<Shared>, usage: Usage) {
+    if let Some(shared) = shared.upgrade() {
+        shared.emit(ChatEvent::Usage(usage));
+    }
+}
+
 impl Job for PartnerJob {
+    fn role(&self) -> Role {
+        Role::Partner
+    }
+
     fn request(&mut self) -> Option<Request> {
         let shared = self.shared.upgrade()?;
         let turns = shared.lock().history.request(&shared.partner_prompt, self.turn)?;
-        Some(Request { role: Role::Partner, turns, grammar: None, max_tokens: REPLY_TOKENS })
+        Some(Request { role: Role::Partner, turns, schema: None, max_tokens: REPLY_TOKENS })
+    }
+
+    fn used(&mut self, usage: Usage) {
+        report(&self.shared, usage);
     }
 
     fn keep_going(&self) -> bool {
@@ -452,6 +557,10 @@ struct WarmJob {
 }
 
 impl Job for WarmJob {
+    fn role(&self) -> Role {
+        Role::Tutor
+    }
+
     fn request(&mut self) -> Option<Request> {
         let shared = self.shared.upgrade()?;
         // A check starts like this; what follows differs per message.
@@ -460,7 +569,7 @@ impl Job for WarmJob {
         Some(Request {
             role: Role::Tutor,
             turns: vec![(Author::System, shared.tutor_prompt.clone()), (Author::User, check[..start].to_string())],
-            grammar: None,
+            schema: None,
             max_tokens: 0,
         })
     }
@@ -497,9 +606,9 @@ enum Stage {
     Asked,
     /// Corrected, with nothing changed to explain.
     Corrected(Feedback),
-    /// Corrected, and the changes are being explained: `text` is the answer so far,
+    /// Corrected, and the `changes` are being explained: `text` is the answer so far,
     /// `shown` how many of its issues were sent on.
-    Explaining { feedback: Feedback, changes: usize, text: String, shown: usize },
+    Explaining { feedback: Feedback, changes: Vec<Change>, text: String, shown: usize },
     /// The corrected message couldn't be read.
     Failed(String),
 }
@@ -521,8 +630,11 @@ impl TutorJob {
         let feedback = match std::mem::replace(&mut self.stage, Stage::Asked) {
             Stage::Asked => read_feedback(&text),
             Stage::Corrected(feedback) => Ok(feedback),
-            Stage::Explaining { feedback, .. } => {
-                read(&text).and_then(parse_explanations).map(|issues| Feedback { issues, ..feedback })
+            Stage::Explaining { feedback, changes, .. } => {
+                read(&text).and_then(parse_explanations).and_then(|issues| match issues.len() == changes.len() {
+                    true => Ok(Feedback { issues: pin(issues, &changes), ..feedback }),
+                    false => Err(format!("{} explanations for {} changes", issues.len(), changes.len())),
+                })
             }
             Stage::Failed(reason) => Err(reason),
         };
@@ -546,7 +658,7 @@ impl TutorJob {
             self.stage = Stage::Corrected(feedback);
             return Ok(None);
         }
-        let grammar = prompts::explain_grammar(&changes)?;
+        let schema = prompts::explain_schema(&changes);
         let mut turns = self.turns.clone();
         turns.push((Author::Model, reply.to_string()));
         turns.push((Author::User, prompts::explain_request(&changes)));
@@ -555,14 +667,26 @@ impl TutorJob {
             let feedback = feedback.clone().tidy(wrote);
             shared.emit(ChatEvent::Feedback { turn: self.turn, feedback, left: changes.len() });
         }
-        self.stage = Stage::Explaining { feedback, changes: changes.len(), text: String::new(), shown: 0 };
-        Ok(Some(Request {
-            role: Role::Tutor,
-            turns,
-            grammar: Some(grammar),
-            max_tokens: EXPLAIN_TOKENS + EXPLAIN_TOKENS_PER_CHANGE * changes.len(),
-        }))
+        let max_tokens = EXPLAIN_TOKENS + EXPLAIN_TOKENS_PER_CHANGE * changes.len();
+        self.stage = Stage::Explaining { feedback, changes, text: String::new(), shown: 0 };
+        Ok(Some(Request { role: Role::Tutor, turns, schema: Some(schema), max_tokens }))
     }
+}
+
+/// Each issue with the words of the change it explains, and its kind when the words
+/// show it. The local model's grammar already holds it to them; a cloud model's
+/// schema can't, so it could quote them a little differently.
+fn pin(issues: Vec<Issue>, changes: &[Change]) -> Vec<Issue> {
+    issues
+        .into_iter()
+        .zip(changes)
+        .map(|(issue, change)| Issue {
+            original: change.original.clone(),
+            suggestion: change.suggestion.clone(),
+            category: change.category.unwrap_or(issue.category),
+            ..issue
+        })
+        .collect()
 }
 
 /// Whether more than half of the longer text would have to change to turn one into the other.
@@ -635,6 +759,10 @@ fn read_feedback(text: &str) -> Result<Feedback, String> {
 }
 
 impl Job for TutorJob {
+    fn role(&self) -> Role {
+        Role::Tutor
+    }
+
     fn request(&mut self) -> Option<Request> {
         self.shared.upgrade()?;
         self.request.take()
@@ -650,14 +778,18 @@ impl Job for TutorJob {
         text.push_str(piece);
         let finished = finished_issues(text);
         // The last one comes with the whole answer, a moment later.
-        if finished.len() <= *shown || finished.len() >= *changes {
+        if finished.len() <= *shown || finished.len() >= changes.len() {
             return;
         }
         let Ok(issues) = finished.iter().map(|item| serde_json::from_str::<Issue>(item)).collect() else { return };
         let (Some(wrote), Some(shared)) = (&self.learner_wrote, self.shared.upgrade()) else { return };
         *shown = finished.len();
-        let feedback = Feedback { issues: tidy_lemmas(issues), ..feedback.clone() }.tidy(wrote);
-        shared.emit(ChatEvent::Feedback { turn: self.turn, feedback, left: *changes - *shown });
+        let feedback = Feedback { issues: pin(tidy_lemmas(issues), changes), ..feedback.clone() }.tidy(wrote);
+        shared.emit(ChatEvent::Feedback { turn: self.turn, feedback, left: changes.len() - *shown });
+    }
+
+    fn used(&mut self, usage: Usage) {
+        report(&self.shared, usage);
     }
 
     fn follow_up(&mut self, reply: &str) -> Option<Request> {

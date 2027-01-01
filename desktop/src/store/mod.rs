@@ -121,6 +121,21 @@ pub struct ConversationSummary {
     /// Learner messages.
     pub turns: u32,
     pub issues: u32,
+    /// Tokens used on cloud models, read and written.
+    pub tokens: Tokens,
+}
+
+/// Tokens a chat used on cloud models.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Tokens {
+    pub input: u64,
+    pub output: u64,
+}
+
+impl Tokens {
+    pub fn total(self) -> u64 {
+        self.input + self.output
+    }
 }
 
 /// One stored message of a conversation.
@@ -444,7 +459,8 @@ impl Store {
             "SELECT c.id, c.title, c.mode, c.topic, c.level, c.updated_at,
                     (SELECT COUNT(*) FROM chat_turns t WHERE t.conversation_id = c.id AND t.role = 'learner'),
                     (SELECT COUNT(*) FROM chat_issues i JOIN chat_turns t ON t.id = i.turn_id
-                     WHERE t.conversation_id = c.id)
+                     WHERE t.conversation_id = c.id),
+                    c.input_tokens, c.output_tokens
              FROM conversations c WHERE c.spoken = ?1 ORDER BY c.updated_at DESC, c.id DESC",
         )?;
         stmt.query_map(params![spoken], |row| {
@@ -457,9 +473,20 @@ impl Store {
                 updated_at: row.get(5)?,
                 turns: row.get(6)?,
                 issues: row.get(7)?,
+                tokens: Tokens { input: row.get::<_, i64>(8)? as u64, output: row.get::<_, i64>(9)? as u64 },
             })
         })?
         .collect()
+    }
+
+    /// Adds tokens a cloud model used to a conversation's count.
+    pub fn add_chat_tokens(&mut self, conversation: i64, tokens: Tokens) -> Result<()> {
+        self.conn.execute(
+            "UPDATE conversations SET input_tokens = input_tokens + ?2, output_tokens = output_tokens + ?3
+             WHERE id = ?1",
+            params![conversation, tokens.input as i64, tokens.output as i64],
+        )?;
+        Ok(())
     }
 
     /// The messages of a conversation, in order.

@@ -479,6 +479,8 @@ fn main() {
         ui::chat::init(cx);
         ui::models::init(cx);
         ui::voice::init(cx);
+        // The local model, and no keychain reads: shots stay the same on every machine.
+        ui::chat_model::init(cx);
         ui::backup::init(cx);
         // A models folder that's never created, so Conversation and Voice look the same on every machine.
         let root = models::default_root().with_file_name("screenshot-models");

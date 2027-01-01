@@ -105,14 +105,24 @@ impl Panes {
         let chat = cx.new(|cx| ChatPane::new(None, chat_setup.clone(), window, cx));
         let voice = cx.new(|cx| ChatPane::new(Some(voice_setup.clone()), chat_setup.clone(), window, cx));
         let settings = cx.new(|cx| SettingsPane::new(voice_setup.clone(), chat_setup.clone(), cx));
-        // "Practise in drill" on a chat correction opens that drill.
-        let open_drill =
-            |this: &mut OhMyDeutsch, event: &ChatPaneEvent, window: &mut Window, cx: &mut Context<OhMyDeutsch>| {
-                let ChatPaneEvent::OpenDrill { drill, key } = event;
-                this.section = Section::Drills;
-                this.panes.drills.update(cx, |drills, cx| drills.open_with_item(*drill, key.clone(), window, cx));
-                cx.notify();
-            };
+        // "Practise in drill" on a chat correction opens that drill; a chat whose
+        // cloud model needs a key opens Settings › Chat model.
+        let open_drill = |this: &mut OhMyDeutsch,
+                          event: &ChatPaneEvent,
+                          window: &mut Window,
+                          cx: &mut Context<OhMyDeutsch>| {
+            match event {
+                ChatPaneEvent::OpenDrill { drill, key } => {
+                    this.section = Section::Drills;
+                    this.panes.drills.update(cx, |drills, cx| drills.open_with_item(*drill, key.clone(), window, cx));
+                }
+                ChatPaneEvent::OpenSettings => {
+                    this.section = Section::Settings;
+                    this.panes.settings.update(cx, |settings, cx| settings.show_chat_model(cx));
+                }
+            }
+            cx.notify();
+        };
         let subscriptions = [
             cx.subscribe_in(&chat, window, move |this, _, event, window, cx| open_drill(this, event, window, cx)),
             cx.subscribe_in(&voice, window, move |this, _, event, window, cx| open_drill(this, event, window, cx)),
@@ -156,6 +166,7 @@ impl OhMyDeutsch {
     /// open drill session or chat closes with its pane.
     pub fn reload(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         crate::ui::voice::load_settings(cx);
+        crate::ui::chat_model::load_settings(cx);
         self.panes = Panes::new(&self.voice_setup, &self.chat_setup, window, cx);
         cx.notify();
     }

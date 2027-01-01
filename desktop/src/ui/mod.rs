@@ -1,5 +1,6 @@
 pub mod backup;
 pub mod chat;
+pub mod chat_model;
 pub mod drills;
 pub mod kit;
 pub mod lessons;

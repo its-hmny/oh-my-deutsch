@@ -226,7 +226,7 @@ fn safety_copies_are_listed_newest_first() {
 #[test]
 fn restores_a_backup_made_before_the_shared_migrations() {
     let dir = TempDir::new();
-    for version in [3, MIGRATIONS.len()] {
+    for version in [3, crate::store::tests::legacy::MIGRATIONS.len()] {
         let path = dir.join(&format!("old-{version}.db"));
         let conn = crate::store::tests::legacy::database(version);
         conn.execute(

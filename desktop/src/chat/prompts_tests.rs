@@ -1,20 +1,55 @@
 use super::*;
 use crate::chat::diff;
 use crate::chat::feedback::{Category, TutorOutput, parse_explanations, parse_tutor_output};
+use crate::chat::llama::grammar;
+use serde_json::Value;
+
+fn changes() -> [diff::Change; 2] {
+    [
+        diff::Change {
+            original: "ich gehe".into(),
+            suggestion: "gehe ich".into(),
+            category: Some(Category::WordOrder),
+        },
+        diff::Change { original: "„ein“".into(), suggestion: "einen".into(), category: None },
+    ]
+}
+
+/// Every object closes its fields and requires all of them, as the cloud's structured outputs want.
+fn assert_closed(schema: &Value) {
+    match schema {
+        Value::Object(map) => {
+            if map.get("type").and_then(Value::as_str) == Some("object") {
+                assert_eq!(map["additionalProperties"], false, "{schema}");
+                let properties: Vec<&String> = map["properties"].as_object().unwrap().keys().collect();
+                let required: Vec<&str> =
+                    map["required"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
+                assert_eq!(properties.len(), required.len(), "{schema}");
+            }
+            map.values().for_each(assert_closed);
+        }
+        Value::Array(items) => items.iter().for_each(assert_closed),
+        _ => {}
+    }
+}
 
 #[test]
-fn schemas_are_valid_json() {
-    for schema in [CHECK_SCHEMA, HELP_SCHEMA] {
-        serde_json::from_str::<serde_json::Value>(schema).unwrap();
+fn schemas_suit_the_cloud() {
+    for schema in [check_schema(), help_schema(), explain_schema(&changes())] {
+        let general: Value = serde_json::from_str(schema.for_cloud()).unwrap();
+        assert_closed(&general);
+        // Nothing the cloud doesn't take.
+        let text = general.to_string();
+        assert!(!text.contains("prefixItems") && !text.contains("const"), "{text}");
     }
 }
 
 #[test]
 fn schemas_make_grammars() {
-    let check = check_grammar().unwrap();
+    let check = grammar(&check_schema().exact).unwrap();
     assert!(check.contains("root ::="), "{check}");
     assert!(check.contains("corrected"));
-    let help = help_grammar().unwrap();
+    let help = grammar(&help_schema().exact).unwrap();
     assert!(help.contains("root ::="), "{help}");
 }
 
@@ -49,15 +84,7 @@ fn the_example_explains_what_the_diff_finds() {
 
 #[test]
 fn the_explain_grammar_holds_each_change_in_order() {
-    let changes = [
-        diff::Change {
-            original: "ich gehe".into(),
-            suggestion: "gehe ich".into(),
-            category: Some(Category::WordOrder),
-        },
-        diff::Change { original: "„ein“".into(), suggestion: "einen".into(), category: None },
-    ];
-    let grammar = explain_grammar(&changes).unwrap();
+    let grammar = grammar(&explain_schema(&changes()).exact).unwrap();
     assert!(grammar.contains("root ::="), "{grammar}");
     let first = grammar.find("ich gehe").expect("the first change");
     let second = grammar.find("einen").expect("the second change");

@@ -87,11 +87,12 @@ impl VoiceView {
         let mut this = Self::build(window, cx);
         this.load_transcriber(cx);
         this.load_voice(cx);
-        let model = crate::ui::models::chat_model_path(cx);
+        let backend = crate::ui::chat_model::backend(cx);
         let events = match opening {
             Opening::New { config, of_the_day } => {
                 let config = ChatConfig { spoken: true, ..config };
-                let (transcript, events) = Transcript::start_new(cx.global_mut::<Store>(), &model, &config, of_the_day);
+                let (transcript, events) =
+                    Transcript::start_new(cx.global_mut::<Store>(), &backend, &config, of_the_day);
                 this.transcript = transcript;
                 if events.is_some() {
                     // The Partner speaks first.
@@ -100,7 +101,7 @@ impl VoiceView {
                 events
             }
             Opening::Resume(summary) => {
-                let (transcript, _, events) = Transcript::resume(cx.global::<Store>(), &model, &summary, true);
+                let (transcript, _, events) = Transcript::resume(cx.global::<Store>(), &backend, &summary, true);
                 this.transcript = transcript;
                 events
             }
@@ -252,6 +253,10 @@ impl VoiceView {
                 if self.transcript.set_status(status) {
                     cx.notify();
                 }
+            }
+            ChatEvent::Usage(usage) => {
+                self.transcript.used(cx.global_mut::<Store>(), usage);
+                cx.notify();
             }
         }
     }

@@ -82,13 +82,14 @@ impl ConversationView {
         ];
         input.update(cx, |input, cx| input.focus(window, cx));
 
-        let model = crate::ui::models::chat_model_path(cx);
+        let backend = crate::ui::chat_model::backend(cx);
         let (transcript, helps, events) = match opening {
             Opening::New { config, of_the_day } => {
-                let (transcript, events) = Transcript::start_new(cx.global_mut::<Store>(), &model, &config, of_the_day);
+                let (transcript, events) =
+                    Transcript::start_new(cx.global_mut::<Store>(), &backend, &config, of_the_day);
                 (transcript, Vec::new(), events)
             }
-            Opening::Resume(summary) => Transcript::resume(cx.global::<Store>(), &model, &summary, false),
+            Opening::Resume(summary) => Transcript::resume(cx.global::<Store>(), &backend, &summary, false),
         };
         let mut this = Self {
             transcript,
@@ -205,6 +206,10 @@ impl ConversationView {
                     cx.notify();
                 }
             }
+            ChatEvent::Usage(usage) => {
+                self.transcript.used(cx.global_mut::<Store>(), usage);
+                cx.notify();
+            }
         }
     }
 
@@ -217,7 +222,7 @@ impl ConversationView {
             .gap_1()
             .border_b_1()
             .border_color(cx.theme().border)
-            .child(kit::title_row("back-to-chats", &self.transcript, back))
+            .child(kit::title_row("back-to-chats", &self.transcript, back, cx))
             .children(
                 self.transcript
                     .goal

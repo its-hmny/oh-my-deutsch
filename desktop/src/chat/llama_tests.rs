@@ -1,4 +1,5 @@
 use super::*;
+use crate::chat::Backend;
 
 fn tokens(ids: &[i32]) -> Vec<LlamaToken> {
     ids.iter().copied().map(LlamaToken).collect()
@@ -65,7 +66,7 @@ fn real_model_answers_both_roles() {
             (Author::System, prompts::partner(&config)),
             (Author::User, "Hallo! Ich heiße Sam und ich wohne in Berlin.".into()),
         ],
-        grammar: None,
+        schema: None,
         max_tokens: 200,
     };
     let tutor = Request {
@@ -74,7 +75,7 @@ fn real_model_answers_both_roles() {
             (Author::System, prompts::tutor(&config)),
             (Author::User, prompts::check_request(None, "Gestern ich habe ein Kaffee getrinkt.")),
         ],
-        grammar: Some(prompts::check_grammar().unwrap()),
+        schema: Some(prompts::check_schema()),
         max_tokens: 600,
     };
     loader(path)(&mut |llm| {
@@ -126,11 +127,11 @@ fn real_model_tutor_quality() {
         _ => Level::B1,
     };
     // Kept open throughout, so the model stays loaded between conversations.
-    let _loaded = Conversation::start(&path, &ChatConfig::new(Level::A1, Mode::Free)).unwrap();
+    let _loaded = Conversation::start(&Backend::Local(path.clone()), &ChatConfig::new(Level::A1, Mode::Free)).unwrap();
     for case in cases.as_array().unwrap() {
         let config = ChatConfig::new(level(case["level"].as_str().unwrap()), Mode::Free);
         let wrote = case["wrote"].as_str().unwrap();
-        let (mut conversation, events) = Conversation::start(&path, &config).unwrap();
+        let (mut conversation, events) = Conversation::start(&Backend::Local(path.clone()), &config).unwrap();
         let started = std::time::Instant::now();
         let turn = conversation.check(case["partner_said"].as_str(), wrote);
         eprintln!("=== [{}] {wrote}\nexpected: {}", case["level"], case["expect"]);
@@ -195,7 +196,7 @@ fn real_model_partner_quality() {
                 {
                     let reply = llm
                         .generate(
-                            &Request { role: Role::Partner, turns: turns.clone(), grammar: None, max_tokens: 300 },
+                            &Request { role: Role::Partner, turns: turns.clone(), schema: None, max_tokens: 300 },
                             &mut |_| true,
                         )
                         .unwrap();

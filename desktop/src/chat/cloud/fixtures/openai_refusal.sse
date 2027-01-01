@@ -1,0 +1,6 @@
+data: {"id":"chatcmpl-2","object":"chat.completion.chunk","created":1767000000,"model":"gpt-6-luna","choices":[{"index":0,"delta":{"role":"assistant","content":null,"refusal":""},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-2","object":"chat.completion.chunk","created":1767000000,"model":"gpt-6-luna","choices":[{"index":0,"delta":{"refusal":"I can't help with that."},"finish_reason":null}],"usage":null}
+
+data: [DONE]
+

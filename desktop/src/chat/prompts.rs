@@ -1,17 +1,18 @@
 //! System prompts for the Partner and the Tutor, and the Tutor's output schemas.
 //!
 //! The prompts are German, like the conversation. Messages in square brackets
-//! come from the app, not the learner. The model is small, so the Tutor's
+//! come from the app, not the learner. The local model is small, so the Tutor's
 //! prompt shows a worked example, and its replies are held to a grammar made
 //! from the schema: every reply parses, and the fields come in the order the
-//! schema lists them.
+//! schema lists them. A cloud model gets the same prompts, and the schema as its
+//! structured output.
 
 use std::fmt::Write as _;
-use std::sync::OnceLock;
 
 use serde_json::json;
 
 use super::diff::Change;
+use super::engine::Schema;
 use super::feedback::Category;
 use super::{ChatConfig, Mode};
 use crate::content::Level;
@@ -21,74 +22,80 @@ pub const OPENING: &str = "[Das Gespräch beginnt. Sprich den Lernenden zuerst a
 
 /// JSON schema for the Tutor's answer to a check: only the corrected message. The
 /// changes in it are found by comparing it with the message ([`super::diff`]), and
-/// then explained with [`explain_grammar`].
+/// then explained with [`explain_schema`].
+///
+/// Written to suit every backend: llama.cpp's grammars and the cloud's structured
+/// outputs, which want every field required and no other fields allowed.
 pub const CHECK_SCHEMA: &str = r#"{
   "type": "object",
   "properties": {
-    "kind": { "const": "feedback" },
+    "kind": { "type": "string", "enum": ["feedback"] },
     "corrected": { "type": "string" },
     "natural": { "type": "string" }
   },
-  "required": ["kind", "corrected", "natural"]
+  "required": ["kind", "corrected", "natural"],
+  "additionalProperties": false
 }"#;
 
 /// JSON schema for the Tutor's answer to a "Wie sagt man…?" question.
 pub const HELP_SCHEMA: &str = r#"{
   "type": "object",
   "properties": {
-    "kind": { "const": "help" },
+    "kind": { "type": "string", "enum": ["help"] },
     "german": { "type": "string" },
     "note_en": { "type": "string" }
   },
-  "required": ["kind", "german", "note_en"]
+  "required": ["kind", "german", "note_en"],
+  "additionalProperties": false
 }"#;
 
-/// The grammar for [`CHECK_SCHEMA`], made once.
-pub fn check_grammar() -> Result<String, String> {
-    static GRAMMAR: OnceLock<Result<String, String>> = OnceLock::new();
-    GRAMMAR.get_or_init(|| grammar(CHECK_SCHEMA)).clone()
+pub fn check_schema() -> Schema {
+    Schema::plain(CHECK_SCHEMA)
 }
 
-/// The grammar for explaining `changes`: one issue per change, in order, each
-/// starting with the change's own words, so none is skipped or made up.
-pub fn explain_grammar(changes: &[Change]) -> Result<String, String> {
-    grammar(&explain_schema(changes))
+pub fn help_schema() -> Schema {
+    Schema::plain(HELP_SCHEMA)
 }
 
-fn explain_schema(changes: &[Change]) -> String {
+/// The schema for explaining `changes`. The local model's is exact: one issue per
+/// change, in order, each starting with the change's own words, so none is skipped
+/// or made up. The cloud's takes any list of issues, and the answer is checked
+/// against the changes when it comes ([`super::TutorJob`]).
+pub fn explain_schema(changes: &[Change]) -> Schema {
     let quote = |text: &str| serde_json::to_string(text).expect("a string serialises");
     let categories: Vec<&str> = Category::ALL.iter().map(|category| category.as_str()).collect();
     let categories = serde_json::to_string(&categories).expect("strings serialise");
     // Written out by hand: the grammar keeps the properties in the order they're written.
+    let issue = |original: &str, suggestion: &str, category: &str| {
+        format!(
+            r#"{{"type":"object","properties":{{"original":{original},"suggestion":{suggestion},"category":{category},"severity":{{"type":"string","enum":["error","suggestion"]}},"explanation_en":{{"type":"string"}},"lemma":{{"type":"string"}}}},"required":["original","suggestion","category","severity","explanation_en","lemma"],"additionalProperties":false}}"#
+        )
+    };
+    let any_category = format!(r#"{{"type":"string","enum":{categories}}}"#);
     let items: Vec<String> = changes
         .iter()
         .map(|change| {
-            format!(
-                r#"{{"type":"object","properties":{{"original":{{"const":{}}},"suggestion":{{"const":{}}},"category":{},"severity":{{"enum":["error","suggestion"]}},"explanation_en":{{"type":"string"}},"lemma":{{"type":"string"}}}},"required":["original","suggestion","category","severity","explanation_en","lemma"]}}"#,
-                quote(&change.original),
-                quote(&change.suggestion),
+            issue(
+                &format!(r#"{{"const":{}}}"#, quote(&change.original)),
+                &format!(r#"{{"const":{}}}"#, quote(&change.suggestion)),
                 // A kind the words already show is fixed, so the explanation follows from it.
-                match change.category {
+                &match change.category {
                     Some(category) => format!(r#"{{"const":{}}}"#, quote(category.as_str())),
-                    None => format!(r#"{{"enum":{categories}}}"#),
+                    None => any_category.clone(),
                 },
             )
         })
         .collect();
-    format!(
-        r#"{{"type":"object","properties":{{"kind":{{"const":"explanations"}},"issues":{{"type":"array","prefixItems":[{}]}}}},"required":["kind","issues"]}}"#,
-        items.join(",")
-    )
-}
-
-/// The grammar for [`HELP_SCHEMA`], made once.
-pub fn help_grammar() -> Result<String, String> {
-    static GRAMMAR: OnceLock<Result<String, String>> = OnceLock::new();
-    GRAMMAR.get_or_init(|| grammar(HELP_SCHEMA)).clone()
-}
-
-fn grammar(schema: &str) -> Result<String, String> {
-    llama_cpp_2::json_schema_to_grammar(schema).map_err(|err| err.to_string())
+    let answer = |issues: String| {
+        format!(
+            r#"{{"type":"object","properties":{{"kind":{{"type":"string","enum":["explanations"]}},"issues":{issues}}},"required":["kind","issues"],"additionalProperties":false}}"#
+        )
+    };
+    let string = r#"{"type":"string"}"#;
+    Schema {
+        exact: answer(format!(r#"{{"type":"array","prefixItems":[{}]}}"#, items.join(","))),
+        general: Some(answer(format!(r#"{{"type":"array","items":{}}}"#, issue(string, string, &any_category)))),
+    }
 }
 
 fn level_guide(level: Level) -> &'static str {

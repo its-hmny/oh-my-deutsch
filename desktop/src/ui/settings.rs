@@ -1,15 +1,18 @@
 //! Settings section (⌘,): the Data page (what's stored, backing up and
 //! restoring), the Voice page (voice, pace, hidden text, speech models) and the
-//! Chat model page (the model Conversation and Voice run on). See
-//! `docs/design/backup.md` and `docs/design/chat.md`.
+//! Chat model page (the model Conversation and Voice run on: the local one, or a
+//! cloud model with its API key). See `docs/design/backup.md` and
+//! `docs/design/chat.md`.
 
 use std::path::PathBuf;
 use std::rc::Rc;
 
 use gpui_kit::component::{
     ActiveTheme as _, Disableable as _, Sizable as _,
+    alert::Alert,
     button::{Button, ButtonVariants as _},
     h_flex,
+    input::{Input, InputEvent, InputState},
     menu::{DropdownMenu as _, PopupMenuItem},
     scroll::ScrollableElement as _,
     switch::Switch,
@@ -18,11 +21,14 @@ use gpui_kit::component::{
 };
 use gpui_kit::*;
 
+use crate::chat::ChatError;
+use crate::chat::cloud::{self, Provider};
 use crate::models::VOICES;
 use crate::stats;
 use crate::store::Store;
 use crate::store::backup::{self, BackupInfo};
 use crate::ui::backup::{self as backup_ui, OnRestored, REVEAL};
+use crate::ui::chat_model::{self, ChatModelSettings, KeyState};
 use crate::ui::kit;
 use crate::ui::models::ModelSetup;
 use crate::ui::voice::{self, VoiceSettings, installed_voices};
@@ -44,7 +50,20 @@ pub struct SettingsPane {
     page: usize,
     /// What the Data page shows, for the store revision it was read at.
     data: Option<(u64, Rc<Data>)>,
-    _subscriptions: [Subscription; 2],
+    /// Where a cloud provider's API key is pasted; made with the first render that needs it.
+    key_input: Option<Entity<InputState>>,
+    /// What was last done with the chosen provider's key, shown under it.
+    key_status: Option<(Provider, KeyStatus)>,
+    _subscriptions: [Subscription; 3],
+    _key_input_subscription: Option<Subscription>,
+}
+
+/// Saving, removing or checking an API key, and how it went.
+#[derive(Clone, Debug, PartialEq)]
+enum KeyStatus {
+    Busy(&'static str),
+    Works,
+    Failed(String),
 }
 
 impl EventEmitter<Restored> for SettingsPane {}
@@ -104,8 +123,18 @@ impl SettingsPane {
         let subscriptions = [
             cx.subscribe(&voice_setup, |_, _, _, cx| cx.notify()),
             cx.subscribe(&chat_setup, |_, _, _, cx| cx.notify()),
+            cx.observe_global::<ChatModelSettings>(|_, cx| cx.notify()),
         ];
-        Self { voice_setup, chat_setup, page: 0, data: None, _subscriptions: subscriptions }
+        Self {
+            voice_setup,
+            chat_setup,
+            page: 0,
+            data: None,
+            key_input: None,
+            key_status: None,
+            _subscriptions: subscriptions,
+            _key_input_subscription: None,
+        }
     }
 
     /// Opens the Voice tab, for `helpers/screenshots`.
@@ -115,8 +144,7 @@ impl SettingsPane {
         cx.notify();
     }
 
-    /// Opens the Chat model tab, for `helpers/screenshots`.
-    #[cfg(feature = "screenshots")]
+    /// Opens the Chat model tab: for `helpers/screenshots`, and from a chat that needs a key.
     pub fn show_chat_model(&mut self, cx: &mut Context<Self>) {
         self.page = CHAT_MODEL;
         cx.notify();
@@ -266,12 +294,250 @@ impl SettingsPane {
 }
 
 impl SettingsPane {
-    fn render_chat_model(&self, cx: &App) -> Div {
-        v_flex()
+    fn render_chat_model(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
+        let settings = cx.global::<ChatModelSettings>();
+        let chosen = settings.provider;
+        let mut options = vec![("local", "On this computer")];
+        options.extend(Provider::ALL.map(|provider| (provider.id(), provider_label(provider))));
+        let provider = row(
+            "Provider",
+            "On this computer is free, and nothing you write leaves it. A cloud model writes sharper \
+             feedback, with your own API key, for a small charge per message.",
+            dropdown("chat-provider".into(), options, chosen.map_or("local", Provider::id), false, |id, cx| {
+                chat_model::update_settings(cx, |settings| settings.provider = Provider::from_id(id));
+            }),
+            cx,
+        );
+
+        let page = v_flex()
             .gap_6()
             .child(intro("The model the Partner and the Tutor run on, in Conversation and Voice.", cx))
-            .child(self.chat_setup.clone())
+            .child(provider);
+        let Some(chosen) = chosen else { return page.child(self.chat_setup.clone()) };
+        page.children(self.render_cloud(chosen, window, cx))
     }
+
+    /// The chosen cloud provider: what leaves the computer, the model, the key, the bill.
+    fn render_cloud(&mut self, provider: Provider, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let settings = cx.global::<ChatModelSettings>();
+        let name = provider.name();
+
+        let privacy = Alert::warning(
+            "chat-privacy",
+            format!(
+                "What you write or say in Conversation and Voice is sent to {name}, and handled under its \
+                 privacy policy. Speech is turned into text on this computer first, and your progress and \
+                 saved chats stay here."
+            ),
+        )
+        .title(format!("Your messages go to {name}"));
+        let privacy_link = external("chat-privacy-policy", "Privacy policy", provider.privacy_url());
+
+        let model = settings.model(provider);
+        let models = provider.models().iter().map(|choice| (choice.id, choice.label)).collect();
+        let model_row = row(
+            "Model",
+            format!("{}.", model.note),
+            dropdown("chat-cloud-model".into(), models, model.id, false, move |id, cx| {
+                chat_model::update_settings(cx, |settings| settings.set_model(provider, id));
+            }),
+            cx,
+        );
+
+        let key = self.render_key(provider, window, cx);
+        let usage = row(
+            "Usage",
+            format!("Each chat shows the tokens it used. What your key has used, and the bill, are on {name}'s site."),
+            external("chat-usage", "Usage", provider.usage_url()),
+            cx,
+        );
+
+        vec![
+            v_flex().gap_2().child(privacy).child(h_flex().pl_1().child(privacy_link)).into_any_element(),
+            model_row.into_any_element(),
+            key.into_any_element(),
+            usage.into_any_element(),
+        ]
+    }
+
+    /// The API key row: paste and save one, or check or remove the saved one.
+    fn render_key(&mut self, provider: Provider, window: &mut Window, cx: &mut Context<Self>) -> Div {
+        let state = cx.global::<ChatModelSettings>().key(provider).clone();
+        let status =
+            self.key_status.as_ref().filter(|(for_provider, _)| *for_provider == provider).map(|(_, s)| s.clone());
+        let busy = matches!(status, Some(KeyStatus::Busy(_)));
+        let name = provider.name();
+
+        let (description, control): (String, AnyElement) = match &state {
+            KeyState::Reading => ("Reading the system keychain…".into(), div().into_any_element()),
+            KeyState::Saved(key) => (
+                format!("Saved in your system keychain, ending in “{}”.", key_end(key)),
+                h_flex()
+                    .gap_2()
+                    .child(
+                        button("chat-key-check", "Check")
+                            .disabled(busy)
+                            .on_click(cx.listener(move |this, _, _, cx| this.check_key(provider, cx))),
+                    )
+                    .child(
+                        Button::new("chat-key-remove")
+                            .ghost()
+                            .small()
+                            .label("Remove")
+                            .disabled(busy)
+                            .on_click(cx.listener(move |this, _, _, cx| this.remove_key(provider, cx))),
+                    )
+                    .into_any_element(),
+            ),
+            KeyState::Missing | KeyState::Failed(_) => {
+                let input = self.key_input(window, cx);
+                let empty = input.read(cx).value().trim().is_empty();
+                let description = match &state {
+                    KeyState::Failed(err) => format!("Couldn't use the system keychain: {err}."),
+                    _ => format!("Paste a key from your {name} account. It's kept in your system keychain."),
+                };
+                (
+                    description,
+                    h_flex()
+                        .gap_2()
+                        .child(div().w(px(240.)).child(Input::new(&input).small().mask_toggle().disabled(busy)))
+                        .child(
+                            button("chat-key-save", "Save")
+                                .disabled(busy || empty)
+                                .on_click(cx.listener(move |this, _, window, cx| this.save_key(provider, window, cx))),
+                        )
+                        .into_any_element(),
+                )
+            }
+        };
+
+        let theme = cx.theme();
+        let status = status.map(|status| match status {
+            KeyStatus::Busy(what) => div().text_color(theme.muted_foreground).child(what),
+            KeyStatus::Works => div().text_color(theme.success).child(format!("{name} accepted the key.")),
+            KeyStatus::Failed(error) => div().text_color(theme.danger).child(error),
+        });
+        let get_key =
+            matches!(state, KeyState::Missing).then(|| external("chat-get-key", "Get an API key", provider.keys_url()));
+        v_flex()
+            .gap_2()
+            .child(row("API key", description, control, cx))
+            .children(status.map(|status| status.text_sm()))
+            .children(get_key.map(|link| h_flex().child(link)))
+    }
+
+    /// The key field, made once and kept while the pane lives.
+    fn key_input(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Entity<InputState> {
+        if let Some(input) = &self.key_input {
+            return input.clone();
+        }
+        let input = cx.new(|cx| InputState::new(window, cx).masked(true).placeholder("API key"));
+        self._key_input_subscription =
+            Some(cx.subscribe_in(&input, window, |this, _, event: &InputEvent, window, cx| match event {
+                InputEvent::PressEnter { .. } => {
+                    if let Some(provider) = cx.global::<ChatModelSettings>().provider {
+                        this.save_key(provider, window, cx);
+                    }
+                }
+                InputEvent::Change => cx.notify(),
+                _ => {}
+            }));
+        self.key_input = Some(input.clone());
+        input
+    }
+
+    /// Saves the pasted key, then checks it.
+    fn save_key(&mut self, provider: Provider, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(input) = &self.key_input else { return };
+        let key = input.read(cx).value().trim().to_string();
+        if key.is_empty() || matches!(self.key_status, Some((_, KeyStatus::Busy(_)))) {
+            return;
+        }
+        input.update(cx, |input, cx| input.set_value("", window, cx));
+        self.key_status = Some((provider, KeyStatus::Busy("Saving…")));
+        cx.notify();
+        let pane = cx.entity().downgrade();
+        chat_model::save_key(
+            provider,
+            key,
+            move |error, cx| {
+                let _ = pane.update(cx, |this, cx| match error {
+                    Some(error) => {
+                        this.key_status =
+                            Some((provider, KeyStatus::Failed(format!("Couldn't save the key: {error}."))));
+                        cx.notify();
+                    }
+                    None => this.check_key(provider, cx),
+                });
+            },
+            cx,
+        );
+    }
+
+    fn remove_key(&mut self, provider: Provider, cx: &mut Context<Self>) {
+        self.key_status = Some((provider, KeyStatus::Busy("Removing…")));
+        cx.notify();
+        let pane = cx.entity().downgrade();
+        chat_model::remove_key(
+            provider,
+            move |error, cx| {
+                let _ = pane.update(cx, |this, cx| {
+                    this.key_status =
+                        error.map(|error| (provider, KeyStatus::Failed(format!("Couldn't remove the key: {error}."))));
+                    cx.notify();
+                });
+            },
+            cx,
+        );
+    }
+
+    /// Asks the provider for a one-word reply with the saved key.
+    fn check_key(&mut self, provider: Provider, cx: &mut Context<Self>) {
+        let Some(config) = cx.global::<ChatModelSettings>().cloud().filter(|config| config.provider == provider) else {
+            return;
+        };
+        self.key_status = Some((provider, KeyStatus::Busy("Checking…")));
+        cx.notify();
+        let check = cx.background_spawn(async move { cloud::check(config) });
+        cx.spawn(async move |this, cx| {
+            let status = match check.await {
+                Ok(()) => KeyStatus::Works,
+                Err(error) => KeyStatus::Failed(check_failed(&error)),
+            };
+            let _ = this.update(cx, |this, cx| {
+                this.key_status = Some((provider, status));
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}
+
+/// `Anthropic (Claude)`.
+fn provider_label(provider: Provider) -> &'static str {
+    match provider {
+        Provider::Anthropic => "Anthropic (Claude)",
+        Provider::OpenAi => "OpenAI (ChatGPT)",
+    }
+}
+
+/// The last four characters of a key, to tell keys apart without showing one.
+fn key_end(key: &str) -> String {
+    let chars: Vec<char> = key.chars().collect();
+    chars[chars.len().saturating_sub(4)..].iter().collect()
+}
+
+/// What a failed key check means here: a rejected key is the key's fault, the rest isn't.
+fn check_failed(error: &ChatError) -> String {
+    match error {
+        ChatError::BadKey { provider } => format!("{provider} didn't accept the key. Check it, or make a new one."),
+        other => other.to_string(),
+    }
+}
+
+/// A link to a page on the provider's site.
+fn external(id: &'static str, label: &'static str, url: &'static str) -> Button {
+    Button::new(id).link().small().label(label).on_click(move |_, _, cx| cx.open_url(url))
 }
 
 /// The muted line that opens a tab.
@@ -333,10 +599,10 @@ fn capitalized(text: &str) -> String {
 }
 
 impl Render for SettingsPane {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let body = match self.page {
             VOICE => self.render_voice(cx),
-            CHAT_MODEL => self.render_chat_model(cx),
+            CHAT_MODEL => self.render_chat_model(window, cx),
             _ => self.render_data(cx),
         };
         let tabs = TabBar::new("settings-tabs")

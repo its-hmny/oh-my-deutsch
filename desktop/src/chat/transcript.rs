@@ -5,16 +5,16 @@
 //! engine's events. What only one view has (help answers, playback, the turn's
 //! phase) stays in that view. No GPUI.
 
-use std::path::Path;
 use std::rc::Rc;
 
 use async_channel::Receiver;
 
 use super::{
-    ChatConfig, ChatError, ChatEvent, Conversation, Feedback, Help, Located, Mode, Role, Speaker, Status, TurnId,
+    Backend, ChatConfig, ChatError, ChatEvent, Conversation, Feedback, Help, Located, Mode, Role, Speaker, Status,
+    TurnId, Usage,
 };
 use crate::content::Level;
-use crate::store::{self, ChatIssue, ConversationSummary, Store};
+use crate::store::{self, ChatIssue, ConversationSummary, Store, Tokens};
 
 pub enum Reply {
     /// Still coming. The text chat shows it as it streams in; Voice waits for all of it.
@@ -84,6 +84,8 @@ pub struct Transcript {
     /// A problem that affects the whole chat, e.g. the model wouldn't load.
     pub banner: Option<ChatError>,
     pub store_error: Option<String>,
+    /// Tokens the chat used on cloud models, over every time it was open.
+    pub tokens: Tokens,
 }
 
 impl Transcript {
@@ -101,20 +103,21 @@ impl Transcript {
             status: Status::Ok,
             banner: None,
             store_error: None,
+            tokens: Tokens::default(),
         }
     }
 
-    /// Starts a new chat on the chat model at `model`: the engine, its row in the store,
+    /// Starts a new chat on `backend`: the engine, its row in the store,
     /// and the Partner's opening line. Returns the engine's events, or `None` with
     /// [`Self::start_error`] set.
     pub fn start_new(
         store: &mut Store,
-        model: &Path,
+        backend: &Backend,
         config: &ChatConfig,
         of_the_day: bool,
     ) -> (Self, Option<Receiver<ChatEvent>>) {
         let mut this = Self::new(config.mode.title(), config.level, config.mode);
-        let Some(events) = this.start_engine(model, config) else { return (this, None) };
+        let Some(events) = this.start_engine(backend, config) else { return (this, None) };
         let created = store.create_conversation(
             &this.title,
             stored_mode(config.mode, of_the_day),
@@ -132,12 +135,12 @@ impl Transcript {
     /// its help answers, newest first.
     pub fn resume(
         store: &Store,
-        model: &Path,
+        backend: &Backend,
         summary: &ConversationSummary,
         spoken: bool,
     ) -> (Self, Vec<(String, Help)>, Option<Receiver<ChatEvent>>) {
         let (mut this, config, helps) = Self::restore(store, summary, spoken);
-        let events = this.start_engine(model, &config);
+        let events = this.start_engine(backend, &config);
         (this, helps, events)
     }
 
@@ -145,7 +148,7 @@ impl Transcript {
     fn restore(store: &Store, summary: &ConversationSummary, spoken: bool) -> (Self, ChatConfig, Vec<(String, Help)>) {
         let level = Level::parse(&summary.level).unwrap_or(Level::A1);
         let mode = summary.topic.as_deref().and_then(Mode::from_key).unwrap_or(Mode::Free);
-        let mut this = Self { id: Some(summary.id), ..Self::new(&summary.title, level, mode) };
+        let mut this = Self { id: Some(summary.id), tokens: summary.tokens, ..Self::new(&summary.title, level, mode) };
 
         let turns = store.chat_turns(summary.id);
         let turns = this.saved(turns).unwrap_or_default();
@@ -185,8 +188,8 @@ impl Transcript {
         (this, config, helps)
     }
 
-    fn start_engine(&mut self, model: &Path, config: &ChatConfig) -> Option<Receiver<ChatEvent>> {
-        match Conversation::start(model, config) {
+    fn start_engine(&mut self, backend: &Backend, config: &ChatConfig) -> Option<Receiver<ChatEvent>> {
+        match Conversation::start(backend, config) {
             Ok((conversation, events)) => {
                 self.conversation = Some(conversation);
                 Some(events)
@@ -395,7 +398,10 @@ impl Transcript {
     /// with the whole chat. Returns the message's index; `None` for a turn with no message,
     /// e.g. a help question.
     pub fn turn_failed(&mut self, turn: TurnId, role: Role, error: ChatError) -> Option<usize> {
-        if matches!(error, ChatError::ModelMissing | ChatError::LoadFailed(_)) {
+        // What stops every turn, not just this one, until it's fixed.
+        if matches!(error, ChatError::ModelMissing | ChatError::LoadFailed(_) | ChatError::OutOfCredit { .. })
+            || error.needs_settings()
+        {
             self.banner = Some(error.clone());
         }
         let index = self.find(turn, role == Role::Partner)?;
@@ -406,6 +412,16 @@ impl Transcript {
         };
         message.turn = None;
         Some(index)
+    }
+
+    /// [`ChatEvent::Usage`]: adds a cloud model's tokens to the chat's count, and saves it.
+    pub fn used(&mut self, store: &mut Store, usage: Usage) {
+        let tokens = Tokens { input: usage.input, output: usage.output };
+        self.tokens = Tokens { input: self.tokens.input + tokens.input, output: self.tokens.output + tokens.output };
+        if let Some(id) = self.id {
+            let result = store.add_chat_tokens(id, tokens);
+            self.saved(result);
+        }
     }
 
     /// [`ChatEvent::Status`]. Returns whether it changed.
