@@ -45,6 +45,16 @@ jobs:
           cmake --install "$src/build" --config Release
           test -n "$(find "$prefix" -name 'SPIRV-HeadersConfig.cmake')"
           echo "CMAKE_PREFIX_PATH=$prefix" >> "$GITHUB_ENV"
+      # On Windows llama.cpp builds with Ninja, from the MSVC developer environment: with the
+      # Visual Studio generator, MSBuild ran its shader generator's install step before the
+      # configure step had finished, and the build failed.
+      - if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+      - if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          ninja --version
+          echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
 
       - uses: dtolnay/rust-toolchain@stable
         with:
