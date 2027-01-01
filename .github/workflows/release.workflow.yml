@@ -78,12 +78,19 @@ jobs:
           cmake --install "$src/build" --config Release
           test -n "$(find "$prefix" -name 'SPIRV-HeadersConfig.cmake')"
           echo "CMAKE_PREFIX_PATH=$prefix" >> "$GITHUB_ENV"
-      # On Windows the build folder sits next to the checkout rather than in it: under
-      # target\, a path in llama.cpp's Vulkan build (its shader generator's CMake checks)
-      # reaches Windows' 260-character limit and the linker can't open it.
+      # Two things llama.cpp's Vulkan build needs on Windows. The build folder sits next to the
+      # checkout: inside it, a path in the shader generator's CMake checks reaches Windows'
+      # 260-character limit. (It stays named target: piper-phonemize looks for that name.)
+      # And it builds with Ninja, from the MSVC developer environment: Visual Studio's
+      # generator ran the shader generator's install step before its configure step ended.
+      - if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
       - if: runner.os == 'Windows'
         shell: bash
-        run: echo "CARGO_TARGET_DIR=$(cygpath -m "$GITHUB_WORKSPACE/..")/t" >> "$GITHUB_ENV"
+        run: |
+          ninja --version
+          echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$(cygpath -m "$GITHUB_WORKSPACE/..")/target" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
       # No build cache: a release builds from scratch, from Cargo.lock.
 

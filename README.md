@@ -124,13 +124,17 @@ The app is built and used on macOS and Linux. CI also runs its checks on Windows
   `sudo apt-get install libvulkan-dev glslc spirv-headers`. Not needed on macOS,
   which uses Metal.
 
-  On Windows, two more things, as CI does (`.github/workflows/ci.workflow.yml`).
-  If your SDK has no `SPIRV-HeadersConfig.cmake` (1.4.309 hasn't), install
-  [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers) from the tag
-  matching the SDK and add its folder to `CMAKE_PREFIX_PATH`. And keep the build
-  folder's path short, such as `CARGO_TARGET_DIR=C:\t`: under a repository's
-  `target\`, a path in llama.cpp's Vulkan build passes Windows' 260-character
-  limit unless the repository's own path is at most about 30 characters.
+  On Windows, three more things, as CI does (`.github/workflows/ci.workflow.yml`):
+  - If your SDK has no `SPIRV-HeadersConfig.cmake` (1.4.309 hasn't), install
+    [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers) from the tag
+    matching the SDK and add its folder to `CMAKE_PREFIX_PATH`.
+  - Build from a *Developer PowerShell for VS* with `CMAKE_GENERATOR=Ninja`:
+    with Visual Studio's own generator, llama.cpp's shader generator builds
+    its steps out of order and fails.
+  - Keep the build folder's path short, such as `CARGO_TARGET_DIR=C:\target`
+    (the folder must be named `target`, which the speech library looks for):
+    a path in llama.cpp's Vulkan build passes Windows' 260-character limit
+    when the repository's own path is longer than about 30 characters.
 
   CI installs the same list (`.github/workflows/ci.workflow.yml`).
   On Arch, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#system-libraries).
