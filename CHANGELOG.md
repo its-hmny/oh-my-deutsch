@@ -9,6 +9,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-01
+
 ### Added
 
 - A **Lesson review (Wiederholung)** drill: short sessions of single exercise

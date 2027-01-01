@@ -8,4 +8,4 @@ default-members = ["desktop", "content"]
 # The project's single version: the desktop app (and the mobile app, later) release together under it,
 # tagged v{{version}} (docs/RELEASING.md).
 [workspace.package]
-version = "0.5.0"
+version = "0.6.0"
