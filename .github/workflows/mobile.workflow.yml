@@ -14,6 +14,7 @@ on:
       - helpers/parity/**
       # app.config.ts reads the version from it.
       - Cargo.toml
+      - package.json
       - pnpm-workspace.yaml
       - pnpm-lock.yaml
       - .github/workflows/mobile.workflow.yml

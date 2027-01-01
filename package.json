@@ -1,0 +1,5 @@
+{
+  "name": "oh-my-deutsch-workspace",
+  "private": true,
+  "description": "The pnpm workspace root: the phone app is in mobile/. Dependabot needs this file next to pnpm-lock.yaml to read the workspace."
+}

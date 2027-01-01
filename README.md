@@ -178,6 +178,7 @@ builds the packages for them. The policy and the steps are in
 ```
 Cargo.toml                 # the Cargo workspace (desktop, helpers/*) and the project's version
 mise.toml                  # the pinned toolchain: Rust, Node, pnpm (docs/DEVELOPMENT.md)
+package.json               # the pnpm workspace root (the phone app is mobile/), with pnpm-workspace.yaml and pnpm-lock.yaml
 content/                   # the content, and the crate that parses it (src/); the mobile app reads it too
   drills/                  # one TOML file per drill
   lessons/                 # markdown lessons with exercises, one folder per unit
