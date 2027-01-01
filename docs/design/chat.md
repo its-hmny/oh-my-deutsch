@@ -268,7 +268,15 @@ thread and sends its events over an `async-channel` that the view awaits in a
 `cx.spawn` task. `llama-cpp-2` (MIT) compiles llama.cpp with CMake and links it
 statically, with Metal on Apple Silicon and Vulkan elsewhere (the `vulkan`
 feature, which needs the Vulkan SDK's headers, `glslc` and SPIRV-Headers to
-build); its `common` feature adds llama.cpp's JSON-schema-to-grammar converter. llama.cpp's C runtime is linked statically on
+build); its `common` feature adds llama.cpp's JSON-schema-to-grammar converter.
+On Windows the Vulkan build needs three workarounds, which CI applies and the
+README lists. SDK 1.4.309 ships no SPIRV-Headers CMake package, so they're
+installed from their matching tag. Visual Studio's generator runs the shader
+generator's install step before its configure step ends, so llama.cpp builds
+with Ninja from the MSVC environment. And under a checkout's `target\`, a path
+in the shader generator's CMake checks reaches the 260-character limit, so the
+build folder must be short (and named `target`, which `piper-phonemize` looks
+for). llama.cpp's C runtime is linked statically on
 Windows through `LLAMA_STATIC_CRT` in `.cargo/config.toml`, like the rest of the
 `.exe`. The crate builds llama.cpp for a portable CPU baseline, not for the
 build machine.
@@ -885,14 +893,14 @@ Left over from the move to a local model (the list that was
   API keys in the system keychain, a clear note that what the learner writes
   then leaves the computer, and errors for being offline, a wrong key and rate
   limits.
-- **The GPU on Windows, on a graphics card, and on CI.** Vulkan was measured
-  only on Linux with an integrated Intel GPU. **Untested on Windows**: there's
-  no Windows machine to try it on, so it waits on a tester. To check there:
-  Settings › Chat model names the GPU, a chat works with "Use the GPU" on and
-  off, and the `.exe` imports no `vulkan-1.dll` (the release workflow checks
-  that with `dumpbin`). Also not tried: a discrete card, where `fit_params` picks the layers,
-  and the Vulkan SDK steps in CI (`humbletim/install-vulkan-sdk`, SDK
-  1.4.309.0), which haven't run yet.
+- **The GPU on Windows and on a graphics card.** Vulkan was measured only on
+  Linux with an integrated Intel GPU. **Untested on Windows**: there's no
+  Windows machine to try it on, so it waits on a tester. CI builds and tests it
+  there, but nothing has run the model. To check: Settings › Chat model names
+  the GPU, a chat works with "Use the GPU" on and off, and the `.exe` imports
+  no `vulkan-1.dll`. The release workflow checks that last one with `dumpbin`,
+  but no release has run it yet. Also not tried: a discrete card, where
+  `fit_params` picks the layers.
 - **Old CPUs.** llama.cpp is built with `GGML_NATIVE=OFF` and its default x86
   flags (AVX, AVX2, FMA, F16C), so a CPU without AVX2 (before 2013) would
   crash. Decide whether that's acceptable.
