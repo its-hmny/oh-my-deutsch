@@ -39,8 +39,9 @@ const GPU_LAYERS: u32 = 999;
 /// memory, for the rest of the system and the window.
 const GPU_MARGIN: usize = 512 << 20;
 
-/// `GGML_LOG_LEVEL_ERROR`, for fitting the layers quietly.
-const LOG_ERRORS: u32 = 4;
+/// `GGML_LOG_LEVEL_ERROR`, for fitting the layers quietly. A `u8` converts into
+/// `ggml_log_level`, which is a `u32` on Linux and macOS and an `i32` with MSVC.
+const LOG_ERRORS: u8 = 4;
 
 /// Tokens read per decode call.
 const BATCH: u32 = 512;
@@ -194,7 +195,10 @@ fn load(backend: &LlamaBackend, path: &Path, gpu: Option<&Gpu>) -> Result<LlamaM
         let mut margins = vec![GPU_MARGIN; llama_cpp_2::max_devices()];
         let mut context = context_params(Some(gpu));
         let n_ctx = CONTEXT_PER_ROLE * 2;
-        params.as_mut().fit_params(&path, &mut context, &mut margins, n_ctx, LOG_ERRORS).map_err(|err| error(&err))?;
+        params
+            .as_mut()
+            .fit_params(&path, &mut context, &mut margins, n_ctx, LOG_ERRORS.into())
+            .map_err(|err| error(&err))?;
     }
     LlamaModel::load_from_file(backend, path, &params).map_err(|err| error(&err))
 }
