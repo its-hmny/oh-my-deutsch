@@ -45,6 +45,7 @@ pub fn run() {
         cx.set_global(store::Store::open_default().expect("failed to open the progress database"));
         ui::voice::load_settings(cx);
         ui::chat_model::load_settings(cx);
+        ui::settings::load_chat_gpu(cx);
         // Parse the embedded content up front so a malformed file fails at launch.
         content::get();
 

@@ -123,6 +123,12 @@ The app is built and used on macOS and Linux. CI also runs its checks on Windows
   `winget install LLVM.LLVM` adds libclang; on Debian or Ubuntu
   `sudo apt-get install cmake clang`. The first build compiles llama.cpp, a
   couple of minutes; later builds reuse it.
+- **The Vulkan SDK** on Windows and Linux, for llama.cpp's Vulkan backend (the
+  chat model on the GPU): its headers, the `glslc` shader compiler and
+  SPIRV-Headers. On Windows, the [LunarG Vulkan SDK](https://vulkan.lunarg.com/sdk/home),
+  which sets `VULKAN_SDK`; on Debian or Ubuntu
+  `sudo apt-get install libvulkan-dev glslc spirv-headers`. Not needed on macOS,
+  which uses Metal.
 
   CI installs the same list (`.github/workflows/ci.workflow.yml`).
   On Arch, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#system-libraries).

@@ -19,7 +19,7 @@ mod diff;
 mod engine;
 pub mod feedback;
 mod history;
-mod llama;
+pub mod llama;
 pub mod prompts;
 pub mod transcript;
 

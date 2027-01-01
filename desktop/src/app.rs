@@ -167,6 +167,7 @@ impl OhMyDeutsch {
     pub fn reload(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         crate::ui::voice::load_settings(cx);
         crate::ui::chat_model::load_settings(cx);
+        crate::ui::settings::load_chat_gpu(cx);
         self.panes = Panes::new(&self.voice_setup, &self.chat_setup, window, cx);
         cx.notify();
     }

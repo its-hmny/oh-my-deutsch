@@ -32,7 +32,7 @@ voice version (speech in, speech out) on top of the same engine; see
 | Reply vs. feedback | Two roles of one model: the **Partner** converses, the **Tutor** corrects. |
 | Model | Gemma 4 E4B instruction-tuned, Q4_0, for both roles, run in-process with llama.cpp (`llama-cpp-2`, statically linked). Gemma 3 4B was tried first; E4B explains mistakes far better at the cost of more memory and slower checks (see [Real-model results](#real-model-results-2026-12-29)). Nothing bigger: the app has to run on an ordinary laptop. |
 | Download | The GGUF file, once, from the ggml-org copy on Hugging Face, which needs no sign-in; checked against its SHA-256 like the speech models. The licence (Apache 2.0) is linked wherever the model is offered. |
-| GPU | Metal on Apple Silicon; the CPU on Windows and Linux for now (Vulkan later). |
+| GPU | Metal on Apple Silicon, Vulkan on Windows and Linux (Intel, AMD and NVIDIA from one build; CUDA and ROCm would each grow the build and the download for one vendor). On by default, integrated GPUs included: on an Iris Xe it reads prompts about 10× faster than the 4-core CPU, writes as fast, and leaves the CPU free (see [GPU results](#gpu-results-2027-01-01)). Settings › Chat model shows where the model runs and has a switch for the CPU. Without a Vulkan loader, a working driver or enough memory, the model runs on the CPU. |
 | Strictness | Real errors (red) plus naturalness suggestions (amber). |
 | Explanation language | English only. It used to be German with an English switch, but writing every explanation twice made a check with mistakes about a third slower on a laptop's CPU, and naming the level in the prompt made the first check at each level re-read it. Chats saved before still hold the German (`explanation_de`). |
 | English help | A "Wie sagt man…?" box in the Feedback panel: type English, get German. Answered by the Tutor, so the Partner stays fully German. |
@@ -286,8 +286,9 @@ and would have brought tokio, and OpenAI has no official Rust SDK, so both
 adapters speak HTTP and parse the server-sent events themselves. `keyring`
 holds the API keys: the Keychain on macOS, the Credential Manager on Windows,
 the Secret Service over zbus on Linux (pure Rust, no libdbus). `llama-cpp-2` (MIT) compiles llama.cpp with CMake and links it
-statically, with Metal on Apple Silicon; its `common` feature adds llama.cpp's
-JSON-schema-to-grammar converter. llama.cpp's C runtime is linked statically on
+statically, with Metal on Apple Silicon and Vulkan elsewhere (the `vulkan`
+feature, which needs the Vulkan SDK's headers, `glslc` and SPIRV-Headers to
+build); its `common` feature adds llama.cpp's JSON-schema-to-grammar converter. llama.cpp's C runtime is linked statically on
 Windows through `LLAMA_STATIC_CRT` in `.cargo/config.toml`, like the rest of the
 `.exe`. The crate builds llama.cpp for a portable CPU baseline, not for the
 build machine.
@@ -356,8 +357,16 @@ dropped unanswered (the thread died) fails its turn with `Stopped`.
 The model sits behind the `Llm` trait, so the engine and the conversation are
 tested on a fake model (`chat/tests.rs`, `chat/engine_tests.rs`).
 
-**llama.cpp** (`chat/llama.rs`). The model loads with every layer on the GPU
-where there is one. One context holds two sequences, one per role, 4,096 tokens
+**llama.cpp** (`chat/llama.rs`). The model loads on the GPU when there is one
+and Settings › Chat model allows it, and on the CPU otherwise. A graphics card
+comes before a GPU built into the processor, and only one is used. On Apple's
+and integrated GPUs, which share the computer's memory, every layer goes on the
+GPU; on a graphics card, llama.cpp's `fit_params` works out how many layers fit
+in its memory, leaving 512 MB, and the rest stay on the CPU. If loading the
+model or creating the context fails on the GPU (out of memory, a driver that
+won't), the model loads again on the CPU, with no devices at all, so nothing is
+offloaded there. A driver that crashes in the middle of a reply still takes the
+app down; llama.cpp aborts rather than returning an error. One context holds two sequences, one per role, 4,096 tokens
 each. Each sequence remembers the tokens it last read; a request is turned into
 the prompt with the model's chat template, and only the part after what the
 sequence already holds is read. So the Partner's next turn reads just the new
@@ -366,7 +375,18 @@ layers forget old tokens unless the whole window is kept (`swa_full`), and
 reusing a kept prompt needs them. The llama.cpp in `llama-cpp-sys-2` 0.1.161
 runs Gemma 4 but has no built-in template for it, so `gemma4_prompt` writes its
 turns (`<|turn>system … <turn|>`, thinking off) itself; any other model goes
-through the template in its GGUF. On the CPU the engine uses one thread per
+through the template in its GGUF.
+
+**The Vulkan loader** (`chat/vulkan.rs`). Linked as usual, llama.cpp's Vulkan
+backend would make `libvulkan.so.1` or `vulkan-1.dll` a library the app can't
+start without. It calls only four Vulkan functions by name and looks up the
+rest through `vkGetInstanceProcAddr`, so the app defines those four itself and
+opens the loader on first use. Without a loader, the functions llama.cpp calls
+before it has an instance fail, its Vulkan backend doesn't register, and
+llama.cpp runs on the CPU. The release workflow checks that the binary doesn't
+link the loader, which a llama.cpp update calling a fifth function would do.
+
+On the CPU the engine uses one thread per
 physical core: on a 4-core, 8-thread i7, 4 threads wrote a token in about
 105 ms and 8 threads in about 145 ms.
 
@@ -693,6 +713,10 @@ Measured on a CPU-only laptop (i7-1165G7, 4 cores, 15 GB, Linux), Gemma 4 E4B,
 - Loading the model: a few seconds once the file is in the page cache.
 - The Partner goes first, so the reply isn't held up by the check.
 
+On the same laptop's Iris Xe (Vulkan) a check is about as fast, since writing
+is, but everything that reads a long prompt is much faster, and the CPU stays
+free: see [GPU results](#gpu-results-2027-01-01).
+
 On an M4 Mac (Metal, about 120 GB/s) it should be several times faster; not
 measured with E4B yet. Gemma 3 4B was about twice as fast on the same laptop
 (checks of 5–15 s).
@@ -908,6 +932,45 @@ Also confirmed on the real models: the kept prompts are reused (a second check
 reads only the new part), replies end on the end-of-turn token, umlauts and „“
 stream intact, and a check fits in its token budget.
 
+### GPU results (2027-01-01)
+
+The same laptop (i7-1165G7, 4 cores, 15 GB, Linux) with its Intel Iris Xe
+(Mesa's Vulkan driver), Gemma 4 E4B Q4_0, measured with `real_model_speed`
+(the first Tutor check of `real_model_answers_both_roles`, read and written
+separately) and `real_model_tutor_quality`. Set `OMD_CHAT_GPU=0` to run any
+real-model test on the CPU. The numbers vary from run to run by up to half,
+more on the GPU, which shares the processor's power budget.
+
+| | CPU, 4 threads | Iris Xe, every layer | Iris Xe, layers on the CPU |
+| --- | --- | --- | --- |
+| Reading a prompt | 18–21 tokens/s | 160–260 tokens/s | 83–107 tokens/s |
+| Writing | 126–148 ms a token | 110–190 ms a token, typically 130 | 145–166 ms a token |
+| The first check's 974-token prompt | 46–55 s | 4–6 s | 9–12 s |
+| The first Partner reply, then the first check | 16 s, then 51 s | 6–7 s, then 12–21 s | |
+| CPU time for `real_model_speed` | 7.5 min in 2 min (all 4 cores) | 18 s in 47 s | |
+| Memory taken from the system | 3–4 GB, and the 4.5 GB model file in the page cache | 5.6–6.6 GB (the weights are copied into the GPU's memory) | 6.3–7 GB |
+| Loading | 2.5–5 s | 5–9 s | 3–6 s |
+
+- **Every layer on the GPU**, the default: reading is 8–13× faster, writing
+  about as fast, and the CPU is nearly idle, where the CPU build keeps all four
+  cores busy while it writes.
+- **The first token written after a long prompt** takes about 4.5 s more, once
+  per load, while Vulkan prepares its pipelines for it. Writing a token at the
+  start of the context instead doesn't help, so it's left to the first reply.
+- **Layers on the CPU, the GPU reading prompts** (no layers offloaded, llama.cpp's
+  op offload on) was slower than either: it copies the weights for every batch
+  it reads, and writes on the CPU with the KV cache on the GPU.
+- **Checks in a running chat** (`real_model_tutor_quality`): a correct message
+  3–5 s (median 4.6 s; CPU 4–8 s); a message with mistakes 10–23 s (median
+  12.7 s; CPU typically 15 s), the corrected sentence after 2.6–4 s. The
+  corrections and explanations were those of the CPU runs.
+- **No Vulkan:** with `VK_ICD_FILENAMES=/nonexistent` (no driver) and with the
+  loader hidden (`libvulkan.so.1` unreadable, in a `bwrap` sandbox), the app
+  finds no GPU and the model runs on the CPU (`looking_for_a_gpu_never_fails`).
+- **The release binary** grows from 126 MB to 163 MB, 46 to 58 MB compressed,
+  almost all of it the Vulkan backend's compiled shaders. It links no new
+  library.
+
 ### Spike results (2026-11-30, `claude` 2.1.311)
 
 From when the chat ran on Claude Code, kept for the record.
@@ -964,9 +1027,12 @@ Left over from the move to a local model (the list that was
   cache. `LlamaContext::print_memory_breakdown` shows where it goes.
 - **Speed on an M4 Mac** with E4B, and Voice's Enter-to-speech time against the
   3.5 s target in [voice.md](voice.md).
-- **The GPU on Windows and Linux**: llama.cpp's Vulkan backend (the `vulkan`
-  feature). It needs the Vulkan SDK on CI and the Vulkan loader on the user's
-  machine, so the app must still start, on the CPU, without it.
+- **The GPU on Windows, on a graphics card, and on CI.** Vulkan was measured
+  only on Linux with an integrated Intel GPU. Not tried yet: Windows at all
+  (the `.exe` should import no `vulkan-1.dll`, which the release workflow
+  checks with `dumpbin`), a discrete card, where `fit_params` picks the layers,
+  and the Vulkan SDK steps in CI (`humbletim/install-vulkan-sdk`, SDK
+  1.4.309.0), which haven't run yet.
 - **Old CPUs.** llama.cpp is built with `GGML_NATIVE=OFF` and its default x86
   flags (AVX, AVX2, FMA, F16C), so a CPU without AVX2 (before 2013) would
   crash. Decide whether that's acceptable.

@@ -1,5 +1,6 @@
 //! The chat model on llama.cpp, in the app's own process: on the GPU with Metal on
-//! Apple Silicon, on the CPU elsewhere. llama.cpp is compiled into the app
+//! Apple Silicon and with Vulkan on Windows and Linux, on the CPU when there's no
+//! GPU it can use or the learner turned it off. llama.cpp is compiled into the app
 //! (`llama-cpp-2`), so the model file is the only thing to download.
 //!
 //! One context holds two sequences, one per [`Role`]. Each remembers the tokens
@@ -8,8 +9,10 @@
 //! the system prompt.
 
 use std::collections::HashMap;
+use std::ffi::CString;
 use std::num::NonZeroU32;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use llama_cpp_2::context::LlamaContext;
@@ -22,6 +25,7 @@ use llama_cpp_2::sampling::LlamaSampler;
 use llama_cpp_2::token::LlamaToken;
 use llama_cpp_2::token::data::LlamaTokenData;
 use llama_cpp_2::token::data_array::LlamaTokenDataArray;
+use llama_cpp_2::{LlamaBackendDeviceType, list_llama_ggml_backend_devices};
 
 use super::engine::{Author, Llm, Loader, Request};
 use super::{ChatError, Role};
@@ -29,8 +33,15 @@ use super::{ChatError, Role};
 /// Tokens each role's sequence holds: the prompt, the kept history and the reply.
 const CONTEXT_PER_ROLE: u32 = 4096;
 
-/// Every layer on the GPU where there is one; the CPU build ignores it.
+/// Every layer on the GPU, when it shares the computer's memory or is Apple's.
 const GPU_LAYERS: u32 = 999;
+
+/// What llama.cpp leaves free on a graphics card when it fits the layers into its
+/// memory, for the rest of the system and the window.
+const GPU_MARGIN: usize = 512 << 20;
+
+/// `GGML_LOG_LEVEL_ERROR`, for fitting the layers quietly.
+const LOG_ERRORS: u32 = 4;
 
 /// Tokens read per decode call.
 const BATCH: u32 = 512;
@@ -89,16 +100,143 @@ pub(super) fn grammar(schema: &str) -> Result<String, String> {
     Ok(grammar)
 }
 
-/// Loads the GGUF model at `path`, for [`super::engine::Engine`].
+/// Whether to run the model on a GPU when there is one (Settings › Chat model).
+/// Read at each load.
+static USE_GPU: AtomicBool = AtomicBool::new(true);
+
+pub fn use_gpu() -> bool {
+    USE_GPU.load(Ordering::Relaxed)
+}
+
+/// Takes effect the next time the model loads.
+pub fn set_use_gpu(on: bool) {
+    USE_GPU.store(on, Ordering::Relaxed);
+}
+
+/// A GPU llama.cpp can run the model on.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Gpu {
+    /// llama.cpp's index of the device.
+    index: usize,
+    /// As the driver names it, e.g. `Intel(R) Iris(R) Xe Graphics (TGL GT2)`.
+    pub name: String,
+    /// A graphics card with its own memory, rather than one sharing the computer's.
+    dedicated: bool,
+    /// Vulkan or Metal.
+    pub api: String,
+}
+
+/// The GPU the model runs on when [`use_gpu`]: a graphics card before one built
+/// into the processor. Sets up llama.cpp the first time, which can take a moment.
+pub fn gpu() -> Option<Gpu> {
+    static GPU: OnceLock<Option<Gpu>> = OnceLock::new();
+    GPU.get_or_init(|| {
+        backend().ok()?;
+        let devices = list_llama_ggml_backend_devices();
+        let pick = |kind| devices.iter().find(|device| device.device_type == kind);
+        let (device, dedicated) = match pick(LlamaBackendDeviceType::Gpu) {
+            Some(device) => (device, true),
+            None => (pick(LlamaBackendDeviceType::IntegratedGpu)?, false),
+        };
+        Some(Gpu { index: device.index, name: device.description.clone(), dedicated, api: device.backend.clone() })
+    })
+    .clone()
+}
+
+/// Where the model ran the last time it loaded.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Placement {
+    Gpu(Gpu),
+    /// On the CPU, and why not on the GPU when one was asked for and found.
+    Cpu {
+        gpu_failed: Option<String>,
+    },
+}
+
+static PLACEMENT: Mutex<Option<Placement>> = Mutex::new(None);
+
+/// Where the model ran the last time it loaded, if it has.
+pub fn placement() -> Option<Placement> {
+    PLACEMENT.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone()
+}
+
+fn placed(placement: Placement) {
+    *PLACEMENT.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(placement);
+}
+
+/// Loads the GGUF model at `path`, for [`super::engine::Engine`]: on the GPU when
+/// there is one and [`use_gpu`], otherwise, or when that fails (out of memory, a
+/// driver that won't), on the CPU.
 pub fn loader(path: PathBuf) -> Loader {
     Box::new(move |serve| {
         let backend = backend()?;
-        let params = LlamaModelParams::default().with_n_gpu_layers(GPU_LAYERS);
-        let model = LlamaModel::load_from_file(backend, &path, &params).map_err(|err| err.to_string())?;
-        let mut llama = Llama::new(backend, &model)?;
+        let mut gpu_failed = None;
+        if let Some(gpu) = gpu().filter(|_| use_gpu()) {
+            match load(backend, &path, Some(&gpu)) {
+                Ok(model) => match Llama::new(backend, &model, Some(&gpu)) {
+                    Ok(mut llama) => {
+                        placed(Placement::Gpu(gpu));
+                        serve(&mut llama);
+                        return Ok(());
+                    }
+                    Err(err) => gpu_failed = Some(err),
+                },
+                Err(err) => gpu_failed = Some(err),
+            }
+            eprintln!("[chat] the model couldn't run on {}, so it runs on the CPU: {gpu_failed:?}", gpu.name);
+        }
+        let model = load(backend, &path, None)?;
+        let mut llama = Llama::new(backend, &model, None)?;
+        placed(Placement::Cpu { gpu_failed });
         serve(&mut llama);
         Ok(())
     })
+}
+
+/// The model's weights, on `gpu` or, without one, the CPU.
+fn load(backend: &LlamaBackend, path: &Path, gpu: Option<&Gpu>) -> Result<LlamaModel, String> {
+    let error = |err: &dyn std::fmt::Display| err.to_string();
+    let params = match gpu {
+        // Only the GPU picked, rather than splitting the layers over every GPU there is.
+        Some(gpu) => LlamaModelParams::default().with_devices(&[gpu.index]).map_err(|err| error(&err))?,
+        // No devices at all, so nothing runs on a GPU, not even part of reading a long prompt.
+        None => LlamaModelParams::default().with_devices(&[]).map_err(|err| error(&err))?.with_n_gpu_layers(0),
+    };
+    // A graphics card's own memory may be too small for the whole model: llama.cpp works
+    // out how many layers fit, and the rest stay on the CPU.
+    let fit = gpu.filter(|gpu| gpu.dedicated && gpu.api == "Vulkan");
+    let params = if gpu.is_some() && fit.is_none() { params.with_n_gpu_layers(GPU_LAYERS) } else { params };
+    let mut params = std::pin::pin!(params);
+    if let Some(gpu) = fit {
+        let path = CString::new(path.as_os_str().as_encoded_bytes()).map_err(|err| error(&err))?;
+        let mut margins = vec![GPU_MARGIN; llama_cpp_2::max_devices()];
+        let mut context = context_params(Some(gpu));
+        let n_ctx = CONTEXT_PER_ROLE * 2;
+        params.as_mut().fit_params(&path, &mut context, &mut margins, n_ctx, LOG_ERRORS).map_err(|err| error(&err))?;
+    }
+    LlamaModel::load_from_file(backend, path, &params).map_err(|err| error(&err))
+}
+
+/// The context: two sequences of [`CONTEXT_PER_ROLE`] tokens each, computed on
+/// `gpu` or, without one, only on the CPU.
+fn context_params(gpu: Option<&Gpu>) -> LlamaContextParams {
+    // One thread per physical core: a core's second hardware thread makes generating
+    // slower, not faster (on a 4-core, 8-thread i7, 4 threads gave about 105 ms a token,
+    // 8 threads about 145).
+    let threads = num_cpus::get_physical().clamp(1, 8) as i32;
+    LlamaContextParams::default()
+        .with_n_ctx(NonZeroU32::new(CONTEXT_PER_ROLE * 2))
+        .with_n_seq_max(2)
+        // Each sequence gets its own half of the context.
+        .with_kv_unified(false)
+        // Gemma's sliding-window layers forget old tokens unless the whole window is kept,
+        // and reusing a kept prompt needs them.
+        .with_swa_full(true)
+        .with_n_batch(BATCH)
+        .with_n_threads(threads)
+        .with_n_threads_batch(threads)
+        .with_offload_kqv(gpu.is_some())
+        .with_op_offload(gpu.is_some())
 }
 
 struct Llama<'m> {
@@ -120,23 +258,8 @@ fn seq(role: Role) -> usize {
 }
 
 impl<'m> Llama<'m> {
-    fn new(backend: &LlamaBackend, model: &'m LlamaModel) -> Result<Self, String> {
-        // One thread per physical core: a core's second hardware thread makes generating
-        // slower, not faster (on a 4-core, 8-thread i7, 4 threads gave about 105 ms a token,
-        // 8 threads about 145).
-        let threads = num_cpus::get_physical().clamp(1, 8) as i32;
-        let params = LlamaContextParams::default()
-            .with_n_ctx(NonZeroU32::new(CONTEXT_PER_ROLE * 2))
-            .with_n_seq_max(2)
-            // Each sequence gets its own half of the context.
-            .with_kv_unified(false)
-            // Gemma's sliding-window layers forget old tokens unless the whole window is kept,
-            // and reusing a kept prompt needs them.
-            .with_swa_full(true)
-            .with_n_batch(BATCH)
-            .with_n_threads(threads)
-            .with_n_threads_batch(threads);
-        let context = model.new_context(backend, params).map_err(|err| err.to_string())?;
+    fn new(backend: &LlamaBackend, model: &'m LlamaModel, gpu: Option<&Gpu>) -> Result<Self, String> {
+        let context = model.new_context(backend, context_params(gpu)).map_err(|err| err.to_string())?;
         let template = model.chat_template(None).map_err(|err| err.to_string())?;
         let gemma4 = template.to_str().is_ok_and(|template| template.contains("<|turn>"));
         Ok(Self { model, context, template, gemma4, kept: [Vec::new(), Vec::new()] })
@@ -303,6 +426,10 @@ fn take_utf8(bytes: &mut Vec<u8>) -> String {
     };
     String::from_utf8(bytes.drain(..valid).collect()).expect("checked above")
 }
+
+#[cfg(not(target_os = "macos"))]
+#[path = "vulkan.rs"]
+mod vulkan;
 
 #[cfg(test)]
 #[path = "llama_tests.rs"]

@@ -53,5 +53,6 @@ run = "bash mobile/scripts/android-sdk.sh"
 #
 # On the phone: uninstall "Oh My Deutsch", and turn off USB debugging in Developer options.
 #
-# The system libraries in docs/DEVELOPMENT.md stay: other programs depend on them. Only cmake and
-# clang (llama.cpp's build) are build tools you may remove, if nothing else of yours needs them.
+# The system libraries in docs/DEVELOPMENT.md stay: other programs depend on them. Only cmake,
+# clang, vulkan-headers, spirv-headers and shaderc (llama.cpp's build) are build tools you may
+# remove, if nothing else of yours needs them.

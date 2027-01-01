@@ -5561,6 +5561,7 @@ dependencies = [
  "gpui-kit",
  "include_dir",
  "keyring",
+ "libloading",
  "llama-cpp-2",
  "num_cpus",
  "oh-my-deutsch-content",
