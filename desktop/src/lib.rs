@@ -43,6 +43,7 @@ pub fn run() {
         ui::backup::init(cx);
         cx.set_global(store::Store::open_default().expect("failed to open the progress database"));
         ui::voice::load_settings(cx);
+        ui::settings::load_chat_gpu(cx);
         // Parse the embedded content up front so a malformed file fails at launch.
         content::get();
 

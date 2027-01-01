@@ -5491,6 +5491,7 @@ dependencies = [
  "fastrand",
  "gpui-kit",
  "include_dir",
+ "libloading",
  "llama-cpp-2",
  "num_cpus",
  "oh-my-deutsch-content",

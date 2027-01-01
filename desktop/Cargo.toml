@@ -26,6 +26,11 @@ tar = "0.4.46"
 toml = "1.2.3"
 ureq = "3.5.2"
 
+# The chat model on the GPU with Vulkan, where there's no Metal; vulkan.rs opens the loader.
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+libloading = "0.8.9"
+llama-cpp-2 = { version = "0.1.161", default-features = false, features = ["common", "vulkan"] }
+
 # Embeds the .exe's icon and version info (build.rs).
 [target.'cfg(windows)'.build-dependencies]
 embed-resource = "3.0.12"

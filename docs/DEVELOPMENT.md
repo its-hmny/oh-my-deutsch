@@ -50,8 +50,8 @@ These come from the operating system, not from mise, Cargo or pnpm.
 **Arch:**
 
 ```sh
-sudo pacman -S --needed base-devel pkgconf cmake clang alsa-lib libxkbcommon libxkbcommon-x11 \
-  libxcb wayland vulkan-icd-loader fontconfig
+sudo pacman -S --needed base-devel pkgconf cmake clang vulkan-headers spirv-headers shaderc \
+  alsa-lib libxkbcommon libxkbcommon-x11 libxcb wayland vulkan-icd-loader fontconfig
 ```
 
 plus the Vulkan driver for your GPU: `vulkan-intel`, `vulkan-radeon` or `nvidia-utils`.
@@ -66,6 +66,8 @@ What each is for:
 | `pkgconf`                               | finding ALSA at build time                                    |
 | `cmake`                                 | building llama.cpp, which runs the chat model, into the app   |
 | `clang` (for libclang)                  | generating llama.cpp's Rust bindings at build time (bindgen)  |
+| `vulkan-headers`, `spirv-headers`       | building llama.cpp's Vulkan backend (the chat model's GPU)    |
+| `shaderc` (`glslc`)                     | compiling that backend's shaders at build time                |
 | `alsa-lib`                              | audio playback and the microphone (Voice)                     |
 | `libxkbcommon`, `libxkbcommon-x11`      | the keyboard                                                  |
 | `libxcb`, `wayland`                     | the window, on X11 or Wayland                                 |
@@ -74,8 +76,9 @@ What each is for:
 
 On a Linux desktop most of these are installed already, because the desktop itself uses them.
 **Don't remove them when you're done with the project**: other programs depend on them. The
-exceptions are `cmake` and `clang`, which are only build tools: if you installed them for this
-project alone, `sudo pacman -Rs cmake clang` removes them again.
+exceptions are the build tools `cmake`, `clang`, `vulkan-headers`, `spirv-headers` and `shaderc`:
+if you installed them for this project alone, `sudo pacman -Rs cmake clang vulkan-headers
+spirv-headers shaderc` removes them again.
 
 ## Cleaning up
 

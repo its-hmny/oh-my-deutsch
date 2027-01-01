@@ -56,6 +56,20 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      # llama.cpp's Vulkan backend (the chat model on the GPU) builds against the Vulkan SDK:
+      # its headers, glslc for the shaders and SPIRV-Headers. Not on macOS, which uses Metal.
+      - if: runner.os != 'macOS'
+        uses: humbletim/install-vulkan-sdk@v1.2
+        with:
+          version: 1.4.309.0
+          cache: true
+      - if: runner.os != 'macOS'
+        shell: bash
+        run: |
+          # ggml-vulkan's CMake looks for SPIRV-Headers' package; the SDK holds it.
+          echo "CMAKE_PREFIX_PATH=$VULKAN_SDK" >> "$GITHUB_ENV"
+          glslc --version
+          find "$VULKAN_SDK" -name 'SPIRV-HeadersConfig.cmake'
       - uses: dtolnay/rust-toolchain@stable
       # No build cache: a release builds from scratch, from Cargo.lock.
 
@@ -66,6 +80,26 @@ jobs:
         run: ./desktop/scripts/package-windows.ps1
       - if: runner.os == 'Linux'
         run: desktop/scripts/package-linux
+      # The app opens the Vulkan loader itself when the chat model looks for a GPU
+      # (desktop/src/chat/vulkan.rs), so it starts without one. A llama.cpp update that
+      # calls another Vulkan function by name would link the loader again.
+      - name: No link to the Vulkan loader
+        if: runner.os == 'Linux'
+        run: |
+          readelf -d target/release/oh-my-deutsch | grep NEEDED
+          if readelf -d target/release/oh-my-deutsch | grep -i vulkan; then
+            echo "::error::The app links the Vulkan loader; add the function to desktop/src/chat/vulkan.rs."
+            exit 1
+          fi
+      - name: No link to the Vulkan loader
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = & $vswhere -latest -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
+          $deps = & $dumpbin /dependents target\release\oh-my-deutsch.exe | Out-String
+          Write-Host $deps
+          if ($deps -match 'vulkan') { throw 'The app links the Vulkan loader; add the function to desktop/src/chat/vulkan.rs.' }
 
       # Try the packages the way a user installs them. Launching is only reported, not required:
       # a CI machine may have no GPU for the window.

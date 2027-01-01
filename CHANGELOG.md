@@ -9,6 +9,14 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+### Changed
+
+- On Windows and Linux the chat model runs on the GPU through Vulkan, as it
+  does with Metal on a Mac: a chat's first reply and first check come several
+  times sooner, and the processor stays free while the model writes. Without a
+  working Vulkan driver it runs on the processor as before. Settings › Chat
+  model shows where it runs, and "Use the GPU" turns it off.
+
 ## [0.6.0] - 2027-01-01
 
 ### Added

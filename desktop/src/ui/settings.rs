@@ -18,6 +18,7 @@ use gpui_kit::component::{
 };
 use gpui_kit::*;
 
+use crate::chat::llama::{self, Gpu, Placement};
 use crate::models::VOICES;
 use crate::stats;
 use crate::store::Store;
@@ -44,6 +45,8 @@ pub struct SettingsPane {
     page: usize,
     /// What the Data page shows, for the store revision it was read at.
     data: Option<(u64, Rc<Data>)>,
+    /// The GPU the chat model can run on, once llama.cpp has looked.
+    gpu: Option<Option<Gpu>>,
     _subscriptions: [Subscription; 2],
 }
 
@@ -105,7 +108,16 @@ impl SettingsPane {
             cx.subscribe(&voice_setup, |_, _, _, cx| cx.notify()),
             cx.subscribe(&chat_setup, |_, _, _, cx| cx.notify()),
         ];
-        Self { voice_setup, chat_setup, page: 0, data: None, _subscriptions: subscriptions }
+        // Looking sets up llama.cpp and asks the GPU driver, which can take a moment.
+        cx.spawn(async move |this, cx| {
+            let gpu = cx.background_spawn(async { llama::gpu() }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.gpu = Some(gpu);
+                cx.notify();
+            });
+        })
+        .detach();
+        Self { voice_setup, chat_setup, page: 0, data: None, gpu: None, _subscriptions: subscriptions }
     }
 
     /// Opens the Voice tab, for `helpers/screenshots`.
@@ -267,10 +279,54 @@ impl SettingsPane {
 
 impl SettingsPane {
     fn render_chat_model(&self, cx: &App) -> Div {
+        let (on, found) = (llama::use_gpu(), matches!(self.gpu, Some(Some(_))));
+        let use_gpu = row(
+            "Use the GPU",
+            gpu_description(self.gpu.as_ref(), on, llama::placement()),
+            Switch::new("chat-gpu").checked(on && found).disabled(!found).on_click(|on: &bool, window, cx| {
+                llama::set_use_gpu(*on);
+                window.refresh();
+                if let Err(err) = cx.global_mut::<Store>().set_setting(GPU_KEY, if *on { "on" } else { "off" }) {
+                    eprintln!("couldn't save the GPU setting: {err}");
+                }
+            }),
+            cx,
+        );
         v_flex()
             .gap_6()
             .child(intro("The model the Partner and the Tutor run on, in Conversation and Voice.", cx))
+            .child(use_gpu)
             .child(self.chat_setup.clone())
+    }
+}
+
+/// Settings › Chat model's "Use the GPU", saved as `on` or `off`.
+const GPU_KEY: &str = "chat_gpu";
+
+/// Reads the saved GPU setting from the `Store`. Call after setting the store, and after a restore.
+pub fn load_chat_gpu(cx: &App) {
+    let saved = cx.global::<Store>().setting(GPU_KEY).ok().flatten();
+    llama::set_use_gpu(saved.as_deref() != Some("off"));
+}
+
+/// Where the chat model runs, under "Use the GPU": `gpu` is `None` while llama.cpp
+/// looks for one, `on` the switch, and `placement` where the model last loaded.
+fn gpu_description(gpu: Option<&Option<Gpu>>, on: bool, placement: Option<Placement>) -> String {
+    let gpu = match gpu {
+        None => return "Looking for a GPU…".into(),
+        Some(None) => return "No GPU the model can use was found, so it runs on the processor.".into(),
+        Some(Some(gpu)) => gpu,
+    };
+    let name = format!("{} ({})", gpu.name, gpu.api);
+    let next = "An open chat keeps running where it started.";
+    match placement {
+        _ if !on => format!("Off: the model runs on the processor. {next}"),
+        Some(Placement::Gpu(used)) if used == *gpu => format!("Runs on {name}."),
+        Some(Placement::Cpu { gpu_failed: Some(_) }) => {
+            format!("{name} couldn’t run the model, so it ran on the processor. It’s tried again with the next chat.")
+        }
+        Some(_) => format!("On: the model runs on {name}. {next}"),
+        None => format!("The model runs on {name}."),
     }
 }
 

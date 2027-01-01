@@ -26,5 +26,6 @@ npm_config_store_dir = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cach
 #   mise prune                             # Node, pnpm and cargo-release versions nothing else uses
 #   rm -rf ~/.local/share/oh-my-deutsch    # the app's data, once you don't want your progress
 #
-# The system libraries in docs/DEVELOPMENT.md stay: other programs depend on them. Only cmake and
-# clang (llama.cpp's build) are build tools you may remove, if nothing else of yours needs them.
+# The system libraries in docs/DEVELOPMENT.md stay: other programs depend on them. Only cmake,
+# clang, vulkan-headers, spirv-headers and shaderc (llama.cpp's build) are build tools you may
+# remove, if nothing else of yours needs them.

@@ -23,6 +23,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev libasound2-dev libfontconfig-dev libssl-dev pkg-config
 
+      # llama.cpp's Vulkan backend (the chat model on the GPU) builds against the Vulkan SDK:
+      # its headers, glslc for the shaders and SPIRV-Headers. Not on macOS, which uses Metal.
+      - if: runner.os != 'macOS'
+        uses: humbletim/install-vulkan-sdk@v1.2
+        with:
+          version: 1.4.309.0
+          cache: true
+      - if: runner.os != 'macOS'
+        shell: bash
+        run: |
+          # ggml-vulkan's CMake looks for SPIRV-Headers' package; the SDK holds it.
+          echo "CMAKE_PREFIX_PATH=$VULKAN_SDK" >> "$GITHUB_ENV"
+          glslc --version
+          find "$VULKAN_SDK" -name 'SPIRV-HeadersConfig.cmake'
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy

@@ -79,6 +79,10 @@ Microphone. macOS may ask again after an update.
    administrator. Its first page offers to install it for all users instead.
 3. Open Oh My Deutsch from the Start menu.
 
+The chat model (Conversation and Voice) runs on the GPU through Vulkan, which
+comes with the graphics driver from Intel, AMD or NVIDIA. Without it, the model
+runs on the processor, more slowly; Settings › Chat model shows which.
+
 **Smart App Control:** on Windows 11 with Smart App Control turned on, Windows
 blocks unsigned apps without a Run anyway button, and neither the installer nor
 the portable zip will open. The only way around it is to turn Smart App
@@ -106,6 +110,7 @@ driver**: it draws its window with Vulkan, so it can't start without one. Most
 desktops have it already. Mesa's driver covers Intel and AMD graphics
 (`mesa-vulkan-drivers` on Debian and Ubuntu), and NVIDIA's own driver includes
 one. `vulkaninfo --summary`, from `vulkan-tools`, shows whether yours works.
+The chat model runs on the GPU through the same driver, when it can.
 
 It runs on distributions from about 2022 on: it needs glibc 2.35 or later
 (Ubuntu 22.04, Debian 12, Fedora 36 and later).
