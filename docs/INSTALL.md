@@ -81,7 +81,9 @@ Microphone. macOS may ask again after an update.
 
 The chat model (Conversation and Voice) runs on the GPU through Vulkan, which
 comes with the graphics driver from Intel, AMD or NVIDIA. Without it, the model
-runs on the processor, more slowly; Settings › Chat model shows which.
+runs on the processor, more slowly; Settings › Chat model shows which. The GPU
+hasn't been tested on Windows yet: if Settings shows the processor although you
+have a GPU, please say so in an issue.
 
 **Smart App Control:** on Windows 11 with Smart App Control turned on, Windows
 blocks unsigned apps without a Run anyway button, and neither the installer nor

@@ -886,9 +886,11 @@ Left over from the move to a local model (the list that was
   then leaves the computer, and errors for being offline, a wrong key and rate
   limits.
 - **The GPU on Windows, on a graphics card, and on CI.** Vulkan was measured
-  only on Linux with an integrated Intel GPU. Not tried yet: Windows at all
-  (the `.exe` should import no `vulkan-1.dll`, which the release workflow
-  checks with `dumpbin`), a discrete card, where `fit_params` picks the layers,
+  only on Linux with an integrated Intel GPU. **Untested on Windows**: there's
+  no Windows machine to try it on, so it waits on a tester. To check there:
+  Settings › Chat model names the GPU, a chat works with "Use the GPU" on and
+  off, and the `.exe` imports no `vulkan-1.dll` (the release workflow checks
+  that with `dumpbin`). Also not tried: a discrete card, where `fit_params` picks the layers,
   and the Vulkan SDK steps in CI (`humbletim/install-vulkan-sdk`, SDK
   1.4.309.0), which haven't run yet.
 - **Old CPUs.** llama.cpp is built with `GGML_NATIVE=OFF` and its default x86
