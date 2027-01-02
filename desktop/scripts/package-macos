@@ -32,7 +32,11 @@ codesign --verify --deep --strict --verbose=2 "$app"
 mkdir -p dist/macos/dmg
 cp -R "$app" dist/macos/dmg/
 ln -s /Applications dist/macos/dmg/Applications
-hdiutil create -volname "Oh My Deutsch" -srcfolder dist/macos/dmg -ov -format UDZO "$dmg"
+# hdiutil sizes the image from the folder on its own and can guess too small for the app ("No
+# space left on device"): give it the folder's size plus a quarter and 20 MB.
+size_mb=$(du -sm dist/macos/dmg | cut -f1)
+hdiutil create -volname "Oh My Deutsch" -srcfolder dist/macos/dmg -size "$((size_mb * 5 / 4 + 20))m" \
+  -ov -format UDZO "$dmg"
 rm -rf dist/macos/dmg
 
 echo "Built $dmg"
