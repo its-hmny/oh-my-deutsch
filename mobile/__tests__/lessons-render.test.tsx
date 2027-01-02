@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SQLiteProvider } from 'expo-sqlite';
+import { Dimensions } from 'react-native';
 
 import { Blocks, plainText } from '@/components/lessons/blocks';
 import { COMPACT, pieceEms, REGULAR, tableLayout } from '@/components/lessons/table';
@@ -59,7 +60,14 @@ describe('the reader', () => {
   it('draws a table that is too wide for a grid as cards', async () => {
     // Its Wortschatz has words like Krankenpflegerinnen: four columns of them don't fit a phone.
     const lesson = lessonById('07-arbeit/01-berufe')!;
-    await render(<Blocks blocks={lesson.body} />);
+    // A table starts at the window's text width, and Jest's window is a tablet's: make it a phone's.
+    const window = Dimensions.get('window');
+    Dimensions.set({ window: { ...window, width: 390 }, screen: { ...window, width: 390 } });
+    try {
+      await render(<Blocks blocks={lesson.body} />);
+    } finally {
+      Dimensions.set({ window, screen: window });
+    }
     expect(screen.getAllByText('Artikel').length).toBeGreaterThan(10);
     expect(screen.getByText('nurse (woman)')).toBeTruthy();
   });

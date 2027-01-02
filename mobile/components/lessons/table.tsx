@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { Inlines, plainText } from '@/components/lessons/inlines';
 import { Text } from '@/components/ui/text';
 import type { Inline } from '@/lib/course';
-import { cn } from '@/lib/utils';
 
 /**
  * How wide a character is, in ems, in the system font: the widest of San Francisco at 13 and 15
@@ -79,8 +78,21 @@ export function pieceEms(content: Inline[], bold: boolean, words: boolean): numb
   return pieces;
 }
 
+type Column = { natural: number; floor: number };
+
+/** {@link measure}'s answers, by table (its rows) and type: a lesson's tables never change. */
+const MEASURED = new WeakMap<Inline[][][], Map<TableType, Column[]>>();
+
 /** Each column's natural width (its longest line) and floor (its longest word), in points. */
-function measure(header: Inline[][], rows: Inline[][][], type: TableType) {
+function measure(header: Inline[][], rows: Inline[][][], type: TableType): Column[] {
+  let byType = MEASURED.get(rows);
+  if (!byType) MEASURED.set(rows, (byType = new Map()));
+  let columns = byType.get(type);
+  if (!columns) byType.set(type, (columns = measureColumns(header, rows, type)));
+  return columns;
+}
+
+function measureColumns(header: Inline[][], rows: Inline[][][], type: TableType): Column[] {
   return header.map((_, column) => {
     const cells = [
       { content: header[column] ?? [], bold: true },
@@ -140,46 +152,86 @@ export function tableLayout(
   return { kind: 'cards' };
 }
 
-/** A lesson's table, laid out to the width of the text (see {@link tableLayout}). */
-export function Table({ header, rows }: { header: Inline[][]; rows: Inline[][][] }) {
-  // Until the first layout, assume a phone's text width.
-  const [available, setAvailable] = useState(358);
+/** Rows `from` to `to` (exclusive) of a table, for a long table drawn in parts. */
+export type TablePart = { from: number; to: number };
+
+// The frame around a whole table, or around each part of one: together they draw the same frame.
+const FRAME = 'overflow-hidden rounded-lg border border-border';
+const FRAME_TOP = 'overflow-hidden rounded-t-lg border-x border-t border-border';
+const FRAME_MIDDLE = 'overflow-hidden border-x border-border';
+const FRAME_BOTTOM = 'overflow-hidden rounded-b-lg border-x border-b border-border';
+
+/**
+ * A lesson's table, laid out to the width of the text (see {@link tableLayout}). With `part`, only
+ * those rows (and the header, in the first part), laid out as the whole table is: the reader draws
+ * a long table a few rows at a time, so it builds only the rows near the screen.
+ */
+export function Table({
+  header,
+  rows,
+  part,
+}: {
+  header: Inline[][];
+  rows: Inline[][][];
+  part?: TablePart;
+}) {
+  // Until the first layout, assume the reader's text width (the window less its padding): right
+  // for a table at the top level, so it's laid out once.
+  const windowWidth = useWindowDimensions().width;
+  const [available, setAvailable] = useState(() => windowWidth - 32);
   // The frame's border takes a point on each side.
   const layout = tableLayout(header, rows, available - 2);
+  const { from, to } = part ?? { from: 0, to: rows.length };
+  const top = from === 0;
+  const bottom = to >= rows.length;
   return (
     <View
-      className="overflow-hidden rounded-lg border border-border"
+      className={top && bottom ? FRAME : top ? FRAME_TOP : bottom ? FRAME_BOTTOM : FRAME_MIDDLE}
       onLayout={(event) => setAvailable(event.nativeEvent.layout.width)}
     >
       {layout.kind === 'grid' ? (
-        <Grid header={header} rows={rows} type={layout.type} widths={layout.widths} />
+        <Grid
+          header={top ? header : null}
+          rows={rows}
+          from={from}
+          to={to}
+          type={layout.type}
+          widths={layout.widths}
+        />
       ) : (
-        <Cards header={header} rows={rows} />
+        <Cards header={header} rows={rows} from={from} to={to} />
       )}
     </View>
   );
 }
 
+// A table has many cells: their classes are worked out once, not per cell.
+const HEADER_ROW = 'flex-row bg-muted';
+const ROW = 'flex-row border-b border-border';
+const LAST_ROW = 'flex-row';
+
 function Grid({
   header,
   rows,
+  from,
+  to,
   type,
   widths,
 }: {
-  header: Inline[][];
+  /** `null` in a part after the first. */
+  header: Inline[][] | null;
   rows: Inline[][][];
+  from: number;
+  to: number;
   type: TableType;
   widths: number[];
 }) {
   const text = { fontSize: type.font, lineHeight: type.leading };
   const row = (cells: Inline[][], heading: boolean, key: string | number, last = false) => (
-    <View
-      key={key}
-      className={cn('flex-row', heading ? 'bg-muted' : !last && 'border-b border-border')}
-    >
+    <View key={key} className={heading ? HEADER_ROW : last ? LAST_ROW : ROW}>
       {widths.map((width, column) => (
         <View key={column} className="py-2" style={{ width, paddingHorizontal: type.padding / 2 }}>
-          <Text className={cn(heading && 'font-semibold')} style={text}>
+          <Text className={heading ? 'font-semibold' : undefined} style={text}>
             <Inlines content={cells[column] ?? []} />
           </Text>
         </View>
@@ -188,8 +240,10 @@ function Grid({
   );
   return (
     <>
-      {row(header, true, 'header')}
-      {rows.map((cells, index) => row(cells, false, index, index === rows.length - 1))}
+      {header && row(header, true, 'header')}
+      {rows
+        .slice(from, to)
+        .map((cells, index) => row(cells, false, from + index, from + index === rows.length - 1))}
     </>
   );
 }
@@ -198,20 +252,34 @@ function Grid({
  * A row per card: its first cell as the title, then each other cell beside its column's header.
  * Empty cells are left out.
  */
-function Cards({ header, rows }: { header: Inline[][]; rows: Inline[][][] }) {
-  return rows.map((cells, index) => (
+function Cards({
+  header,
+  rows,
+  from,
+  to,
+}: {
+  header: Inline[][];
+  rows: Inline[][][];
+  from: number;
+  to: number;
+}) {
+  return rows.slice(from, to).map((cells, i) => (
     <View
-      key={index}
-      className={cn('gap-1 px-3 py-2.5', index < rows.length - 1 && 'border-b border-border')}
+      key={from + i}
+      className={
+        from + i < rows.length - 1
+          ? 'gap-1 border-b border-border px-3 py-2.5'
+          : 'gap-1 px-3 py-2.5'
+      }
     >
       <Text className="text-[15px] font-semibold leading-6">
         <Inlines content={cells[0] ?? []} />
       </Text>
-      {cells.slice(1).map((cell, i) =>
+      {cells.slice(1).map((cell, c) =>
         plainText(cell).trim() === '' ? null : (
-          <View key={i} className="flex-row gap-3">
+          <View key={c} className="flex-row gap-3">
             <Text className="w-24 text-[13px] leading-6 text-muted-foreground">
-              <Inlines content={header[i + 1] ?? []} />
+              <Inlines content={header[c + 1] ?? []} />
             </Text>
             <Text className="min-w-0 flex-1 text-[15px] leading-6">
               <Inlines content={cell} />

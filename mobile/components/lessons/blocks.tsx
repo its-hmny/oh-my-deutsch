@@ -1,4 +1,5 @@
 import { Lightbulb } from 'lucide-react-native';
+import { memo } from 'react';
 import { View } from 'react-native';
 
 import { Inlines } from '@/components/lessons/inlines';
@@ -33,7 +34,14 @@ const HEADINGS: Record<number, string> = {
   4: 'text-base font-semibold',
 };
 
-function BlockNode({ block, first }: { block: Block; first: boolean }) {
+/** One block; memoized, since a lesson's blocks never change once parsed. */
+export const BlockNode = memo(function BlockNode({
+  block,
+  first,
+}: {
+  block: Block;
+  first: boolean;
+}) {
   switch (block.type) {
     case 'heading':
       return (
@@ -85,4 +93,4 @@ function BlockNode({ block, first }: { block: Block; first: boolean }) {
     default:
       return unreachable(block);
   }
-}
+});
