@@ -47,9 +47,6 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
   with no text field in use, are greyed out, as they are on a Mac.
 - A dropdown, such as the chat model's provider, opens with the option already
   chosen highlighted.
-
-### Changed
-
 - The phone app opens a lesson up to four times faster: it draws the first
   screen of the lesson straight away and the rest right after, a few blocks and
   table rows at a time, and the lesson list counts each lesson's exercises
