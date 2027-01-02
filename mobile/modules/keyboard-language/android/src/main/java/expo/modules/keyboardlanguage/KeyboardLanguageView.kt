@@ -23,6 +23,19 @@ class KeyboardLanguageView(context: Context, appContext: AppContext) :
     apply(this)
   }
 
+  // React Native measures and lays out the fields inside, as it does a View's children.
+  // ExpoView is a LinearLayout, whose own passes (on focus, or while typing) would measure them
+  // again at their content's size and squeeze them to it. Like React Native's ReactViewGroup,
+  // take the size given and leave the children as they are.
+  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+    setMeasuredDimension(
+      MeasureSpec.getSize(widthMeasureSpec),
+      MeasureSpec.getSize(heightMeasureSpec),
+    )
+  }
+
+  override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) = Unit
+
   override fun onViewAdded(child: View) {
     super.onViewAdded(child)
     apply(child)
