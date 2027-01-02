@@ -9,6 +9,8 @@ Fixed or Removed. `cargo release` turns the section into the release's own.
 
 ## [Unreleased]
 
+## [0.7.1] - 2027-01-02
+
 ### Fixed
 
 - The Mac package builds again. 0.7.0 was never published because its .dmg
