@@ -166,6 +166,31 @@ function frontMatter(source: string): Omit<Lesson, 'id' | 'body' | 'exercises'> 
   };
 }
 
+/** How many exercise groups and items a lesson has; `review` counts a `Zuordnen` group once. */
+export type ExerciseCounts = { groups: number; items: number; review: number };
+
+/**
+ * What {@link parseExercises} would count, from the lines alone, without parsing the items: for the
+ * lesson list and the reader, which show the numbers before the exercises are opened. It doesn't
+ * check the exercises; the content tests parse every lesson and compare.
+ */
+export function countExercises(source: string): ExerciseCounts {
+  const counts: ExerciseCounts = { groups: 0, items: 0, review: 0 };
+  let matching = false;
+  for (const raw of source.split('\n')) {
+    const line = raw.trim();
+    if (line.startsWith('### ')) {
+      counts.groups += 1;
+      matching = KINDS[(line.slice(4).split(':')[0] ?? '').trim()] === 'zuordnen';
+      if (matching) counts.review += 1;
+    } else if (line !== '' && !line.startsWith('>') && counts.groups > 0) {
+      counts.items += 1;
+      if (!matching) counts.review += 1;
+    }
+  }
+  return counts;
+}
+
 /** The exercise groups of a lesson's {@link Lesson.exercises}. */
 export function parseExercises(source: string): ExerciseGroup[] {
   const groups: ExerciseGroup[] = [];

@@ -1,6 +1,6 @@
 import type { Language } from '@/lib/language';
 
-import { countItems, countReviewItems, course } from './content';
+import { counts, course } from './content';
 import type { ExerciseGroup, ExerciseKind, Lesson, LessonKind, Level, Unit } from './types';
 
 export { course };
@@ -88,14 +88,22 @@ export function lessonNumber(lesson: Lesson): string {
   return lesson.id.split('/').pop()?.split('-')[0] ?? '';
 }
 
+/** The lesson's exercise items. Cheap: the lesson list shows it on every row. */
 export function itemCount(lesson: Lesson): number {
-  return countItems(lesson) ?? lesson.exercises.reduce((sum, group) => sum + group.items.length, 0);
+  return (
+    counts(lesson)?.items ?? lesson.exercises.reduce((sum, group) => sum + group.items.length, 0)
+  );
+}
+
+/** The lesson's exercise groups, without parsing them. */
+export function groupCount(lesson: Lesson): number {
+  return counts(lesson)?.groups ?? lesson.exercises.length;
 }
 
 /** The lesson's review items (see lib/course/review.ts): a `Zuordnen` group counts once. */
 export function reviewItemCount(lesson: Lesson): number {
   return (
-    countReviewItems(lesson) ??
+    counts(lesson)?.review ??
     lesson.exercises.reduce(
       (sum, group) => sum + (group.kind === 'zuordnen' ? 1 : group.items.length),
       0,

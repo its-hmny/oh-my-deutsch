@@ -1,18 +1,21 @@
 import { lessonUnits } from '@/lib/content';
-import { parseExercises, type Lesson as Source } from '@/lib/content/lessons';
+import {
+  countExercises,
+  parseExercises,
+  type ExerciseCounts,
+  type Lesson as Source,
+} from '@/lib/content/lessons';
 import { blocks, hint } from '@/lib/content/markdown';
 
 import type { Course, ExerciseGroup, Item, Lesson } from './types';
 
-// Each lesson's item count, which needs only its exercises' lines (see `countItems`).
-const ITEM_COUNTS = new WeakMap<Lesson, () => number>();
-// Each lesson's review item count: a `Zuordnen` group counts once (see `countReviewItems`).
-const REVIEW_COUNTS = new WeakMap<Lesson, () => number>();
+// Each lesson's exercise counts, which need only its exercises' lines (see `countExercises`).
+const COUNTS = new WeakMap<Lesson, () => ExerciseCounts>();
 
 /**
  * The course, from the lesson files in content/lessons/: the one place that knows their shape.
  * The list needs only each lesson's front matter, so a lesson's body and exercises are parsed when
- * they're first read, in an open lesson, and kept. Counting its items doesn't need their Markdown.
+ * they're first read, in an open lesson, and kept. Counting its items doesn't parse them.
  */
 export const course: Course = (() => {
   const units = lessonUnits();
@@ -56,21 +59,16 @@ export function toLesson(unit: string, source: Source): Lesson {
       return exercises();
     },
   };
-  ITEM_COUNTS.set(lesson, () => groups().reduce((sum, group) => sum + group.items.length, 0));
-  REVIEW_COUNTS.set(lesson, () =>
-    groups().reduce((sum, group) => sum + (group.kind === 'zuordnen' ? 1 : group.items.length), 0),
+  COUNTS.set(
+    lesson,
+    parse(() => countExercises(source.exercises)),
   );
   return lesson;
 }
 
-/** The number of exercise items, without parsing their Markdown; for a lesson read here. */
-export function countItems(lesson: Lesson): number | undefined {
-  return ITEM_COUNTS.get(lesson)?.();
-}
-
-/** The number of lesson review items, without parsing their Markdown; for a lesson read here. */
-export function countReviewItems(lesson: Lesson): number | undefined {
-  return REVIEW_COUNTS.get(lesson)?.();
+/** The lesson's exercise counts, without parsing the exercises; for a lesson read here. */
+export function counts(lesson: Lesson): ExerciseCounts | undefined {
+  return COUNTS.get(lesson)?.();
 }
 
 function toGroup(group: ReturnType<typeof parseExercises>[number], ix: number): ExerciseGroup {

@@ -15,7 +15,7 @@ import {
   vocabulary,
 } from '@/lib/content';
 import { parseLesson } from '@/lib/content/lessons';
-import { course, itemCount } from '@/lib/course';
+import { course, groupCount, itemCount, reviewItemCount } from '@/lib/course';
 import { toLesson } from '@/lib/course/content';
 import { caseItemsByKey } from '@/lib/practice/cases';
 import type { Block, Inline, Lesson } from '@/lib/course/types';
@@ -151,5 +151,25 @@ describe('every lesson', () => {
     const lesson = toLesson(unit.id, source);
     expect(lesson.body).toBe(lesson.body);
     expect(lesson.exercises).toBe(lesson.exercises);
+  });
+
+  it('counts its exercises from their lines as parsing them does', () => {
+    // The list and the reader count without parsing (`countExercises`): the same numbers.
+    const counted = course.lessons.map((lesson) => [
+      lesson.id,
+      groupCount(lesson),
+      itemCount(lesson),
+      reviewItemCount(lesson),
+    ]);
+    const parsed = course.lessons.map(({ id, exercises }) => [
+      id,
+      exercises.length,
+      exercises.reduce((sum, group) => sum + group.items.length, 0),
+      exercises.reduce(
+        (sum, group) => sum + (group.kind === 'zuordnen' ? 1 : group.items.length),
+        0,
+      ),
+    ]);
+    expect(counted).toEqual(parsed);
   });
 });
